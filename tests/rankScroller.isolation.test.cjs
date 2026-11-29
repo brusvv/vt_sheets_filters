@@ -702,3 +702,5 @@ test('Energy Mask OK with matching schema allows Rank Scroller to read Energy', 
   assert.equal(result.success, true);
   assert.equal(result.energyValue, 620);
 });
+
+// Integration coverage: Energy Mask status gates Rank Scroller Energy reads.
