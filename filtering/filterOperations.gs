@@ -65,13 +65,22 @@ function resetFilters() {
 
       stepStarted = Date.now();
 
-      applyFilters(
+      const filterResult = applyFilters(
         false,
         sheet,
         true,
         optionsValues,
         trace
       );
+
+      const operationResult = summarizeFilterOperationResults_(
+        'resetFilters',
+        [filterResult]
+      );
+
+      if (operationResult.status !== 'SUCCESS') {
+        status = operationResult.status;
+      }
 
       operationPerfStep_(
         trace,
@@ -112,6 +121,8 @@ function resetFilters() {
           sheet: sheet.getName()
         }
       );
+
+      return operationResult;
 
     }, trace);
 
@@ -201,13 +212,22 @@ function refreshFiltersAndRanks(
       // Применяем фильтры.
       stepStarted = Date.now();
 
-      applyFilters(
+      const filterResult = applyFilters(
         skipAutoSort,
         sheet,
         false,
         optionsValues,
         trace
       );
+
+      const operationResult = summarizeFilterOperationResults_(
+        'refreshFiltersAndRanks',
+        [filterResult]
+      );
+
+      if (operationResult.status !== 'SUCCESS') {
+        status = operationResult.status;
+      }
 
       operationPerfStep_(
         trace,
@@ -261,6 +281,8 @@ function refreshFiltersAndRanks(
         );
       }
 
+      return operationResult;
+
     }, trace);
 
   } catch (caughtError) {
@@ -304,6 +326,8 @@ function refreshAllFiltersOnly(parentTrace = null) {
       const optionsValues =
         getRankScrollerOptions_(spreadsheet);
 
+      const filterResults = [];
+
       RANK_TRACKED_SHEETS.forEach(sheetName => {
         const sheet =
           spreadsheet.getSheetByName(sheetName);
@@ -316,13 +340,13 @@ function refreshAllFiltersOnly(parentTrace = null) {
 
         const stepStarted = Date.now();
 
-        applyFilters(
+        filterResults.push(applyFilters(
           true,
           sheet,
           false,
           optionsValues,
           trace
-        );
+        ));
 
         operationPerfStep_(
           trace,
@@ -334,6 +358,17 @@ function refreshAllFiltersOnly(parentTrace = null) {
           }
         );
       });
+
+      const operationResult = summarizeFilterOperationResults_(
+        'refreshAllFiltersOnly',
+        filterResults
+      );
+
+      if (operationResult.status !== 'SUCCESS') {
+        status = operationResult.status;
+      }
+
+      return operationResult;
 
     }, trace);
 
@@ -379,6 +414,8 @@ function refreshAllFiltersAndRanks(parentTrace = null) {
       const optionsValues =
         getRankScrollerOptions_(spreadsheet);
 
+      const filterResults = [];
+
       RANK_TRACKED_SHEETS.forEach(sheetName => {
         const sheet =
           spreadsheet.getSheetByName(sheetName);
@@ -397,13 +434,13 @@ function refreshAllFiltersAndRanks(parentTrace = null) {
 
         const stepStarted = Date.now();
 
-        applyFilters(
+        filterResults.push(applyFilters(
           false,
           sheet,
           false,
           optionsValues,
           trace
-        );
+        ));
 
         operationPerfStep_(
           trace,
@@ -441,6 +478,17 @@ function refreshAllFiltersAndRanks(parentTrace = null) {
         stepStarted
       );
 
+      const operationResult = summarizeFilterOperationResults_(
+        'refreshAllFiltersAndRanks',
+        filterResults
+      );
+
+      if (operationResult.status !== 'SUCCESS') {
+        status = operationResult.status;
+      }
+
+      return operationResult;
+
     }, trace);
 
   } catch (caughtError) {
@@ -458,3 +506,26 @@ function refreshAllFiltersAndRanks(parentTrace = null) {
   }
 }
 
+
+
+/**
+ * Сводит результаты applyFilters для вызывающей операции.
+ * PARTIAL_SUCCESS означает, что часть работы выполнена, но хотя бы один
+ * лист сообщил о проблеме фильтрации или синхронизации Energy Mask.
+ */
+function summarizeFilterOperationResults_(operation, results) {
+  const issues = (results || []).filter(function(result) {
+    return result &&
+      !['SUCCESS', 'EMPTY_SHEET'].includes(result.status);
+  });
+
+  return {
+    operation: operation,
+    status: issues.length > 0 ? 'PARTIAL_SUCCESS' : 'SUCCESS',
+    applied: issues.every(function(result) {
+      return result.applied !== false;
+    }),
+    results: results || [],
+    issues: issues
+  };
+}

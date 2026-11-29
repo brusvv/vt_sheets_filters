@@ -44,6 +44,7 @@ function applyFilters(
   let status = 'SUCCESS';
   let errorMetadata = {};
   let energyMaskSheet = null;
+  let energyMaskSyncResult = {skipped: true, ok: true, reason: 'NOT_RUN'};
 
   try {
     // --------------------------------------------------
@@ -514,7 +515,7 @@ function applyFilters(
     // 10a. Energy mask (после успешной записи FilterState)
     // --------------------------------------------------
 
-    syncEnergyMaskAfterFilters_(
+    energyMaskSyncResult = syncEnergyMaskAfterFilters_(
       sheet,
       filterState.filterStateSheet,
       newFilterVisibility,
@@ -522,6 +523,10 @@ function applyFilters(
       lastRow,
       perfTrace
     );
+
+    if (!energyMaskSyncResult.ok) {
+      status = 'PARTIAL_SUCCESS';
+    }
 
     // --------------------------------------------------
     // 11. Итоговая информация
@@ -544,15 +549,22 @@ function applyFilters(
       ', Visible: ' + (numRows - totalHidden)
     );
 
-    triggerPerfEnd_(perfTrace, 'SUCCESS', {
+    triggerPerfEnd_(perfTrace, status, {
       sheet: sheet.getName(),
       lastRow: lastRow,
       rows: numRows,
       filterHidden: visibilityData.filterRowsToHide.size,
       manualHidden: visibilityData.manualRowsToHide.size,
       hidden: totalHidden,
-      visible: numRows - totalHidden
+      visible: numRows - totalHidden,
+      energyMask: energyMaskSyncResult
     });
+
+    return {
+      status: status,
+      applied: true,
+      energyMask: energyMaskSyncResult
+    };
 
   } catch (error) {
     status = 'ERROR';
