@@ -690,6 +690,46 @@ test('R5.2-8b: повреждённая версия схемы: фильтра�
   );
 });
 
+test('R5.2-8b2: старая OK-маска не считается актуальной при несовпадении версии схемы', function() {
+  const {workbook, fixture} = createWorkbook();
+
+  setDots(workbook, '');
+  apply(workbook);
+  assert.equal(statusOf(workbook), 'OK');
+
+  const maskBefore = maskOf(workbook, fixture).slice();
+  const keysBefore = manualKeys(workbook).slice();
+  const countBefore = manualCount(workbook);
+
+  // Версия меняется после успешной записи маски. Физический статус остаётся OK,
+  // но доверять ему без совпадения версии схемы нельзя.
+  workbook.stateSheet.grid[0][17] = 'EnergyMask:2';
+
+  const status = workbook.project.readEnergyMaskStatus_(
+    workbook.stateSheet,
+    workbook.gameSheet
+  );
+
+  assert.equal(status.ok, false);
+  assert.equal(status.stale, false);
+  assert.equal(status.unknown, true);
+  assert.equal(status.reason, 'SCHEMA_VERSION_MISMATCH');
+
+  workbook.gameSheet.hideRows(ROW_DOTTS, 1);
+  const writesBefore = workbook.stateWrites.length;
+
+  assert.throws(
+    () => save(workbook),
+    /MASK_STATUS_UNKNOWN.*ManualState не сохранён/
+  );
+
+  assert.equal(statusOf(workbook), 'OK', 'неизвестный layout не позволяет безопасно перезаписать статус');
+  assert.deepEqual(maskOf(workbook, fixture), maskBefore);
+  assert.equal(manualCount(workbook), countBefore);
+  assert.deepEqual(manualKeys(workbook), keysBefore);
+  assert.equal(workbook.stateWrites.length, writesBefore);
+});
+
 test('R5.2-8c: чужой заголовок колонки маски: ничего не пишется, фильтрация работает', function() {
   const {workbook, fixture} = createWorkbook();
 
