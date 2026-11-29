@@ -647,7 +647,7 @@ test('R5.2-8a: сбой записи маски не ломает фильтра
 
   const {workbook, fixture} = createWorkbook();
 
-  throwOnWrite(workbook, args => args[1] >= 18, 'mask write failed');
+  throwOnWrite(workbook, args => args[0] >= FIRST && args[1] >= 18, 'mask write failed');
 
   setDots(workbook, 'Icarus Lab Neon');
   let result;
@@ -821,7 +821,8 @@ test('R5.2-8f: Resolver блокирует reset до подготовки со�
     );
   });
 
-  assert.equal(result.status, 'SORT_VISIBILITY_BLOCKED');
+  assert.equal(result.status, 'ENERGY_MASK_INVALIDATION_BLOCKED');
+  assert.equal(result.applied, false);
   assert.deepEqual(workbook.visibilityEvents, []);
   assert.ok(
     workbook.events.some(event => event[0] === 'perfEvent' && event[1] === 'ENERGY_MASK_MARK_STALE_FAILED')
@@ -844,6 +845,88 @@ test('R5.2: повреждённые значения маски и статус
 
   assert.equal(statusOf(workbook), 'OK');
   assert.ok(maskOf(workbook, fixture).every(value => typeof value === 'boolean'));
+});
+
+test('R5.2-8g: ошибка предварительной инвалидации блокирует изменения FilterState и видимости', function() {
+  const {workbook, fixture} = createWorkbook();
+
+  setDots(workbook, '');
+  apply(workbook);
+  assert.equal(statusOf(workbook), 'OK');
+
+  const dBefore = stateD(workbook, fixture).slice();
+  const hiddenBefore = [...workbook.gameSheet.hiddenRows].sort((a, b) => a - b);
+
+  throwOnWrite(
+    workbook,
+    args => args[0] === MASK_STATUS_ROW && args[1] === MASK_COL,
+    'stale marker failed'
+  );
+
+  setDots(workbook, 'Icarus Lab Neon');
+  const result = apply(workbook);
+
+  assert.equal(result.status, 'ENERGY_MASK_INVALIDATION_BLOCKED');
+  assert.equal(result.applied, false);
+  assert.equal(result.energyMask.ok, false);
+  assert.equal(statusOf(workbook), 'OK');
+  assert.deepEqual(stateD(workbook, fixture), dBefore);
+  assert.deepEqual(
+    [...workbook.gameSheet.hiddenRows].sort((a, b) => a - b),
+    hiddenBefore
+  );
+});
+
+test('R5.2-8h: сбой очистки хвоста и повторный сбой STALE не оставляют хвост доверенным', function() {
+  const {workbook, fixture} = createWorkbook();
+
+  setDots(workbook, '');
+  apply(workbook);
+  assert.equal(statusOf(workbook), 'OK');
+
+  const tailRow = fixture.lastRow + 1;
+  workbook.stateSheet.grid[tailRow - 1][MASK_COL - 1] = 'old-tail';
+
+  const originalGetRange = workbook.stateSheet.getRange.bind(workbook.stateSheet);
+  let statusWrites = 0;
+
+  workbook.stateSheet.getRange = function(...args) {
+    const range = originalGetRange(...args);
+
+    if (args[0] === MASK_STATUS_ROW && args[1] === MASK_COL) {
+      const setValues = range.setValues.bind(range);
+      range.setValues = function(values) {
+        statusWrites++;
+        if (statusWrites === 3) {
+          throw new Error('fallback stale marker failed');
+        }
+        return setValues(values);
+      };
+    }
+
+    if (args[0] === tailRow && args[1] === MASK_COL) {
+      range.clearContent = function() {
+        throw new Error('tail clear failed before effect');
+      };
+    }
+
+    return range;
+  };
+
+  setDots(workbook, 'Icarus Lab Neon');
+  const result = apply(workbook);
+
+  assert.equal(result.status, 'PARTIAL_SUCCESS');
+  assert.equal(result.applied, true);
+  assert.equal(result.energyMask.ok, false);
+  assert.match(result.energyMask.reason, /tail clear failed before effect/);
+
+  // Предварительный STALE установлен до записи FilterState. Даже когда
+  // повторная попытка пометить STALE тоже падает, старый хвост не считается
+  // актуальным и не может быть принят формулой.
+  assert.equal(statusOf(workbook), 'STALE');
+  assert.equal(workbook.stateSheet.grid[tailRow - 1][MASK_COL - 1], 'old-tail');
+  assert.ok(statusWrites >= 3);
 });
 
 // ------------------------------------------------------------------- 9
