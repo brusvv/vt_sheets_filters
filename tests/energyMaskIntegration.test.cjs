@@ -579,6 +579,30 @@ test('R5.2-7j: сбой очистки хвоста восстанавливае
   assert.deepEqual(manualKeys(workbook), ['previous-key-1', 'previous-key-2']);
 });
 
+test('R5.2-7k: Save сохраняет ManualState, но явно сообщает о сбое обновления Energy Mask', function() {
+  const {workbook} = createWorkbook();
+
+  setDots(workbook, '');
+  apply(workbook);
+  workbook.gameSheet.hideRows(ROW_DOTTS, 1);
+
+  // Инвалидация и запись ManualState проходят; падает только запись данных маски.
+  throwOnWrite(
+    workbook,
+    args => args[0] === FIRST && args[1] === MASK_COL,
+    'mask data write failed'
+  );
+
+  assert.equal(save(workbook), 1);
+  assert.equal(manualCount(workbook), 1);
+  assert.equal(statusOf(workbook), 'STALE');
+
+  const lastToast = workbook.events.filter(event => event[0] === 'toast').at(-1);
+  assert.match(lastToast[1], /Saved 1 manual exclusions/);
+  assert.match(lastToast[1], /Energy mask was not refreshed/);
+  assert.match(lastToast[1], /Apply filters/);
+});
+
 test('R5.2-7e: если не удалось пометить OK-маску как STALE, Save не меняет ManualState', function() {
   const {workbook} = createWorkbook();
 
@@ -620,9 +644,10 @@ test('R5.2-7c: Save при уже устаревшей маске сохраня
   assert.equal(manualCount(workbook), 1);
   assert.equal(statusOf(workbook), 'STALE');
   assert.deepEqual(maskOf(workbook, fixture), maskBefore);
-  assert.ok(
-    workbook.events.some(event => event[0] === 'toast' && /Energy mask/.test(event[1]))
-  );
+  const lastToast = workbook.events.filter(event => event[0] === 'toast').at(-1);
+  assert.match(lastToast[1], /Saved 1 manual exclusions/);
+  assert.match(lastToast[1], /Energy mask was not refreshed/);
+  assert.match(lastToast[1], /Apply filters/);
 });
 
 test('R5.2-7d: Save до первого applyFilters (маска не создана) блок не создаёт', function() {
