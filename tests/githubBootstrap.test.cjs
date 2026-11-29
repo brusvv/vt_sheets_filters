@@ -58,6 +58,11 @@ test('bootstrap accepts only its own file, the untouched editor starter, and man
     { name: 'customLogic', type: 'SERVER_JS', source: 'function customLogic() {}' },
     { name: 'appsscript', type: 'JSON', source: '{}' }
   ]), /пользовательский скрипт/);
+  assert.throws(() => ctx.vtRankBootstrapAssertEmptyProject_([
+    { name: 'VT_RANK_BOOTSTRAP', type: 'SERVER_JS', source },
+    { name: 'dialog', type: 'HTML', source: '<p>custom</p>' },
+    { name: 'appsscript', type: 'JSON', source: '{}' }
+  ]), /дополнительный файл/);
 });
 
 test('bootstrap validates branch names', () => {
