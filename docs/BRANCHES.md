@@ -60,10 +60,13 @@ The following short-lived branches point to changes already merged into the acti
 - `fix/energy-mask-partial-result` (PR #10)
 - `fix/energy-mask-failure-atomicity` (PR #11)
 - `fix/manual-save-mask-partial-result` (PR #12)
-- `fix/energy-mask-schema-invalidation-gate` (PR #14, closed without merge)
-- `test/manualstate-duplicate-row-mapping` (PR #15, closed after reproducing defect)
 - `fix/manual-state-rollback-warning` (PR #13)
 - `fix/manualstate-duplicate-physical-resolution` (PR #16)
+
+Closed without merge; deletion candidates after local checkout cleanup:
+
+- `fix/energy-mask-schema-invalidation-gate` (PR #14; rejected behavior)
+- `test/manualstate-duplicate-row-mapping` (PR #15; defect reproducer carried into PR #16)
 
 Retain `main`, `beta-2`, `chore/organize-repository`, `feat/energy-mask-r5-1`, `feat/energy-mask-r5-2`, `feat/visible-sort-transfer`, and `docs/audit-standard-v1` for their current roles.
 
