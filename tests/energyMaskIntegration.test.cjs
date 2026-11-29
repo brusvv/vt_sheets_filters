@@ -343,6 +343,45 @@ test('R5.2-4: несохранённое физическое скрытие н�
 
 // ------------------------------------------------------------------- 5
 
+test('R5.2-4b: повторное применение фильтров сохраняет физическую идентичность дубликата ManualState', function() {
+  const {workbook, fixture} = createWorkbook();
+
+  setDots(workbook, '');
+  apply(workbook);
+
+  const firstDuplicateRow = FIRST;
+  const manuallyHiddenDuplicateRow = FIRST + 1;
+
+  // Две записи имеют одинаковые C:L, но остальные столбцы листа не копируются.
+  workbook.gameSheet.grid[manuallyHiddenDuplicateRow - 1].splice(
+    2,
+    10,
+    ...workbook.gameSheet.grid[firstDuplicateRow - 1].slice(2, 12)
+  );
+
+  workbook.gameSheet.hideRows(manuallyHiddenDuplicateRow, 1);
+  assert.equal(save(workbook), 1);
+
+  const maskAfterSave = maskOf(workbook, fixture);
+  assert.equal(maskAfterSave[firstDuplicateRow - FIRST], true);
+  assert.equal(maskAfterSave[manuallyHiddenDuplicateRow - FIRST], false);
+
+  // AutoSort выключен: legacy key-count fallback должен сопоставить ManualState.
+  apply(workbook);
+
+  const maskAfterApply = maskOf(workbook, fixture);
+  assert.equal(
+    maskAfterApply[manuallyHiddenDuplicateRow - FIRST],
+    false,
+    'маска должна исключать именно физически сохранённую строку'
+  );
+  assert.equal(
+    maskAfterApply[firstDuplicateRow - FIRST],
+    true,
+    'дубликат, который пользователь не скрывал, должен остаться в маске'
+  );
+});
+
 test('R5.2-5: Save обновляет маску после записи ManualState (порядок записей)', function() {
   const {workbook, fixture} = createWorkbook();
 
