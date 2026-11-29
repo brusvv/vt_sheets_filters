@@ -21,6 +21,24 @@ This log records reproducible repository checks and keeps automated tests separa
 |---|---:|---|---|---|
 | 2026-11-29 | #9 | `6154396f2e3da0711d79651e8df3769757cb3e41` | 213/214 passed. The pre-first-run empty mask block was incorrectly classified as an unknown schema, blocking the documented Save-before-first-apply path. | The read-only schema validator now treats a completely empty version+header pair as uninitialized, while rejecting partial or incompatible layouts. Corrected head is recorded above. |
 
+## Energy Mask publication failure protocol (F-10)
+
+The write path now uses a fail-closed publication sequence:
+
+1. Mark the sheet mask `STALE` before changing its mask values.
+2. Write the new boolean values.
+3. Clear the old tail below the current last data row.
+4. Publish `OK` only after the preceding operations complete.
+
+For `applyFilters`, a failure to write the initial `STALE` marker blocks the operation before physical visibility or FilterState is changed. A schema/header mismatch is already rejected by the read-time validator and therefore remains fail-closed; filtering can still report its own partial result without writing into an unknown layout.
+
+The integration tests cover:
+- Failure to set the initial `STALE` marker: no FilterState or physical visibility mutation.
+- Tail-clear failure before its effect, followed by failure of the fallback STALE write: the earlier pre-invalidation still leaves status `STALE`, while the old tail remains physically present.
+- Successful publication order: `STALE -> values -> clear tail -> OK`.
+
+These are Node mock tests only. They do not replace the required live disposable Google Sheets fault-injection test.
+
 ## Live Google Sheets acceptance
 
 No live disposable Google Sheets acceptance is recorded in this log yet.
