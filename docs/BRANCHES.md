@@ -111,3 +111,4 @@ Retain `main`, `beta-2`, `chore/organize-repository`, `feat/energy-mask-r5-1`, `
 | 2026-11-29 | Merged PR #9: schema version/header are validated before trusting Energy Mask status; Node CI 214/214. |
 | 2026-11-29 | Merged PR #10: `applyFilters` and operation wrappers propagate partial filter/mask-sync results; Node CI 214/214. |
 | 2026-11-29 | Added `docs/TEST_LOG.md` for CI and live acceptance evidence; recorded merged short-lived branches as cleanup candidates. |
+| 2026-11-29 | Audited Rank Scroller's Energy input: it currently reads M2/thresholds without a mask freshness gate; documented the future gate in `docs/TEST_LOG.md` because current formulas do not yet consume Energy Mask. |
