@@ -424,9 +424,20 @@ function saveManualHiddenRows() {
       }
 
       if (rollbackErrors.length > 0) {
+        const rollbackSummary = rollbackErrors.join('; ');
+
         console.error(
           '[MANUAL STATE] Rollback incomplete:',
-          rollbackErrors.join('; ')
+          rollbackSummary
+        );
+
+        const originalMessage = writeError && writeError.message
+          ? writeError.message
+          : String(writeError);
+
+        throw new Error(
+          originalMessage + ' ManualState rollback incomplete: ' +
+          rollbackSummary
         );
       }
 
