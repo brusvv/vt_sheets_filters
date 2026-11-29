@@ -17,7 +17,7 @@
 const GITHUB_UPDATER = Object.freeze({
   owner: 'brusvv',
   repository: 'vt_sheets_filters',
-  defaultBranch: 'fix/dots-filter-rank-scroller-refresh',
+  defaultBranch: 'github-updater',
   apiBase: 'https://api.github.com',
   rawBase: 'https://raw.githubusercontent.com',
   tokenProperty: 'GITHUB_UPDATER_TOKEN',
@@ -152,7 +152,8 @@ function previewGitHubUpdate() {
   });
 
   const changes = remoteFiles.map(function (remote) {
-    const local = localByName[remote.path];
+    const localName = githubUpdaterParsePath_(remote.path).name + '.gs';
+    const local = localByName[localName];
     return {
       path: remote.path,
       sha: remote.sha,
@@ -161,18 +162,22 @@ function previewGitHubUpdate() {
     };
   });
 
-  // The Apps Script Projects API update replaces a complete file collection.
-  // Therefore all local managed source files missing from the selected branch
-  // are blockers; silently removing them would be an unsafe "update".
+  // Apps Script file names are flat (no repository directories). Track
+  // removals only from our previous install manifest; arbitrary local files
+  // must remain user-owned and must not block updates.
+  const previousManifestRaw = PropertiesService.getScriptProperties()
+    .getProperty(GITHUB_UPDATER.installedProperty);
+  const previousManifest = previousManifestRaw ? JSON.parse(previousManifestRaw) : null;
   const remoteNames = {};
-  remoteFiles.forEach(function (file) { remoteNames[file.path] = true; });
-  const localOnly = localFiles
-    .filter(function (file) {
-      return githubUpdaterIsManagedPath_(file.name) &&
-        /\\.gs$/i.test(file.name) &&
-        !remoteNames[file.name];
-    })
-    .map(function (file) { return file.name; });
+  remoteFiles.forEach(function (file) {
+    remoteNames[githubUpdaterParsePath_(file.path).name + '.gs'] = true;
+  });
+  const localOnly = previousManifest && Array.isArray(previousManifest.files)
+    ? previousManifest.files.filter(function (file) {
+        const name = githubUpdaterParsePath_(file.name).name + '.gs';
+        return !remoteNames[name];
+      }).map(function (file) { return file.name; })
+    : [];
 
   const preview = {
     version: 1,
@@ -347,17 +352,25 @@ function showGitHubUpdaterStatus() {
 }
 
 
+/** Builds safe GitHub headers; public repositories need no token. */
+function githubUpdaterBuildGitHubHeaders_(accept) {
+  const headers = {
+    Accept: accept,
+    'X-GitHub-Api-Version': '2022-11-28'
+  };
+  const token = githubUpdaterGetToken_();
+  if (token) headers.Authorization = 'Bearer ' + token;
+  return headers;
+}
+
+
 /** Authenticated GitHub REST JSON request. */
 function githubUpdaterFetchJson_(path) {
   const response = UrlFetchApp.fetch(
     GITHUB_UPDATER.apiBase + path,
     {
       method: 'get',
-      headers: {
-        Authorization: 'Bearer ' + githubUpdaterGetToken_(),
-        Accept: 'application/vnd.github+json',
-        'X-GitHub-Api-Version': '2022-11-28'
-      },
+      headers: githubUpdaterBuildGitHubHeaders_('application/vnd.github+json'),
       muteHttpExceptions: true
     }
   );
@@ -377,10 +390,7 @@ function githubUpdaterFetchRaw_(commit, path) {
     '/contents/' + path.split('/').map(encodeURIComponent).join('/') +
     '?ref=' + encodeURIComponent(commit);
   const response = UrlFetchApp.fetch(url, {
-    headers: {
-      Authorization: 'Bearer ' + githubUpdaterGetToken_(),
-      Accept: 'application/vnd.github.raw'
-    },
+    headers: githubUpdaterBuildGitHubHeaders_('application/vnd.github.raw'),
     muteHttpExceptions: true
   });
   const code = response.getResponseCode();
@@ -396,12 +406,10 @@ function githubUpdaterFetchRaw_(commit, path) {
 
 
 function githubUpdaterGetToken_() {
-  const token = PropertiesService.getScriptProperties()
-    .getProperty(GITHUB_UPDATER.tokenProperty);
-  if (!token) {
-    throw new Error('Configure GitHub token first: GitHub Updater → Configure GitHub Token.');
-  }
-  return token;
+  // The repository is public, so a token is optional. A fine-grained
+  // read-only token can be configured to increase API rate limits.
+  return PropertiesService.getScriptProperties()
+    .getProperty(GITHUB_UPDATER.tokenProperty) || '';
 }
 
 
@@ -460,11 +468,11 @@ function githubUpdaterGetLocalFiles_() {
 
 /** Reads current source for a managed path that is already identical. */
 function githubUpdaterGetExistingSource_(path) {
-  const name = githubUpdaterParsePath_(path).name;
+  const name = githubUpdaterParsePath_(path).name + '.gs';
   const file = githubUpdaterGetLocalFiles_().filter(function (item) {
-    return item.name === path;
+    return item.name === name;
   })[0];
-  if (!file || file.name.replace(/\\.(gs|html)$/i, '') !== name) {
+  if (!file) {
     throw new Error('Expected unchanged local source is missing: ' + path);
   }
   return file.source;
@@ -579,8 +587,9 @@ function githubUpdaterVerifyInstalled_(expected) {
   actual.forEach(function (file) { byName[file.name] = file; });
   const errors = [];
   expected.forEach(function (file) {
-    const found = byName[file.name];
-    if (!found) errors.push('missing ' + file.name);
+    const localName = githubUpdaterParsePath_(file.name).name + '.gs';
+    const found = byName[localName];
+    if (!found) errors.push('missing ' + file.name + ' (' + localName + ')');
     else if (githubUpdaterSha256_(found.source) !== file.sha256) {
       errors.push('content mismatch ' + file.name);
     }
