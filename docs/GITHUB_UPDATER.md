@@ -2,65 +2,92 @@
 
 ## Purpose
 
-This module updates the Apps Script project from a selected branch in
-`brusvv/vt_sheets_filters`. It is intentionally separate from the
-filtering and Rank Scroller runtime.
+A guarded updater for the VT Rank Tracker Apps Script project, sourced from
+`brusvv/vt_sheets_filters`. The updater is a separate subsystem and does not
+change the filtering or Rank Scroller algorithms.
 
 ## Setup
 
-1. In Apps Script, enable the **Apps Script API** for the associated Cloud project.
-2. Add the OAuth scope `https://www.googleapis.com/auth/script.projects`.
-3. Add the Drive scope `https://www.googleapis.com/auth/drive`.
-4. Add `https://www.googleapis.com/auth/script.external_request`.
-5. Enable the Advanced Google service / API access required for Apps Script Projects API.
-6. Reload the spreadsheet and open **GitHub Updater → Configure GitHub Token**.
-7. Save a fine-grained GitHub token limited to this repository with **Contents: Read-only**.
+1. Enable the **Apps Script API** in the Google Cloud project associated with
+   the Apps Script project.
+2. Ensure the Apps Script project has OAuth scopes:
+   - `https://www.googleapis.com/auth/script.projects`
+   - `https://www.googleapis.com/auth/drive`
+   - `https://www.googleapis.com/auth/script.external_request`
+3. Reload the spreadsheet. Use **GitHub Updater → Configure GitHub Token**.
+4. Save a fine-grained GitHub token limited to this repository with
+   **Contents: Read-only** permission.
 
-The updater uses the Apps Script Projects API through `UrlFetchApp`; it
-does not require a write token for GitHub because GitHub is the read-only
-source of truth.
+The Apps Script Projects API `projects.getContent` / `projects.updateContent`
+is used through `UrlFetchApp`. GitHub is a read-only source.
 
-## Update workflow
+## Workflow
 
-1. **Check Branches** lists remote branches and their current commit.
-2. **Preview Update** pins the selected branch to one 40-character commit SHA.
-3. The preview shows counts for additions, updates, unchanged files, and
-   local-only managed files. No writes happen during preview.
-4. **Install Previewed Update** rechecks branch HEAD to prevent stale-preview
-   installation, asks for explicit YES/NO confirmation, creates a Drive
-   snapshot, writes source files, then reads them back and verifies SHA-256.
-5. The installed branch, commit, timestamp, project ID and backup ID are
-   stored in Script Properties.
+1. **Check Branches** lists current branch names and commit SHAs.
+2. **Preview Update** accepts a branch name and pins its current 40-character
+   commit SHA. It shows source file additions/updates/unchanged counts and
+   local-only managed files. Preview does not write to the project.
+3. **Install Previewed Update** rechecks the selected branch SHA, requires an
+   explicit YES confirmation, exports a Drive backup, downloads all changed
+   source from the pinned commit, and performs one Apps Script project content
+   update.
+4. The updater reads the project back and verifies SHA-256 for every file it
+   wrote. Successful install metadata and backup ID are retained in Script
+   Properties.
 
-## Safety rules
+## Managed source scope
 
-- Only `config/`, `core/`, `filtering/`, `performance/`,
-  `rankscroller/`, `scenarios/`, and `sorting/` are source-managed.
-- Tests, docs, experiments, README, manifest, and local project files are
-  not downloaded or overwritten.
-- Files present locally but absent remotely are reported and **never deleted**.
-- The updater never switches a live project to another branch automatically.
-- Preview is pinned to an exact commit. If branch HEAD changes, a new preview
-  is required.
-- A complete Drive JSON backup is created before source changes.
+Managed directories:
+- `config/`
+- `core/`
+- `filtering/`
+- `performance/`
+- `rankscroller/`
+- `scenarios/`
+- `sorting/`
 
-## Important limitation in this MVP
+Only `.gs` files are included in the first version. Tests, docs, experiments,
+workflow files, README and manifest are not installed.
 
-The Apps Script Projects API `projects.updateContent` replaces the entire
-project content collection as one request. This MVP preserves all local
-files in the payload and changes only managed paths. It does not implement
-transactional rollback if Google accepts a partial or ambiguous response.
-After a failed or interrupted write, inspect the Drive backup and the live
-project before retrying. A future hardening pass should add verified restore
-from the JSON snapshot and per-file deployment journal.
+The updater preserves every file outside the managed set, including local
+custom Apps Script files. Managed files that exist locally but are absent
+remotely are reported; they are not deleted automatically. Directory prefixes
+are not used to infer ownership of files outside the allowlist.
+
+## Safety and recovery
+
+- Preview pins an exact commit. A changed branch HEAD invalidates the preview.
+- The live Apps Script project is checked before writing.
+- The complete project is read, merged in memory, and sent in one
+  `projects.updateContent` request to avoid replacing the project repeatedly
+  for every source file.
+- A Drive JSON snapshot is created before the write.
+- The post-write read-back checks every changed file.
+- A script lock prevents two updater installations from running concurrently.
+
+The Apps Script Projects API update is a whole-project content replacement,
+not a transaction with guaranteed rollback. If the update response is
+ambiguous or read-back fails, stop and inspect the Drive backup and live
+project before retrying. This version does not automatically restore a
+backup; automatic rollback remains a hardening item.
+
+## Limitations
+
+- No live Apps Script project has been updated or acceptance-tested as part
+  of this repository change.
+- This updater does not install `appsscript.json`, change project settings,
+  edit triggers, or delete files.
+- GitHub branches are selectable, but this first version does not merge
+  branches or resolve conflicts.
+- The installed files are source files in the current Apps Script project;
+  there is no deployment/version rollout step.
 
 ## Tests
-
-Run the repository's Node test suite:
 
 ```sh
 node --test tests/*.test.cjs
 ```
 
-The tests cover source-path allowlisting and remote-tree selection. They do
-not simulate the Apps Script Projects API, Drive backup, or live workbook.
+Node tests verify source allowlisting, file type mapping, and Git blob SHA.
+They do not simulate OAuth, Drive export, Apps Script Projects API writes,
+or real workbook behavior.
