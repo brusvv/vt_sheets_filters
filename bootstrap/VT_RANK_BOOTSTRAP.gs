@@ -238,7 +238,7 @@ function vtRankBootstrapAssertEmptyProject_(files) {
   otherScripts.forEach(function (file) {
     var source = String(file.source || "").trim();
     var isEmpty = source === "";
-    var isDefaultStarter = /^function\\s+myFunction\\s*\\(\\s*\\)\\s*\\{\\s*\\}$/.test(source);
+    var isDefaultStarter = /^function\s+myFunction\s*\(\s*\)\s*\{\s*\}$/.test(source);
     if (!isEmpty && !isDefaultStarter) {
       throw new Error(
         "В проекте найден пользовательский скрипт " + file.name +
@@ -258,7 +258,7 @@ function vtRankBootstrapAssertEmptyProject_(files) {
 
 function vtRankBootstrapValidateBranch_(branch) {
   if (!branch || branch.length > 200 || branch.charAt(0) === "-" ||
-      branch.indexOf("..") !== -1 || /[\\s~^:?*\[\\]/.test(branch) ||
+      branch.indexOf("..") !== -1 || /[\s~^:?*\[\]\\]/.test(branch) ||
       branch.indexOf("@{") !== -1 || branch.indexOf("\\") !== -1) {
     throw new Error("Некорректное имя GitHub branch: " + branch);
   }
@@ -270,7 +270,7 @@ function vtRankBootstrapSelectSourceFiles_(entries) {
   var selected = entries.filter(function (entry) {
     return entry && entry.type === "blob" &&
       prefixes.some(function (prefix) { return entry.path.indexOf(prefix) === 0; }) &&
-      /\\.gs$/i.test(entry.path) &&
+      /\.gs$/i.test(entry.path) &&
       Number(entry.size) <= VT_RANK_BOOTSTRAP_CONFIG.maxFileBytes;
   }).map(function (entry) {
     var basename = entry.path.substring(entry.path.lastIndexOf("/") + 1);
@@ -278,7 +278,7 @@ function vtRankBootstrapSelectSourceFiles_(entries) {
       path: entry.path,
       sha: entry.sha,
       size: Number(entry.size),
-      appsScriptName: basename.replace(/\\.gs$/i, "")
+      appsScriptName: basename.replace(/\.gs$/i, "")
     };
   });
 
