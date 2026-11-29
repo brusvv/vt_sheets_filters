@@ -953,6 +953,49 @@ test('R5.2-8g: ошибка предварительной инвалидаци�
   );
 });
 
+[
+  ['version marker mismatch', state => {
+    state.grid[0][17] = 'EnergyMask/v999';
+  }, 'SCHEMA_VERSION_MISMATCH'],
+  ['sheet header mismatch', state => {
+    state.grid[0][MASK_COL - 1] = 'Foreign block';
+  }, 'HEADER_MISMATCH']
+].forEach(function([label, corrupt, reason]) {
+  test(`R5.2-8i: ${label} blocks applyFilters before FilterState or visibility changes`, function() {
+    const {workbook, fixture} = createWorkbook();
+
+    setDots(workbook, '');
+    apply(workbook);
+    assert.equal(statusOf(workbook), 'OK');
+
+    const dBefore = stateD(workbook, fixture).slice();
+    const hiddenBefore = [...workbook.gameSheet.hiddenRows].sort((a, b) => a - b);
+    corrupt(workbook.stateSheet);
+
+    setDots(workbook, 'Icarus Lab Neon');
+    const result = apply(workbook);
+
+    assert.equal(result.status, 'ENERGY_MASK_INVALIDATION_BLOCKED');
+    assert.equal(result.applied, false);
+    assert.equal(result.energyMask.ok, false);
+    assert.equal(result.energyMask.reason, reason);
+    assert.equal(statusOf(workbook), 'OK');
+    assert.deepEqual(stateD(workbook, fixture), dBefore);
+    assert.deepEqual(
+      [...workbook.gameSheet.hiddenRows].sort((a, b) => a - b),
+      hiddenBefore
+    );
+
+    const status = workbook.project.readEnergyMaskStatus_(
+      workbook.stateSheet,
+      workbook.gameSheet
+    );
+    assert.equal(status.ok, false);
+    assert.equal(status.unknown, true);
+    assert.equal(status.reason, reason);
+  });
+});
+
 test('R5.2-8h: сбой очистки хвоста и повторный сбой STALE не оставляют хвост доверенным', function() {
   const {workbook, fixture} = createWorkbook();
 
