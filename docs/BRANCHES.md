@@ -27,6 +27,8 @@
 | `beta-2` | **Current integration / acceptance branch** | Future work should branch from here | Created from the updated R5.2 head after PRs #3–#6. Use for the next test and hardening cycle. |
 | `feat/visible-sort-transfer` | Independent Visible Sort Transfer feature | PR #1 → `chore/organize-repository` | Separate feature line. Feature flag remains disabled; live disposable-workbook integration test has not been run. |
 | `docs/audit-standard-v1` | Documentation-only line | No PR currently | Holds audit standard, setup guide, roadmap, and Energy formula migration guide. It is not a code integration base. |
+| `fix/energy-mask-schema-trust` | Short-lived F-02 fix | PR #9 → `beta-2` | Merged; safe deletion candidate. |
+| `fix/energy-mask-partial-result` | Short-lived F-05 fix | PR #10 → `beta-2` | Merged; safe deletion candidate. |
 
 ## Merged short-lived branches
 
@@ -40,6 +42,8 @@ These branches supplied isolated changes that are now merged into the active R5.
 | `test/getrank-boundaries` | #6 | Boundary tests for `getRank` across Novice, Intermediate, and Advanced. | 197/197 passed |
 | `fix/energy-mask-unknown-status` | #7 | Unknown/corrupt Energy Mask status now blocks ManualState Save; inactive non-disabled finish guards report `ok: false`. | 211/211 passed |
 | `fix/manual-state-save-rollback` | #8 | ManualState metadata, key-list, and tail-clear failures now attempt best-effort restoration; uncertain outcomes covered by tests. | 213/213 passed |
+| `fix/energy-mask-schema-trust` | #9 | Status is trusted only after read-only validation of schema version and expected header; a completely empty block remains uninitialized. | 214/214 passed |
+| `fix/energy-mask-partial-result` | #10 | `applyFilters` and filter-operation wrappers propagate `PARTIAL_SUCCESS` when mask synchronization fails. | 214/214 passed |
 
 ## Pull request register
 
@@ -53,6 +57,8 @@ These branches supplied isolated changes that are now merged into the active R5.
 | #6 | `getRank` Energy boundaries | `feat/energy-mask-r5-2` | Merged | Accepted into R5.2 branch. |
 | #7 | Unknown Energy Mask status / ManualState Save guard | `beta-2` | Merged | Accepted into beta-2 hardening line; live Sheets acceptance remains separate. |
 | #8 | ManualState partial-write rollback | `beta-2` | Merged | Best-effort restore after uncertain metadata/key/tail writes; not a durable journal or live acceptance. |
+| #9 | Energy Mask schema/status trust | `beta-2` | Merged | Old `OK` is not trusted when schema version/header does not match. |
+| #10 | Partial filter result propagation | `beta-2` | Merged | Filter operations surface `PARTIAL_SUCCESS` when derived mask sync fails. |
 
 ## Branching rules from now on
 
@@ -64,6 +70,7 @@ These branches supplied isolated changes that are now merged into the active R5.
 6. Do not merge R5.2 or Visible Sort Transfer into `main` merely because Node CI passes.
 7. A successful Node test suite does not replace live Google Sheets validation.
 8. Keep feature flags disabled in the working deployment until their explicit acceptance gates pass.
+9. Record CI runs and live acceptance separately in `docs/TEST_LOG.md`; do not create a separate permanent logging branch.
 
 ## Acceptance gates
 
@@ -74,6 +81,7 @@ These branches supplied isolated changes that are now merged into the active R5.
 - Verify the three-level formula integration separately; current workbook formulas do not yet consume Energy Mask.
 - Verify Rank Scroller only consumes Energy after the intended freshness contract is established.
 - Keep `energyMask.enabled = false` and `sheets = []` until accepted.
+- Record each automated run and each live workbook session in `docs/TEST_LOG.md`, including commit SHA and exact scope.
 
 ### Visible Sort Transfer
 - Run the live disposable-workbook test with Advanced Sheets service enabled.
@@ -87,3 +95,6 @@ These branches supplied isolated changes that are now merged into the active R5.
 | 2026-11-29 | Created `beta-2` from updated R5.2 head; registered active branches and PRs #1–#6; recorded merged PRs #3–#6 and their CI results; linked this registry from README. |
 | 2026-11-29 | Merged PR #7 into `beta-2`: unknown Energy Mask status blocks ManualState Save; inactive finish guards no longer report false success; Node CI 211/211. |
 | 2026-11-29 | Merged PR #8 into `beta-2`: ManualState Save now attempts rollback after uncertain metadata, key-list, and tail-clear writes; Node CI 213/213. |
+| 2026-11-29 | Merged PR #9: schema version/header are validated before trusting Energy Mask status; Node CI 214/214. |
+| 2026-11-29 | Merged PR #10: `applyFilters` and operation wrappers propagate partial filter/mask-sync results; Node CI 214/214. |
+| 2026-11-29 | Added `docs/TEST_LOG.md` for CI and live acceptance evidence; recorded merged short-lived branches as cleanup candidates. |
