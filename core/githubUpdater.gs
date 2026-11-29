@@ -161,11 +161,16 @@ function previewGitHubUpdate() {
     };
   });
 
+  // The Apps Script Projects API update replaces a complete file collection.
+  // Therefore all local managed source files missing from the selected branch
+  // are blockers; silently removing them would be an unsafe "update".
   const remoteNames = {};
   remoteFiles.forEach(function (file) { remoteNames[file.path] = true; });
   const localOnly = localFiles
     .filter(function (file) {
-      return githubUpdaterIsManagedPath_(file.name) && !remoteNames[file.name];
+      return githubUpdaterIsManagedPath_(file.name) &&
+        /\\.gs$/i.test(file.name) &&
+        !remoteNames[file.name];
     })
     .map(function (file) { return file.name; });
 
@@ -220,6 +225,9 @@ function installPreviewedGitHubUpdate() {
   }
 
   const preview = JSON.parse(raw);
+  if (preview.localOnly && preview.localOnly.length) {
+    throw new Error('Install blocked: current managed files are absent from the source branch.');
+  }
   if (preview.projectId !== ScriptApp.getProjectId()) {
     throw new Error('Preview belongs to a different Apps Script project.');
   }
