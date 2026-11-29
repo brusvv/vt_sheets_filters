@@ -55,6 +55,7 @@ function onOpenGitHubUpdater_() {
   const ui = SpreadsheetApp.getUi();
   ui.createMenu('GitHub Updater')
     .addItem('Configure GitHub Token', 'configureGitHubUpdaterToken')
+    .addItem('First Install / Bootstrap Guide', 'showGitHubBootstrapGuide')
     .addItem('Check Branches', 'showGitHubUpdaterBranches')
     .addItem('Preview Update', 'previewGitHubUpdate')
     .addItem('Install Previewed Update', 'installPreviewedGitHubUpdate')
@@ -144,6 +145,7 @@ function previewGitHubUpdate() {
   }
 
   const remoteFiles = githubUpdaterManagedTree_(tree.tree || []);
+  githubUpdaterAssertUniqueAppsScriptNames_(remoteFiles);
   const project = ScriptApp.getProjectId();
   const localFiles = githubUpdaterGetLocalFiles_();
   const localByName = {};
@@ -424,6 +426,23 @@ function githubUpdaterManagedTree_(entries) {
   }).map(function (entry) {
     return { path: entry.path, sha: entry.sha, size: entry.size };
   });
+}
+
+
+/** Rejects repository paths that collide after Apps Script flattens folders. */
+function githubUpdaterAssertUniqueAppsScriptNames_(files) {
+  const seen = {};
+  (files || []).forEach(function (file) {
+    const name = githubUpdaterParsePath_(file.path).name + '.gs';
+    if (seen[name]) {
+      throw new Error(
+        'Two repository files map to the same Apps Script filename: ' +
+        seen[name] + ' and ' + file.path
+      );
+    }
+    seen[name] = file.path;
+  });
+  return true;
 }
 
 
