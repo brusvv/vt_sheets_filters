@@ -543,38 +543,51 @@ test('T17: включено для листа: sync вычисляет и пиш
 
 // ------------------------------------------------------------------ TS1
 
-test('TS1: маска и статус пишутся одной операцией setValues', function() {
+test('TS1: статус OK публикуется только после записи маски и очистки хвоста', function() {
   const context = loadProject({enabled: true});
-  const sheet = createStateSheet();
+  const sheet = createStateSheet({rows: 20});
 
-  context.writeEnergyMask_(sheet, 'Intermediate', [true, false, true], 5);
+  const result = plain(
+    context.writeEnergyMask_(sheet, 'Intermediate', [true, false, true], 5)
+  );
 
-  // Первая запись: создание блока (R1 и заголовок) и одна запись данных.
-  const writes = sheet.callsOf('setValues');
-
-  assert.equal(writes.length, 1);
-  assert.equal(writes[0].row, 2);
-  assert.equal(writes[0].column, INTERMEDIATE_COLUMN);
+  assert.equal(result.ok, true);
+  assert.equal(sheet.grid[1][INTERMEDIATE_COLUMN - 1], 'OK');
   assert.deepEqual(
-    plain(writes[0].values),
-    [['OK'], [true], [false], [true]]
+    maskColumn(sheet, INTERMEDIATE_COLUMN, 3, 5),
+    [true, false, true]
   );
 
-  // Блок уже создан: повторная запись не делает отдельных setValue.
-  const callsBefore = sheet.calls.length;
+  const statusWrites = sheet.calls.filter(call =>
+    call.op === 'setValue' &&
+    call.row === 2 &&
+    call.column === INTERMEDIATE_COLUMN
+  ).map(call => call.value);
 
-  context.writeEnergyMask_(sheet, 'Intermediate', [false, false, false], 5);
+  assert.deepEqual(statusWrites, ['STALE', 'OK']);
 
-  const secondCalls = sheet.calls.slice(callsBefore);
-
-  assert.equal(
-    secondCalls.filter(call => call.op === 'setValue').length,
-    0
+  const dataWrite = sheet.calls.find(call =>
+    call.op === 'setValues' &&
+    call.row === 3 &&
+    call.column === INTERMEDIATE_COLUMN
   );
-  assert.equal(
-    secondCalls.filter(call => call.op === 'setValues').length,
-    1
+
+  assert.deepEqual(plain(dataWrite.values), [[true], [false], [true]]);
+
+  const clearIndex = sheet.calls.findIndex(call =>
+    call.op === 'clearContent' &&
+    call.row === 6 &&
+    call.column === INTERMEDIATE_COLUMN
   );
+  const publishIndex = sheet.calls.findIndex(call =>
+    call.op === 'setValue' &&
+    call.row === 2 &&
+    call.column === INTERMEDIATE_COLUMN &&
+    call.value === 'OK'
+  );
+
+  assert.ok(clearIndex >= 0);
+  assert.ok(publishIndex > clearIndex, 'OK выставляется после очистки хвоста');
 });
 
 // ------------------------------------------------------------------ TS2
