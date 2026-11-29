@@ -40,6 +40,19 @@ Until those gates pass:
 - `CONFIG.energyMask.sheets = []`
 - Do not migrate workbook formulas or enable Energy Mask in the production workbook.
 
+## Rank Scroller consumer audit (F-06)
+
+The current Rank Scroller path reads the Energy cell (M2) and its threshold row in `readRankScrollerSheetData_()`. It does not read the Energy Mask status or schema marker.
+
+This is not currently a proven runtime defect: the current workbook Energy formulas do not consume the Energy Mask columns. The freshness gate becomes mandatory before any formula migration makes M2 depend on the mask.
+
+Required future contract:
+- Validate the matching Energy Mask schema/header and per-sheet status before Rank Scroller trusts an Energy value derived from the mask.
+- Treat STALE, unknown status, schema mismatch, and missing mask data as a failed Rank Scroller input, not as a valid zero or the last cached Energy.
+- On a freshness failure, do not reset the sheet's dirty marker; a later successful mask refresh must allow a retry.
+- Add tests for OK, STALE, unknown, schema mismatch, missing layout, and a dirty-sheet retry.
+- Keep this gate behind the mask/formula rollout so current pre-mask workbook formulas continue to work.
+
 ## Branch cleanup candidates
 
 The following short-lived branches correspond to merged PRs and are safe candidates for deletion after confirming no one needs the branch refs for a local checkout:
