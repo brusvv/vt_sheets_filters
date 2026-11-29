@@ -314,50 +314,123 @@ function saveManualHiddenRows() {
       Number(previousMetadata[1][1]) || 0
     );
 
-    filterStateSheet
-      .getRange(
-        1,
-        columns.keyCol,
-        2,
-        2
-      )
-      .setValues([
-        [
-          sheet.getName() + ' Manual',
-          'Count'
-        ],
-        [
-          '',
-          hiddenKeys.length
-        ]
-      ]);
-
-    if (hiddenKeys.length > 0) {
-      filterStateSheet
+    const previousKeys = previousCount > 0
+      ? filterStateSheet
         .getRange(
           CONFIG.firstRow,
           columns.keyCol,
-          hiddenKeys.length,
+          previousCount,
           1
         )
-        .setValues(
-          hiddenKeys.map(key => [key])
-        );
-    }
+        .getValues()
+      : [];
 
-    // --------------------------------------------------
-    // 5. Очистка устаревших ключей
-    // --------------------------------------------------
-
-    if (previousCount > hiddenKeys.length) {
+    // ManualState состоит из метаданных и списка ключей. Запись не является
+    // транзакцией Sheets API, поэтому при ошибке пытаемся восстановить снимок.
+    // Energy Mask к этому моменту уже STALE и остаётся таковой при любом сбое.
+    try {
       filterStateSheet
         .getRange(
-          CONFIG.firstRow + hiddenKeys.length,
+          1,
           columns.keyCol,
-          previousCount - hiddenKeys.length,
-          1
+          2,
+          2
         )
-        .clearContent();
+        .setValues([
+          [
+            sheet.getName() + ' Manual',
+            'Count'
+          ],
+          [
+            '',
+            hiddenKeys.length
+          ]
+        ]);
+
+      if (hiddenKeys.length > 0) {
+        filterStateSheet
+          .getRange(
+            CONFIG.firstRow,
+            columns.keyCol,
+            hiddenKeys.length,
+            1
+          )
+          .setValues(
+            hiddenKeys.map(key => [key])
+          );
+      }
+
+      // --------------------------------------------------
+      // 5. Очистка устаревших ключей
+      // --------------------------------------------------
+
+      if (previousCount > hiddenKeys.length) {
+        filterStateSheet
+          .getRange(
+            CONFIG.firstRow + hiddenKeys.length,
+            columns.keyCol,
+            previousCount - hiddenKeys.length,
+            1
+          )
+          .clearContent();
+      }
+    } catch (writeError) {
+      const rollbackErrors = [];
+      const rollbackLength = Math.max(previousCount, hiddenKeys.length);
+
+      // Восстанавливаем прежние ключи. Отдельные try/catch позволяют
+      // продолжить rollback даже если одна из операций восстановления упала.
+      if (previousCount > 0) {
+        try {
+          filterStateSheet
+            .getRange(
+              CONFIG.firstRow,
+              columns.keyCol,
+              previousCount,
+              1
+            )
+            .setValues(previousKeys);
+        } catch (error) {
+          rollbackErrors.push('keys: ' + error.message);
+        }
+      }
+
+      if (rollbackLength > previousCount) {
+        try {
+          filterStateSheet
+            .getRange(
+              CONFIG.firstRow + previousCount,
+              columns.keyCol,
+              rollbackLength - previousCount,
+              1
+            )
+            .clearContent();
+        } catch (error) {
+          rollbackErrors.push('tail: ' + error.message);
+        }
+      }
+
+      try {
+        filterStateSheet
+          .getRange(
+            1,
+            columns.keyCol,
+            2,
+            2
+          )
+          .setValues(previousMetadata);
+      } catch (error) {
+        rollbackErrors.push('metadata: ' + error.message);
+      }
+
+      if (rollbackErrors.length > 0) {
+        console.error(
+          '[MANUAL STATE] Rollback incomplete:',
+          rollbackErrors.join('; ')
+        );
+      }
+
+      throw writeError;
     }
 
     // --------------------------------------------------
