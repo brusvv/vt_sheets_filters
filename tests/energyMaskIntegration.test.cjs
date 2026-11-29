@@ -429,6 +429,58 @@ test('R5.2-7f: если не удалось прочитать статус ма
   assert.equal(workbook.stateWrites.length, writesBefore);
 });
 
+test('R5.2-7g: неизвестный статус маски блокирует Save и не меняет ManualState', function() {
+  const {workbook, fixture} = createWorkbook();
+
+  setDots(workbook, '');
+  apply(workbook);
+  assert.equal(statusOf(workbook), 'OK');
+
+  const maskBefore = maskOf(workbook, fixture).slice();
+  const keysBefore = manualKeys(workbook).slice();
+  const countBefore = manualCount(workbook);
+  const writesBefore = workbook.stateWrites.length;
+
+  // Имитация повреждённого статуса при наличии прежней корректной OK-маски.
+  workbook.stateSheet.grid[MASK_STATUS_ROW - 1][MASK_COL - 1] = 'garbage';
+  workbook.gameSheet.hideRows(ROW_DOTTS, 1);
+
+  assert.throws(
+    () => save(workbook),
+    /MASK_STATUS_UNKNOWN.*ManualState не сохранён/
+  );
+
+  assert.equal(statusOf(workbook), 'garbage');
+  assert.deepEqual(maskOf(workbook, fixture), maskBefore);
+  assert.equal(manualCount(workbook), countBefore);
+  assert.deepEqual(manualKeys(workbook), keysBefore);
+  assert.equal(workbook.stateWrites.length, writesBefore);
+});
+
+test('R5.2-7h: finishEnergyMaskManualSave_ не сообщает успех для неактивного guard', function() {
+  const {workbook} = createWorkbook();
+  const sheet = workbook.gameSheet;
+
+  const disabled = workbook.project.finishEnergyMaskManualSave_(
+    {active: false, reason: 'DISABLED'},
+    sheet, workbook.stateSheet, [], [], 2, null
+  );
+  assert.deepEqual(JSON.parse(JSON.stringify(disabled)), {
+    skipped: true, ok: true, reason: 'DISABLED'
+  });
+
+  ['MASK_STALE', 'MASK_NOT_INITIALIZED', 'MASK_STATUS_UNKNOWN'].forEach(reason => {
+    const result = workbook.project.finishEnergyMaskManualSave_(
+      {active: false, reason},
+      sheet, workbook.stateSheet, [], [], 2, null
+    );
+
+    assert.equal(result.skipped, true, reason);
+    assert.equal(result.ok, false, reason);
+    assert.equal(result.reason, reason);
+  });
+});
+
 test('R5.2-7e: если не удалось пометить OK-маску как STALE, Save не меняет ManualState', function() {
   const {workbook} = createWorkbook();
 
