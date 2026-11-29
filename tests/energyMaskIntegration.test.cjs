@@ -151,6 +151,52 @@ function throwOnWrite(workbook, predicate, message = 'injected failure') {
   };
 }
 
+function throwOnWriteOnce(workbook, predicate, message = 'injected failure') {
+  const original = workbook.stateSheet.getRange.bind(workbook.stateSheet);
+  let thrown = false;
+
+  workbook.stateSheet.getRange = function(...args) {
+    const range = original(...args);
+
+    if (predicate(args)) {
+      const setValues = range.setValues.bind(range);
+      range.setValues = function(values) {
+        if (!thrown) {
+          thrown = true;
+          throw new Error(message);
+        }
+
+        return setValues(values);
+      };
+    }
+
+    return range;
+  };
+}
+
+function throwOnClearOnce(workbook, predicate, message = 'injected clear failure') {
+  const original = workbook.stateSheet.getRange.bind(workbook.stateSheet);
+  let thrown = false;
+
+  workbook.stateSheet.getRange = function(...args) {
+    const range = original(...args);
+
+    if (predicate(args)) {
+      const clearContent = range.clearContent.bind(range);
+      range.clearContent = function() {
+        if (!thrown) {
+          thrown = true;
+          throw new Error(message);
+        }
+
+        return clearContent();
+      };
+    }
+
+    return range;
+  };
+}
+
 // --------------------------------------------------------------- 1, 2
 
 test('R5.2-1a: пустой лист не оставляет предыдущую маску со статусом OK', function() {
@@ -375,8 +421,10 @@ test('R5.2-7a: Save с некорректным FilterState не трогает 
   assert.equal(manualCount(workbook), 0);
 });
 
-test('R5.2-7b: сбой записи ManualState оставляет маску STALE и не записывает её заново', function() {
-  const {workbook, fixture} = createWorkbook();
+test('R5.2-7b: сбой записи ключей ManualState восстанавливает прежние данные', function() {
+  const {workbook, fixture} = createWorkbook({
+    mock: {manualCount: 1, manualKeys: ['previous-manual-key']}
+  });
 
   setDots(workbook, '');
   apply(workbook);
@@ -386,7 +434,7 @@ test('R5.2-7b: сбой записи ManualState оставляет маску S
   workbook.gameSheet.hideRows(ROW_DOTTS, 1);
 
   // Ключи ManualState пишутся в колонку 13, начиная со строки 3.
-  throwOnWrite(
+  throwOnWriteOnce(
     workbook,
     args => args[1] === 13 && args[0] === FIRST,
     'manual write failed'
@@ -398,6 +446,10 @@ test('R5.2-7b: сбой записи ManualState оставляет маску S
 
   assert.equal(statusOf(workbook), 'STALE');
   assert.deepEqual(maskOf(workbook, fixture), maskBefore);
+
+  // Неудачная запись ключей не должна оставлять новый Count со старым списком.
+  assert.equal(manualCount(workbook), 1);
+  assert.deepEqual(manualKeys(workbook), ['previous-manual-key']);
 
   const writes = workbook.stateWrites.slice(before).filter(w => w.startColumn >= 18);
 
@@ -479,6 +531,47 @@ test('R5.2-7h: finishEnergyMaskManualSave_ не сообщает успех дл
     assert.equal(result.ok, false, reason);
     assert.equal(result.reason, reason);
   });
+});
+
+test('R5.2-7i: сбой записи метаданных восстанавливает прежний ManualState', function() {
+  const {workbook} = createWorkbook({
+    mock: {manualCount: 1, manualKeys: ['previous-manual-key']}
+  });
+
+  setDots(workbook, '');
+  apply(workbook);
+  workbook.gameSheet.hideRows(ROW_DOTTS, 1);
+
+  throwOnWriteOnce(
+    workbook,
+    args => args[0] === 1 && args[1] === 13,
+    'manual metadata write failed'
+  );
+
+  assert.throws(() => save(workbook), /manual metadata write failed/);
+  assert.equal(statusOf(workbook), 'STALE');
+  assert.equal(manualCount(workbook), 1);
+  assert.deepEqual(manualKeys(workbook), ['previous-manual-key']);
+});
+
+test('R5.2-7j: сбой очистки хвоста восстанавливает прежние ключи и счётчик', function() {
+  const {workbook} = createWorkbook({
+    mock: {manualCount: 2, manualKeys: ['previous-key-1', 'previous-key-2']}
+  });
+
+  setDots(workbook, '');
+  apply(workbook);
+
+  throwOnClearOnce(
+    workbook,
+    args => args[0] === FIRST && args[1] === 13,
+    'manual tail clear failed'
+  );
+
+  assert.throws(() => save(workbook), /manual tail clear failed/);
+  assert.equal(statusOf(workbook), 'STALE');
+  assert.equal(manualCount(workbook), 2);
+  assert.deepEqual(manualKeys(workbook), ['previous-key-1', 'previous-key-2']);
 });
 
 test('R5.2-7e: если не удалось пометить OK-маску как STALE, Save не меняет ManualState', function() {
