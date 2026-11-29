@@ -1852,3 +1852,6 @@ The experiment is deliberately isolated and is not part of production sorting/fi
 The current integration / acceptance branch is `beta-2`. Before starting work, check [docs/BRANCHES.md](docs/BRANCHES.md) for the purpose, base, PR status, and acceptance gates of every active branch.
 
 Use `beta-2` for the next R5.2 hardening and acceptance work. Keep R5.2 and Visible Sort Transfer feature flags disabled until their live disposable-workbook acceptance gates pass.
+
+
+Automated CI runs and live disposable-workbook acceptance evidence are recorded separately in [docs/TEST_LOG.md](docs/TEST_LOG.md).
