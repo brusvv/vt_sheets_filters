@@ -1845,3 +1845,10 @@ The staged visible-row transfer implementation and its rollout gate are document
 A read-only comparison and repeated benchmark for Apps Script physical row-visibility methods versus Advanced Sheets API `rowMetadata` is documented in [docs/visibility-probe.md](docs/visibility-probe.md). The standalone probe and both manifest variants are under [experiments/visibility-probe](experiments/visibility-probe/README.md).
 
 The experiment is deliberately isolated and is not part of production sorting/filtering. It does not change the Resolver or enable Visible Sort Transfer. Live scenario reports and benchmark measurements must be collected on a disposable Google Spreadsheet; Node tests do not substitute for that integration test.
+
+
+## Branch registry and development flow
+
+The current integration / acceptance branch is `beta-2`. Before starting work, check [docs/BRANCHES.md](docs/BRANCHES.md) for the purpose, base, PR status, and acceptance gates of every active branch.
+
+Use `beta-2` for the next R5.2 hardening and acceptance work. Keep R5.2 and Visible Sort Transfer feature flags disabled until their live disposable-workbook acceptance gates pass.
