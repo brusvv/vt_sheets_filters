@@ -220,17 +220,37 @@ function vtRankTrackerBootstrap() {
 /** Only a new project containing this bootstrap file and manifest is accepted. */
 function vtRankBootstrapAssertEmptyProject_(files) {
   var scripts = files.filter(function (file) { return file.type === "SERVER_JS"; });
-  if (scripts.length !== 1 || scripts[0].source.indexOf(VT_RANK_BOOTSTRAP_MARKER) === -1) {
+  var bootstrapFiles = scripts.filter(function (file) {
+    return String(file.source || "").indexOf(VT_RANK_BOOTSTRAP_MARKER) !== -1;
+  });
+  if (bootstrapFiles.length !== 1) {
     throw new Error(
-      "Проект не пустой или bootstrap-файл не распознан. " +
-      "Для существующего проекта используй GitHub Updater → Preview Update."
+      "Bootstrap-файл не распознан или найдено несколько его копий. " +
+      "Назови файл VT_RANK_BOOTSTRAP.gs и проверь его содержимое."
     );
   }
+
+  // Allow the untouched Apps Script editor starter file, but reject any
+  // non-empty custom source so bootstrap cannot overwrite user work.
+  var starterSources = ["", "function myFunction() {\\n\\n}", "function myFunction() {}"];
+  var otherScripts = scripts.filter(function (file) {
+    return file !== bootstrapFiles[0];
+  });
+  otherScripts.forEach(function (file) {
+    var source = String(file.source || "").trim();
+    if (starterSources.indexOf(source) === -1) {
+      throw new Error(
+        "В проекте найден пользовательский скрипт " + file.name +
+        ". Bootstrap предназначен только для нового проекта; используй updater для существующего."
+      );
+    }
+  });
+
   var manifests = files.filter(function (file) {
     return file.type === "JSON" && file.name === "appsscript";
   });
   if (manifests.length !== 1) {
-    throw new Error("Нужен ровно один appsscript.json. Создай/включи манифест проекта и повтори.");
+    throw new Error("Нужен ровно один appsscript.json. Включи манифест проекта и повтори.");
   }
 }
 
