@@ -1,0 +1,56 @@
+# Test and acceptance log
+
+**Repository:** `brusvv/vt_sheets_filters`  
+**Integration branch:** `beta-2`  
+**Last updated:** 2026-11-29
+
+This log records reproducible repository checks and keeps automated tests separate from live Google Sheets acceptance. A passing Node suite does not establish Apps Script runtime behavior or validate a real workbook.
+
+## Automated CI history
+
+| Date | PR | Branch / head commit | Scope | Result | Live Sheets |
+|---|---:|---|---|---:|---|
+| 2026-11-29 | #7 | `fix/energy-mask-unknown-status` · `098a29ca9008a4309587fcf6ed6ade0af5644f9f` | Unknown/corrupt mask status blocks ManualState Save; inactive finish guard result contract | 211/211 passed · run #78 | Not run |
+| 2026-11-29 | #8 | `fix/manual-state-save-rollback` · `03172abbf2b5c82314b41afcc6636c1c51d69623` | Best-effort rollback after uncertain metadata, key-list, and tail-clear writes | 213/213 passed · run #80 | Not run |
+| 2026-11-29 | #9 | `fix/energy-mask-schema-trust` · `3422926c61033b53cd0fece366670fe0d09d4ccd` | Do not trust old OK status if Energy Mask schema version/header is incompatible | 214/214 passed · run #82 | Not run |
+| 2026-11-29 | #10 | `fix/energy-mask-partial-result` · `5cfbaff034512984673169dbd06ab2e8f6586a89` | Propagate PARTIAL_SUCCESS when filtering applies but Energy Mask sync fails | 214/214 passed · run #83 | Not run |
+
+## Failed CI attempts and corrections
+
+| Date | PR | Head commit | Failure | Correction |
+|---|---:|---|---|---|
+| 2026-11-29 | #9 | `6154396f2e3da0711d79651e8df3769757cb3e41` | 213/214 passed. The pre-first-run empty mask block was incorrectly classified as an unknown schema, blocking the documented Save-before-first-apply path. | The read-only schema validator now treats a completely empty version+header pair as uninitialized, while rejecting partial or incompatible layouts. Corrected head is recorded above. |
+
+## Live Google Sheets acceptance
+
+No live disposable Google Sheets acceptance is recorded in this log yet.
+
+Required before enabling Energy Mask or merging PR #2:
+- Validate on a disposable workbook copy.
+- Verify FilterState, ManualState, schema marker, header, status, and mask values.
+- Exercise unknown status and schema mismatch over a previously valid OK mask.
+- Inject uncertain writes at ManualState metadata, key-list, and tail-clear stages; verify rollback and recovery.
+- Inject Energy Mask data-write and tail-clear failures, including failure to mark STALE.
+- Verify that partial filter success is surfaced to callers and diagnostics.
+- Verify Apps Script lock behavior under actual concurrent executions.
+- Verify the formula integration and Rank Scroller freshness contract separately.
+
+Until those gates pass:
+- `CONFIG.energyMask.enabled = false`
+- `CONFIG.energyMask.sheets = []`
+- Do not migrate workbook formulas or enable Energy Mask in the production workbook.
+
+## Branch cleanup candidates
+
+The following short-lived branches correspond to merged PRs and are safe candidates for deletion after confirming no one needs the branch refs for a local checkout:
+
+- `fix/energy-model-empty-subgroups` (PR #3)
+- `test/rank-scroller-calculator-boundaries` (PR #4)
+- `fix/rank-scroller-dirty-race` (PR #5)
+- `test/getrank-boundaries` (PR #6)
+- `fix/energy-mask-unknown-status` (PR #7)
+- `fix/manual-state-save-rollback` (PR #8)
+- `fix/energy-mask-schema-trust` (PR #9)
+- `fix/energy-mask-partial-result` (PR #10)
+
+Long-lived branches that should be retained for now are listed in `BRANCHES.md`.
