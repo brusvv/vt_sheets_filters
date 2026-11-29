@@ -1,0 +1,82 @@
+# Branch registry
+
+**Repository:** `brusvv/vt_sheets_filters`  
+**Last reviewed:** 2026-11-29  
+**Purpose:** one place to understand why each long-lived or recently created branch exists, what it contains, and which PR or acceptance gate owns it.
+
+## Current working direction
+
+`beta-2` is the current integration / acceptance branch.
+
+- Created from `feat/energy-mask-r5-2` after PRs #3–#6 were merged into that branch.
+- It contains R5.2 plus the accepted Energy-model, Rank Scroller, dirty-marker, and `getRank` test improvements.
+- It is a development and validation branch, not a production release.
+- Keep Energy Mask disabled. Do not deploy or enable it until R5.2 live acceptance is complete.
+- New related work should normally branch from `beta-2`, not create another branch directly from the older R5.2 base.
+- Create a short-lived branch only for an isolated change; merge it back into `beta-2` and record the PR here.
+
+## Active branches
+
+| Branch | Current role | PR / destination | Status and notes |
+|---|---|---|---|
+| `main` | Repository default branch | Default | Current default branch. Not the active R5.2 integration base. |
+| `chore/organize-repository` | Repository organization baseline | PR #1 base | Keep while PR #1 is open; it is the base of the Visible Sort Transfer work. |
+| `feat/energy-mask-r5-1` | R5.1 baseline | PR #2 base | Parent baseline for R5.2. |
+| `feat/energy-mask-r5-2` | R5.2 implementation branch | PR #2 → `feat/energy-mask-r5-1` | Contains Intermediate Energy Mask. PR #2 remains Draft pending live acceptance. PRs #3–#6 have been merged into this branch. |
+| `beta-2` | **Current integration / acceptance branch** | Future work should branch from here | Created from the updated R5.2 head after PRs #3–#6. Use for the next test and hardening cycle. |
+| `feat/visible-sort-transfer` | Independent Visible Sort Transfer feature | PR #1 → `chore/organize-repository` | Separate feature line. Feature flag remains disabled; live disposable-workbook integration test has not been run. |
+| `docs/audit-standard-v1` | Documentation-only line | No PR currently | Holds audit standard, setup guide, roadmap, and Energy formula migration guide. It is not a code integration base. |
+
+## Merged short-lived branches
+
+These branches supplied isolated changes that are now merged into `feat/energy-mask-r5-2`. Their PRs remain the permanent review/history records.
+
+| Branch | PR | Merged change | CI at merged head |
+|---|---:|---|---|
+| `fix/energy-model-empty-subgroups` | #3 | Energy test model now keeps empty required subgroups at zero and does not omit them from HARMEAN; regression tests added. | 187/187 passed |
+| `test/rank-scroller-calculator-boundaries` | #4 | Boundary and window-clamping tests for Rank Scroller using the workbook's saved thresholds for all three levels. | 193/193 passed |
+| `fix/rank-scroller-dirty-race` | #5 | Dirty-marker writes now use the same ScriptLock as Rank Scroller commits; deterministic race regression test added. | 187/187 passed |
+| `test/getrank-boundaries` | #6 | Boundary tests for `getRank` across Novice, Intermediate, and Advanced. | 197/197 passed |
+
+## Pull request register
+
+| PR | Title / scope | Base | Current status | Decision |
+|---:|---|---|---|---|
+| #1 | Staged Visible Sort Transfer | `chore/organize-repository` | Open, Draft | Keep separate. Do not merge until the disposable Google Sheets integration test passes. |
+| #2 | R5.2 Intermediate Energy Mask | `feat/energy-mask-r5-1` | Open, Draft | Keep separate. Static review and Node CI are not enough; finish live Sheets acceptance and fault-injection checks before approval. |
+| #3 | Energy model empty-subgroup semantics | `feat/energy-mask-r5-2` | Merged | Accepted into R5.2 branch. |
+| #4 | Rank Scroller calculator boundaries | `feat/energy-mask-r5-2` | Merged | Accepted into R5.2 branch. |
+| #5 | Rank Scroller dirty-marker race | `feat/energy-mask-r5-2` | Merged | Accepted into R5.2 branch. Live Apps Script concurrency acceptance remains separate. |
+| #6 | `getRank` Energy boundaries | `feat/energy-mask-r5-2` | Merged | Accepted into R5.2 branch. |
+
+## Branching rules from now on
+
+1. `main` is the repository default; do not use it as a shortcut for unfinished R5.2 work.
+2. `feat/energy-mask-r5-1` and `feat/energy-mask-r5-2` preserve the staged R5 history and PR #2 lineage.
+3. `beta-2` is the active integration line for the next round of hardening and acceptance.
+4. For one isolated fix, create one short-lived branch from `beta-2`, open a PR back to `beta-2`, run CI, merge, then mark the branch as merged here.
+5. Do not create multiple branches for adjacent changes that can be reviewed as one coherent unit.
+6. Do not merge R5.2 or Visible Sort Transfer into `main` merely because Node CI passes.
+7. A successful Node test suite does not replace live Google Sheets validation.
+8. Keep feature flags disabled in the working deployment until their explicit acceptance gates pass.
+
+## Acceptance gates
+
+### R5.2 / Energy Mask
+- Validate on a disposable Google Sheets copy.
+- Verify FilterState, ManualState, Energy Mask schema/status, and retry/recovery behavior.
+- Run failure injection for unknown status, old valid OK mask plus schema mismatch, ManualState metadata/key/tail writes, and Energy Mask tail clear.
+- Verify the three-level formula integration separately; current workbook formulas do not yet consume Energy Mask.
+- Verify Rank Scroller only consumes Energy after the intended freshness contract is established.
+- Keep `energyMask.enabled = false` and `sheets = []` until accepted.
+
+### Visible Sort Transfer
+- Run the live disposable-workbook test with Advanced Sheets service enabled.
+- Verify staging, full C:L fidelity, visibility revalidation, post-write verification, and recovery from uncertain writes.
+- Keep `visibleSortTransferEnabled = false` until accepted.
+
+## Change log
+
+| Date | Change |
+|---|---|
+| 2026-11-29 | Created `beta-2` from updated R5.2 head; registered active branches and PRs #1–#6; recorded merged PRs #3–#6 and their CI results. |
