@@ -251,9 +251,52 @@ function createFixture() {
     overallEnergyAdvanced: '580'
   };
 
+  const lockState = {
+    depth: 0,
+    calls: 0,
+    queue: [],
+    beforeSetProperties: null
+  };
+
+  function mockWithProjectLock(callback) {
+    lockState.calls++;
+
+    if (lockState.depth > 0) {
+      lockState.queue.push(callback);
+      return undefined;
+    }
+
+    lockState.depth++;
+    let result;
+
+    try {
+      result = callback();
+    } finally {
+      lockState.depth--;
+
+      while (lockState.depth === 0 && lockState.queue.length > 0) {
+        const queuedCallback = lockState.queue.shift();
+        lockState.depth++;
+
+        try {
+          queuedCallback();
+        } finally {
+          lockState.depth--;
+        }
+      }
+    }
+
+    return result;
+  }
+
   const propertiesApi = {
     getProperties() { return { ...scriptProperties }; },
-    setProperties(values) { Object.assign(scriptProperties, values); },
+    setProperties(values) {
+      if (lockState.beforeSetProperties) {
+        lockState.beforeSetProperties(values);
+      }
+      Object.assign(scriptProperties, values);
+    },
     setProperty(key, value) { scriptProperties[key] = value; }
   };
 
@@ -267,7 +310,7 @@ function createFixture() {
     PropertiesService: {
       getScriptProperties: () => propertiesApi
     },
-    withProjectLock: callback => callback(),
+    withProjectLock: mockWithProjectLock,
     triggerPerfStart_: () => ({}),
     triggerPerfStep_: noOp,
     triggerPerfEvent_: noOp,
@@ -289,9 +332,64 @@ function createFixture() {
     sheets,
     sheetLookups,
     scriptProperties,
+    propertiesApi,
+    lockState,
     optionsValues: [[true], [false], [false], [2], [1]]
   };
 }
+
+test('dirty markers are serialized with Rank Scroller property commits', () => {
+  const fixture = createFixture();
+
+  fixture.scriptProperties.rankDirty_Intermediate = 'true';
+
+  let injected = false;
+
+  fixture.lockState.beforeSetProperties = values => {
+    if (
+      !injected &&
+      values.rankDirty_Intermediate === 'false'
+    ) {
+      injected = true;
+
+      // Simulate an edit arriving after Rank Scroller prepared its reset
+      // but before that reset is committed to Script Properties.
+      fixture.context.markRankSheetDirty('Intermediate');
+    }
+  };
+
+  fixture.context.withProjectLock(() => {
+    fixture.context.rankScroller(
+      true,
+      fixture.workbook,
+      null,
+      null,
+      null
+    );
+  });
+
+  assert.equal(injected, true, 'the concurrent edit was injected');
+  assert.equal(
+    fixture.scriptProperties.rankDirty_Intermediate,
+    'true',
+    'the newer dirty marker must survive the older reset'
+  );
+  assert.equal(fixture.lockState.depth, 0);
+  assert.equal(fixture.lockState.queue.length, 0);
+});
+
+test('markAllRankSheetsDirty is performed under the project lock', () => {
+  const fixture = createFixture();
+  const callsBefore = fixture.lockState.calls;
+
+  fixture.context.markAllRankSheetsDirty();
+
+  assert.equal(fixture.lockState.calls, callsBefore + 1);
+  assert.equal(fixture.scriptProperties.rankDirty_Novice, 'true');
+  assert.equal(fixture.scriptProperties.rankDirty_Intermediate, 'true');
+  assert.equal(fixture.scriptProperties.rankDirty_Advanced, 'true');
+  assert.equal(fixture.lockState.depth, 0);
+});
 
 function formulaSnapshot(sheet) {
   return sheet.formulas.map(row => row.slice());
