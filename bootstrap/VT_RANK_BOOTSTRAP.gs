@@ -374,20 +374,78 @@ function vtRankBootstrapDownloadAndVerify_(commit, entries) {
 
 
 function vtRankBootstrapGetProjectContent_(scriptId) {
+  if (!scriptId) {
+    throw new Error("Apps Script Projects API GET: пустой Script ID.");
+  }
+
+  var token = ScriptApp.getOAuthToken();
+  if (!token) {
+    throw new Error("Apps Script Projects API GET: не удалось получить OAuth access token.");
+  }
+
   var url = "https://script.googleapis.com/v1/projects/" +
     encodeURIComponent(scriptId) + "/content";
   var response = UrlFetchApp.fetch(url, {
     method: "get",
-    headers: { Authorization: "Bearer " + ScriptApp.getOAuthToken() },
+    headers: {
+      Authorization: "Bearer " + token,
+      Accept: "application/json"
+    },
     muteHttpExceptions: true
   });
-  if (Number(response.getResponseCode()) !== 200) {
+
+  var code = Number(response.getResponseCode());
+  var body = String(response.getContentText() || "");
+
+  if (code !== 200) {
+    var details = body;
+    try {
+      var parsedError = JSON.parse(body);
+      if (parsedError && parsedError.error) {
+        details = JSON.stringify(parsedError.error);
+      }
+    } catch (ignoreJsonError) {
+      // Preserve the raw response when Google does not return JSON.
+    }
+
+    var requestId = "";
+    try {
+      var headers = response.getAllHeaders();
+      requestId = headers["x-guploader-uploadid"] ||
+        headers["x-request-id"] || headers["x-google-gfe-request-trace"] || "";
+    } catch (ignoreHeaders) {
+      // Response headers are diagnostic only and are not available in every runtime.
+    }
+
     throw new Error(
-      "Apps Script Projects API read failed: HTTP " + response.getResponseCode() +
-      ". Включи Apps Script API и OAuth scope script.projects."
+      "Apps Script Projects API GET failed." +
+      "\nHTTP: " + code +
+      "\nScript ID: " + scriptId +
+      "\nEndpoint: " + url +
+      (requestId ? "\nGoogle request ID: " + requestId : "") +
+      "\nGoogle response: " + details.slice(0, 3000)
     );
   }
-  return JSON.parse(response.getContentText());
+
+  var result;
+  try {
+    result = JSON.parse(body);
+  } catch (parseError) {
+    throw new Error(
+      "Apps Script Projects API GET вернул HTTP 200, но некорректный JSON: " +
+      String(parseError && parseError.message || parseError) +
+      "\nResponse: " + body.slice(0, 1000)
+    );
+  }
+
+  if (!result || !Array.isArray(result.files)) {
+    throw new Error(
+      "Apps Script Projects API GET: в ответе отсутствует массив files[]." +
+      "\nGoogle response: " + body.slice(0, 1500)
+    );
+  }
+
+  return result;
 }
 
 
