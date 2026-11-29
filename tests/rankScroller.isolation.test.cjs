@@ -694,6 +694,9 @@ test('Energy Mask OK with matching schema allows Rank Scroller to read Energy', 
   state.grid[0][19] = 'Intermediate Energy Mask';
   state.grid[1][19] = 'OK';
 
+  const maskStatus = fixture.context.readEnergyMaskStatus_(state, fixture.sheets.Intermediate);
+  assert.equal(maskStatus.ok, true, JSON.stringify(maskStatus));
+
   const result = fixture.context.readRankScrollerSheetData_(
     vm.runInContext('CONFIG.rankScroller.sheets.Intermediate', fixture.context),
     fixture.workbook
