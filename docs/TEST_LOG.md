@@ -17,12 +17,15 @@ This log records reproducible repository checks and keeps automated tests separa
 | 2026-11-29 | #11 | `fix/energy-mask-failure-atomicity` · `62af143f4a5f53f5897d7e5c548a963c00bd6826` | Pre-invalidate before filter mutations; publish OK only after mask write and tail cleanup; inject tail-clear and STALE failures | 216/216 passed · run #85 | Not run |
 | 2026-11-29 | #12 | `fix/manual-save-mask-partial-result` · `03029f93c62c768e4a4ec2868e58285aa821eda3` | Surface ManualState success with Energy Mask refresh warning when the derived mask remains stale | 217/217 passed · run #87 | Not run |
 | 2026-11-29 | #13 | `fix/manual-state-rollback-warning` · `7a92b1cd60dc66c9ab1a742a54b871ae94b0588a` | Surface rollback-step failures when ManualState best-effort restoration is incomplete | 218/218 passed · run #89 | Not run |
+| 2026-11-29 | #16 | `fix/manualstate-duplicate-physical-resolution` · `0acf1c373b2c7631cd83d2781afcbb83284611a5` | Resolve physical ManualState rows when Energy Mask is enabled and AutoSort is off; fail closed on ambiguous mapping | 220/220 passed · run #93 | Not run |
 
 ## Failed CI attempts and corrections
 
 | Date | PR | Head commit | Failure | Correction |
 |---|---:|---|---|---|
 | 2026-11-29 | #9 | `6154396f2e3da0711d79651e8df3769757cb3e41` | 213/214 passed. The pre-first-run empty mask block was incorrectly classified as an unknown schema, blocking the documented Save-before-first-apply path. | The read-only schema validator now treats a completely empty version+header pair as uninitialized, while rejecting partial or incompatible layouts. Corrected head is recorded above. |
+| 2026-11-29 | #14 | `834faa70ef32f95d0c314b6413d664c01444829c` | 218/220 passed. A global filter block on every schema-invalidation failure broke two existing tests that require filtering to continue when the mask schema/header is incompatible. | Closed without merge. Keep filter operations independent from the derived mask; formula consumers must validate version, per-sheet header, and status. |
+| 2026-11-29 | #15 | `b5659b55cc9e987623e482005b615c00f23606c2` | 218/219 passed. The duplicate C:L regression test proved that the non-AutoSort FIFO key-count path can exclude a different physical row. | Closed as a reproducer; the test and scoped fix were carried into PR #16. |
 
 ## Energy Mask publication failure protocol (F-10)
 
@@ -41,6 +44,20 @@ The integration tests cover:
 - Successful publication order: `STALE -> values -> clear tail -> OK`.
 
 These are Node mock tests only. They do not replace the required live disposable Google Sheets fault-injection test.
+
+## ManualState duplicate-key mapping (F-11)
+
+ManualState stores row content keys derived from C:L and counts duplicate keys. In the non-AutoSort path, the legacy key-count fallback can consume the first matching row even when the physically saved exclusion was a later duplicate. PR #15 reproduced this with a test: 218/219 passed and the new physical-row assertion failed.
+
+PR #16 changes the Energy Mask-enabled, AutoSort-disabled path:
+- When saved ManualState keys exist, use the existing read-only sort visibility resolver to map keys to validated physical rows.
+- When the mapping is valid, use those physical row numbers when building the new visibility and Energy Mask.
+- When mapping cannot be validated, allow the filter operation to complete but do not publish a new mask; keep it STALE and return PARTIAL_SUCCESS.
+- With Energy Mask disabled, the legacy path is unchanged.
+
+PR #16 CI: 220/220 passed, run #93, head `0acf1c373b2c7631cd83d2781afcbb83284611a5`.
+
+This is Node mock evidence only. It does not prove live Apps Script row visibility, sort interactions, or concurrent behavior. Live disposable-workbook acceptance remains required.
 
 ## Live Google Sheets acceptance
 
