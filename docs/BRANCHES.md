@@ -84,7 +84,7 @@ Retain `main`, `beta-2`, `chore/organize-repository`, `feat/energy-mask-r5-1`, `
 | #8 | ManualState partial-write rollback | `beta-2` | Merged | Best-effort restore after uncertain metadata/key/tail writes; not a durable journal or live acceptance. |
 | #9 | Energy Mask schema/status trust | `beta-2` | Merged | Old `OK` is not trusted when schema version/header does not match. |
 | #10 | Partial filter result propagation | `beta-2` | Merged | Filter operations surface `PARTIAL_SUCCESS` when derived mask sync fails. |
-| #11 | Energy Mask fail-closed publication | `beta-2` | Merged | `STALE` is set before mutations; `OK` is published only after tail cleanup; failed invalidation blocks filter changes. |
+| #11 | Energy Mask fail-closed publication | `beta-2` | Merged | `STALE` is set before mutations; `OK` is published only after tail cleanup; a failed status write / missing state sheet blocks filter changes, while incompatible schema keeps mask consumption untrusted and filtering can report partial success. |
 | #12 | ManualState / Energy Mask partial result | `beta-2` | Merged | ManualState Save retains its numeric result but now warns if Energy Mask refresh did not succeed. |
 | #13 | ManualState rollback failure reporting | `beta-2` | Merged | Incomplete best-effort rollback now appears in the thrown error; this is not a durable transaction. |
 | #14 | Strict schema-invalidation gate (rejected) | `beta-2` | Closed, not merged | Rejected because it blocked ordinary filtering on schema mismatch; consumer-side schema validation is the correct boundary before Energy Mask formula integration. |
