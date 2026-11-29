@@ -38,6 +38,7 @@ These branches supplied isolated changes that are now merged into `feat/energy-m
 | `test/rank-scroller-calculator-boundaries` | #4 | Boundary and window-clamping tests for Rank Scroller using the workbook's saved thresholds for all three levels. | 193/193 passed |
 | `fix/rank-scroller-dirty-race` | #5 | Dirty-marker writes now use the same ScriptLock as Rank Scroller commits; deterministic race regression test added. | 187/187 passed |
 | `test/getrank-boundaries` | #6 | Boundary tests for `getRank` across Novice, Intermediate, and Advanced. | 197/197 passed |
+| `fix/energy-mask-unknown-status` | #7 | Unknown/corrupt Energy Mask status now blocks ManualState Save; inactive non-disabled finish guards report `ok: false`. | 211/211 passed |
 
 ## Pull request register
 
@@ -49,6 +50,7 @@ These branches supplied isolated changes that are now merged into `feat/energy-m
 | #4 | Rank Scroller calculator boundaries | `feat/energy-mask-r5-2` | Merged | Accepted into R5.2 branch. |
 | #5 | Rank Scroller dirty-marker race | `feat/energy-mask-r5-2` | Merged | Accepted into R5.2 branch. Live Apps Script concurrency acceptance remains separate. |
 | #6 | `getRank` Energy boundaries | `feat/energy-mask-r5-2` | Merged | Accepted into R5.2 branch. |
+| #7 | Unknown Energy Mask status / ManualState Save guard | `beta-2` | Merged | Accepted into beta-2 hardening line; live Sheets acceptance remains separate. |
 
 ## Branching rules from now on
 
@@ -81,3 +83,4 @@ These branches supplied isolated changes that are now merged into `feat/energy-m
 | Date | Change |
 |---|---|
 | 2026-11-29 | Created `beta-2` from updated R5.2 head; registered active branches and PRs #1–#6; recorded merged PRs #3–#6 and their CI results; linked this registry from README. |
+| 2026-11-29 | Merged PR #7 into `beta-2`: unknown Energy Mask status blocks ManualState Save; inactive finish guards no longer report false success; Node CI 211/211. |
