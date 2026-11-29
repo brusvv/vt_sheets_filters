@@ -35,7 +35,7 @@ test('bootstrap blocks duplicate flat Apps Script filenames', () => {
   assert.throws(() => ctx.vtRankBootstrapSelectSourceFiles_([
     { type: 'blob', path: 'core/utils.gs', sha: 'a', size: 10 },
     { type: 'blob', path: 'config/utils.gs', sha: 'b', size: 10 }
-  ]), /same name Apps Script/);
+  ]), /одинаковое имя Apps Script/);
 });
 
 test('bootstrap requires critical application modules', () => {
