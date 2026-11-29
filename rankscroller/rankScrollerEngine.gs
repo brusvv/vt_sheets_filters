@@ -203,7 +203,9 @@ function readRankScrollerSheetData_(
   // читать Energy только при подтверждённом статусе OK и валидной схеме.
   // STALE/UNKNOWN не должны приводить к прокрутке по устаревшей Energy.
   if (isEnergyMaskEnabledForSheet_(sheet)) {
-    const maskStateSheet = getEnergyMaskStateSheet_(sheet);
+    const maskStateSheet = spreadsheet.getSheetByName(
+      CONFIG.energyMask.stateSheetName
+    );
 
     if (!maskStateSheet) {
       recordEvent('RANK_SCROLLER_ENERGY_MASK_BLOCKED', {
