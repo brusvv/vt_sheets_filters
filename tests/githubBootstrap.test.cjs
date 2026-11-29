@@ -71,3 +71,70 @@ test('bootstrap validates branch names', () => {
   assert.throws(() => ctx.vtRankBootstrapValidateBranch_('feature/bad branch'), /Некорректное имя/);
   assert.throws(() => ctx.vtRankBootstrapValidateBranch_('feature/a?b'), /Некорректное имя/);
 });
+
+
+test('bootstrap exposes the Google API error body on Projects API failures', () => {
+  const ctx = loadBootstrap();
+  ctx.ScriptApp = { getOAuthToken: () => 'test-token' };
+  ctx.UrlFetchApp = {
+    fetch: (url, options) => {
+      assert.match(url, /script\\.googleapis\\.com\\/v1\\/projects\\/script-id\\/content$/);
+      assert.equal(options.headers.Authorization, 'Bearer test-token');
+      return {
+        getResponseCode: () => 403,
+        getContentText: () => JSON.stringify({
+          error: {
+            code: 403,
+            status: 'PERMISSION_DENIED',
+            message: 'The caller does not have permission'
+          }
+        }),
+        getAllHeaders: () => ({ 'x-request-id': 'request-123' })
+      };
+    }
+  };
+
+  assert.throws(
+    () => ctx.vtRankBootstrapGetProjectContent_('script-id'),
+    error => {
+      assert.match(error.message, /HTTP: 403/);
+      assert.match(error.message, /PERMISSION_DENIED/);
+      assert.match(error.message, /The caller does not have permission/);
+      assert.match(error.message, /request-123/);
+      return true;
+    }
+  );
+});
+
+test('bootstrap accepts a valid Projects API content response', () => {
+  const ctx = loadBootstrap();
+  ctx.ScriptApp = { getOAuthToken: () => 'test-token' };
+  ctx.UrlFetchApp = {
+    fetch: () => ({
+      getResponseCode: () => 200,
+      getContentText: () => JSON.stringify({ files: [
+        { name: 'appsscript', type: 'JSON', source: '{}' }
+      ] })
+    })
+  };
+
+  const result = ctx.vtRankBootstrapGetProjectContent_('script-id');
+  assert.equal(result.files.length, 1);
+  assert.equal(result.files[0].name, 'appsscript');
+});
+
+test('bootstrap rejects a successful Projects API response without files array', () => {
+  const ctx = loadBootstrap();
+  ctx.ScriptApp = { getOAuthToken: () => 'test-token' };
+  ctx.UrlFetchApp = {
+    fetch: () => ({
+      getResponseCode: () => 200,
+      getContentText: () => JSON.stringify({ projectId: 'script-id' })
+    })
+  };
+
+  assert.throws(
+    () => ctx.vtRankBootstrapGetProjectContent_('script-id'),
+    /отсутствует массив files/
+  );
+});
