@@ -14,12 +14,31 @@ This log records reproducible repository checks and keeps automated tests separa
 | 2026-11-29 | #8 | `fix/manual-state-save-rollback` · `03172abbf2b5c82314b41afcc6636c1c51d69623` | Best-effort rollback after uncertain metadata, key-list, and tail-clear writes | 213/213 passed · run #80 | Not run |
 | 2026-11-29 | #9 | `fix/energy-mask-schema-trust` · `3422926c61033b53cd0fece366670fe0d09d4ccd` | Do not trust old OK status if Energy Mask schema version/header is incompatible | 214/214 passed · run #82 | Not run |
 | 2026-11-29 | #10 | `fix/energy-mask-partial-result` · `5cfbaff034512984673169dbd06ab2e8f6586a89` | Propagate PARTIAL_SUCCESS when filtering applies but Energy Mask sync fails | 214/214 passed · run #83 | Not run |
+| 2026-11-29 | #11 | `fix/energy-mask-failure-atomicity` · `62af143f4a5f53f5897d7e5c548a963c00bd6826` | Pre-invalidate before filter mutations; publish OK only after mask write and tail cleanup; inject tail-clear and STALE failures | 216/216 passed · run #85 | Not run |
 
 ## Failed CI attempts and corrections
 
 | Date | PR | Head commit | Failure | Correction |
 |---|---:|---|---|---|
 | 2026-11-29 | #9 | `6154396f2e3da0711d79651e8df3769757cb3e41` | 213/214 passed. The pre-first-run empty mask block was incorrectly classified as an unknown schema, blocking the documented Save-before-first-apply path. | The read-only schema validator now treats a completely empty version+header pair as uninitialized, while rejecting partial or incompatible layouts. Corrected head is recorded above. |
+
+## Energy Mask publication failure protocol (F-10)
+
+The write path now uses a fail-closed publication sequence:
+
+1. Mark the sheet mask `STALE` before changing its mask values.
+2. Write the new boolean values.
+3. Clear the old tail below the current last data row.
+4. Publish `OK` only after the preceding operations complete.
+
+For `applyFilters`, a failure to write the initial `STALE` marker blocks the operation before physical visibility or FilterState is changed. A schema/header mismatch is already rejected by the read-time validator and therefore remains fail-closed; filtering can still report its own partial result without writing into an unknown layout.
+
+The integration tests cover:
+- Failure to set the initial `STALE` marker: no FilterState or physical visibility mutation.
+- Tail-clear failure before its effect, followed by failure of the fallback STALE write: the earlier pre-invalidation still leaves status `STALE`, while the old tail remains physically present.
+- Successful publication order: `STALE -> values -> clear tail -> OK`.
+
+These are Node mock tests only. They do not replace the required live disposable Google Sheets fault-injection test.
 
 ## Live Google Sheets acceptance
 
