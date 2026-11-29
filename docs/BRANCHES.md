@@ -30,7 +30,7 @@
 
 ## Merged short-lived branches
 
-These branches supplied isolated changes that are now merged into `feat/energy-mask-r5-2`. Their PRs remain the permanent review/history records.
+These branches supplied isolated changes that are now merged into the active R5.2 development line (`feat/energy-mask-r5-2` or `beta-2`), as recorded in the table. Their PRs remain the permanent review/history records.
 
 | Branch | PR | Merged change | CI at merged head |
 |---|---:|---|---|
@@ -39,6 +39,7 @@ These branches supplied isolated changes that are now merged into `feat/energy-m
 | `fix/rank-scroller-dirty-race` | #5 | Dirty-marker writes now use the same ScriptLock as Rank Scroller commits; deterministic race regression test added. | 187/187 passed |
 | `test/getrank-boundaries` | #6 | Boundary tests for `getRank` across Novice, Intermediate, and Advanced. | 197/197 passed |
 | `fix/energy-mask-unknown-status` | #7 | Unknown/corrupt Energy Mask status now blocks ManualState Save; inactive non-disabled finish guards report `ok: false`. | 211/211 passed |
+| `fix/manual-state-save-rollback` | #8 | ManualState metadata, key-list, and tail-clear failures now attempt best-effort restoration; uncertain outcomes covered by tests. | 213/213 passed |
 
 ## Pull request register
 
@@ -51,6 +52,7 @@ These branches supplied isolated changes that are now merged into `feat/energy-m
 | #5 | Rank Scroller dirty-marker race | `feat/energy-mask-r5-2` | Merged | Accepted into R5.2 branch. Live Apps Script concurrency acceptance remains separate. |
 | #6 | `getRank` Energy boundaries | `feat/energy-mask-r5-2` | Merged | Accepted into R5.2 branch. |
 | #7 | Unknown Energy Mask status / ManualState Save guard | `beta-2` | Merged | Accepted into beta-2 hardening line; live Sheets acceptance remains separate. |
+| #8 | ManualState partial-write rollback | `beta-2` | Merged | Best-effort restore after uncertain metadata/key/tail writes; not a durable journal or live acceptance. |
 
 ## Branching rules from now on
 
@@ -84,3 +86,4 @@ These branches supplied isolated changes that are now merged into `feat/energy-m
 |---|---|
 | 2026-11-29 | Created `beta-2` from updated R5.2 head; registered active branches and PRs #1–#6; recorded merged PRs #3–#6 and their CI results; linked this registry from README. |
 | 2026-11-29 | Merged PR #7 into `beta-2`: unknown Energy Mask status blocks ManualState Save; inactive finish guards no longer report false success; Node CI 211/211. |
+| 2026-11-29 | Merged PR #8 into `beta-2`: ManualState Save now attempts rollback after uncertain metadata, key-list, and tail-clear writes; Node CI 213/213. |
