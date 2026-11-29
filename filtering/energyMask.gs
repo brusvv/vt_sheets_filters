@@ -168,13 +168,72 @@ function ensureEnergyMaskLayout_(stateSheet, sheet) {
 }
 
 /**
- * Читает статус маски листа.
+ * Проверяет уже существующую раскладку Energy Mask без создания или изменения
+ * колонок. Чтение статуса допустимо только при совпадении версии и заголовка.
  *
  * @param {Sheet} stateSheet
  * @param {Sheet|string} sheet
- * @return {{status: *, ok: boolean, stale: boolean}}
+ * @return {{ok: boolean, reason: (string|null)}}
+ */
+function validateEnergyMaskLayout_(stateSheet, sheet) {
+  const settings = CONFIG.energyMask;
+  const maskCol = getEnergyMaskColumn_(sheet);
+  const lastCol = getEnergyMaskLastColumn_();
+
+  if (
+    !stateSheet ||
+    stateSheet.getMaxColumns() < lastCol
+  ) {
+    return {ok: false, reason: 'LAYOUT_COLUMNS_MISSING'};
+  }
+
+  const headerRow = stateSheet
+    .getRange(
+      settings.headerRow,
+      settings.versionCol,
+      1,
+      lastCol - settings.versionCol + 1
+    )
+    .getValues()[0];
+
+  const foundVersion = headerRow[0];
+  const foundHeader = headerRow[maskCol - settings.versionCol];
+
+  if (foundVersion !== getEnergyMaskVersionLabel_()) {
+    return {ok: false, reason: 'SCHEMA_VERSION_MISMATCH'};
+  }
+
+  const expectedHeader = getEnergyMaskSheetName_(sheet) + ' Energy Mask';
+
+  if (foundHeader !== expectedHeader) {
+    return {ok: false, reason: 'HEADER_MISMATCH'};
+  }
+
+  return {ok: true, reason: null};
+}
+
+/**
+ * Читает статус маски листа только после проверки версии и заголовка схемы.
+ *
+ * @param {Sheet} stateSheet
+ * @param {Sheet|string} sheet
+ * @return {{status: *, ok: boolean, stale: boolean, initialized: boolean,
+ *   unknown: boolean, reason: (string|null)}}
  */
 function readEnergyMaskStatus_(stateSheet, sheet) {
+  const layout = validateEnergyMaskLayout_(stateSheet, sheet);
+
+  if (!layout.ok) {
+    return {
+      status: null,
+      ok: false,
+      stale: false,
+      initialized: false,
+      unknown: true,
+      reason: layout.reason
+    };
+  }
+
   const settings = CONFIG.energyMask;
   const status = stateSheet
     .getRange(settings.statusRow, getEnergyMaskColumn_(sheet))
@@ -189,7 +248,8 @@ function readEnergyMaskStatus_(stateSheet, sheet) {
     ok: isOk,
     stale: isStale,
     initialized: isOk || isStale,
-    unknown: !isOk && !isStale && !isEmpty
+    unknown: !isOk && !isStale && !isEmpty,
+    reason: null
   };
 }
 
@@ -536,7 +596,8 @@ function beginEnergyMaskManualSave_(sheet, filterStateSheet, perfTrace) {
 
       return {
         active: false,
-        reason: reason
+        reason: reason,
+        detail: status.reason || null
       };
     }
 
