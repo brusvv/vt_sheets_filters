@@ -93,6 +93,7 @@ function hideUnhideColumnsForNamedRange(
       config,
       sheetData,
       visibleColumns,
+      colBehind,
       rankTiersValue,
       trace
     );
@@ -114,8 +115,9 @@ function hideUnhideColumnsForNamedRange(
  * Energy и EnergyThreshold читаются одним запросом
  * из общей строки M2:AB2 или M2:AC2.
  *
- * Корректировка Energy:
- * energyValue -= 20 * colBehind
+ * Energy сохраняется без корректировки.
+ * Смещение окна выполняется по индексу следующего порога
+ * внутри Rank Scroller Calculator.
  *
  * @return {{
  *   success: boolean,
@@ -239,8 +241,6 @@ function readRankScrollerSheetData_(
 
     return { success: false };
   }
-
-  energyValue -= 20 * colBehind;
 
   recordStep(
     'Read Energy and thresholds: ' + config.sheetName,
@@ -381,6 +381,7 @@ function updateRankScrollerVisibility_(
   config,
   sheetData,
   visibleColumns,
+  colBehind,
   rankTiersValue,
   trace = null
 ) {
@@ -489,7 +490,8 @@ function updateRankScrollerVisibility_(
       energyValues,
       startColumn,
       totalColumns,
-      visibleColumns
+      visibleColumns,
+      colBehind
     );
 
   if (!calculation.success) {
