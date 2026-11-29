@@ -1,4 +1,3 @@
-
 /**
  * @OnlyCurrentDoc
  */
@@ -6,103 +5,85 @@
 /**
  * RANK SCROLLER CALCULATOR
  *
- * Ответственность:
- * - определение целевой колонки по Energy;
- * - поиск подходящего интервала EnergyThreshold;
- * - обработка первого и последнего диапазонов.
+ * Выбирает окно относительно следующего рангового порога:
+ * - Energy ниже порога -> следующий порог выше Energy;
+ * - точное совпадение с порогом -> следующий, более высокий порог;
+ * - Columns Behind определяет число колонок перед следующим рангом;
+ * - Columns Ahead задаётся через общую ширину visibleColumns.
  *
  * Файл содержит только вычисления.
- * Не обращается к Google Sheets API.
- * Не изменяет видимость колонок.
- * Не использует Performance Tracer.
  */
 
-
 /**
- * Определяет целевую колонку Rank Scroller.
+ * Возвращает первую отображаемую колонку окна Rank Scroller.
  *
- * @param {number} energyValue Текущее значение Energy.
- * @param {Array} energyValues Массив EnergyThreshold.
- * @param {number} startColumn Первая колонка диапазона.
+ * @param {number} energyValue Текущая Energy без искусственной корректировки.
+ * @param {Array} energyValues Пороги EnergyThreshold.
+ * @param {number} startColumn Первая колонка порогов.
  * @param {number} totalColumns Количество пороговых колонок.
- * @param {number} visibleColumns Количество отображаемых колонок.
+ * @param {number} visibleColumns Полная ширина отображаемого окна.
+ * @param {number} columnsBehind Количество колонок перед следующим рангом.
  *
- * @return {{
- *   success: boolean,
- *   currentColumn: (number|undefined)
- * }}
+ * @return {{success:boolean, currentColumn?:number}}
  */
 function calculateRankScrollerTargetColumn_(
   energyValue,
   energyValues,
   startColumn,
   totalColumns,
-  visibleColumns
+  visibleColumns,
+  columnsBehind = 0
 ) {
-  let currentColumn = startColumn;
-  let foundColumn = false;
+  if (
+    !Number.isFinite(energyValue) ||
+    !Array.isArray(energyValues) ||
+    !Number.isInteger(startColumn) ||
+    !Number.isInteger(totalColumns) ||
+    !Number.isInteger(visibleColumns) ||
+    !Number.isInteger(columnsBehind) ||
+    totalColumns < 1 ||
+    visibleColumns < 1 ||
+    visibleColumns > totalColumns ||
+    columnsBehind < 0 ||
+    energyValues.length < totalColumns
+  ) {
+    return {success: false};
+  }
 
-  // Первый диапазон.
-  const firstThreshold =
-    parseFloat(energyValues[0]);
+  const thresholds = energyValues
+    .slice(0, totalColumns)
+    .map(value => parseFloat(value));
 
   if (
-    Number.isFinite(firstThreshold) &&
-    energyValue < firstThreshold
+    thresholds.some(value => !Number.isFinite(value)) ||
+    thresholds.some((value, index) =>
+      index > 0 && value <= thresholds[index - 1]
+    )
   ) {
-    currentColumn = startColumn;
-    foundColumn = true;
+    return {success: false};
   }
 
-  // Поиск подходящего интервала.
-  if (!foundColumn) {
-    for (let j = 0; j < totalColumns - 1; j++) {
-      const cellValue =
-        parseFloat(energyValues[j]);
+  // Строго следующий порог: при точном совпадении Energy
+  // целевым становится следующий ранг, как в showNextRank().
+  let nextRankIndex = thresholds.findIndex(
+    threshold => energyValue < threshold
+  );
 
-      const nextCellValue =
-        parseFloat(energyValues[j + 1]);
-
-      if (
-        Number.isFinite(cellValue) &&
-        Number.isFinite(nextCellValue) &&
-        energyValue >= cellValue &&
-        energyValue < nextCellValue
-      ) {
-        currentColumn = startColumn + j;
-        foundColumn = true;
-        break;
-      }
-    }
+  // Если Energy достигла или превысила последний порог,
+  // последняя колонка остаётся целевой.
+  if (nextRankIndex === -1) {
+    nextRankIndex = totalColumns - 1;
   }
 
-  // Последний доступный диапазон.
-  // Сохраняем исходное поведение:
-  // эта проверка может переопределить ранее найденную колонку.
-  const specialCaseIndex =
-    totalColumns - visibleColumns;
-
-  const specialCaseCell =
-    parseFloat(energyValues[specialCaseIndex]);
-
-  if (
-    Number.isFinite(specialCaseCell) &&
-    energyValue >= specialCaseCell
-  ) {
-    currentColumn =
-      startColumn + specialCaseIndex;
-
-    foundColumn = true;
-  }
-
-  if (!foundColumn) {
-    return {
-      success: false
-    };
-  }
+  const maxStartIndex = totalColumns - visibleColumns;
+  const requestedStartIndex = nextRankIndex - columnsBehind;
+  const startIndex = Math.max(
+    0,
+    Math.min(requestedStartIndex, maxStartIndex)
+  );
 
   return {
     success: true,
-    currentColumn: currentColumn
+    currentColumn: startColumn + startIndex
   };
 }
