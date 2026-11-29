@@ -475,7 +475,6 @@ test('engine rejects a non-game sheet before getSheetByName', () => {
       thresholdColumns: 16,
       thresholdStartColumn: 14
     },
-    2,
     fixture.workbook
   );
 
