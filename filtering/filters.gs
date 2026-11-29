@@ -362,16 +362,75 @@ function applyFilters(
       perfTrace
     );
 
+    // При включённой Energy Mask и выключенном AutoSort тоже требуется
+    // физическое сопоставление ManualState. Иначе FIFO по ключу C:L может
+    // исключить другой ряд, если в таблице есть дубликаты.
+    let manualResolutionContext = sortVisibilityContext;
+    let energyMaskManualResolutionFailed = false;
+
+    if (
+      !autoSortEnabled &&
+      isEnergyMaskEnabledForSheet_(sheet) &&
+      filterState.manualHiddenCounts.size > 0
+    ) {
+      const resolverStarted = Date.now();
+
+      manualResolutionContext = readSortVisibilityContext_(
+        sheet,
+        lastRow,
+        inputData.data,
+        perfTrace
+      );
+
+      const resolverValid = Boolean(
+        manualResolutionContext &&
+        manualResolutionContext.ok &&
+        sortManualCountsEqual_(
+          manualResolutionContext.manualKeyCounts,
+          filterState.manualHiddenCounts
+        )
+      );
+
+      energyMaskManualResolutionFailed = !resolverValid;
+
+      triggerPerfEvent_(
+        perfTrace,
+        'ENERGY_MASK_MANUALSTATE_RESOLUTION',
+        {
+          sheet: sheet.getName(),
+          ok: resolverValid,
+          reason: resolverValid
+            ? null
+            : (
+                manualResolutionContext &&
+                manualResolutionContext.reason
+                  ? manualResolutionContext.reason
+                  : 'MANUALSTATE_KEY_COUNTS_MISMATCH'
+              ),
+          manualKeys: filterState.manualHiddenCounts.size
+        }
+      );
+
+      filterPerfStep_(
+        perfTrace,
+        'Resolve ManualState for Energy Mask',
+        resolverStarted,
+        {
+          ok: resolverValid,
+          manualKeys: filterState.manualHiddenCounts.size
+        }
+      );
+    }
+
     // --------------------------------------------------
     // 6. Построение новой фильтрационной видимости
     // --------------------------------------------------
 
     const manualVisibilityResolved = Boolean(
-      autoSortEnabled &&
-      sortVisibilityContext &&
-      sortVisibilityContext.ok &&
+      manualResolutionContext &&
+      manualResolutionContext.ok &&
       sortManualCountsEqual_(
-        sortVisibilityContext.manualKeyCounts,
+        manualResolutionContext.manualKeyCounts,
         filterState.manualHiddenCounts
       )
     );
@@ -379,11 +438,11 @@ function applyFilters(
     const hasManualStateEvidence =
       filterState.manualHiddenCounts.size > 0 ||
       Boolean(
-        sortVisibilityContext &&
-        sortVisibilityContext.ok &&
+        manualResolutionContext &&
+        manualResolutionContext.ok &&
         (
-          sortVisibilityContext.manualKeyCounts.size > 0 ||
-          sortVisibilityContext.manualHiddenRows.size > 0
+          manualResolutionContext.manualKeyCounts.size > 0 ||
+          manualResolutionContext.manualHiddenRows.size > 0
         )
       );
 
@@ -433,8 +492,8 @@ function applyFilters(
     let resolvedManualHiddenRows = null;
 
     if (manualVisibilityResolved) {
-      resolvedManualHiddenRows = sortVisibilityContext.manualHiddenRows;
-    } else if (sortVisibilityContext && sortVisibilityContext.ok) {
+      resolvedManualHiddenRows = manualResolutionContext.manualHiddenRows;
+    } else if (manualResolutionContext && manualResolutionContext.ok) {
       triggerPerfEvent_(
         perfTrace,
         'SORT_VISIBILITY_CONTEXT_STALE',
@@ -554,14 +613,22 @@ function applyFilters(
     // 10a. Energy mask (после успешной записи FilterState)
     // --------------------------------------------------
 
-    energyMaskSyncResult = syncEnergyMaskAfterFilters_(
-      sheet,
-      filterState.filterStateSheet,
-      newFilterVisibility,
-      visibilityData.manualRowsToHide,
-      lastRow,
-      perfTrace
-    );
+    energyMaskSyncResult = energyMaskManualResolutionFailed
+      ? failEnergyMaskSync_(
+          sheet,
+          filterState.filterStateSheet,
+          'MANUALSTATE_VISIBILITY_UNRESOLVED',
+          'ENERGY_MASK_SYNC_FAILED',
+          perfTrace
+        )
+      : syncEnergyMaskAfterFilters_(
+          sheet,
+          filterState.filterStateSheet,
+          newFilterVisibility,
+          visibilityData.manualRowsToHide,
+          lastRow,
+          perfTrace
+        );
 
     if (!energyMaskSyncResult.ok) {
       status = 'PARTIAL_SUCCESS';
