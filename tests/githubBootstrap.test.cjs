@@ -78,7 +78,7 @@ test('bootstrap exposes the Google API error body on Projects API failures', () 
   ctx.ScriptApp = { getOAuthToken: () => 'test-token' };
   ctx.UrlFetchApp = {
     fetch: (url, options) => {
-      assert.match(url, /script\\.googleapis\\.com\\/v1\\/projects\\/script-id\\/content$/);
+      assert.ok(url.includes('https://script.googleapis.com/v1/projects/script-id/content'));
       assert.equal(options.headers.Authorization, 'Bearer test-token');
       return {
         getResponseCode: () => 403,
