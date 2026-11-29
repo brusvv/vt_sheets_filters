@@ -93,10 +93,22 @@ function isRankSheetDirty_(properties, sheetName) {
  * обновления Rank Scroller.
  */
 function markRankSheetDirty(sheetName) {
+  return withProjectLock(function() {
+    return markRankSheetDirtyLocked_(sheetName);
+  });
+}
+
+
+/**
+ * Устанавливает dirty-флаг при уже захваченной ScriptLock.
+ *
+ * Внутренняя функция: вызывающий код отвечает за блокировку.
+ */
+function markRankSheetDirtyLocked_(sheetName) {
   const sheetNames = getRankScrollerSheetNames_();
 
   if (!sheetNames.includes(sheetName)) {
-    return;
+    return false;
   }
 
   PropertiesService
@@ -105,6 +117,8 @@ function markRankSheetDirty(sheetName) {
       'rankDirty_' + sheetName,
       'true'
     );
+
+  return true;
 }
 
 
@@ -115,6 +129,18 @@ function markRankSheetDirty(sheetName) {
  * Записывает свойства одним запросом.
  */
 function markAllRankSheetsDirty() {
+  return withProjectLock(function() {
+    return markAllRankSheetsDirtyLocked_();
+  });
+}
+
+
+/**
+ * Устанавливает dirty-флаги всех листов при уже захваченной ScriptLock.
+ *
+ * Внутренняя функция: вызывающий код отвечает за блокировку.
+ */
+function markAllRankSheetsDirtyLocked_() {
   const properties = {};
 
   getRankScrollerSheetNames_().forEach(sheetName => {
@@ -122,12 +148,14 @@ function markAllRankSheetsDirty() {
   });
 
   if (Object.keys(properties).length === 0) {
-    return;
+    return false;
   }
 
   PropertiesService
     .getScriptProperties()
     .setProperties(properties);
+
+  return true;
 }
 
 
