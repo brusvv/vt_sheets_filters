@@ -290,8 +290,11 @@ function readEnergyMask_(stateSheet, sheet, lastRow) {
 }
 
 /**
- * Записывает маску и статус OK одной операцией setValues, чтобы формула не
- * увидела новую маску со старым статусом. Значения ниже lastRow очищаются.
+ * Публикует маску по протоколу STALE -> данные -> очистка хвоста -> OK.
+ *
+ * Статус OK выставляется только после завершения всех операций записи.
+ * Поэтому ошибка записи данных или очистки хвоста оставляет маску STALE.
+ * Если первоначальная запись STALE не удалась, данные не изменяются.
  *
  * При неизвестной схеме или чужом заголовке ничего не записывает.
  *
@@ -342,16 +345,19 @@ function writeEnergyMask_(stateSheet, sheet, mask, lastRow) {
   }
 
   const maskCol = getEnergyMaskColumn_(sheet);
+  const statusRange = stateSheet.getRange(settings.statusRow, maskCol);
 
-  const values = [[settings.statusOk]].concat(
-    mask.map(function(value) {
-      return [value];
-    })
-  );
+  // До изменения данных запрещаем формуле считать старую маску актуальной.
+  // Если setValue завершится ошибкой, дальнейшие записи не выполняются.
+  statusRange.setValue(settings.statusStale);
 
-  stateSheet
-    .getRange(settings.statusRow, maskCol, values.length, 1)
-    .setValues(values);
+  if (mask.length > 0) {
+    stateSheet
+      .getRange(firstRow, maskCol, mask.length, 1)
+      .setValues(mask.map(function(value) {
+        return [value];
+      }));
+  }
 
   const tailStart = Math.max(lastRow + 1, firstRow);
   const maxRows = stateSheet.getMaxRows();
@@ -364,6 +370,9 @@ function writeEnergyMask_(stateSheet, sheet, mask, lastRow) {
       .getRange(tailStart, maskCol, rowsCleared, 1)
       .clearContent();
   }
+
+  // Единственная точка публикации: OK возможен только после очистки хвоста.
+  statusRange.setValue(settings.statusOk);
 
   return {
     ok: true,
