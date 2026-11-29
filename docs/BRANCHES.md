@@ -14,6 +14,7 @@
 - Keep Energy Mask disabled. Do not deploy or enable it until R5.2 live acceptance is complete.
 - New related work should normally branch from `beta-2`, not create another branch directly from the older R5.2 base.
 - Create a short-lived branch only for an isolated change; merge it back into `beta-2` and record the PR here.
+- Important lineage rule: `beta-2` is downstream from the current PR #2 head. Changes made only on `beta-2` do **not** automatically appear in PR #2. Before final R5.2 acceptance, merge the accepted `beta-2` delta back into `feat/energy-mask-r5-2` through a reviewed PR, then rerun CI on the updated PR #2 head.
 
 ## Active branches
 
