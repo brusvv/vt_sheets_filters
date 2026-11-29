@@ -1118,15 +1118,22 @@ test('R5.2: Resolver при AutoSort ON не получает изменений
   assert.equal(workbook.rangeSortCalls(), 0);
 });
 
-test('R5.2: порядок записей applyFilters: FilterState (D) раньше маски', function() {
+test('R5.2: applyFilters инвалидирует маску до FilterState, а публикует данные после', function() {
   const {workbook} = createWorkbook();
 
   setDots(workbook, 'Icarus Lab Neon');
   apply(workbook);
 
   const firstD = workbook.stateWrites.findIndex(write => write.startColumn === D_COL);
-  const firstMask = workbook.stateWrites.findIndex(write => write.startColumn >= 18);
+  const firstMask = workbook.stateWrites.findIndex(write =>
+    write.startColumn >= 18 && write.startRow === MASK_STATUS_ROW
+  );
+  const maskData = workbook.stateWrites.findIndex(write =>
+    write.startColumn === MASK_COL && write.startRow >= FIRST
+  );
 
-  assert.ok(firstD >= 0 && firstMask >= 0);
-  assert.ok(firstD < firstMask, 'маска пишется после обновления FilterState');
+  assert.ok(firstD >= 0 && firstMask >= 0 && maskData >= 0);
+  assert.ok(firstMask < firstD, 'STALE устанавливается до обновления FilterState');
+  assert.ok(firstD < maskData, 'значения маски публикуются после обновления FilterState');
+  assert.equal(statusOf(workbook), 'OK');
 });
