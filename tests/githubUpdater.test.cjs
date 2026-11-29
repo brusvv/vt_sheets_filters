@@ -63,15 +63,31 @@ test('Git blob SHA matches the canonical empty blob digest', () => {
   );
 });
 
-test('repository paths map into Apps Script file names and types', () => {
+test('repository paths map to flat Apps Script file names', () => {
   const ctx = loadUpdater();
   assert.deepEqual(
     JSON.parse(JSON.stringify(ctx.githubUpdaterParsePath_('rankscroller/rankScroller.gs'))),
     { name: 'rankScroller', type: 'SERVER_JS' }
   );
   assert.deepEqual(
+    JSON.parse(JSON.stringify(ctx.githubUpdaterParsePath_('filtering/filters.gs'))),
+    { name: 'filters', type: 'SERVER_JS' }
+  );
+  assert.deepEqual(
     JSON.parse(JSON.stringify(ctx.githubUpdaterParsePath_('templates/dialog.html'))),
     { name: 'dialog', type: 'HTML' }
   );
   assert.throws(() => ctx.githubUpdaterParsePath_('config/settings.json'), /Unsupported/);
+});
+
+test('updater rejects basename collisions after Apps Script flattens directories', () => {
+  const ctx = loadUpdater();
+  assert.equal(ctx.githubUpdaterAssertUniqueAppsScriptNames_([
+    { path: 'config/config.gs' },
+    { path: 'core/triggers.gs' }
+  ]), true);
+  assert.throws(() => ctx.githubUpdaterAssertUniqueAppsScriptNames_([
+    { path: 'core/utils.gs' },
+    { path: 'helpers/utils.gs' }
+  ]), /same Apps Script filename/);
 });
