@@ -711,7 +711,7 @@ test('Energy Mask OK with matching schema allows Rank Scroller to read Energy', 
     fixture.workbook
   );
 
-  assert.equal(result.success, true);
+  assert.equal(result.success, true, JSON.stringify(result));
   assert.equal(result.energyValue, 620);
 });
 
