@@ -1,0 +1,477 @@
+/**
+ * VT Rank Tracker — one-time bootstrap for a NEW, empty, spreadsheet-bound
+ * Apps Script project.
+ *
+ * Copy this file into the target Apps Script project as VT_RANK_BOOTSTRAP.gs,
+ * save, then run vtRankTrackerBootstrap() once from the Apps Script editor.
+ *
+ * This file intentionally has no dependency on the main project. On success
+ * it installs the managed source set and removes itself from the project.
+ */
+var VT_RANK_BOOTSTRAP_MARKER = "VT_RANK_TRACKER_BOOTSTRAP_V1";
+var VT_RANK_BOOTSTRAP_CONFIG = Object.freeze({
+  owner: "brusvv",
+  repository: "vt_sheets_filters",
+  defaultBranch: "github-updater",
+  apiBase: "https://api.github.com",
+  managedPrefixes: [
+    "config/", "core/", "filtering/", "performance/",
+    "rankscroller/", "scenarios/", "sorting/"
+  ],
+  maxFileBytes: 250000,
+  minimumSourceFiles: 20,
+  backupFolderName: "VT Rank Tracker Backups",
+  installedProperty: "GITHUB_UPDATER_INSTALLED_MANIFEST",
+  selectedBranchProperty: "GITHUB_UPDATER_SELECTED_BRANCH"
+});
+
+
+/**
+ * First-install flow. This function is safe to run only in a new project
+ * containing this bootstrap file and the Apps Script JSON manifest.
+ */
+function vtRankTrackerBootstrap() {
+  var ui = SpreadsheetApp.getUi();
+  var startedAt = new Date();
+  var writeAttempted = false;
+  var backupFile = null;
+  var originalContent = null;
+  var originalFingerprint = "";
+
+  try {
+    var spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+    if (!spreadsheet) {
+      throw new Error("Проект не привязан к Google Sheets. Открой Apps Script из целевой таблицы.");
+    }
+
+    var branchAnswer = ui.prompt(
+      "VT Rank Tracker · первичная установка",
+      "GitHub branch (по умолчанию: " + VT_RANK_BOOTSTRAP_CONFIG.defaultBranch + ")",
+      ui.ButtonSet.OK_CANCEL
+    );
+    if (branchAnswer.getSelectedButton() !== ui.Button.OK) {
+      return { status: "CANCELLED", write_performed: false };
+    }
+    var branch = String(branchAnswer.getResponseText() || "").trim() ||
+      VT_RANK_BOOTSTRAP_CONFIG.defaultBranch;
+    vtRankBootstrapValidateBranch_(branch);
+
+    var scriptId = String(ScriptApp.getScriptId() || "");
+    if (!scriptId) throw new Error("Не удалось определить Apps Script ID.");
+
+    originalContent = vtRankBootstrapGetProjectContent_(scriptId);
+    vtRankBootstrapAssertEmptyProject_(originalContent.files || []);
+    originalFingerprint = vtRankBootstrapFingerprint_(originalContent.files || []);
+
+    var branchData = vtRankBootstrapFetchJson_(
+      "/repos/" + VT_RANK_BOOTSTRAP_CONFIG.owner + "/" +
+      VT_RANK_BOOTSTRAP_CONFIG.repository + "/branches/" +
+      encodeURIComponent(branch)
+    );
+    var commit = branchData && branchData.commit && branchData.commit.sha;
+    if (!/^[a-f0-9]{40}$/i.test(String(commit || ""))) {
+      throw new Error("GitHub не вернул полный commit SHA для ветки " + branch + ".");
+    }
+
+    var tree = vtRankBootstrapFetchJson_(
+      "/repos/" + VT_RANK_BOOTSTRAP_CONFIG.owner + "/" +
+      VT_RANK_BOOTSTRAP_CONFIG.repository + "/git/trees/" + commit + "?recursive=1"
+    );
+    if (tree.truncated) throw new Error("GitHub вернул усечённое дерево файлов. Установка остановлена.");
+
+    var sourceEntries = vtRankBootstrapSelectSourceFiles_(tree.tree || []);
+    if (sourceEntries.length < VT_RANK_BOOTSTRAP_CONFIG.minimumSourceFiles) {
+      throw new Error("Ветка содержит подозрительно мало исходников: " + sourceEntries.length + ".");
+    }
+    vtRankBootstrapAssertRequiredFiles_(sourceEntries);
+
+    var downloaded = vtRankBootstrapDownloadAndVerify_(commit, sourceEntries);
+    var previewLines = [
+      "Таблица: " + spreadsheet.getName(),
+      "Spreadsheet ID: " + spreadsheet.getId(),
+      "Apps Script ID: " + scriptId,
+      "Ветка: " + branch,
+      "Commit: " + commit,
+      "Будет создано исходников: " + downloaded.length,
+      "",
+      "Будут сохранены настройки appsscript.json.",
+      "Bootstrap-файл будет удалён после успешной установки.",
+      "Существующие файлы приложения не обнаружены.",
+      "",
+      "Продолжить первичную установку?"
+    ];
+    var answer = ui.alert(
+      "VT Rank Tracker · Preview установки",
+      previewLines.join("\n"),
+      ui.ButtonSet.YES_NO
+    );
+    if (answer !== ui.Button.YES) {
+      return { status: "CANCELLED", write_performed: false, branch: branch, commit: commit };
+    }
+
+    // Recheck the selected branch and the target project after the dialog.
+    var latestBranch = vtRankBootstrapFetchJson_(
+      "/repos/" + VT_RANK_BOOTSTRAP_CONFIG.owner + "/" +
+      VT_RANK_BOOTSTRAP_CONFIG.repository + "/branches/" +
+      encodeURIComponent(branch)
+    );
+    if (!latestBranch.commit || latestBranch.commit.sha !== commit) {
+      throw new Error("Ветка GitHub изменилась после Preview. Повтори bootstrap.");
+    }
+
+    var immediatelyBeforeWrite = vtRankBootstrapGetProjectContent_(scriptId);
+    if (vtRankBootstrapFingerprint_(immediatelyBeforeWrite.files || []) !== originalFingerprint) {
+      throw new Error("Apps Script проект изменился после Preview. Установка отменена.");
+    }
+
+    backupFile = vtRankBootstrapCreateAndVerifyBackup_(originalContent, scriptId);
+    var targetFiles = downloaded.map(function (item) {
+      return { name: item.appsScriptName, type: "SERVER_JS", source: item.source };
+    });
+
+    // Preserve the actual project manifest; do not import repository settings
+    // or silently change OAuth scopes, timezone, runtime or deployment settings.
+    (originalContent.files || []).forEach(function (file) {
+      if (file.type === "JSON" && file.name === "appsscript") targetFiles.push(file);
+    });
+
+    writeAttempted = true;
+    vtRankBootstrapUpdateProjectContent_(scriptId, targetFiles);
+
+    var after = vtRankBootstrapGetProjectContent_(scriptId);
+    var verification = vtRankBootstrapVerifyInstalled_(after.files || [], downloaded);
+    if (!verification.ok) {
+      throw new Error("Проверка после записи не пройдена: " + verification.errors.join("; "));
+    }
+
+    PropertiesService.getScriptProperties().setProperty(
+      VT_RANK_BOOTSTRAP_CONFIG.installedProperty,
+      JSON.stringify({
+        repository: VT_RANK_BOOTSTRAP_CONFIG.owner + "/" + VT_RANK_BOOTSTRAP_CONFIG.repository,
+        branch: branch,
+        commit: commit,
+        installedAt: new Date().toISOString(),
+        projectId: scriptId,
+        backupId: backupFile.getId(),
+        files: downloaded.map(function (item) { return { name: item.path, sha256: item.sha256 }; })
+      })
+    );
+    PropertiesService.getScriptProperties().setProperty(
+      VT_RANK_BOOTSTRAP_CONFIG.selectedBranchProperty, branch
+    );
+
+    var success = {
+      status: "INSTALLED",
+      write_performed: true,
+      branch: branch,
+      commit: commit,
+      file_count: downloaded.length,
+      backup_id: backupFile.getId(),
+      backup_url: backupFile.getUrl(),
+      elapsed_ms: new Date().getTime() - startedAt.getTime()
+    };
+    ui.alert(
+      "VT Rank Tracker · установка завершена",
+      "Создано файлов: " + downloaded.length + "\n" +
+      "Ветка: " + branch + "\n" +
+      "Commit: " + commit + "\n\n" +
+      "Резервная копия: " + backupFile.getUrl() + "\n\n" +
+      "Перезагрузи таблицу. Дальнейшие обновления доступны в меню GitHub Updater.",
+      ui.ButtonSet.OK
+    );
+    return success;
+
+  } catch (error) {
+    var rollbackStatus = "NOT_REQUIRED";
+    if (writeAttempted && originalContent) {
+      try {
+        vtRankBootstrapUpdateProjectContent_(
+          String(ScriptApp.getScriptId() || ""),
+          originalContent.files || []
+        );
+        var restored = vtRankBootstrapGetProjectContent_(String(ScriptApp.getScriptId() || ""));
+        if (vtRankBootstrapFingerprint_(restored.files || []) !== originalFingerprint) {
+          throw new Error("Содержимое после восстановительной записи не совпало с исходным.");
+        }
+        rollbackStatus = "RESTORED";
+      } catch (rollbackError) {
+        rollbackStatus = "RESTORE_FAILED: " +
+          String(rollbackError && rollbackError.message || rollbackError);
+      }
+    }
+
+    var message = String(error && error.message || error) +
+      "\n\nBootstrap write: " + (writeAttempted ? "attempted" : "not attempted") +
+      "\nRecovery: " + rollbackStatus +
+      (backupFile ? "\nBackup: " + backupFile.getUrl() : "");
+    try { ui.alert("VT Rank Tracker · ошибка установки", message, ui.ButtonSet.OK); }
+    catch (ignoreUi) { Logger.log(message); }
+    return {
+      status: "FAILED",
+      write_performed: writeAttempted,
+      recovery: rollbackStatus,
+      backup_id: backupFile ? backupFile.getId() : "",
+      error: String(error && error.message || error)
+    };
+  }
+}
+
+
+/** Only a new project containing this bootstrap file and manifest is accepted. */
+function vtRankBootstrapAssertEmptyProject_(files) {
+  var scripts = files.filter(function (file) { return file.type === "SERVER_JS"; });
+  if (scripts.length !== 1 || scripts[0].source.indexOf(VT_RANK_BOOTSTRAP_MARKER) === -1) {
+    throw new Error(
+      "Проект не пустой или bootstrap-файл не распознан. " +
+      "Для существующего проекта используй GitHub Updater → Preview Update."
+    );
+  }
+  var manifests = files.filter(function (file) {
+    return file.type === "JSON" && file.name === "appsscript";
+  });
+  if (manifests.length !== 1) {
+    throw new Error("Нужен ровно один appsscript.json. Создай/включи манифест проекта и повтори.");
+  }
+}
+
+
+function vtRankBootstrapValidateBranch_(branch) {
+  if (!branch || branch.length > 200 || branch.charAt(0) === "-" ||
+      branch.indexOf("..") !== -1 || /[\\s~^:?*\[\\]/.test(branch) ||
+      branch.indexOf("@{") !== -1 || branch.indexOf("\\") !== -1) {
+    throw new Error("Некорректное имя GitHub branch: " + branch);
+  }
+}
+
+
+function vtRankBootstrapSelectSourceFiles_(entries) {
+  var prefixes = VT_RANK_BOOTSTRAP_CONFIG.managedPrefixes;
+  var selected = entries.filter(function (entry) {
+    return entry && entry.type === "blob" &&
+      prefixes.some(function (prefix) { return entry.path.indexOf(prefix) === 0; }) &&
+      /\\.gs$/i.test(entry.path) &&
+      Number(entry.size) <= VT_RANK_BOOTSTRAP_CONFIG.maxFileBytes;
+  }).map(function (entry) {
+    var basename = entry.path.substring(entry.path.lastIndexOf("/") + 1);
+    return {
+      path: entry.path,
+      sha: entry.sha,
+      size: Number(entry.size),
+      appsScriptName: basename.replace(/\\.gs$/i, "")
+    };
+  });
+
+  var names = {};
+  selected.forEach(function (entry) {
+    if (names[entry.appsScriptName]) {
+      throw new Error(
+        "Два GitHub файла имеют одинаковое имя Apps Script: " +
+        names[entry.appsScriptName] + " и " + entry.path
+      );
+    }
+    names[entry.appsScriptName] = entry.path;
+  });
+  return selected;
+}
+
+
+function vtRankBootstrapAssertRequiredFiles_(files) {
+  var paths = {};
+  files.forEach(function (file) { paths[file.path] = true; });
+  [
+    "config/config.gs",
+    "core/triggers.gs",
+    "core/githubUpdater.gs",
+    "filtering/filters.gs",
+    "rankscroller/rankScroller.gs"
+  ].forEach(function (path) {
+    if (!paths[path]) throw new Error("В выбранной ветке отсутствует обязательный файл: " + path);
+  });
+}
+
+
+function vtRankBootstrapDownloadAndVerify_(commit, entries) {
+  var requests = entries.map(function (entry) {
+    var url = VT_RANK_BOOTSTRAP_CONFIG.apiBase + "/repos/" +
+      VT_RANK_BOOTSTRAP_CONFIG.owner + "/" + VT_RANK_BOOTSTRAP_CONFIG.repository +
+      "/contents/" + entry.path.split("/").map(encodeURIComponent).join("/") +
+      "?ref=" + encodeURIComponent(commit);
+    return {
+      url: url,
+      method: "get",
+      headers: { Accept: "application/vnd.github.raw" },
+      muteHttpExceptions: true,
+      followRedirects: false
+    };
+  });
+
+  var responses = [];
+  for (var offset = 0; offset < requests.length; offset += 10) {
+    var batch = requests.slice(offset, offset + 10);
+    var result = typeof UrlFetchApp.fetchAll === "function"
+      ? UrlFetchApp.fetchAll(batch)
+      : batch.map(function (request) { return UrlFetchApp.fetch(request.url, request); });
+    if (!Array.isArray(result) || result.length !== batch.length) {
+      throw new Error("GitHub вернул неполный набор файлов.");
+    }
+    Array.prototype.push.apply(responses, result);
+  }
+
+  return entries.map(function (entry, index) {
+    var response = responses[index];
+    if (Number(response.getResponseCode()) !== 200) {
+      throw new Error("Не удалось скачать " + entry.path + ": HTTP " + response.getResponseCode());
+    }
+    var source = String(response.getContentText("UTF-8") || "");
+    var size = Utilities.newBlob(source).getBytes().length;
+    var sha = vtRankBootstrapGitBlobSha_(source);
+    if (size !== entry.size || sha !== String(entry.sha).toLowerCase()) {
+      throw new Error("Git blob SHA/размер не совпал: " + entry.path);
+    }
+    return {
+      path: entry.path,
+      appsScriptName: entry.appsScriptName,
+      source: source,
+      size: size,
+      sha256: vtRankBootstrapSha256_(source)
+    };
+  });
+}
+
+
+function vtRankBootstrapGetProjectContent_(scriptId) {
+  var url = "https://script.googleapis.com/v1/projects/" +
+    encodeURIComponent(scriptId) + "/content";
+  var response = UrlFetchApp.fetch(url, {
+    method: "get",
+    headers: { Authorization: "Bearer " + ScriptApp.getOAuthToken() },
+    muteHttpExceptions: true
+  });
+  if (Number(response.getResponseCode()) !== 200) {
+    throw new Error(
+      "Apps Script Projects API read failed: HTTP " + response.getResponseCode() +
+      ". Включи Apps Script API и OAuth scope script.projects."
+    );
+  }
+  return JSON.parse(response.getContentText());
+}
+
+
+function vtRankBootstrapUpdateProjectContent_(scriptId, files) {
+  var url = "https://script.googleapis.com/v1/projects/" +
+    encodeURIComponent(scriptId) + "/content";
+  var response = UrlFetchApp.fetch(url, {
+    method: "put",
+    contentType: "application/json",
+    payload: JSON.stringify({ files: files }),
+    headers: { Authorization: "Bearer " + ScriptApp.getOAuthToken() },
+    muteHttpExceptions: true
+  });
+  if (Number(response.getResponseCode()) < 200 || Number(response.getResponseCode()) >= 300) {
+    throw new Error(
+      "Apps Script Projects API update failed: HTTP " + response.getResponseCode() +
+      " — " + String(response.getContentText() || "").slice(0, 500)
+    );
+  }
+}
+
+
+function vtRankBootstrapCreateAndVerifyBackup_(content, scriptId) {
+  var folderIterator = DriveApp.getFoldersByName(VT_RANK_BOOTSTRAP_CONFIG.backupFolderName);
+  var folder = folderIterator.hasNext()
+    ? folderIterator.next()
+    : DriveApp.createFolder(VT_RANK_BOOTSTRAP_CONFIG.backupFolderName);
+  var snapshot = JSON.stringify({
+    format: "vt-rank-tracker-bootstrap-backup/v1",
+    script_id: scriptId,
+    created_at: new Date().toISOString(),
+    content: content
+  });
+  var fileName = "VT-Rank-Tracker-Bootstrap-" +
+    Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyyMMdd-HHmmss") + ".json";
+  var file = folder.createFile(fileName, snapshot, MimeType.PLAIN_TEXT);
+  var readBack = file.getBlob().getDataAsString("UTF-8");
+  if (readBack !== snapshot) {
+    throw new Error("Drive backup не прошёл проверку чтением.");
+  }
+  var parsed = JSON.parse(readBack);
+  if (parsed.script_id !== scriptId || !parsed.content || !Array.isArray(parsed.content.files)) {
+    throw new Error("Drive backup имеет некорректную структуру.");
+  }
+  return file;
+}
+
+
+function vtRankBootstrapFingerprint_(files) {
+  var normalized = (files || []).map(function (file) {
+    return {
+      name: String(file.name || ""),
+      type: String(file.type || ""),
+      sha256: vtRankBootstrapSha256_(String(file.source || ""))
+    };
+  }).sort(function (a, b) {
+    return a.name < b.name ? -1 : a.name > b.name ? 1 : 0;
+  });
+  return vtRankBootstrapSha256_(JSON.stringify(normalized));
+}
+
+
+function vtRankBootstrapVerifyInstalled_(files, expected) {
+  var byName = {};
+  (files || []).forEach(function (file) { byName[file.name] = file; });
+  var errors = [];
+  expected.forEach(function (item) {
+    var actual = byName[item.appsScriptName];
+    if (!actual) errors.push("missing " + item.path);
+    else if (vtRankBootstrapSha256_(String(actual.source || "")) !== item.sha256) {
+      errors.push("content mismatch " + item.path);
+    }
+  });
+  if (!(files || []).some(function (file) {
+    return file.type === "JSON" && file.name === "appsscript";
+  })) errors.push("appsscript.json missing after install");
+  return { ok: errors.length === 0, errors: errors };
+}
+
+
+function vtRankBootstrapGitBlobSha_(source) {
+  var bytes = Utilities.newBlob(source).getBytes();
+  var header = Utilities.newBlob("blob " + bytes.length + "\0").getBytes();
+  var digest = Utilities.computeDigest(
+    Utilities.DigestAlgorithm.SHA_1,
+    header.concat(bytes)
+  );
+  return digest.map(function (byte) {
+    var value = byte < 0 ? byte + 256 : byte;
+    return ("0" + value.toString(16)).slice(-2);
+  }).join("");
+}
+
+
+function vtRankBootstrapSha256_(source) {
+  var digest = Utilities.computeDigest(
+    Utilities.DigestAlgorithm.SHA_256,
+    String(source),
+    Utilities.Charset.UTF_8
+  );
+  return digest.map(function (byte) {
+    var value = byte < 0 ? byte + 256 : byte;
+    return ("0" + value.toString(16)).slice(-2);
+  }).join("");
+}
+
+
+function vtRankBootstrapFetchJson_(path) {
+  var response = UrlFetchApp.fetch(VT_RANK_BOOTSTRAP_CONFIG.apiBase + path, {
+    method: "get",
+    headers: { Accept: "application/vnd.github+json" },
+    muteHttpExceptions: true,
+    followRedirects: false
+  });
+  var code = Number(response.getResponseCode());
+  if (code !== 200) {
+    throw new Error("GitHub API HTTP " + code + ": " +
+      String(response.getContentText() || "").slice(0, 500));
+  }
+  return JSON.parse(response.getContentText());
+}
