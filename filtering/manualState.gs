@@ -437,7 +437,7 @@ function saveManualHiddenRows() {
     // 5a. Energy mask (после успешной записи ManualState)
     // --------------------------------------------------
 
-    finishEnergyMaskManualSave_(
+    const energyMaskSaveResult = finishEnergyMaskManualSave_(
       energyMaskGuard,
       sheet,
       filterStateSheet,
@@ -451,11 +451,31 @@ function saveManualHiddenRows() {
     // 6. Результат
     // --------------------------------------------------
 
-    spreadsheet.toast(
-      'Saved ' + hiddenKeys.length + ' manual exclusions.',
-      'Manual exclusions',
-      4
-    );
+    if (!energyMaskSaveResult || energyMaskSaveResult.ok !== true) {
+      const message = [
+        'Saved ' + hiddenKeys.length + ' manual exclusions.',
+        'Energy mask was not refreshed. Apply filters to refresh Energy.'
+      ].join(' ');
+
+      spreadsheet.toast(
+        message,
+        'Manual exclusions',
+        6
+      );
+
+      console.warn(
+        '[MANUAL STATE] Saved with stale Energy mask:',
+        energyMaskSaveResult && energyMaskSaveResult.reason
+          ? energyMaskSaveResult.reason
+          : 'UNKNOWN'
+      );
+    } else {
+      spreadsheet.toast(
+        'Saved ' + hiddenKeys.length + ' manual exclusions.',
+        'Manual exclusions',
+        4
+      );
+    }
 
     console.log('[MANUAL STATE] Saved', JSON.stringify({
       sheet: sheet.getName(),
