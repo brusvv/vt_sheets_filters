@@ -2,7 +2,8 @@
 
 **Repository:** `brusvv/vt_sheets_filters`  
 **Last reviewed:** 2026-11-29  
-**Purpose:** one place to understand why each long-lived or recently created branch exists, what it contains, and which PR or acceptance gate owns it.
+**Purpose:** one place to understand why each long-lived or recently created branch exists, what it contains, and which PR or acceptance gate owns it.  
+**Current `beta-2` HEAD:** `f945f218af6a0ebba3d732d1ca6cf6a1ee9c7161`.
 
 ## Current working direction
 
@@ -79,4 +80,4 @@ These branches supplied isolated changes that are now merged into `feat/energy-m
 
 | Date | Change |
 |---|---|
-| 2026-11-29 | Created `beta-2` from updated R5.2 head; registered active branches and PRs #1–#6; recorded merged PRs #3–#6 and their CI results. |
+| 2026-11-29 | Created `beta-2` from updated R5.2 head; registered active branches and PRs #1–#6; recorded merged PRs #3–#6 and their CI results; linked this registry from README. |
