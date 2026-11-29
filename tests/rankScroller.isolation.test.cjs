@@ -644,14 +644,16 @@ test('Energy Mask STALE blocks Rank Scroller before Energy is read or columns ch
   const sheet = fixture.sheets.Intermediate;
   const state = fixture.sheets._FilterState;
 
-  fixture.context.CONFIG.energyMask.enabled = true;
-  fixture.context.CONFIG.energyMask.sheets = ['Intermediate'];
+  vm.runInContext(
+    "CONFIG.energyMask.enabled = true; CONFIG.energyMask.sheets = ['Intermediate'];",
+    fixture.context
+  );
   state.grid[0][17] = 'EnergyMask:1';
   state.grid[0][19] = 'Intermediate Energy Mask';
   state.grid[1][19] = 'STALE';
 
   const result = fixture.context.readRankScrollerSheetData_(
-    fixture.context.CONFIG.rankScroller.sheets.Intermediate,
+    vm.runInContext('CONFIG.rankScroller.sheets.Intermediate', fixture.context),
     fixture.workbook
   );
 
@@ -663,14 +665,16 @@ test('Energy Mask with unknown schema blocks Rank Scroller fail-closed', () => {
   const fixture = createFixture();
   const state = fixture.sheets._FilterState;
 
-  fixture.context.CONFIG.energyMask.enabled = true;
-  fixture.context.CONFIG.energyMask.sheets = ['Intermediate'];
+  vm.runInContext(
+    "CONFIG.energyMask.enabled = true; CONFIG.energyMask.sheets = ['Intermediate'];",
+    fixture.context
+  );
   state.grid[0][17] = 'EnergyMask:0';
   state.grid[0][19] = 'Intermediate Energy Mask';
   state.grid[1][19] = 'OK';
 
   const result = fixture.context.readRankScrollerSheetData_(
-    fixture.context.CONFIG.rankScroller.sheets.Intermediate,
+    vm.runInContext('CONFIG.rankScroller.sheets.Intermediate', fixture.context),
     fixture.workbook
   );
 
@@ -682,14 +686,16 @@ test('Energy Mask OK with matching schema allows Rank Scroller to read Energy', 
   const fixture = createFixture();
   const state = fixture.sheets._FilterState;
 
-  fixture.context.CONFIG.energyMask.enabled = true;
-  fixture.context.CONFIG.energyMask.sheets = ['Intermediate'];
+  vm.runInContext(
+    "CONFIG.energyMask.enabled = true; CONFIG.energyMask.sheets = ['Intermediate'];",
+    fixture.context
+  );
   state.grid[0][17] = 'EnergyMask:1';
   state.grid[0][19] = 'Intermediate Energy Mask';
   state.grid[1][19] = 'OK';
 
   const result = fixture.context.readRankScrollerSheetData_(
-    fixture.context.CONFIG.rankScroller.sheets.Intermediate,
+    vm.runInContext('CONFIG.rankScroller.sheets.Intermediate', fixture.context),
     fixture.workbook
   );
 
