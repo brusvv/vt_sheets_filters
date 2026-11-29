@@ -328,8 +328,6 @@ function refreshAllFiltersOnly(parentTrace = null) {
 
       const filterResults = [];
 
-      const filterResults = [];
-
       RANK_TRACKED_SHEETS.forEach(sheetName => {
         const sheet =
           spreadsheet.getSheetByName(sheetName);
@@ -415,6 +413,8 @@ function refreshAllFiltersAndRanks(parentTrace = null) {
       // и последующего Rank Scroller.
       const optionsValues =
         getRankScrollerOptions_(spreadsheet);
+
+      const filterResults = [];
 
       RANK_TRACKED_SHEETS.forEach(sheetName => {
         const sheet =
