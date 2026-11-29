@@ -75,10 +75,7 @@ function applyFilters(
         null
       );
 
-      if (
-        !invalidation.ok &&
-        ['ERROR', 'NO_STATE_SHEET'].includes(invalidation.reason)
-      ) {
+      if (!invalidation.ok) {
         status = 'ENERGY_MASK_INVALIDATION_BLOCKED';
 
         triggerPerfEnd_(perfTrace, status, {
