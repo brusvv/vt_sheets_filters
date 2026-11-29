@@ -253,6 +253,19 @@ function vtRankBootstrapAssertEmptyProject_(files) {
   if (manifests.length !== 1) {
     throw new Error("Нужен ровно один appsscript.json. Включи манифест проекта и повтори.");
   }
+
+  files.forEach(function (file) {
+    var isManifest = file.type === "JSON" && file.name === "appsscript";
+    var isBootstrap = file === bootstrapFiles[0];
+    var isAllowedStarter = file.type === "SERVER_JS" &&
+      otherScripts.indexOf(file) !== -1;
+    if (!isManifest && !isBootstrap && !isAllowedStarter) {
+      throw new Error(
+        "В пустом проекте найден дополнительный файл " + file.name +
+        ". Bootstrap не будет удалять или перезаписывать неизвестные файлы."
+      );
+    }
+  });
 }
 
 
