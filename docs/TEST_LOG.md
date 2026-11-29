@@ -1,0 +1,91 @@
+# Test and acceptance log
+
+**Repository:** `brusvv/vt_sheets_filters`  
+**Integration branch:** `beta-2`  
+**Last updated:** 2026-11-29
+
+This log records reproducible repository checks and keeps automated tests separate from live Google Sheets acceptance. A passing Node suite does not establish Apps Script runtime behavior or validate a real workbook.
+
+## Automated CI history
+
+| Date | PR | Branch / head commit | Scope | Result | Live Sheets |
+|---|---:|---|---|---:|---|
+| 2026-11-29 | #7 | `fix/energy-mask-unknown-status` · `098a29ca9008a4309587fcf6ed6ade0af5644f9f` | Unknown/corrupt mask status blocks ManualState Save; inactive finish guard result contract | 211/211 passed · run #78 | Not run |
+| 2026-11-29 | #8 | `fix/manual-state-save-rollback` · `03172abbf2b5c82314b41afcc6636c1c51d69623` | Best-effort rollback after uncertain metadata, key-list, and tail-clear writes | 213/213 passed · run #80 | Not run |
+| 2026-11-29 | #9 | `fix/energy-mask-schema-trust` · `3422926c61033b53cd0fece366670fe0d09d4ccd` | Do not trust old OK status if Energy Mask schema version/header is incompatible | 214/214 passed · run #82 | Not run |
+| 2026-11-29 | #10 | `fix/energy-mask-partial-result` · `5cfbaff034512984673169dbd06ab2e8f6586a89` | Propagate PARTIAL_SUCCESS when filtering applies but Energy Mask sync fails | 214/214 passed · run #83 | Not run |
+| 2026-11-29 | #11 | `fix/energy-mask-failure-atomicity` · `62af143f4a5f53f5897d7e5c548a963c00bd6826` | Pre-invalidate before filter mutations; publish OK only after mask write and tail cleanup; inject tail-clear and STALE failures | 216/216 passed · run #85 | Not run |
+| 2026-11-29 | #12 | `fix/manual-save-mask-partial-result` · `03029f93c62c768e4a4ec2868e58285aa821eda3` | Surface ManualState success with Energy Mask refresh warning when the derived mask remains stale | 217/217 passed · run #87 | Not run |
+| 2026-11-29 | #13 | `fix/manual-state-rollback-warning` · `7a92b1cd60dc66c9ab1a742a54b871ae94b0588a` | Surface rollback-step failures when ManualState best-effort restoration is incomplete | 218/218 passed · run #89 | Not run |
+
+## Failed CI attempts and corrections
+
+| Date | PR | Head commit | Failure | Correction |
+|---|---:|---|---|---|
+| 2026-11-29 | #9 | `6154396f2e3da0711d79651e8df3769757cb3e41` | 213/214 passed. The pre-first-run empty mask block was incorrectly classified as an unknown schema, blocking the documented Save-before-first-apply path. | The read-only schema validator now treats a completely empty version+header pair as uninitialized, while rejecting partial or incompatible layouts. Corrected head is recorded above. |
+| 2026-11-29 | #14 | `834faa70ef32f95d0c314b6413d664c01444829c` | 218/220 passed. The proposed global block on every schema-invalidation failure contradicted existing tests that require filtering to continue when Energy Mask schema/header is incompatible. | Closed without merge. Keep filter operations independent from the derived mask; before formula integration, every consumer must validate version + per-sheet header + status and reject unknown layouts. |
+
+## Energy Mask publication failure protocol (F-10)
+
+The write path now uses a fail-closed publication sequence:
+
+1. Mark the sheet mask `STALE` before changing its mask values.
+2. Write the new boolean values.
+3. Clear the old tail below the current last data row.
+4. Publish `OK` only after the preceding operations complete.
+
+For `applyFilters`, a failure to write the initial `STALE` marker blocks the operation before physical visibility or FilterState is changed. A schema/header mismatch is already rejected by the read-time validator and therefore remains fail-closed; filtering can still report its own partial result without writing into an unknown layout.
+
+The integration tests cover:
+- Failure to set the initial `STALE` marker: no FilterState or physical visibility mutation.
+- Tail-clear failure before its effect, followed by failure of the fallback STALE write: the earlier pre-invalidation still leaves status `STALE`, while the old tail remains physically present.
+- Successful publication order: `STALE -> values -> clear tail -> OK`.
+
+These are Node mock tests only. They do not replace the required live disposable Google Sheets fault-injection test.
+
+## Live Google Sheets acceptance
+
+No live disposable Google Sheets acceptance is recorded in this log yet.
+
+Required before enabling Energy Mask or merging PR #2:
+- Validate on a disposable workbook copy.
+- Verify FilterState, ManualState, schema marker, header, status, and mask values.
+- Exercise unknown status and schema mismatch over a previously valid OK mask.
+- Inject uncertain writes at ManualState metadata, key-list, and tail-clear stages; verify rollback and recovery.
+- Inject Energy Mask data-write and tail-clear failures, including failure to mark STALE.
+- Verify that partial filter success is surfaced to callers and diagnostics.
+- Verify Apps Script lock behavior under actual concurrent executions.
+- Verify the formula integration and Rank Scroller freshness contract separately.
+
+Until those gates pass:
+- `CONFIG.energyMask.enabled = false`
+- `CONFIG.energyMask.sheets = []`
+- Do not migrate workbook formulas or enable Energy Mask in the production workbook.
+
+## Rank Scroller consumer audit (F-06)
+
+The current Rank Scroller path reads the Energy cell (M2) and its threshold row in `readRankScrollerSheetData_()`. It does not read the Energy Mask status or schema marker.
+
+This is not currently a proven runtime defect: the current workbook Energy formulas do not consume the Energy Mask columns. The freshness gate becomes mandatory before any formula migration makes M2 depend on the mask.
+
+Required future contract:
+- Validate the matching Energy Mask schema/header and per-sheet status before Rank Scroller trusts an Energy value derived from the mask.
+- Treat STALE, unknown status, schema mismatch, and missing mask data as a failed Rank Scroller input, not as a valid zero or the last cached Energy.
+- On a freshness failure, do not reset the sheet's dirty marker; a later successful mask refresh must allow a retry.
+- Add tests for OK, STALE, unknown, schema mismatch, missing layout, and a dirty-sheet retry.
+- Keep this gate behind the mask/formula rollout so current pre-mask workbook formulas continue to work.
+
+## Branch cleanup candidates
+
+The following short-lived branches correspond to merged PRs and are safe candidates for deletion after confirming no one needs the branch refs for a local checkout:
+
+- `fix/energy-model-empty-subgroups` (PR #3)
+- `test/rank-scroller-calculator-boundaries` (PR #4)
+- `fix/rank-scroller-dirty-race` (PR #5)
+- `test/getrank-boundaries` (PR #6)
+- `fix/energy-mask-unknown-status` (PR #7)
+- `fix/manual-state-save-rollback` (PR #8)
+- `fix/energy-mask-schema-trust` (PR #9)
+- `fix/energy-mask-partial-result` (PR #10)
+
+Long-lived branches that should be retained for now are listed in `BRANCHES.md`.
