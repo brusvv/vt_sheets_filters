@@ -262,14 +262,13 @@ function installPreviewedGitHubUpdate() {
     }
 
     const backup = githubUpdaterCreateBackup_();
-    const files = preview.changes.filter(function (item) {
-      return item.action !== 'UNCHANGED';
-    });
-
+    const files = preview.changes;
     const installed = [];
     for (let i = 0; i < files.length; i++) {
       const item = files[i];
-      const content = githubUpdaterFetchRaw_(preview.commit, item.path);
+      const content = item.action === 'UNCHANGED'
+        ? githubUpdaterGetExistingSource_(item.path)
+        : githubUpdaterFetchRaw_(preview.commit, item.path);
       installed.push({
         name: item.path,
         source: content,
@@ -448,6 +447,19 @@ function githubUpdaterGetLocalFiles_() {
       sha: githubUpdaterGitBlobSha_(source)
     };
   });
+}
+
+
+/** Reads current source for a managed path that is already identical. */
+function githubUpdaterGetExistingSource_(path) {
+  const name = githubUpdaterParsePath_(path).name;
+  const file = githubUpdaterGetLocalFiles_().filter(function (item) {
+    return item.name === path;
+  })[0];
+  if (!file || file.name.replace(/\\.(gs|html)$/i, '') !== name) {
+    throw new Error('Expected unchanged local source is missing: ' + path);
+  }
+  return file.source;
 }
 
 
