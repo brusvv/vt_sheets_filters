@@ -34,6 +34,7 @@ const GITHUB_UPDATER = Object.freeze({
     'scenarios/',
     'sorting/'
   ],
+  managedExtensions: ['gs'],
   excludedPrefixes: [
     'tests/',
     'docs/',
@@ -269,13 +270,16 @@ function installPreviewedGitHubUpdate() {
     for (let i = 0; i < files.length; i++) {
       const item = files[i];
       const content = githubUpdaterFetchRaw_(preview.commit, item.path);
-      const created = githubUpdaterCreateFile_(item.path, content);
       installed.push({
         name: item.path,
-        fileId: created.id,
+        source: content,
         sha256: githubUpdaterSha256_(content)
       });
     }
+
+    // Projects.updateContent replaces the complete file collection.
+    // Merge once so every local/non-managed file survives.
+    githubUpdaterApplyFilesAtomically_(installed);
 
     const verified = githubUpdaterVerifyInstalled_(installed);
     if (!verified.ok) {
@@ -395,6 +399,7 @@ function githubUpdaterManagedTree_(entries) {
   return entries.filter(function (entry) {
     return entry.type === 'blob' &&
       githubUpdaterIsManagedPath_(entry.path) &&
+      GITHUB_UPDATER.managedExtensions.includes(entry.path.split('.').pop().toLowerCase()) &&
       !GITHUB_UPDATER.excludedFiles.includes(entry.path) &&
       entry.size <= GITHUB_UPDATER.maxFileBytes;
   }).map(function (entry) {
@@ -432,7 +437,8 @@ function githubUpdaterGetLocalFiles_() {
   return (body.files || []).map(function (file) {
     const source = file.source || '';
     return {
-      name: file.name + (file.type === 'SERVER_JS' ? '.gs' : ''),
+      name: file.name + (file.type === 'SERVER_JS' ? '.gs' :
+        file.type === 'HTML' ? '.html' : ''),
       type: file.type,
       source: source,
       sha: githubUpdaterGitBlobSha_(source)
@@ -473,36 +479,72 @@ function githubUpdaterGetBackupFolder_() {
 }
 
 
-/** Creates/updates one Apps Script file using the Projects API. */
-function githubUpdaterCreateFile_(path, source) {
-  const fileName = path.replace(/\.(gs|js)$/i, '');
-  const type = path.toLowerCase().endsWith('.html') ? 'HTML' : 'SERVER_JS';
-  const projectId = encodeURIComponent(ScriptApp.getProjectId());
+/**
+ * Replaces the project content collection once while preserving every
+ * pre-existing file that is not part of the managed source update.
+ */
+function githubUpdaterApplyFilesAtomically_(updates) {
   const url = 'https://script.googleapis.com/v1/projects/' +
-    projectId + '/content';
-  const current = UrlFetchApp.fetch(url, {
-    headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }
-  });
-  const payload = JSON.parse(current.getContentText());
-  const files = payload.files || [];
-  const index = files.findIndex(function (file) { return file.name === fileName; });
-  const replacement = { name: fileName, type: type, source: source };
-  if (index >= 0) files[index] = replacement;
-  else files.push(replacement);
-
-  const response = UrlFetchApp.fetch(url, {
-    method: 'put',
-    contentType: 'application/json',
-    payload: JSON.stringify({ files: files }),
+    encodeURIComponent(ScriptApp.getProjectId()) + '/content';
+  const read = UrlFetchApp.fetch(url, {
     headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() },
     muteHttpExceptions: true
   });
-  const code = response.getResponseCode();
-  if (code < 200 || code >= 300) {
-    throw new Error('Apps Script file write failed (' + code + '): ' + path +
-      ' ' + response.getContentText().slice(0, 300));
+  if (read.getResponseCode() !== 200) {
+    throw new Error('Project preflight failed: HTTP ' + read.getResponseCode());
   }
-  return { id: fileName };
+
+  const current = JSON.parse(read.getContentText());
+  const merged = {};
+  (current.files || []).forEach(function (file) { merged[file.name] = file; });
+
+  updates.forEach(function (update) {
+    const parsed = githubUpdaterParsePath_(update.name);
+    merged[parsed.name] = {
+      name: parsed.name,
+      type: parsed.type,
+      source: update.source
+    };
+  });
+
+  const previewRaw = PropertiesService.getScriptProperties()
+    .getProperty(GITHUB_UPDATER.previewProperty);
+  const preview = JSON.parse(previewRaw);
+  const branch = githubUpdaterFetchJson_(
+    '/repos/' + GITHUB_UPDATER.owner + '/' +
+    GITHUB_UPDATER.repository + '/branches/' +
+    encodeURIComponent(preview.branch)
+  );
+  if (!branch.commit || branch.commit.sha !== preview.commit) {
+    throw new Error('Remote branch moved after preview; update aborted.');
+  }
+
+  const write = UrlFetchApp.fetch(url, {
+    method: 'put',
+    contentType: 'application/json',
+    payload: JSON.stringify({
+      files: Object.keys(merged).map(function (key) { return merged[key]; })
+    }),
+    headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() },
+    muteHttpExceptions: true
+  });
+  if (write.getResponseCode() < 200 || write.getResponseCode() >= 300) {
+    throw new Error('Apps Script update failed (' + write.getResponseCode() +
+      '): ' + write.getContentText().slice(0, 500));
+  }
+}
+
+
+/** Converts repository paths to Apps Script name/type. */
+function githubUpdaterParsePath_(path) {
+  const filename = path.substring(path.lastIndexOf('/') + 1);
+  const extension = filename.split('.').pop().toLowerCase();
+  const types = { gs: 'SERVER_JS', html: 'HTML' };
+  if (!types[extension]) throw new Error('Unsupported managed file: ' + path);
+  return {
+    name: filename.replace(/\\.[^.]+$/, ''),
+    type: types[extension]
+  };
 }
 
 
