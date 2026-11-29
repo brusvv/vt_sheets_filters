@@ -78,8 +78,8 @@ function scenarioEnergy(score, thresholds, tierEnergy) {
  * @param {Object} fixture
  * @param {function(number): boolean} isCounted Учитывается ли физическая
  *   строка (номер строки листа).
- * @return {Object<number, ?{energy: number, scenario: string, row: number,
- *   score: number}>} Ключ - первая строка группы.
+ * @return {Object<number, {energy: number, scenario: (string|null), row: (number|null),
+ *   score: (number|null)}>} Ключ - первая строка группы.
  */
 function groupEnergies(fixture, isCounted) {
   const result = {};
@@ -128,23 +128,34 @@ function groupEnergies(fixture, isCounted) {
       }
     });
 
-    result[startRow] = top;
+    // В исходной формуле каждая обязательная подгруппа возвращает 0,
+    // даже если ни один её benchmark не имеет допустимой попытки.
+    result[startRow] = top || {
+      energy: 0,
+      scenario: null,
+      row: null,
+      score: null
+    };
   });
 
   return result;
 }
 
 function overallEnergy(groups) {
-  const values = Object.keys(groups)
-    .map(function(key) {
-      return groups[key] === null ? null : groups[key].energy;
-    })
-    .filter(function(value) {
-      return value !== null && value > 0;
-    });
+  const values = Object.keys(groups).map(function(key) {
+    return groups[key] && groups[key].energy;
+  });
 
-  if (values.length === 0) {
-    return null;
+  // Formula contract: HARMEAN receives every required group. A zero,
+  // missing or invalid group makes HARMEAN fail; IFERROR(..., 0) returns 0.
+  // Do not silently omit empty groups from the harmonic mean.
+  if (
+    values.length === 0 ||
+    values.some(function(value) {
+      return !isNumber(value) || value <= 0;
+    })
+  ) {
+    return 0;
   }
 
   const harmonic = values.length /
