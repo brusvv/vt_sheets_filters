@@ -163,6 +163,9 @@ function throwOnWriteOnce(workbook, predicate, message = 'injected failure') {
       range.setValues = function(values) {
         if (!thrown) {
           thrown = true;
+          // Имитация неопределённого результата: запись прошла, но вызов
+          // завершился ошибкой на стороне клиента.
+          setValues(values);
           throw new Error(message);
         }
 
@@ -186,6 +189,8 @@ function throwOnClearOnce(workbook, predicate, message = 'injected clear failure
       range.clearContent = function() {
         if (!thrown) {
           thrown = true;
+          // Имитируем clearContent, который выполнился, но вернул ошибку.
+          clearContent();
           throw new Error(message);
         }
 
