@@ -650,7 +650,16 @@ test('R5.2-8a: сбой записи маски не ломает фильтра
   throwOnWrite(workbook, args => args[1] >= 18, 'mask write failed');
 
   setDots(workbook, 'Icarus Lab Neon');
-  assert.doesNotThrow(() => apply(workbook));
+  let result;
+
+  assert.doesNotThrow(() => {
+    result = apply(workbook);
+  });
+
+  assert.equal(result.status, 'PARTIAL_SUCCESS');
+  assert.equal(result.applied, true);
+  assert.equal(result.energyMask.ok, false);
+  assert.equal(result.energyMask.reason, 'ERROR: mask write failed');
 
   assert.deepEqual(
     stateD(workbook, fixture),
