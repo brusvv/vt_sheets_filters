@@ -25,12 +25,36 @@ const THRESHOLDS = Array.from(
   (_, index) => 100 + index * 100
 );
 
+const LEVEL_THRESHOLDS = {
+  Novice: [
+    33.33333333333333, 66.66666666666666, 100,
+    133.33333333333331, 166.66666666666666, 200,
+    233.33333333333331, 266.66666666666663, 300,
+    333.3333333333333, 366.66666666666663, 400,
+    433.3333333333333, 466.66666666666663, 500
+  ],
+  Intermediate: [
+    400, 433.3333333333333, 466.66666666666663, 500,
+    533.3333333333334, 566.6666666666666, 600,
+    633.3333333333334, 666.6666666666666, 700,
+    733.3333333333334, 766.6666666666666, 800,
+    833.3333333333334, 866.6666666666666, 900
+  ],
+  Advanced: [
+    800, 833.3333333333334, 866.6666666666666, 900,
+    933.3333333333334, 966.6666666666666, 1000,
+    1033.3333333333333, 1066.6666666666667, 1100,
+    1133.3333333333333, 1166.6666666666667, 1200,
+    1233.3333333333333, 1266.6666666666667, 1300
+  ]
+};
+
 function calculate(energy, visibleColumns = 4, values = THRESHOLDS) {
   return context.calculateRankScrollerTargetColumn_(
     energy,
     values,
     START_COLUMN,
-    TOTAL_COLUMNS,
+    values.length,
     visibleColumns
   );
 }
@@ -94,6 +118,55 @@ test('Rank Scroller calculator: when all columns are visible, the window stays a
   assert.equal(calculate(99, TOTAL_COLUMNS).currentColumn, START_COLUMN);
   assert.equal(calculate(100, TOTAL_COLUMNS).currentColumn, START_COLUMN);
   assert.equal(calculate(5000, TOTAL_COLUMNS).currentColumn, START_COLUMN);
+});
+
+test('Rank Scroller calculator: real workbook thresholds work on all three levels', () => {
+  for (const [level, values] of Object.entries(LEVEL_THRESHOLDS)) {
+    const clampIndex = values.length - 4;
+
+    assert.equal(
+      calculate(values[0] - 0.001, 4, values).currentColumn,
+      START_COLUMN,
+      `${level}: below first threshold`
+    );
+
+    for (let index = 0; index < clampIndex; index++) {
+      const exact = calculate(values[index], 4, values);
+      assert.equal(exact.success, true, `${level}: exact threshold ${index}`);
+      assert.equal(
+        exact.currentColumn,
+        START_COLUMN + index,
+        `${level}: exact threshold ${index}`
+      );
+
+      const midpoint = (values[index] + values[index + 1]) / 2;
+      const between = calculate(midpoint, 4, values);
+      assert.equal(between.success, true, `${level}: midpoint ${index}`);
+      assert.equal(
+        between.currentColumn,
+        START_COLUMN + index,
+        `${level}: midpoint ${index}`
+      );
+    }
+
+    assert.equal(
+      calculate(values[clampIndex], 4, values).currentColumn,
+      START_COLUMN + clampIndex,
+      `${level}: first value at the right-edge window`
+    );
+
+    assert.equal(
+      calculate(values[values.length - 1] + 100, 4, values).currentColumn,
+      START_COLUMN + clampIndex,
+      `${level}: beyond last threshold`
+    );
+
+    assert.equal(
+      calculate(values[values.length - 1], 1, values).currentColumn,
+      START_COLUMN + values.length - 1,
+      `${level}: one-column window at final threshold`
+    );
+  }
 });
 
 test('Rank Scroller calculator: invalid threshold data fails when no interval can be resolved', () => {
