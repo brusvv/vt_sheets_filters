@@ -677,7 +677,10 @@ test('Energy Mask with unknown schema blocks Rank Scroller fail-closed', () => {
   state.grid[1][19] = 'OK';
 
   const result = fixture.context.readRankScrollerSheetData_(
-    vm.runInContext('CONFIG.rankScroller.sheets.Intermediate', fixture.context),
+    {
+      sheetName: 'Intermediate',
+      ...vm.runInContext('CONFIG.rankScroller.sheets.Intermediate', fixture.context)
+    },
     fixture.workbook
   );
 
