@@ -240,6 +240,20 @@ function readEnergyMaskStatus_(stateSheet, sheet) {
     };
   }
 
+  // Пустые маркеры означают, что схема ещё не создана. Наличие
+  // оставшегося OK в строке статуса не превращает такой блок в валидный:
+  // это может быть старый статус после очистки/повреждения заголовков.
+  if (!layout.initialized) {
+    return {
+      status: null,
+      ok: false,
+      stale: false,
+      initialized: false,
+      unknown: true,
+      reason: 'LAYOUT_NOT_INITIALIZED'
+    };
+  }
+
   const settings = CONFIG.energyMask;
   const status = stateSheet
     .getRange(settings.statusRow, getEnergyMaskColumn_(sheet))
