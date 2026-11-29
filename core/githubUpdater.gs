@@ -365,11 +365,15 @@ function githubUpdaterFetchJson_(path) {
 
 /** Fetches source bytes as UTF-8 text from the pinned commit. */
 function githubUpdaterFetchRaw_(commit, path) {
-  const url = GITHUB_UPDATER.rawBase + '/' +
-    GITHUB_UPDATER.owner + '/' + GITHUB_UPDATER.repository + '/' +
-    commit + '/' + path.split('/').map(encodeURIComponent).join('/');
+  const url = GITHUB_UPDATER.apiBase + '/repos/' +
+    GITHUB_UPDATER.owner + '/' + GITHUB_UPDATER.repository +
+    '/contents/' + path.split('/').map(encodeURIComponent).join('/') +
+    '?ref=' + encodeURIComponent(commit);
   const response = UrlFetchApp.fetch(url, {
-    headers: { Authorization: 'Bearer ' + githubUpdaterGetToken_() },
+    headers: {
+      Authorization: 'Bearer ' + githubUpdaterGetToken_(),
+      Accept: 'application/vnd.github.raw'
+    },
     muteHttpExceptions: true
   });
   const code = response.getResponseCode();
