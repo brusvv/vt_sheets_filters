@@ -61,6 +61,45 @@ function applyFilters(
       ? knownLastRow
       : sheet.getLastRow();
 
+    // Energy Mask должна стать STALE до любых изменений видимости/FilterState.
+    // Если статус нельзя инвалидировать, не меняем источник, относительно
+    // которого старая маска могла бы ошибочно остаться актуальной.
+    if (
+      sheetLastRow >= CONFIG.firstRow &&
+      isEnergyMaskEnabledForSheet_(sheet)
+    ) {
+      const invalidation = markEnergyMaskStaleForSheet_(
+        sheet,
+        'FILTERS_BEGIN',
+        perfTrace,
+        null
+      );
+
+      if (
+        !invalidation.ok &&
+        ['ERROR', 'NO_STATE_SHEET'].includes(invalidation.reason)
+      ) {
+        status = 'ENERGY_MASK_INVALIDATION_BLOCKED';
+
+        triggerPerfEnd_(perfTrace, status, {
+          sheet: sheet.getName(),
+          reason: invalidation.reason
+        });
+
+        logFilterTiming('APPLY FILTERS TOTAL', totalStarted);
+
+        return {
+          status: status,
+          applied: false,
+          energyMask: {
+            skipped: false,
+            ok: false,
+            reason: invalidation.reason
+          }
+        };
+      }
+    }
+
     filterPerfStep_(
       perfTrace,
       'Get sheet dimensions',
