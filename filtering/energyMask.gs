@@ -244,13 +244,21 @@ function readEnergyMaskStatus_(stateSheet, sheet) {
   // оставшегося OK в строке статуса не превращает такой блок в валидный:
   // это может быть старый статус после очистки/повреждения заголовков.
   if (!layout.initialized) {
+    const settings = CONFIG.energyMask;
+    const orphanedStatus = stateSheet
+      .getRange(settings.statusRow, getEnergyMaskColumn_(sheet))
+      .getValue();
+    const hasOrphanedStatus = !isEmptyCellValue_(orphanedStatus);
+
     return {
-      status: null,
+      status: orphanedStatus,
       ok: false,
       stale: false,
       initialized: false,
-      unknown: true,
-      reason: 'LAYOUT_NOT_INITIALIZED'
+      unknown: hasOrphanedStatus,
+      reason: hasOrphanedStatus
+        ? 'LAYOUT_NOT_INITIALIZED'
+        : null
     };
   }
 
