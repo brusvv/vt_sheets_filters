@@ -232,13 +232,14 @@ function vtRankBootstrapAssertEmptyProject_(files) {
 
   // Allow the untouched Apps Script editor starter file, but reject any
   // non-empty custom source so bootstrap cannot overwrite user work.
-  var starterSources = ["", "function myFunction() {\\n\\n}", "function myFunction() {}"];
   var otherScripts = scripts.filter(function (file) {
     return file !== bootstrapFiles[0];
   });
   otherScripts.forEach(function (file) {
     var source = String(file.source || "").trim();
-    if (starterSources.indexOf(source) === -1) {
+    var isEmpty = source === "";
+    var isDefaultStarter = /^function\\s+myFunction\\s*\\(\\s*\\)\\s*\\{\\s*\\}$/.test(source);
+    if (!isEmpty && !isDefaultStarter) {
       throw new Error(
         "В проекте найден пользовательский скрипт " + file.name +
         ". Bootstrap предназначен только для нового проекта; используй updater для существующего."
@@ -450,6 +451,14 @@ function vtRankBootstrapVerifyInstalled_(files, expected) {
   if (!(files || []).some(function (file) {
     return file.type === "JSON" && file.name === "appsscript";
   })) errors.push("appsscript.json missing after install");
+  if ((files || []).length !== expected.length + 1) {
+    errors.push("unexpected project file count: expected " + (expected.length + 1) +
+      ", got " + (files || []).length);
+  }
+  if ((files || []).some(function (file) {
+    return file.type === "SERVER_JS" &&
+      String(file.source || "").indexOf(VT_RANK_BOOTSTRAP_MARKER) !== -1;
+  })) errors.push("bootstrap file was not removed after install");
   return { ok: errors.length === 0, errors: errors };
 }
 
