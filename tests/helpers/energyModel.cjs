@@ -78,8 +78,8 @@ function scenarioEnergy(score, thresholds, tierEnergy) {
  * @param {Object} fixture
  * @param {function(number): boolean} isCounted Учитывается ли физическая
  *   строка (номер строки листа).
- * @return {Object<number, ?{energy: number, scenario: string, row: number,
- *   score: number}>} Ключ - первая строка группы.
+ * @return {Object<number, {energy: number, scenario: (string|null), row: (number|null),
+ *   score: (number|null)}>} Ключ - первая строка группы.
  */
 function groupEnergies(fixture, isCounted) {
   const result = {};
