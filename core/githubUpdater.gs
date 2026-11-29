@@ -593,7 +593,7 @@ function githubUpdaterParsePath_(path) {
   const types = { gs: 'SERVER_JS', html: 'HTML' };
   if (!types[extension]) throw new Error('Unsupported managed file: ' + path);
   return {
-    name: filename.replace(/\\.[^.]+$/, ''),
+    name: filename.replace(/\.[^.]+$/, ''),
     type: types[extension]
   };
 }
