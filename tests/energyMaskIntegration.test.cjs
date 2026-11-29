@@ -890,7 +890,7 @@ test('R5.2-8b3: пустая схема с оставшимся OK считае�
 
   // Имитируем потерю/очистку обоих маркеров схемы при сохранённом статусе.
   workbook.stateSheet.grid[0][17] = '';
-  workbook.stateSheet.grid[0][MASK_COL - 1] = ' ';
+  workbook.stateSheet.grid[0][MASK_COL - 1] = '';
   workbook.stateSheet.grid[1][MASK_COL - 1] = 'OK';
 
   const status = workbook.project.readEnergyMaskStatus_(
