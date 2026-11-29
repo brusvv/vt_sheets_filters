@@ -27,8 +27,6 @@
 | `beta-2` | **Current integration / acceptance branch** | Future work should branch from here | Created from the updated R5.2 head after PRs #3–#6. Use for the next test and hardening cycle. |
 | `feat/visible-sort-transfer` | Independent Visible Sort Transfer feature | PR #1 → `chore/organize-repository` | Separate feature line. Feature flag remains disabled; live disposable-workbook integration test has not been run. |
 | `docs/audit-standard-v1` | Documentation-only line | No PR currently | Holds audit standard, setup guide, roadmap, and Energy formula migration guide. It is not a code integration base. |
-| `fix/energy-mask-schema-trust` | Short-lived F-02 fix | PR #9 → `beta-2` | Merged; safe deletion candidate. |
-| `fix/energy-mask-partial-result` | Short-lived F-05 fix | PR #10 → `beta-2` | Merged; safe deletion candidate. |
 
 ## Merged short-lived branches
 
@@ -44,6 +42,21 @@ These branches supplied isolated changes that are now merged into the active R5.
 | `fix/manual-state-save-rollback` | #8 | ManualState metadata, key-list, and tail-clear failures now attempt best-effort restoration; uncertain outcomes covered by tests. | 213/213 passed |
 | `fix/energy-mask-schema-trust` | #9 | Status is trusted only after read-only validation of schema version and expected header; a completely empty block remains uninitialized. | 214/214 passed |
 | `fix/energy-mask-partial-result` | #10 | `applyFilters` and filter-operation wrappers propagate `PARTIAL_SUCCESS` when mask synchronization fails. | 214/214 passed |
+
+## Branch cleanup
+
+The following short-lived branches point to changes already merged into the active development line and may be deleted after local checkouts no longer need them:
+
+- `fix/energy-model-empty-subgroups` (PR #3)
+- `test/rank-scroller-calculator-boundaries` (PR #4)
+- `fix/rank-scroller-dirty-race` (PR #5)
+- `test/getrank-boundaries` (PR #6)
+- `fix/energy-mask-unknown-status` (PR #7)
+- `fix/manual-state-save-rollback` (PR #8)
+- `fix/energy-mask-schema-trust` (PR #9)
+- `fix/energy-mask-partial-result` (PR #10)
+
+Retain `main`, `beta-2`, `chore/organize-repository`, `feat/energy-mask-r5-1`, `feat/energy-mask-r5-2`, `feat/visible-sort-transfer`, and `docs/audit-standard-v1` for their current roles.
 
 ## Pull request register
 
