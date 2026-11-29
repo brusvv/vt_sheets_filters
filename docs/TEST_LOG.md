@@ -14,6 +14,7 @@ This log records reproducible repository checks and keeps automated tests separa
 | 2026-11-29 | #8 | `fix/manual-state-save-rollback` · `03172abbf2b5c82314b41afcc6636c1c51d69623` | Best-effort rollback after uncertain metadata, key-list, and tail-clear writes | 213/213 passed · run #80 | Not run |
 | 2026-11-29 | #9 | `fix/energy-mask-schema-trust` · `3422926c61033b53cd0fece366670fe0d09d4ccd` | Do not trust old OK status if Energy Mask schema version/header is incompatible | 214/214 passed · run #82 | Not run |
 | 2026-11-29 | #10 | `fix/energy-mask-partial-result` · `5cfbaff034512984673169dbd06ab2e8f6586a89` | Propagate PARTIAL_SUCCESS when filtering applies but Energy Mask sync fails | 214/214 passed · run #83 | Not run |
+| 2026-11-29 | #11 | `fix/energy-mask-failure-atomicity` · `62af143f4a5f53f5897d7e5c548a963c00bd6826` | Pre-invalidate before filter mutations; publish OK only after mask write and tail cleanup; inject tail-clear and STALE failures | 216/216 passed · run #85 | Not run |
 
 ## Failed CI attempts and corrections
 
