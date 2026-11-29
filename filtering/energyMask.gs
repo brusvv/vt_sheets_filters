@@ -199,17 +199,23 @@ function validateEnergyMaskLayout_(stateSheet, sheet) {
   const foundVersion = headerRow[0];
   const foundHeader = headerRow[maskCol - settings.versionCol];
 
+  // Пустой блок - штатное состояние до первого applyFilters. Оно не считается
+  // неизвестной схемой, пока и маркер версии, и заголовок пусты.
+  if (isEmptyCellValue_(foundVersion) && isEmptyCellValue_(foundHeader)) {
+    return {ok: true, initialized: false, reason: null};
+  }
+
   if (foundVersion !== getEnergyMaskVersionLabel_()) {
-    return {ok: false, reason: 'SCHEMA_VERSION_MISMATCH'};
+    return {ok: false, initialized: false, reason: 'SCHEMA_VERSION_MISMATCH'};
   }
 
   const expectedHeader = getEnergyMaskSheetName_(sheet) + ' Energy Mask';
 
   if (foundHeader !== expectedHeader) {
-    return {ok: false, reason: 'HEADER_MISMATCH'};
+    return {ok: false, initialized: false, reason: 'HEADER_MISMATCH'};
   }
 
-  return {ok: true, reason: null};
+  return {ok: true, initialized: true, reason: null};
 }
 
 /**
