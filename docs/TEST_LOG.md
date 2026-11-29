@@ -16,6 +16,7 @@ This log records reproducible repository checks and keeps automated tests separa
 | 2026-11-29 | #10 | `fix/energy-mask-partial-result` · `5cfbaff034512984673169dbd06ab2e8f6586a89` | Propagate PARTIAL_SUCCESS when filtering applies but Energy Mask sync fails | 214/214 passed · run #83 | Not run |
 | 2026-11-29 | #11 | `fix/energy-mask-failure-atomicity` · `62af143f4a5f53f5897d7e5c548a963c00bd6826` | Pre-invalidate before filter mutations; publish OK only after mask write and tail cleanup; inject tail-clear and STALE failures | 216/216 passed · run #85 | Not run |
 | 2026-11-29 | #12 | `fix/manual-save-mask-partial-result` · `03029f93c62c768e4a4ec2868e58285aa821eda3` | Surface ManualState success with Energy Mask refresh warning when the derived mask remains stale | 217/217 passed · run #87 | Not run |
+| 2026-11-29 | #13 | `fix/manual-state-rollback-warning` · `7a92b1cd60dc66c9ab1a742a54b871ae94b0588a` | Surface rollback-step failures when ManualState best-effort restoration is incomplete | 218/218 passed · run #89 | Not run |
 
 ## Failed CI attempts and corrections
 
