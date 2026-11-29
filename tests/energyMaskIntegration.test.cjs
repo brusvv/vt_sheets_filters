@@ -488,16 +488,21 @@ test('R5.2-7a: Save с некорректным FilterState не трогает 
 });
 
 test('R5.2-7b: сбой записи ключей ManualState восстанавливает прежние данные', function() {
-  const {workbook, fixture} = createWorkbook({
-    mock: {manualCount: 1, manualKeys: ['previous-manual-key']}
-  });
+  const {workbook, fixture} = createWorkbook();
 
   setDots(workbook, '');
   apply(workbook);
 
+  // Сначала создаём корректный сохранённый ManualState, согласованный
+  // с физически скрытой строкой и текущим FilterState.
+  workbook.gameSheet.hideRows(ROW_DOTTS, 1);
+  assert.equal(save(workbook), 1);
+
+  const previousKeys = manualKeys(workbook).slice();
   const maskBefore = maskOf(workbook, fixture).slice();
 
-  workbook.gameSheet.hideRows(ROW_DOTTS, 1);
+  // Добавляем вторую ручную строку: неудачная запись должна откатить Count и Keys.
+  workbook.gameSheet.hideRows(ROW_DOTTS + 1, 1);
 
   // Ключи ManualState пишутся в колонку 13, начиная со строки 3.
   throwOnWriteOnce(
@@ -515,7 +520,7 @@ test('R5.2-7b: сбой записи ключей ManualState восстанав
 
   // Неудачная запись ключей не должна оставлять новый Count со старым списком.
   assert.equal(manualCount(workbook), 1);
-  assert.deepEqual(manualKeys(workbook), ['previous-manual-key']);
+  assert.deepEqual(manualKeys(workbook), previousKeys);
 
   const writes = workbook.stateWrites.slice(before).filter(w => w.startColumn >= 18);
 
