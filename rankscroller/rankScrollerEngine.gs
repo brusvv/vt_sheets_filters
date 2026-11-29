@@ -55,7 +55,6 @@ function hideUnhideColumnsForNamedRange(
   const sheetData =
     readRankScrollerSheetData_(
       config,
-      colBehind,
       spreadsheet,
       trace
     );
@@ -130,7 +129,6 @@ function hideUnhideColumnsForNamedRange(
  */
 function readRankScrollerSheetData_(
   config,
-  colBehind,
   spreadsheet,
   trace = null
 ) {
