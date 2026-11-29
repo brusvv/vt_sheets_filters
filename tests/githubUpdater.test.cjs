@@ -17,7 +17,7 @@ function loadUpdater() {
       newBlob(value) {
         return {
           getBytes() {
-            return Buffer.from(value, 'utf8');
+            return Array.from(Buffer.from(value, 'utf8'));
           }
         };
       },
