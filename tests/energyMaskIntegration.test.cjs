@@ -603,6 +603,57 @@ test('R5.2-7k: Save сохраняет ManualState, но явно сообщае
   assert.match(lastToast[1], /Apply filters/);
 });
 
+test('R5.2-7l: неполный rollback ManualState явно отражается в ошибке', function() {
+  const {workbook} = createWorkbook({
+    mock: {manualCount: 1, manualKeys: ['previous-manual-key']}
+  });
+
+  setDots(workbook, '');
+  apply(workbook);
+  workbook.gameSheet.hideRows(ROW_DOTTS, 1);
+
+  const originalGetRange = workbook.stateSheet.getRange.bind(workbook.stateSheet);
+  let keyWriteAttempts = 0;
+
+  workbook.stateSheet.getRange = function(...args) {
+    const range = originalGetRange(...args);
+
+    if (args[0] === FIRST && args[1] === 13) {
+      const setValues = range.setValues.bind(range);
+      range.setValues = function(values) {
+        keyWriteAttempts++;
+
+        if (keyWriteAttempts === 1) {
+          // Неопределённый исход: новые ключи записаны, но вызов сообщил ошибку.
+          setValues(values);
+          throw new Error('manual key write uncertain');
+        }
+
+        if (keyWriteAttempts === 2) {
+          throw new Error('rollback key restore failed');
+        }
+
+        return setValues(values);
+      };
+    }
+
+    return range;
+  };
+
+  assert.throws(
+    () => save(workbook),
+    /manual key write uncertain.*ManualState rollback incomplete: keys: rollback key restore failed/
+  );
+
+  assert.equal(statusOf(workbook), 'STALE');
+  assert.equal(manualCount(workbook), 1);
+  assert.notDeepEqual(
+    manualKeys(workbook),
+    ['previous-manual-key'],
+    'mock подтверждает, что неудачный rollback действительно оставил ключ изменённым'
+  );
+});
+
 test('R5.2-7e: если не удалось пометить OK-маску как STALE, Save не меняет ManualState', function() {
   const {workbook} = createWorkbook();
 
