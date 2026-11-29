@@ -166,6 +166,36 @@ test('T0: модель формулы Energy воспроизводит кеши
   assert.equal(fixture.cachedM2, 630);
 });
 
+test('T0: пустая обязательная подгруппа обнуляет общий Energy', function() {
+  const fixture = loadEnergyFixture();
+  const [emptyStart, emptyEnd] = fixture.groups[0];
+
+  const groups = groupEnergies(
+    fixture,
+    row => row < emptyStart || row > emptyEnd
+  );
+
+  assert.equal(groups[emptyStart].energy, 0);
+  assert.equal(overallEnergy(groups), 0);
+});
+
+test('T0: нулевые и отсутствующие группы не исключаются из HARMEAN', function() {
+  const positiveGroups = Object.fromEntries(
+    Array.from({length: 9}, (_, index) => [
+      index,
+      {energy: 500}
+    ])
+  );
+
+  assert.ok(overallEnergy(positiveGroups) >= 499 && overallEnergy(positiveGroups) <= 500);
+
+  positiveGroups[0] = {energy: 0};
+  assert.equal(overallEnergy(positiveGroups), 0);
+
+  positiveGroups[0] = null;
+  assert.equal(overallEnergy(positiveGroups), 0);
+});
+
 test('T0: строки, определяющие максимум группы, и Energy без них', function() {
   const fixture = loadEnergyFixture();
   const all = groupEnergies(fixture, () => true);
