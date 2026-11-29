@@ -2,8 +2,7 @@
 
 **Repository:** `brusvv/vt_sheets_filters`  
 **Last reviewed:** 2026-11-29  
-**Purpose:** one place to understand why each long-lived or recently created branch exists, what it contains, and which PR or acceptance gate owns it.  
-**Current `beta-2` HEAD:** `f945f218af6a0ebba3d732d1ca6cf6a1ee9c7161`.
+**Purpose:** one place to understand why each long-lived or recently created branch exists, what it contains, and which PR or acceptance gate owns it.
 
 ## Current working direction
 
