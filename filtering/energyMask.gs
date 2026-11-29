@@ -180,10 +180,16 @@ function readEnergyMaskStatus_(stateSheet, sheet) {
     .getRange(settings.statusRow, getEnergyMaskColumn_(sheet))
     .getValue();
 
+  const isOk = status === settings.statusOk;
+  const isStale = status === settings.statusStale;
+  const isEmpty = isEmptyCellValue_(status);
+
   return {
     status: status,
-    ok: status === settings.statusOk,
-    stale: status === settings.statusStale
+    ok: isOk,
+    stale: isStale,
+    initialized: isOk || isStale,
+    unknown: !isOk && !isStale && !isEmpty
   };
 }
 
@@ -520,9 +526,17 @@ function beginEnergyMaskManualSave_(sheet, filterStateSheet, perfTrace) {
     const status = readEnergyMaskStatus_(stateSheet, sheet);
 
     if (!status.ok) {
+      let reason = 'MASK_NOT_INITIALIZED';
+
+      if (status.stale) {
+        reason = 'MASK_STALE';
+      } else if (status.unknown) {
+        reason = 'MASK_STATUS_UNKNOWN';
+      }
+
       return {
         active: false,
-        reason: status.stale ? 'MASK_STALE' : 'MASK_NOT_INITIALIZED'
+        reason: reason
       };
     }
 
@@ -582,7 +596,11 @@ function finishEnergyMaskManualSave_(
       notifyEnergyMaskStale_();
     }
 
-    return {skipped: true, ok: true, reason: guard.reason};
+    return {
+      skipped: true,
+      ok: false,
+      reason: guard.reason || 'GUARD_INACTIVE'
+    };
   }
 
   try {
