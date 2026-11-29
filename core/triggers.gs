@@ -270,15 +270,21 @@ function handleEdit(e) {
     // CLASSIFY CHANGES
     // -----------------------------------------
 
-    const filterSettingsChanged =
+    const dotsFilterChanged =
       rankEditIntersects_(
         e,
         CONFIG.dotsFilterCell
-      ) ||
+      );
+
+    const modeFilterChanged =
       rankEditIntersects_(
         e,
         CONFIG.modeFilterCell
       );
+
+    const filterSettingsChanged =
+      dotsFilterChanged ||
+      modeFilterChanged;
 
     const scenarioChanged =
       rankEditIntersects_(
@@ -333,6 +339,7 @@ function handleEdit(e) {
       CONFIG.triggers.rankScroller;
 
     const rankScrollerRelevantChanged =
+      dotsFilterChanged ||
       scenarioChanged ||
       scoreChanged ||
 
