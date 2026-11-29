@@ -653,7 +653,10 @@ test('Energy Mask STALE blocks Rank Scroller before Energy is read or columns ch
   state.grid[1][19] = 'STALE';
 
   const result = fixture.context.readRankScrollerSheetData_(
-    vm.runInContext('CONFIG.rankScroller.sheets.Intermediate', fixture.context),
+    {
+      sheetName: 'Intermediate',
+      ...vm.runInContext('CONFIG.rankScroller.sheets.Intermediate', fixture.context)
+    },
     fixture.workbook
   );
 
