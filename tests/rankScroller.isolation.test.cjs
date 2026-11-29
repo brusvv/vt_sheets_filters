@@ -704,7 +704,10 @@ test('Energy Mask OK with matching schema allows Rank Scroller to read Energy', 
   assert.equal(maskStatus.ok, true, JSON.stringify(maskStatus));
 
   const result = fixture.context.readRankScrollerSheetData_(
-    vm.runInContext('CONFIG.rankScroller.sheets.Intermediate', fixture.context),
+    {
+      sheetName: 'Intermediate',
+      ...vm.runInContext('CONFIG.rankScroller.sheets.Intermediate', fixture.context)
+    },
     fixture.workbook
   );
 
