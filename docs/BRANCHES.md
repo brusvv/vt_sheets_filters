@@ -42,6 +42,7 @@ These branches supplied isolated changes that are now merged into the active R5.
 | `fix/manual-state-save-rollback` | #8 | ManualState metadata, key-list, and tail-clear failures now attempt best-effort restoration; uncertain outcomes covered by tests. | 213/213 passed |
 | `fix/energy-mask-schema-trust` | #9 | Status is trusted only after read-only validation of schema version and expected header; a completely empty block remains uninitialized. | 214/214 passed |
 | `fix/energy-mask-partial-result` | #10 | `applyFilters` and filter-operation wrappers propagate `PARTIAL_SUCCESS` when mask synchronization fails. | 214/214 passed |
+| `fix/energy-mask-failure-atomicity` | #11 | Pre-invalidate before filter mutations; publish `OK` only after values and tail cleanup; injected failures keep stale masks untrusted. | 216/216 passed |
 
 ## Branch cleanup
 
@@ -55,6 +56,7 @@ The following short-lived branches point to changes already merged into the acti
 - `fix/manual-state-save-rollback` (PR #8)
 - `fix/energy-mask-schema-trust` (PR #9)
 - `fix/energy-mask-partial-result` (PR #10)
+- `fix/energy-mask-failure-atomicity` (PR #11)
 
 Retain `main`, `beta-2`, `chore/organize-repository`, `feat/energy-mask-r5-1`, `feat/energy-mask-r5-2`, `feat/visible-sort-transfer`, and `docs/audit-standard-v1` for their current roles.
 
@@ -72,6 +74,7 @@ Retain `main`, `beta-2`, `chore/organize-repository`, `feat/energy-mask-r5-1`, `
 | #8 | ManualState partial-write rollback | `beta-2` | Merged | Best-effort restore after uncertain metadata/key/tail writes; not a durable journal or live acceptance. |
 | #9 | Energy Mask schema/status trust | `beta-2` | Merged | Old `OK` is not trusted when schema version/header does not match. |
 | #10 | Partial filter result propagation | `beta-2` | Merged | Filter operations surface `PARTIAL_SUCCESS` when derived mask sync fails. |
+| #11 | Energy Mask fail-closed publication | `beta-2` | Merged | `STALE` is set before mutations; `OK` is published only after tail cleanup; failed invalidation blocks filter changes. |
 
 ## Branching rules from now on
 
@@ -110,5 +113,6 @@ Retain `main`, `beta-2`, `chore/organize-repository`, `feat/energy-mask-r5-1`, `
 | 2026-11-29 | Merged PR #8 into `beta-2`: ManualState Save now attempts rollback after uncertain metadata, key-list, and tail-clear writes; Node CI 213/213. |
 | 2026-11-29 | Merged PR #9: schema version/header are validated before trusting Energy Mask status; Node CI 214/214. |
 | 2026-11-29 | Merged PR #10: `applyFilters` and operation wrappers propagate partial filter/mask-sync results; Node CI 214/214. |
+| 2026-11-29 | Merged PR #11: Energy Mask publication is fail-closed and `applyFilters` pre-invalidates before changing source state; Node CI 216/216. |
 | 2026-11-29 | Added `docs/TEST_LOG.md` for CI and live acceptance evidence; recorded merged short-lived branches as cleanup candidates. |
 | 2026-11-29 | Audited Rank Scroller's Energy input: it currently reads M2/thresholds without a mask freshness gate; documented the future gate in `docs/TEST_LOG.md` because current formulas do not yet consume Energy Mask. |
