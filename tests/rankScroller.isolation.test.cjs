@@ -572,3 +572,66 @@ test('game-sheet helper rejects an explicit RankReqs target', () => {
   assert.equal(fixture.sheets.RankReqs.writes.length, 0);
   assert.equal(fixture.sheets.RankReqs.columnEvents.length, 0);
 });
+
+
+test('Rank Tiers disabled: only exact hundred-threshold groups are shown', () => {
+  const fixture = createFixture();
+  const sheet = fixture.sheets.Intermediate;
+  const values = [400, 433.3333333333, 466.6666666667, 500, 533.3333333333, 566.6666666667, 600];
+
+  const result = fixture.context.showRankScrollerTierColumns_(
+    sheet,
+    14,
+    values.length,
+    values
+  );
+
+  assert.equal(result.success, true);
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(result.groups)),
+    [
+      {start: 14, length: 1},
+      {start: 17, length: 1},
+      {start: 20, length: 1}
+    ]
+  );
+  assert.deepEqual(
+    sheet.columnEvents,
+    [
+      {method: 'hideColumns', start: 14, count: 7},
+      {method: 'showColumns', start: 14, count: 1},
+      {method: 'showColumns', start: 17, count: 1},
+      {method: 'showColumns', start: 20, count: 1}
+    ]
+  );
+});
+
+test('Rank Tiers disabled: malformed thresholds fail before any visibility mutation', () => {
+  const fixture = createFixture();
+  const sheet = fixture.sheets.Intermediate;
+
+  const result = fixture.context.showRankScrollerTierColumns_(
+    sheet,
+    14,
+    4,
+    [400, '', 600, 700]
+  );
+
+  assert.equal(result.success, false);
+  assert.deepEqual(sheet.columnEvents, []);
+});
+
+test('Rank Tiers disabled: no hundred-threshold groups does not hide every column', () => {
+  const fixture = createFixture();
+  const sheet = fixture.sheets.Intermediate;
+
+  const result = fixture.context.showRankScrollerTierColumns_(
+    sheet,
+    14,
+    3,
+    [433.3333333333, 466.6666666667, 533.3333333333]
+  );
+
+  assert.equal(result.success, false);
+  assert.deepEqual(sheet.columnEvents, []);
+});
