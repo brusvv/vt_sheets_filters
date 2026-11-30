@@ -509,7 +509,8 @@ function applyFilters(
       sheet,
       filterState.manualHiddenCounts,
       perfTrace,
-      resolvedManualHiddenRows
+      resolvedManualHiddenRows,
+      inputData.bottomN
     );
 
     // --------------------------------------------------
