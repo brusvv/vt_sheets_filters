@@ -24,7 +24,8 @@
 | `chore/organize-repository` | Repository organization baseline | PR #1 base | Keep while PR #1 is open; it is the base of the Visible Sort Transfer work. |
 | `feat/energy-mask-r5-1` | R5.1 baseline | PR #2 base | Parent baseline for R5.2. |
 | `feat/energy-mask-r5-2` | R5.2 implementation branch | PR #2 → `feat/energy-mask-r5-1` | Contains Intermediate Energy Mask. PR #2 remains Draft pending live acceptance. PRs #3–#6 have been merged into this branch. |
-| `beta-2` | **Current integration / acceptance branch** | Future work should branch from here | Created from the updated R5.2 head after PRs #3–#6. Use for the next test and hardening cycle. |
+| `beta-2` | **Current integration / acceptance branch** | Future work and short-lived PRs target this branch | Created from the updated R5.2 head after PRs #3–#6. Use for the next test and hardening cycle. |
+| `fix/dots-filter-rank-scroller-refresh` | Dots Filter → Rank Scroller refresh + GitHub Updater integration | PR #18 → `beta-2` | Draft; CI 250/250 passed at `487029c`. Includes the Rank Scroller next-rank-window prerequisite currently ahead of `beta-2`; live Google Sheets acceptance remains required. |
 | `feat/visible-sort-transfer` | Independent Visible Sort Transfer feature | PR #1 → `chore/organize-repository` | Separate feature line. Feature flag remains disabled; live disposable-workbook integration test has not been run. |
 | `docs/audit-standard-v1` | Documentation-only line | No PR currently | Holds audit standard, setup guide, roadmap, and Energy formula migration guide. It is not a code integration base. |
 
