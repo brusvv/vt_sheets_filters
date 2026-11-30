@@ -135,3 +135,13 @@ test('branch selector uses actual newline separators in its prompt', () => {
   assert.equal(source.includes("lines.join('\\\\n')"), false);
   assert.equal(source.includes("lines.join('\\n')"), true);
 });
+
+
+test('update check dialog uses newline escapes rather than literal backslash-n', () => {
+  const start = source.indexOf('function checkGitHubUpdaterUpdates()');
+  const end = source.indexOf('\\n\\n/**', start);
+  const fn = source.slice(start, end);
+  assert.equal(fn.includes('\\\\\\\\n'), false);
+  assert.equal(fn.includes('\\\\n'), true);
+  assert.equal(fn.includes('\\\\\\\\n\\\\\\\\n'), false);
+});
