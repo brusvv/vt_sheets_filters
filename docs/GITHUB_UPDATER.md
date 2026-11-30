@@ -65,7 +65,7 @@ updater instead.
 ### 3. Choose the branch and confirm
 
 The bootstrap prompts for a GitHub branch. The default is
-`github-updater`. It then:
+`beta-2`. It then:
 
 1. resolves the branch to a full commit SHA;
 2. reads the recursive Git tree at that exact commit;
