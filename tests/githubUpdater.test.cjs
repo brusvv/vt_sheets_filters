@@ -91,3 +91,32 @@ test('updater rejects basename collisions after Apps Script flattens directories
     { path: 'helpers/utils.gs' }
   ]), /same Apps Script filename/);
 });
+
+
+test('commit comparison keeps only changed managed Apps Script source files', () => {
+  const ctx = loadUpdater();
+  const result = ctx.githubUpdaterGetManagedChanges_([
+    { filename: 'core/triggers.gs', status: 'modified', additions: 4, deletions: 2, changes: 6, sha: 'abc' },
+    { filename: 'docs/GITHUB_UPDATER.md', status: 'modified', additions: 10, deletions: 1, changes: 11, sha: 'def' },
+    { filename: 'tests/githubUpdater.test.cjs', status: 'modified', additions: 3, deletions: 0, changes: 3, sha: 'ghi' },
+    { filename: 'filtering/oldFilter.gs', status: 'removed', additions: 0, deletions: 20, changes: 20, sha: 'jkl' },
+    { filename: 'README.md', status: 'modified', additions: 1, deletions: 1, changes: 2, sha: 'mno' }
+  ]);
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), [
+    { filename: 'core/triggers.gs', status: 'modified', additions: 4, deletions: 2, changes: 6, sha: 'abc' },
+    { filename: 'filtering/oldFilter.gs', status: 'removed', additions: 0, deletions: 20, changes: 20, sha: 'jkl' }
+  ]);
+});
+
+test('commit comparison ignores non-source files and malformed entries', () => {
+  const ctx = loadUpdater();
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(ctx.githubUpdaterGetManagedChanges_([
+      null,
+      {},
+      { filename: 'core/settings.json', status: 'modified' },
+      { filename: 'experiments/probe.gs', status: 'added' }
+    ]))),
+    []
+  );
+});
