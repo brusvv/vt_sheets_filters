@@ -53,8 +53,16 @@ const GITHUB_UPDATER = Object.freeze({
 /** Adds updater commands without replacing the existing menus. */
 function onOpenGitHubUpdater_() {
   const ui = SpreadsheetApp.getUi();
+  const tokenConfigured = Boolean(githubUpdaterGetToken_());
+
+  const tokenMenu = ui.createMenu('GitHub Token')
+    .addItem(tokenConfigured ? 'Update Token' : 'Configure Token', 'configureGitHubUpdaterToken')
+    .addItem('Check Token Status', 'showGitHubUpdaterTokenStatus')
+    .addItem('Remove Saved Token', 'removeGitHubUpdaterToken');
+
   ui.createMenu('GitHub Updater')
-    .addItem('Configure GitHub Token', 'configureGitHubUpdaterToken')
+    .addSubMenu(tokenMenu)
+    .addSeparator()
     .addItem('First Install / Bootstrap Guide', 'showGitHubBootstrapGuide')
     .addItem('Check Branches', 'showGitHubUpdaterBranches')
     .addItem('Preview Update', 'previewGitHubUpdate')
@@ -86,6 +94,36 @@ function configureGitHubUpdaterToken() {
   PropertiesService.getScriptProperties()
     .setProperty(GITHUB_UPDATER.tokenProperty, token);
   ui.alert('GitHub token saved in Script Properties.');
+}
+
+
+/**
+ * Shows whether a token exists without exposing the secret itself.
+ * Tokens are kept in Script Properties and are not written to source files.
+ */
+function showGitHubUpdaterTokenStatus() {
+  const configured = Boolean(githubUpdaterGetToken_());
+  SpreadsheetApp.getUi().alert(
+    'GitHub Token',
+    configured
+      ? 'Token status: configured. The token is stored in this Apps Script project (Script Properties).'
+      : 'Token status: not configured. Add a fine-grained PAT with Contents: Read-only access to brusvv/vt_sheets_filters.',
+    SpreadsheetApp.getUi().ButtonSet.OK
+  );
+}
+
+
+/** Removes the saved token after explicit confirmation. */
+function removeGitHubUpdaterToken() {
+  const ui = SpreadsheetApp.getUi();
+  const answer = ui.alert(
+    'Remove GitHub Token',
+    'Remove the saved token from this Apps Script project? Future GitHub requests will use unauthenticated public API access and may hit the lower rate limit.',
+    ui.ButtonSet.YES_NO
+  );
+  if (answer !== ui.Button.YES) return;
+  PropertiesService.getScriptProperties().deleteProperty(GITHUB_UPDATER.tokenProperty);
+  ui.alert('Saved GitHub token removed from Script Properties.');
 }
 
 
