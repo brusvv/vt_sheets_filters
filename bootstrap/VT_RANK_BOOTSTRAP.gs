@@ -14,6 +14,9 @@ var VT_RANK_BOOTSTRAP_CONFIG = Object.freeze({
   repository: "vt_sheets_filters",
   defaultBranch: "github-updater",
   apiBase: "https://api.github.com",
+  // Optional GitHub fine-grained PAT. Keep blank to use unauthenticated public access.
+  // Recommended token permissions: Contents: Read-only for this repository.
+  githubToken: "",
   managedPrefixes: [
     "config/", "core/", "filtering/", "performance/",
     "rankscroller/", "scenarios/", "sorting/"
@@ -340,7 +343,13 @@ function vtRankBootstrapDownloadAndVerify_(commit, entries) {
     return {
       url: url,
       method: "get",
-      headers: { Accept: "application/vnd.github.raw" },
+      headers: (function () {
+        var headers = { Accept: "application/vnd.github.raw" };
+        if (VT_RANK_BOOTSTRAP_CONFIG.githubToken) {
+          headers.Authorization = "Bearer " + VT_RANK_BOOTSTRAP_CONFIG.githubToken;
+        }
+        return headers;
+      })(),
       muteHttpExceptions: true,
       followRedirects: false
     };
@@ -361,7 +370,15 @@ function vtRankBootstrapDownloadAndVerify_(commit, entries) {
   return entries.map(function (entry, index) {
     var response = responses[index];
     if (Number(response.getResponseCode()) !== 200) {
-      throw new Error("Не удалось скачать " + entry.path + ": HTTP " + response.getResponseCode());
+      var responseBody = String(response.getContentText() || "");
+      var rateLimitHint = Number(response.getResponseCode()) === 403 &&
+        /rate limit exceeded/i.test(responseBody)
+        ? (VT_RANK_BOOTSTRAP_CONFIG.githubToken
+          ? " Проверь GitHub token и его доступ к репозиторию."
+          : " Добавь GitHub fine-grained PAT в githubToken (Contents: Read-only) или повтори позже.")
+        : "";
+      throw new Error("Не удалось скачать " + entry.path + ": HTTP " +
+        response.getResponseCode() + " — " + responseBody.slice(0, 500) + rateLimitHint);
     }
     var source = String(response.getContentText("UTF-8") || "");
     var size = Utilities.newBlob(source).getBytes().length;
@@ -569,16 +586,31 @@ function vtRankBootstrapSha256_(source) {
 
 
 function vtRankBootstrapFetchJson_(path) {
+  var headers = { Accept: "application/vnd.github+json" };
+  if (VT_RANK_BOOTSTRAP_CONFIG.githubToken) {
+    headers.Authorization = "Bearer " + VT_RANK_BOOTSTRAP_CONFIG.githubToken;
+  }
   var response = UrlFetchApp.fetch(VT_RANK_BOOTSTRAP_CONFIG.apiBase + path, {
     method: "get",
-    headers: { Accept: "application/vnd.github+json" },
+    headers: headers,
     muteHttpExceptions: true,
     followRedirects: false
   });
   var code = Number(response.getResponseCode());
+  var responseBody = String(response.getContentText() || "");
   if (code !== 200) {
+    var hint = "";
+    if (code === 403 && /rate limit exceeded/i.test(responseBody)) {
+      hint = VT_RANK_BOOTSTRAP_CONFIG.githubToken
+        ? "\\nGitHub отклонил запрос даже с токеном. Проверь срок действия токена и его доступ к репозиторию."
+        : "\\nЛимит публичного API исчерпан. Добавь GitHub fine-grained PAT в githubToken (Contents: Read-only) или повтори позже.";
+    }
     throw new Error("GitHub API HTTP " + code + ": " +
-      String(response.getContentText() || "").slice(0, 500));
+      responseBody.slice(0, 1000) + hint);
   }
-  return JSON.parse(response.getContentText());
+  try {
+    return JSON.parse(responseBody);
+  } catch (error) {
+    throw new Error("GitHub API вернул некорректный JSON для " + path + ".");
+  }
 }
