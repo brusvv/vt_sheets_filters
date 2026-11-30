@@ -172,7 +172,7 @@ function selectGitHubUpdaterBranch() {
     return item.name === branchName;
   })[0];
   if (!branch) {
-    ui.alert('Unknown branch: ' + branchName + '\\nSelect a name from the list.');
+    ui.alert('Unknown branch: ' + branchName + '\nSelect a name from the list.');
     return;
   }
 
@@ -181,7 +181,7 @@ function selectGitHubUpdaterBranch() {
   );
   ui.alert(
     'GitHub branch selected',
-    'Branch: ' + branch.name + '\\nHEAD: ' + branch.commit.sha,
+    'Branch: ' + branch.name + '\nHEAD: ' + branch.commit.sha,
     ui.ButtonSet.OK
   );
 }
