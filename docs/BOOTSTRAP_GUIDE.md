@@ -32,10 +32,30 @@ Bootstrap не выполняет настройку листов, формул,
 1. Открыта целевая Google-таблица, а Apps Script открыт через **Расширения → Apps Script** именно из этой таблицы.
 2. В проект добавлен актуальный `VT_RANK_BOOTSTRAP.gs`.
 3. В настройках проекта включён показ файла манифеста `appsscript.json`; bootstrap требует ровно один JSON-файл с именем `appsscript`.
-4. Для вызова Apps Script Projects API в привязанном стандартном Google Cloud project включён **Google Apps Script API**.
+4. В привязанном стандартном Google Cloud project включены оба API, используемые bootstrap:
+   - **Google Apps Script API** — для чтения и записи содержимого Apps Script-проекта через Apps Script Projects API.
+   - **Google Drive API** — для создания и проверки JSON-резервной копии в Google Drive.
 5. Аккаунт, запускающий скрипт, имеет доступ к таблице, Apps Script-проекту и Google Drive для создания резервной копии.
 6. OAuth-разрешения выданы этому аккаунту. Если OAuth consent screen находится в режиме Testing, аккаунт должен быть добавлен в Test users.
 7. Для GitHub доступна выбранная публичная ветка. При исчерпании анонимного API rate limit используйте Fine-grained PAT с минимальным разрешением **Contents: Read-only** только для репозитория `vt_sheets_filters`.
+
+### 2.1. Включение Google Cloud API
+
+Откройте ссылки ниже, предварительно войдя в тот Google-аккаунт, которым вы управляете Apps Script-проектом. Ссылки уже выбирают проект **VT Filters** (`vt-filters`, project number `803392470274`); если у вас другой GCP project, замените его в селекторе проекта.
+
+| API | Для чего нужен | Ссылка включения |
+|---|---|---|
+| Google Apps Script API | Вызовы Projects API: чтение и запись файлов Apps Script-проекта | [Открыть Google Apps Script API](https://console.cloud.google.com/apis/library/script.googleapis.com?project=vt-filters) |
+| Google Drive API | Работа с Drive backup: создание JSON-снимка, чтение файла для проверки | [Открыть Google Drive API](https://console.cloud.google.com/apis/library/drive.googleapis.com?project=vt-filters) |
+
+Для каждого API:
+1. Убедитесь, что в верхнем селекторе Google Cloud выбран проект, привязанный именно к целевому Apps Script-проекту. Сверьте **Project ID** и **project number**; одного совпадения названия проекта недостаточно.
+2. Если отображается кнопка **Enable / Включить**, нажмите её и дождитесь завершения операции.
+3. Если отображается **Manage / Управление**, API уже включён.
+4. Если Google сообщает об отсутствии разрешения на включение API, проверьте IAM именно этого GCP project. Для включения требуется разрешение `serviceusage.services.enable`; роль `Service Usage Admin` предоставляет его без выдачи полной роли Owner. Учитывайте также возможные ограничения организации.
+5. После включения обоих API вернитесь в Apps Script и повторите bootstrap.
+
+**Важно:** включение API в другом GCP project не решает проблему. В сообщении об ошибке bootstrap указывается project number — проверяйте именно его. Роль IAM также должна действовать на этом проекте или наследоваться от родительской папки/организации.
 
 Не создавайте вручную API key, OAuth client ID или service account ради bootstrap. Скрипт получает OAuth access token Apps Script через `ScriptApp.getOAuthToken()`; PAT, если он нужен для GitHub, — отдельный необязательный механизм.
 
@@ -150,7 +170,8 @@ Bootstrap формирует целевой набор:
 
 | Сообщение / признак | Значение | Действие |
 |---|---|---|
-| `Apps Script API has not been used… / SERVICE_DISABLED` | Apps Script API отключён в GCP project, к которому привязан Apps Script | Включить Apps Script API именно в указанном Cloud Project; повторить запуск |
+| `Apps Script API has not been used… / SERVICE_DISABLED` | Apps Script API отключён в GCP project, к которому привязан Apps Script | Включить [Google Apps Script API](https://console.cloud.google.com/apis/library/script.googleapis.com?project=vt-filters) именно в указанном Cloud Project; повторить запуск |
+| `Нет разрешения на включение API (drive)` / Drive API disabled | Google Drive API не включён либо аккаунт не может включить его в GCP project, используемом bootstrap для Drive backup | Открыть [Google Drive API](https://console.cloud.google.com/apis/library/drive.googleapis.com?project=vt-filters) в указанном проекте; проверить IAM и разрешение `serviceusage.services.enable`; после включения повторить запуск |
 | `403 access_denied` при OAuth | Аккаунт не допущен к приложению в режиме Testing или не выданы необходимые разрешения | Проверить Google Auth Platform → Audience → Test users и авторизовать нужный аккаунт |
 | `GitHub API HTTP 403: API rate limit exceeded` | Исчерпан анонимный лимит GitHub API для исходящего IP | Подождать сброса лимита либо настроить Fine-grained PAT в `githubToken` |
 | `Не удалось скачать … HTTP 403` | GitHub отклонил запрос содержимого файла; возможен rate limit или проблема токена | Проверить полный текст ответа, PAT, срок действия и доступ к репозиторию |
@@ -210,3 +231,4 @@ Bootstrap формирует целевой набор:
 ## 9. История изменений документа
 
 - **2026-11-30:** создано руководство по фактическому bootstrap: OAuth/GCP prerequisites, GitHub PAT и rate limit, подтверждение перезаписи, backup, запись через Projects API, post-write verification и диагностика ошибок.
+- **2026-11-30:** уточнены GCP prerequisites: добавлены прямые ссылки на включение Google Apps Script API и Google Drive API для проекта VT Filters, проверка project ID/number, IAM permission `serviceusage.services.enable` и диагностика ошибки включения Drive API.
