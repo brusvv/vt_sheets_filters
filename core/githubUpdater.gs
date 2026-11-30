@@ -17,7 +17,7 @@
 const GITHUB_UPDATER = Object.freeze({
   owner: 'brusvv',
   repository: 'vt_sheets_filters',
-  defaultBranch: 'github-updater',
+  defaultBranch: 'beta-2',
   apiBase: 'https://api.github.com',
   rawBase: 'https://raw.githubusercontent.com',
   tokenProperty: 'GITHUB_UPDATER_TOKEN',
