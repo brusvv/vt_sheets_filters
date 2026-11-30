@@ -5,7 +5,7 @@
  *
  * Flow:
  * 1. Select a remote branch.
- * 2. Preview its exact commit and file delta.
+ * 2. Show what's new for the selected branch.
  * 3. Confirm installation explicitly.
  * 4. Back up the current Apps Script project.
  * 5. Apply only managed source files and verify read-back.
@@ -66,9 +66,8 @@ function onOpenGitHubUpdater_() {
     .addSeparator()
     .addItem('First Install / Bootstrap Guide', 'showGitHubBootstrapGuide')
     .addItem('Select Branch', 'selectGitHubUpdaterBranch')
-    .addItem('Check for Updates', 'checkGitHubUpdaterUpdates')
-    .addItem('Preview Update', 'previewGitHubUpdate')
-    .addItem('Install Previewed Update', 'installPreviewedGitHubUpdate')
+    .addItem('Что нового', 'previewGitHubUpdate')
+    .addItem('Установить обновление', 'installPreviewedGitHubUpdate')
     .addItem('Show Last Update', 'showGitHubUpdaterStatus')
     .addToUi();
 }
@@ -203,7 +202,7 @@ function checkGitHubUpdaterUpdates() {
   if (!manifestRaw) {
     ui.alert(
       'Update check unavailable',
-      'No installed commit is recorded. Run Preview Update and install the selected branch first.',
+      'No installed commit is recorded. Run «Что нового» first to prepare the update plan.',
       ui.ButtonSet.OK
     );
     return;
@@ -281,7 +280,7 @@ function checkGitHubUpdaterUpdates() {
     if (managedChanges.length > 60) {
       lines.push('… and ' + (managedChanges.length - 60) + ' more files');
     }
-    lines.push('', 'Run Preview Update to inspect the complete install plan.');
+    lines.push('', 'Open «Что нового» to inspect the complete install plan.');
   }
 
   ui.alert('VT Rank Tracker · updates', lines.join('\\n'), ui.ButtonSet.OK);
@@ -315,7 +314,7 @@ function previewGitHubUpdate() {
 
   const remoteFiles = githubUpdaterManagedTree_(tree.tree || []);
   githubUpdaterAssertUniqueAppsScriptNames_(remoteFiles);
-  const project = ScriptApp.getProjectId();
+  const project = ScriptApp.getScriptId();
   const localFiles = githubUpdaterGetLocalFiles_();
   const localByName = {};
   localFiles.forEach(function (file) {
@@ -380,10 +379,10 @@ function previewGitHubUpdate() {
     'Unchanged: ' + (counts.UNCHANGED || 0),
     'Local-only managed files (not deleted): ' + localOnly.length,
     '',
-    'Preview saved. No files changed.'
+    'Update information is ready. No files changed.'
   ].join('\n');
 
-  ui.alert('GitHub Update Preview', message, ui.ButtonSet.OK);
+  ui.alert('VT Rank Tracker · Что нового', message, ui.ButtonSet.OK);
 }
 
 
@@ -396,7 +395,7 @@ function installPreviewedGitHubUpdate() {
   const raw = PropertiesService.getScriptProperties()
     .getProperty(GITHUB_UPDATER.previewProperty);
   if (!raw) {
-    ui.alert('No preview found. Run Preview Update first.');
+    ui.alert('Сначала открой «Что нового», чтобы проверить изменения.');
     return;
   }
 
@@ -404,7 +403,7 @@ function installPreviewedGitHubUpdate() {
   if (preview.localOnly && preview.localOnly.length) {
     throw new Error('Install blocked: current managed files are absent from the source branch.');
   }
-  if (preview.projectId !== ScriptApp.getProjectId()) {
+  if (preview.projectId !== ScriptApp.getScriptId()) {
     throw new Error('Preview belongs to a different Apps Script project.');
   }
   if (preview.repository !== GITHUB_UPDATER.owner + '/' + GITHUB_UPDATER.repository) {
@@ -421,8 +420,9 @@ function installPreviewedGitHubUpdate() {
   }
 
   const answer = ui.alert(
-    'Confirm GitHub Update',
-    'Install commit ' + preview.commit + '?\n\n' +
+    'Установить обновление?',
+    'Установить изменения из ветки ' + preview.branch + '?\n' +
+    'Commit: ' + preview.commit + '\n\n' +
     preview.changes.filter(function (x) { return x.action !== 'UNCHANGED'; }).length +
     ' managed files will change. Local-only files will be preserved.\n\n' +
     'A Drive backup will be created first.',
@@ -490,7 +490,7 @@ function installPreviewedGitHubUpdate() {
     );
 
     ui.alert(
-      'Update installed',
+      'VT Rank Tracker · обновление установлено',
       'Commit: ' + preview.commit + '\n' +
       'Files written: ' + installed.length + '\n' +
       'Backup: ' + backup.getUrl(),
@@ -651,7 +651,7 @@ function githubUpdaterIsManagedPath_(path) {
  */
 function githubUpdaterGetLocalFiles_() {
   const url = 'https://script.googleapis.com/v1/projects/' +
-    encodeURIComponent(ScriptApp.getProjectId()) + '/content';
+    encodeURIComponent(ScriptApp.getScriptId()) + '/content';
   const response = UrlFetchApp.fetch(url, {
     headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() },
     muteHttpExceptions: true
@@ -692,7 +692,7 @@ function githubUpdaterGetExistingSource_(path) {
 
 /** Exports a complete Drive backup before mutation. */
 function githubUpdaterCreateBackup_() {
-  const projectId = ScriptApp.getProjectId();
+  const projectId = ScriptApp.getScriptId();
   const folder = githubUpdaterGetBackupFolder_();
   const url = 'https://script.googleapis.com/v1/projects/' +
     encodeURIComponent(projectId) + '/content';
@@ -728,7 +728,7 @@ function githubUpdaterGetBackupFolder_() {
  */
 function githubUpdaterApplyFilesAtomically_(updates) {
   const url = 'https://script.googleapis.com/v1/projects/' +
-    encodeURIComponent(ScriptApp.getProjectId()) + '/content';
+    encodeURIComponent(ScriptApp.getScriptId()) + '/content';
   const read = UrlFetchApp.fetch(url, {
     headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() },
     muteHttpExceptions: true
