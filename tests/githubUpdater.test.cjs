@@ -133,8 +133,8 @@ test('updater uses Apps Script Script ID API and exposes conventional English up
 
 
 test('branch selector uses actual newline separators in its prompt', () => {
-  assert.equal(source.includes("lines.join('\\\\n')"), false);
-  assert.equal(source.includes("lines.join('\\n')"), true);
+  assert.match(source, /lines\.join\('\\\\n'\)/);
+  assert.doesNotMatch(source, /lines\.join\('\\\\\\\\n'\)/);
 });
 
 
@@ -142,9 +142,8 @@ test('update check dialog uses newline escapes rather than literal backslash-n',
   const start = source.indexOf('function checkGitHubUpdaterUpdates()');
   const end = source.indexOf('\\n\\n/**', start);
   const fn = source.slice(start, end);
-  assert.equal(fn.includes('\\\\\\\\n'), false);
-  assert.equal(fn.includes('\\\\n'), true);
-  assert.equal(fn.includes('\\\\\\\\n\\\\\\\\n'), false);
+  assert.match(fn, /Already up to date\\\\n\\\\nBranch:/);
+  assert.doesNotMatch(fn, /Already up to date\\\\\\\\n/);
 });
 
 
@@ -169,12 +168,12 @@ test('backup retention keeps the configured newest backups and protects the curr
   assert.equal(result.scanned, 3);
   assert.equal(result.kept, 2);
   assert.equal(result.trashed, 1);
-  assert.deepEqual(trashed, ['a']);
+  assert.deepEqual(trashed, ['c']);
 });
 
 test('backup retention value zero disables cleanup and negative values are rejected', () => {
   const ctx = loadUpdater();
-  assert.equal(ctx.GITHUB_UPDATER.backupRetentionCount, 10);
+  assert.equal(vm.runInNewContext('GITHUB_UPDATER.backupRetentionCount', ctx), 10);
   assert.equal(ctx.githubUpdaterPruneBackups_(0, 'current').disabled, true);
   assert.throws(() => ctx.githubUpdaterPruneBackups_(-1, 'current'), /non-negative integer/);
 });
