@@ -503,8 +503,8 @@ function installPreviewedGitHubUpdate() {
         backup.getId()
       );
       retentionMessage = cleanup.disabled
-        ? '\\nBackup cleanup: disabled (unlimited retention).'
-        : '\\nOld backups moved to Drive trash: ' + cleanup.trashed + '.';
+        ? '\nBackup cleanup: disabled (unlimited retention).'
+        : '\nOld backups moved to Drive trash: ' + cleanup.trashed + '.';
     } catch (cleanupError) {
       retentionMessage = '\\nBackup cleanup warning: ' + cleanupError.message;
       Logger.log('GitHub Updater backup cleanup failed: ' + cleanupError.stack);
