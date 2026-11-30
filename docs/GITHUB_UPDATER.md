@@ -99,10 +99,11 @@ limits. Never use a token with repository write permissions for this updater.
 ## Updating an existing project
 
 1. Reload the spreadsheet and open **GitHub Updater**.
-2. **Select Branch** displays available remote branches and their short HEAD SHAs. Enter the exact branch name; the selection is persisted in Script Properties.
-3. **What’s New** resolves the selected branch HEAD, reads its recursive Git tree, and compares each managed remote Git blob SHA with the corresponding local Apps Script file. It reports added, changed, unchanged and locally managed files that are absent from the branch. It pins the exact commit and saves this update plan in Script Properties; no source is changed.
-4. **Install Update** opens an explicit YES/NO confirmation showing the selected branch and commit. On YES, the updater rechecks branch HEAD, creates a Drive backup, downloads the pinned sources, merges them with existing non-managed files, sends one whole-project update request and verifies the written files by SHA-256.
-5. The updater uses `ScriptApp.getScriptId()` as the Apps Script project identifier for Projects API calls and preview identity checks.
+2. **Select Branch** displays available remote branches and their short HEAD SHAs on separate lines. Enter the exact branch name; the selection is persisted in Script Properties.
+3. **Check for Updates** compares the installed commit with the selected branch and reports whether an update is available, including changed managed source files. It does not download source or modify Apps Script.
+4. **What’s New** resolves the selected branch HEAD, reads its recursive Git tree, and compares each managed remote Git blob SHA with the corresponding local Apps Script file. It reports added, changed, unchanged and locally managed files that are absent from the branch. It pins the exact commit and saves this update plan in Script Properties; no source is changed.
+5. **Install Update** opens an explicit YES/NO confirmation showing the selected branch and commit. On YES, the updater rechecks branch HEAD, creates a Drive backup, downloads the pinned sources, merges them with existing non-managed files, sends one whole-project update request and verifies the written files by SHA-256.
+6. The updater uses `ScriptApp.getScriptId()` as the Apps Script project identifier for Projects API calls and preview identity checks.
 
 The selected branch, installed commit, timestamp, Script ID and backup ID are stored in Script Properties. The branch selection persists across spreadsheet reloads.
 
