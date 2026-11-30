@@ -26,6 +26,10 @@ const GITHUB_UPDATER = Object.freeze({
   selectedBranchProperty: 'GITHUB_UPDATER_SELECTED_BRANCH',
   backupFolderProperty: 'GITHUB_UPDATER_BACKUP_FOLDER_ID',
   backupFolderName: 'VT Rank Tracker Backups',
+  backupFilePrefix: 'VT-Rank-Tracker-',
+  // Number of newest backups to retain after a successful installation.
+  // Set to 0 to disable automatic cleanup and keep every backup.
+  backupRetentionCount: 10,
   managedPrefixes: [
     'config/',
     'core/',
@@ -701,7 +705,7 @@ function githubUpdaterCreateBackup_() {
     headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }
   });
   const snapshot = response.getContentText();
-  const name = 'VT-Rank-Tracker-' +
+  const name = GITHUB_UPDATER.backupFilePrefix +
     Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyyMMdd-HHmmss') +
     '.json';
   return folder.createFile(name, snapshot, MimeType.PLAIN_TEXT);
@@ -720,6 +724,60 @@ function githubUpdaterGetBackupFolder_() {
     : DriveApp.createFolder(GITHUB_UPDATER.backupFolderName);
   properties.setProperty(GITHUB_UPDATER.backupFolderProperty, folder.getId());
   return folder;
+}
+
+
+/**
+ * Moves old updater backups to Drive trash after a successful installation.
+ * Only files created by this updater (the dedicated filename prefix) qualify.
+ * The newly created backup is always protected, including timestamp ties.
+ */
+function githubUpdaterPruneBackups_(keepCount, protectedBackupId) {
+  const retention = Number(keepCount);
+  if (!Number.isInteger(retention) || retention < 0) {
+    throw new Error('Backup retention must be a non-negative integer.');
+  }
+  if (retention === 0) return { disabled: true, scanned: 0, trashed: 0 };
+
+  const folder = githubUpdaterGetBackupFolder_();
+  const iterator = folder.getFiles();
+  const backups = [];
+  while (iterator.hasNext()) {
+    const file = iterator.next();
+    if (file.getName().indexOf(GITHUB_UPDATER.backupFilePrefix) !== 0) continue;
+    backups.push({
+      id: file.getId(),
+      name: file.getName(),
+      dateCreated: file.getDateCreated(),
+      file: file
+    });
+  }
+
+  backups.sort(function (a, b) {
+    return b.dateCreated.getTime() - a.dateCreated.getTime();
+  });
+
+  const keep = {};
+  let kept = 0;
+  if (protectedBackupId) {
+    keep[protectedBackupId] = true;
+    kept = 1;
+  }
+  for (let i = 0; i < backups.length && kept < retention; i++) {
+    if (!keep[backups[i].id]) {
+      keep[backups[i].id] = true;
+      kept++;
+    }
+  }
+
+  let trashed = 0;
+  backups.forEach(function (backup) {
+    if (!keep[backup.id]) {
+      backup.file.setTrashed(true);
+      trashed++;
+    }
+  });
+  return { disabled: false, scanned: backups.length, kept: kept, trashed: trashed };
 }
 
 
