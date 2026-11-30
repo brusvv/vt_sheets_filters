@@ -66,6 +66,7 @@ function onOpenGitHubUpdater_() {
     .addSeparator()
     .addItem('First Install / Bootstrap Guide', 'showGitHubBootstrapGuide')
     .addItem('Select Branch', 'selectGitHubUpdaterBranch')
+    .addItem('Check for Updates', 'checkGitHubUpdaterUpdates')
     .addItem('What’s New', 'previewGitHubUpdate')
     .addItem('Install Update', 'installPreviewedGitHubUpdate')
     .addItem('Show Last Update', 'showGitHubUpdaterStatus')
@@ -151,9 +152,9 @@ function selectGitHubUpdaterBranch() {
   const ui = SpreadsheetApp.getUi();
   const response = ui.prompt(
     'Select GitHub Branch',
-    'Available branches (▶ = currently selected):\\n\\n' +
-      lines.join('\\n') +
-      '\\n\\nEnter the exact branch name to use:',
+    'Available branches (▶ = currently selected):\n\n' +
+      lines.join('\n') +
+      '\n\nEnter the exact branch name to use:',
     ui.ButtonSet.OK_CANCEL
   );
   if (response.getSelectedButton() !== ui.Button.OK) return;
