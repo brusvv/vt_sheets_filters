@@ -19,6 +19,7 @@ This log records reproducible repository checks and keeps automated tests separa
 | 2026-11-29 | #13 | `fix/manual-state-rollback-warning` · `7a92b1cd60dc66c9ab1a742a54b871ae94b0588a` | Surface rollback-step failures when ManualState best-effort restoration is incomplete | 218/218 passed · run #89 | Not run |
 | 2026-11-29 | #16 | `fix/manualstate-duplicate-physical-resolution` · `0acf1c373b2c7631cd83d2781afcbb83284611a5` | Resolve physical ManualState rows when Energy Mask is enabled and AutoSort is off; fail closed on ambiguous mapping | 220/220 passed · run #93 | Not run |
 | 2026-11-29 | #17 | `fix/rank-scroller-next-rank-window` · `96fe87c1021979d8d4e258f423ab80ce2afbfa90` | Next-rank threshold anchoring, exact Columns Behind offset, boundary coverage for Novice/Intermediate/Advanced, Rank Scroller Energy Mask freshness gate and visibility validation | 230/230 passed · workflow run `46220034822` | Not run |
+| 2026-11-30 | #18 | `fix/dots-filter-rank-scroller-refresh` · `e7bac6a92bce601b5e4db499a24e9b7ee9497911` | Refresh Rank Scroller after Dots Filter changes; keep Mode Filter changes filter-only; GitHub Updater default branch/bootstrap/docs alignment and regression tests | 250/250 passed · workflow run `46337032170` (#173) | Not run |
 
 ## Failed CI attempts and corrections
 
