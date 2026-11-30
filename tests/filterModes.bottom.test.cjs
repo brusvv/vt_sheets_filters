@@ -50,8 +50,8 @@ test('BOTTOM-2 keeps two lowest scores in each scenario', () => {
     row('A', 40), row('A', 10), row('A', 30), row('A', 20),
     row('B', 25), row('B', 5), row('B', 15)
   ]);
-  assert.deepEqual(Array.from(result.filterRowsToHide).sort((a,b)=>a-b), [3,5,7,8]);
-  assert.deepEqual(Array.from(result.filterVisibility), [true,false,true,false,true,true,false]);
+  assert.deepEqual(Array.from(result.filterRowsToHide).sort((a,b)=>a-b), [3,5,7]);
+  assert.deepEqual(Array.from(result.filterVisibility), [false,true,false,true,false,true,true]);
 });
 
 test('BOTTOM-2 preserves source order for tied scores', () => {
@@ -65,7 +65,7 @@ test('Dots selection is applied before BOTTOM-2 ranking', () => {
   const result = run('BOTTOM-2', [
     row('A', 1, 'X'), row('A', 10, 'Y'), row('A', 20, 'X'), row('A', 30, 'X')
   ], new Set(['X']));
-  assert.deepEqual(Array.from(result.filterVisibility), [true,false,true,true]);
+  assert.deepEqual(Array.from(result.filterVisibility), [true,false,true,false]);
 });
 
 test('TOP modes remain unchanged and BOTTOM parser is isolated', () => {
