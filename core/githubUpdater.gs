@@ -66,8 +66,8 @@ function onOpenGitHubUpdater_() {
     .addSeparator()
     .addItem('First Install / Bootstrap Guide', 'showGitHubBootstrapGuide')
     .addItem('Select Branch', 'selectGitHubUpdaterBranch')
-    .addItem('Что нового', 'previewGitHubUpdate')
-    .addItem('Установить обновление', 'installPreviewedGitHubUpdate')
+    .addItem('What’s New', 'previewGitHubUpdate')
+    .addItem('Install Update', 'installPreviewedGitHubUpdate')
     .addItem('Show Last Update', 'showGitHubUpdaterStatus')
     .addToUi();
 }
@@ -382,7 +382,7 @@ function previewGitHubUpdate() {
     'Update information is ready. No files changed.'
   ].join('\n');
 
-  ui.alert('VT Rank Tracker · Что нового', message, ui.ButtonSet.OK);
+  ui.alert('VT Rank Tracker · What’s New', message, ui.ButtonSet.OK);
 }
 
 
@@ -395,7 +395,7 @@ function installPreviewedGitHubUpdate() {
   const raw = PropertiesService.getScriptProperties()
     .getProperty(GITHUB_UPDATER.previewProperty);
   if (!raw) {
-    ui.alert('Сначала открой «Что нового», чтобы проверить изменения.');
+    ui.alert('Run “What’s New” first to review the available changes.');
     return;
   }
 
@@ -420,12 +420,12 @@ function installPreviewedGitHubUpdate() {
   }
 
   const answer = ui.alert(
-    'Установить обновление?',
-    'Установить изменения из ветки ' + preview.branch + '?\n' +
+    'Install Update?',
+    'Install changes from branch ' + preview.branch + '?\n' +
     'Commit: ' + preview.commit + '\n\n' +
     preview.changes.filter(function (x) { return x.action !== 'UNCHANGED'; }).length +
-    ' managed files will change. Local-only files will be preserved.\n\n' +
-    'A Drive backup will be created first.',
+    ' managed source files will be updated. Local-only files will be preserved.\n\n' +
+    'A Drive backup will be created before installation.',
     ui.ButtonSet.YES_NO
   );
   if (answer !== ui.Button.YES) return;
@@ -490,9 +490,9 @@ function installPreviewedGitHubUpdate() {
     );
 
     ui.alert(
-      'VT Rank Tracker · обновление установлено',
+      'VT Rank Tracker · Update Installed',
       'Commit: ' + preview.commit + '\n' +
-      'Files written: ' + installed.length + '\n' +
+      'Files updated: ' + installed.length + '\n' +
       'Backup: ' + backup.getUrl(),
       ui.ButtonSet.OK
     );
