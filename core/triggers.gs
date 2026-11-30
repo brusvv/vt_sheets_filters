@@ -11,8 +11,26 @@
 /**
  * Создание меню при открытии таблицы.
  */
+/**
+ * Пустой визуальный spacer между системными и пользовательскими меню.
+ *
+ * Google Sheets запрещает меню без пунктов, поэтому spacer содержит
+ * один пункт из неразрывного пробела и безопасный no-op обработчик.
+ */
+function noopMenuSpacer_() {
+  // Intentionally empty.
+}
+
+
 function onOpen() {
   const ui = SpreadsheetApp.getUi();
+
+  // 20 неразрывных пробелов задают ширину меню-spacer.
+  // Внутри есть один невидимый пункт, чтобы Google Sheets не отклонял меню.
+  const spacer = '\u00A0';
+  ui.createMenu(spacer.repeat(20))
+    .addItem(spacer, 'noopMenuSpacer_')
+    .addToUi();
 
   ui.createMenu('Dots Filter')
     .addItem('Reset Filters', 'resetFilters')
