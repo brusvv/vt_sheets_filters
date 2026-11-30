@@ -133,17 +133,17 @@ test('updater uses Apps Script Script ID API and exposes conventional English up
 
 
 test('branch selector uses actual newline separators in its prompt', () => {
-  assert.match(source, /lines\.join\('\\\\n'\)/);
-  assert.doesNotMatch(source, /lines\.join\('\\\\\\\\n'\)/);
+  assert.match(source, /lines\.join\('\\n'\)/);
+  assert.doesNotMatch(source, /lines\.join\('\\\\n'\)/);
 });
 
 
 test('update check dialog uses newline escapes rather than literal backslash-n', () => {
   const start = source.indexOf('function checkGitHubUpdaterUpdates()');
-  const end = source.indexOf('\\n\\n/**', start);
+  const end = source.indexOf('\\\\n\\\\n/**', start);
   const fn = source.slice(start, end);
-  assert.match(fn, /Already up to date\\\\n\\\\nBranch:/);
-  assert.doesNotMatch(fn, /Already up to date\\\\\\\\n/);
+  assert.match(fn, /Already up to date\.\\n\\nBranch:/);
+  assert.doesNotMatch(fn, /Already up to date\.\\\\n/);
 });
 
 
