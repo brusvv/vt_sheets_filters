@@ -14,6 +14,9 @@
 function onOpen() {
   const ui = SpreadsheetApp.getUi();
 
+  // Invisible 20-character spacer separates custom menus from the built-in Help menu.
+  ui.createMenu('\u00A0'.repeat(20)).addToUi();
+
   ui.createMenu('Dots Filter')
     .addItem('Reset Filters', 'resetFilters')
     .addItem('Save Manual Hidden Rows', 'saveManualHiddenRows')
