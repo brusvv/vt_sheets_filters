@@ -105,6 +105,15 @@ limits. Never use a token with repository write permissions for this updater.
 5. **Install Update** opens an explicit YES/NO confirmation showing the selected branch and commit. On YES, the updater rechecks branch HEAD, creates a Drive backup, downloads the pinned sources, merges them with existing non-managed files, sends one whole-project update request and verifies the written files by SHA-256.
 6. The updater uses `ScriptApp.getScriptId()` as the Apps Script project identifier for Projects API calls and preview identity checks.
 
+### Backup retention
+
+The updater stores snapshots in the `VT Rank Tracker Backups` Drive folder. The `backupRetentionCount` setting near the top of `core/githubUpdater.gs` controls automatic cleanup after a successful installation:
+
+- `10` (default): keep the 10 newest updater backups.
+- `0`: disable automatic cleanup and retain all backups.
+
+Older matching backup files are moved to Google Drive trash only after the updated project has passed read-back verification and the installed manifest has been saved. The backup created for the current installation is always protected. Cleanup failures are reported as warnings and do not change the successful installation result. Only files whose names begin with `VT-Rank-Tracker-` are eligible; unrelated files in the folder are ignored.
+
 The selected branch, installed commit, timestamp, Script ID and backup ID are stored in Script Properties. The branch selection persists across spreadsheet reloads.
 
 ## Managed source scope
