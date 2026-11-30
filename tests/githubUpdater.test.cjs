@@ -125,7 +125,8 @@ test('commit comparison ignores non-source files and malformed entries', () => {
 test('updater uses Apps Script Script ID API and exposes conventional English update actions', () => {
   assert.equal(source.includes('ScriptApp.getProjectId()'), false);
   assert.equal(source.includes('ScriptApp.getScriptId()'), true);
-  assert.match(source, /addItem\('Check for Updates', 'checkGitHubUpdaterUpdates'\)/);\n  assert.match(source, /addItem\('What’s New', 'previewGitHubUpdate'\)/);
+  assert.match(source, /addItem\('Check for Updates', 'checkGitHubUpdaterUpdates'\)/);
+  assert.match(source, /addItem\('What’s New', 'previewGitHubUpdate'\)/);
   assert.match(source, /addItem\('Install Update', 'installPreviewedGitHubUpdate'\)/);
   assert.match(source, /ui\.alert\(\s*'Install Update\?'[\s\S]*ui\.ButtonSet\.YES_NO/);
 });
