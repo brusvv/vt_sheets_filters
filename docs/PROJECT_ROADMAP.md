@@ -537,3 +537,8 @@ B-01 на тестовой копии Intermediate завершён со ста�
 Повторный запуск `runRankScroller()` завершился SUCCESS с `forceAll=false`. Все три листа (Novice, Intermediate, Advanced) были пропущены с `NOT_DIRTY`; `processedSheets=0`, `skippedSheets=3`, `savedProperties=0`, Script Properties не перезаписывались.
 
 Это подтверждает арифметику M2 на снимке и no-op/dirty-state поведение Rank Scroller. Не подтверждает корректность формул сценариев и групп после изменения High Score или фильтра. Следующий активный тест — B-02.
+
+
+### 11.11. Документация фильтрации и режимов
+
+Создан отдельный документ [`docs/FILTERING_MODES.md`](FILTERING_MODES.md). Он описывает фактический порядок Dots → ManualState/валидность High Score → группировка по сценарию → TOP/BOTTOM-N → FilterState, а также путь автоматического обновления после изменения High Score. Документ отделяет подтверждённую реализацию от ещё не выполненных live-проверок.
