@@ -141,7 +141,7 @@ test('branch selector uses actual newline separators in its prompt', () => {
 test('update check dialog uses newline escapes rather than literal backslash-n', () => {
   assert.match(source, /'Already up to date\.\\n\\nBranch: '/);
   assert.doesNotMatch(source, /'Already up to date\.\\\\n/);
-};
+});
 
 
 test('backup retention keeps the configured newest backups and protects the current backup', () => {
