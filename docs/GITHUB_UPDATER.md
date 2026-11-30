@@ -99,7 +99,7 @@ limits. Never use a token with repository write permissions for this updater.
 ## Updating an existing project
 
 1. Reload the spreadsheet and open **GitHub Updater**.
-2. **Check Branches** lists remote branches and their current commit SHAs.
+2. **Select Branch** lists remote branches and persists the selected branch.
 3. **Preview Update** accepts a branch and pins its current full commit SHA.
 4. Preview compares repository paths to flat Apps Script filenames, shows
    additions, updates and unchanged files, and does not write source.
