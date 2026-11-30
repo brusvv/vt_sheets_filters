@@ -11,8 +11,26 @@
 /**
  * Создание меню при открытии таблицы.
  */
+/**
+ * Пустой визуальный spacer между системными и пользовательскими меню.
+ *
+ * Google Sheets запрещает меню без пунктов, поэтому spacer содержит
+ * один пункт из неразрывного пробела и безопасный no-op обработчик.
+ */
+function noopMenuSpacer_() {
+  // Intentionally empty.
+}
+
+
 function onOpen() {
   const ui = SpreadsheetApp.getUi();
+
+  // 20 неразрывных пробелов задают ширину меню-spacer.
+  // Внутри есть один невидимый пункт, чтобы Google Sheets не отклонял меню.
+  const spacer = '\u00A0';
+  ui.createMenu(spacer.repeat(20))
+    .addItem('·', 'noopMenuSpacer_')
+    .addToUi();
 
   ui.createMenu('Dots Filter')
     .addItem('Reset Filters', 'resetFilters')
@@ -31,6 +49,9 @@ function onOpen() {
     .addItem('Set Up Triggers', 'createTriggers')
     .addItem('Force Full Rank Sync', 'forceRankScroller')
     .addToUi();
+
+  // Keep GitHub tools last so the primary workbook actions come first.
+  onOpenGitHubUpdater_();
 }
 
 
@@ -270,15 +291,21 @@ function handleEdit(e) {
     // CLASSIFY CHANGES
     // -----------------------------------------
 
-    const filterSettingsChanged =
+    const dotsFilterChanged =
       rankEditIntersects_(
         e,
         CONFIG.dotsFilterCell
-      ) ||
+      );
+
+    const modeFilterChanged =
       rankEditIntersects_(
         e,
         CONFIG.modeFilterCell
       );
+
+    const filterSettingsChanged =
+      dotsFilterChanged ||
+      modeFilterChanged;
 
     const scenarioChanged =
       rankEditIntersects_(
@@ -333,6 +360,7 @@ function handleEdit(e) {
       CONFIG.triggers.rankScroller;
 
     const rankScrollerRelevantChanged =
+      dotsFilterChanged ||
       scenarioChanged ||
       scoreChanged ||
 

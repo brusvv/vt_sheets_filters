@@ -1855,3 +1855,14 @@ Use `beta-2` for the next R5.2 hardening and acceptance work. Keep R5.2 and Visi
 
 
 Automated CI runs and live disposable-workbook acceptance evidence are recorded separately in [docs/TEST_LOG.md](docs/TEST_LOG.md).
+
+
+## GitHub Updater and First Install
+
+For an existing Apps Script project, use the **GitHub Updater** menu and the
+Preview → confirmed install flow. For a brand-new spreadsheet-bound Apps
+Script project, use the standalone bootstrap file
+[`bootstrap/VT_RANK_BOOTSTRAP.gs`](bootstrap/VT_RANK_BOOTSTRAP.gs).
+
+Setup, required OAuth scopes, bootstrap procedure, safety checks and current
+limitations are documented in [docs/GITHUB_UPDATER.md](docs/GITHUB_UPDATER.md).
