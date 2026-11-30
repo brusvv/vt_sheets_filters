@@ -462,3 +462,19 @@ refreshFiltersAndRanks(
 Текущая формула M2 и её фактический диапазон должны фиксироваться отдельно для каждого live-baseline снимка. Не переносить M3:M131 как неизменный диапазон на Novice, Advanced или будущие размеры таблицы без проверки.
 
 **Статус B-01:** PASS — независимая арифметическая сверка девяти anchors с M2 на предоставленном снимке. Проверка повторного запуска без изменений ещё не выполнена.
+
+### 10.1. Результат повторного запуска B-01 (2026-11-30)
+
+Пользователь выполнил именно `runRankScroller()` в Apps Script. Журнал подтвердил:
+
+- внешний `runRankScroller`: `forceAll=false`;
+- вложенный `rankScroller`: `forceAll=false`, `checkAll=false`;
+- Novice, Intermediate и Advanced пропущены с причиной `NOT_DIRTY`;
+- `processedSheets=0`, `skippedSheets=3`;
+- `RANK_SCROLLER_PROPERTIES_SAVE_SKIPPED / NO_CHANGES`;
+- `savedProperties=0`;
+- итоговый статус `SUCCESS`.
+
+Это подтверждает no-op поведение обычного Rank Scroller при отсутствии dirty-листов: листы не обрабатывались, видимость колонок не переписывалась, Script Properties не сохранялись повторно.
+
+**Статус B-01: PASS** для контрольного снимка Intermediate и повторного запуска без изменений. В составе доказательств: M2=630; девять anchors дают HARMEAN≈630.06 и TRUNC=630; окно U:X при Behind=0/Ahead=3 и Rank Tiers=TRUE; повторный `runRankScroller()` пропустил все три листа как `NOT_DIRTY`. Это не закрывает B-02 и последующие проверки пересчёта Energy после изменения исходных данных.
