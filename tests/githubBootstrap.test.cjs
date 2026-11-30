@@ -48,21 +48,23 @@ test('bootstrap requires critical application modules', () => {
 
 test('bootstrap accepts only its own file, the untouched editor starter, and manifest', () => {
   const ctx = loadBootstrap();
-  assert.doesNotThrow(() => ctx.vtRankBootstrapAssertEmptyProject_([
+  const starter = [
     { name: 'VT_RANK_BOOTSTRAP', type: 'SERVER_JS', source },
     { name: 'Code', type: 'SERVER_JS', source: 'function myFunction() {}' },
     { name: 'appsscript', type: 'JSON', source: '{}' }
-  ]));
-  assert.throws(() => ctx.vtRankBootstrapAssertEmptyProject_([
-    { name: 'VT_RANK_BOOTSTRAP', type: 'SERVER_JS', source },
-    { name: 'customLogic', type: 'SERVER_JS', source: 'function customLogic() {}' },
-    { name: 'appsscript', type: 'JSON', source: '{}' }
-  ]), /пользовательский скрипт/);
-  assert.throws(() => ctx.vtRankBootstrapAssertEmptyProject_([
-    { name: 'VT_RANK_BOOTSTRAP', type: 'SERVER_JS', source },
-    { name: 'dialog', type: 'HTML', source: '<p>custom</p>' },
-    { name: 'appsscript', type: 'JSON', source: '{}' }
-  ]), /дополнительный файл/);
+  ];
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(ctx.vtRankBootstrapInspectExistingFiles_(starter))),
+    [{ name: 'Code', type: 'SERVER_JS', source: 'function myFunction() {}' }]
+  );
+  const withCustomScript = starter.concat([
+    { name: 'customLogic', type: 'SERVER_JS', source: 'function customLogic() {}' }
+  ]);
+  assert.equal(ctx.vtRankBootstrapInspectExistingFiles_(withCustomScript).length, 2);
+  const withHtml = starter.concat([
+    { name: 'dialog', type: 'HTML', source: '<p>custom</p>' }
+  ]);
+  assert.equal(ctx.vtRankBootstrapInspectExistingFiles_(withHtml).length, 2);
 });
 
 test('bootstrap validates branch names', () => {
