@@ -14,8 +14,6 @@
 function onOpen() {
   const ui = SpreadsheetApp.getUi();
 
-  onOpenGitHubUpdater_();
-
   ui.createMenu('Dots Filter')
     .addItem('Reset Filters', 'resetFilters')
     .addItem('Save Manual Hidden Rows', 'saveManualHiddenRows')
@@ -33,6 +31,9 @@ function onOpen() {
     .addItem('Set Up Triggers', 'createTriggers')
     .addItem('Force Full Rank Sync', 'forceRankScroller')
     .addToUi();
+
+  // Keep GitHub tools last so the primary workbook actions come first.
+  onOpenGitHubUpdater_();
 }
 
 
