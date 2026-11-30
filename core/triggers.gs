@@ -361,6 +361,7 @@ function handleEdit(e) {
 
     const rankScrollerRelevantChanged =
       dotsFilterChanged ||
+      modeFilterChanged ||
       scenarioChanged ||
       scoreChanged ||
 
