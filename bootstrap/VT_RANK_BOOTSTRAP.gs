@@ -1,6 +1,6 @@
 /**
  * VT Rank Tracker — one-time bootstrap for a NEW, empty, spreadsheet-bound
- * Apps Script project.
+ * Apps Script project. If files already exist, it asks before replacing them.
  *
  * Copy this file into the target Apps Script project as VT_RANK_BOOTSTRAP.gs,
  * save, then run vtRankTrackerBootstrap() once from the Apps Script editor.
@@ -27,8 +27,8 @@ var VT_RANK_BOOTSTRAP_CONFIG = Object.freeze({
 
 
 /**
- * First-install flow. This function is safe to run only in a new project
- * containing this bootstrap file and the Apps Script JSON manifest.
+ * Installation flow. Existing project files are replaced only after an
+ * explicit confirmation and are backed up before the write.
  */
 function vtRankTrackerBootstrap() {
   var ui = SpreadsheetApp.getUi();
@@ -64,9 +64,12 @@ function vtRankTrackerBootstrap() {
     originalFingerprint = vtRankBootstrapFingerprint_(originalContent.files || []);
 
     if (existingProjectFiles.length) {
-      var existingNames = existingProjectFiles.map(function (file) {
+      var existingNames = existingProjectFiles.slice(0, 20).map(function (file) {
         return "• " + file.name + (file.type ? " (" + file.type + ")" : "");
       });
+      if (existingProjectFiles.length > 20) {
+        existingNames.push("… и ещё " + (existingProjectFiles.length - 20) + " файлов");
+      }
       var overwriteAnswer = ui.alert(
         "VT Rank Tracker · найден существующий проект",
         "В Apps Script уже есть файлы проекта:\n\n" +
