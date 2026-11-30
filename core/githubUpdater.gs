@@ -249,12 +249,7 @@ function checkGitHubUpdaterUpdates() {
     throw new Error('GitHub comparison reached its 300-file response limit. Use a narrower update range or inspect the branch manually.');
   }
 
-  const managedChanges = (comparison.files || []).filter(function (file) {
-    return githubUpdaterIsManagedPath_(file.filename) &&
-      GITHUB_UPDATER.managedExtensions.indexOf(
-        String(file.filename).split('.').pop().toLowerCase()
-      ) !== -1;
-  });
+  const managedChanges = githubUpdaterGetManagedChanges_(comparison.files || []);
   const status = comparison.status;
   let lines = [
     'Branch: ' + branchName,
@@ -599,6 +594,29 @@ function githubUpdaterManagedTree_(entries) {
       entry.size <= GITHUB_UPDATER.maxFileBytes;
   }).map(function (entry) {
     return { path: entry.path, sha: entry.sha, size: entry.size };
+  });
+}
+
+
+/**
+ * Extracts only changed managed Apps Script sources from a GitHub comparison.
+ */
+function githubUpdaterGetManagedChanges_(files) {
+  return (files || []).filter(function (file) {
+    return file && typeof file.filename === 'string' &&
+      githubUpdaterIsManagedPath_(file.filename) &&
+      GITHUB_UPDATER.managedExtensions.indexOf(
+        file.filename.split('.').pop().toLowerCase()
+      ) !== -1;
+  }).map(function (file) {
+    return {
+      filename: file.filename,
+      status: String(file.status || 'modified'),
+      additions: Number(file.additions || 0),
+      deletions: Number(file.deletions || 0),
+      changes: Number(file.changes || 0),
+      sha: file.sha || ''
+    };
   });
 }
 
