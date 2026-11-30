@@ -145,3 +145,35 @@ test('update check dialog uses newline escapes rather than literal backslash-n',
   assert.equal(fn.includes('\\\\n'), true);
   assert.equal(fn.includes('\\\\\\\\n\\\\\\\\n'), false);
 });
+
+
+test('backup retention keeps the configured newest backups and protects the current backup', () => {
+  const ctx = loadUpdater();
+  const trashed = [];
+  const makeFile = (id, day) => ({
+    getId: () => id,
+    getName: () => 'VT-Rank-Tracker-' + id + '.json',
+    getDateCreated: () => new Date('2026-11-' + day + 'T00:00:00Z'),
+    setTrashed: value => { if (value) trashed.push(id); }
+  });
+  const files = [makeFile('a', '27'), makeFile('b', '25'), makeFile('c', '26')];
+  ctx.githubUpdaterGetBackupFolder_ = () => ({
+    getFiles: () => {
+      let index = 0;
+      return { hasNext: () => index < files.length, next: () => files[index++] };
+    }
+  });
+
+  const result = ctx.githubUpdaterPruneBackups_(2, 'b');
+  assert.equal(result.scanned, 3);
+  assert.equal(result.kept, 2);
+  assert.equal(result.trashed, 1);
+  assert.deepEqual(trashed, ['a']);
+});
+
+test('backup retention value zero disables cleanup and negative values are rejected', () => {
+  const ctx = loadUpdater();
+  assert.equal(ctx.GITHUB_UPDATER.backupRetentionCount, 10);
+  assert.equal(ctx.githubUpdaterPruneBackups_(0, 'current').disabled, true);
+  assert.throws(() => ctx.githubUpdaterPruneBackups_(-1, 'current'), /non-negative integer/);
+});
