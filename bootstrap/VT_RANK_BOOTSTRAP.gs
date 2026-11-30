@@ -60,8 +60,31 @@ function vtRankTrackerBootstrap() {
     if (!scriptId) throw new Error("Не удалось определить Apps Script ID.");
 
     originalContent = vtRankBootstrapGetProjectContent_(scriptId);
-    vtRankBootstrapAssertEmptyProject_(originalContent.files || []);
+    var existingProjectFiles = vtRankBootstrapInspectExistingFiles_(originalContent.files || []);
     originalFingerprint = vtRankBootstrapFingerprint_(originalContent.files || []);
+
+    if (existingProjectFiles.length) {
+      var existingNames = existingProjectFiles.map(function (file) {
+        return "• " + file.name + (file.type ? " (" + file.type + ")" : "");
+      });
+      var overwriteAnswer = ui.alert(
+        "VT Rank Tracker · найден существующий проект",
+        "В Apps Script уже есть файлы проекта:\n\n" +
+          existingNames.join("\n") +
+          "\n\nПерезаписать проект исходниками из выбранной ветки GitHub?\n\n" +
+          "При согласии все перечисленные файлы будут заменены или удалены. " +
+          "appsscript.json будет сохранён. Перед записью bootstrap создаст резервную копию.",
+        ui.ButtonSet.YES_NO
+      );
+      if (overwriteAnswer !== ui.Button.YES) {
+        ui.alert(
+          "VT Rank Tracker · установка отменена",
+          "Проект не изменён. Для обновления существующей установки используй GitHub Updater.",
+          ui.ButtonSet.OK
+        );
+        return { status: "CANCELLED", write_performed: false, reason: "EXISTING_PROJECT_NOT_OVERWRITTEN" };
+      }
+    }
 
     var branchData = vtRankBootstrapFetchJson_(
       "/repos/" + VT_RANK_BOOTSTRAP_CONFIG.owner + "/" +
@@ -96,9 +119,11 @@ function vtRankTrackerBootstrap() {
       "",
       "Будут сохранены настройки appsscript.json.",
       "Bootstrap-файл будет удалён после успешной установки.",
-      "Существующие файлы приложения не обнаружены.",
+      existingProjectFiles.length
+        ? "Файлы существующего проекта будут заменены; appsscript.json сохранится."
+        : "Другие файлы приложения не обнаружены.",
       "",
-      "Продолжить первичную установку?"
+      "Продолжить установку?"
     ];
     var answer = ui.alert(
       "VT Rank Tracker · Preview установки",
@@ -218,7 +243,11 @@ function vtRankTrackerBootstrap() {
 
 
 /** Only a new project containing this bootstrap file and manifest is accepted. */
-function vtRankBootstrapAssertEmptyProject_(files) {
+/**
+ * Validate the bootstrap and manifest, then return every other project file.
+ * These files are shown to the user before an explicit destructive overwrite.
+ */
+function vtRankBootstrapInspectExistingFiles_(files) {
   var scripts = files.filter(function (file) { return file.type === "SERVER_JS"; });
   var bootstrapFiles = scripts.filter(function (file) {
     return String(file.source || "").indexOf(VT_RANK_BOOTSTRAP_MARKER) !== -1;
@@ -230,23 +259,6 @@ function vtRankBootstrapAssertEmptyProject_(files) {
     );
   }
 
-  // Allow the untouched Apps Script editor starter file, but reject any
-  // non-empty custom source so bootstrap cannot overwrite user work.
-  var otherScripts = scripts.filter(function (file) {
-    return file !== bootstrapFiles[0];
-  });
-  otherScripts.forEach(function (file) {
-    var source = String(file.source || "").trim();
-    var isEmpty = source === "";
-    var isDefaultStarter = /^function\s+myFunction\s*\(\s*\)\s*\{\s*\}$/.test(source);
-    if (!isEmpty && !isDefaultStarter) {
-      throw new Error(
-        "В проекте найден пользовательский скрипт " + file.name +
-        ". Bootstrap предназначен только для нового проекта; используй updater для существующего."
-      );
-    }
-  });
-
   var manifests = files.filter(function (file) {
     return file.type === "JSON" && file.name === "appsscript";
   });
@@ -254,17 +266,9 @@ function vtRankBootstrapAssertEmptyProject_(files) {
     throw new Error("Нужен ровно один appsscript.json. Включи манифест проекта и повтори.");
   }
 
-  files.forEach(function (file) {
-    var isManifest = file.type === "JSON" && file.name === "appsscript";
-    var isBootstrap = file === bootstrapFiles[0];
-    var isAllowedStarter = file.type === "SERVER_JS" &&
-      otherScripts.indexOf(file) !== -1;
-    if (!isManifest && !isBootstrap && !isAllowedStarter) {
-      throw new Error(
-        "В пустом проекте найден дополнительный файл " + file.name +
-        ". Bootstrap не будет удалять или перезаписывать неизвестные файлы."
-      );
-    }
+  return files.filter(function (file) {
+    return file !== bootstrapFiles[0] &&
+      !(file.type === "JSON" && file.name === "appsscript");
   });
 }
 
