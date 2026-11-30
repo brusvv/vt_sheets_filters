@@ -29,7 +29,7 @@ function onOpen() {
   // Внутри есть один невидимый пункт, чтобы Google Sheets не отклонял меню.
   const spacer = '\u00A0';
   ui.createMenu(spacer.repeat(20))
-    .addItem(spacer, 'noopMenuSpacer_')
+    .addItem('·', 'noopMenuSpacer_')
     .addToUi();
 
   ui.createMenu('Dots Filter')
