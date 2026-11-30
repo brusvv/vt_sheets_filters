@@ -100,12 +100,11 @@ limits. Never use a token with repository write permissions for this updater.
 
 1. Reload the spreadsheet and open **GitHub Updater**.
 2. **Select Branch** displays available remote branches and their short HEAD SHAs. Enter the exact branch name; the selection is persisted in Script Properties.
-3. **Check for Updates** compares the installed commit from the updater manifest with the selected branch HEAD using GitHub's commit comparison endpoint. It reports whether the branch is ahead, behind, diverged or already up to date, plus the changed managed `.gs` files and their additions/deletions. This check does not download source files or modify Apps Script.
-4. **Preview Update** builds the full managed-source inventory for the selected branch, pins its exact commit SHA and compares remote Git blob SHAs with the current flat Apps Script filenames. It shows additions, updates and unchanged files without writing source.
-5. **Install Previewed Update** rechecks branch HEAD, asks for YES/NO confirmation, creates a Drive source snapshot, downloads the pinned source, merges it with existing non-managed files and sends one whole-project update request.
-6. The updater reads the project back and verifies SHA-256 for every managed source file it expected to install.
+3. **Что нового** resolves the selected branch HEAD, reads its recursive Git tree, and compares each managed remote Git blob SHA with the corresponding local Apps Script file. It reports added, changed, unchanged and locally managed files that are absent from the branch. It pins the exact commit and saves this update plan in Script Properties; no source is changed.
+4. **Установить обновление** opens an explicit YES/NO confirmation showing the selected branch and commit. On YES, the updater rechecks branch HEAD, creates a Drive backup, downloads the pinned sources, merges them with existing non-managed files, sends one whole-project update request and verifies the written files by SHA-256.
+5. The updater uses `ScriptApp.getScriptId()` as the Apps Script project identifier for Projects API calls and preview identity checks.
 
-The selected branch, installed commit, timestamp, project ID and backup ID are stored in Script Properties. The branch selection persists across spreadsheet reloads.
+The selected branch, installed commit, timestamp, Script ID and backup ID are stored in Script Properties. The branch selection persists across spreadsheet reloads.
 
 ## Managed source scope
 
