@@ -494,11 +494,27 @@ function installPreviewedGitHubUpdate() {
       GITHUB_UPDATER.previewProperty
     );
 
+    // Prune only after source verification and successful manifest persistence.
+    // Cleanup errors are warnings: they must not invalidate a successful install.
+    let retentionMessage = '';
+    try {
+      const cleanup = githubUpdaterPruneBackups_(
+        GITHUB_UPDATER.backupRetentionCount,
+        backup.getId()
+      );
+      retentionMessage = cleanup.disabled
+        ? '\\nBackup cleanup: disabled (unlimited retention).'
+        : '\\nOld backups moved to Drive trash: ' + cleanup.trashed + '.';
+    } catch (cleanupError) {
+      retentionMessage = '\\nBackup cleanup warning: ' + cleanupError.message;
+      Logger.log('GitHub Updater backup cleanup failed: ' + cleanupError.stack);
+    }
+
     ui.alert(
       'VT Rank Tracker · Update Installed',
       'Commit: ' + preview.commit + '\n' +
       'Files updated: ' + installed.length + '\n' +
-      'Backup: ' + backup.getUrl(),
+      'Backup: ' + backup.getUrl() + retentionMessage,
       ui.ButtonSet.OK
     );
   } finally {
