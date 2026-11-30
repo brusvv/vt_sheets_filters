@@ -49,7 +49,7 @@ function getBottomN(mode) {
     .trim()
     .toUpperCase();
 
-  const match = normalizedMode.match(/^BOTTOM-(\\d+)$/);
+  const match = normalizedMode.match(/^BOTTOM-(\d+)$/);
   const number = match ? Number(match[1]) : null;
 
   return Number.isInteger(number) && number > 0
