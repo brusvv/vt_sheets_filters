@@ -1849,3 +1849,7 @@ The experiment is deliberately isolated and is not part of production sorting/fi
 ## 12. Стандарт анализа, проверки и аудита
 
 Общие критерии анализа архитектуры, независимой проверки изменений Codex / Claude, fault-injection, concurrency, тестирования, CI и live Google Sheets acceptance вынесены в отдельный документ: [`docs/AUDIT_STANDARD.md`](docs/AUDIT_STANDARD.md).
+
+## 13. Установка и Bootstrap
+
+Порядок первичной установки Apps Script, работа с GitHub token, подтверждение перезаписи существующего проекта, создание резервной копии, диагностика ошибок и проверка результата описаны в [`docs/BOOTSTRAP_GUIDE.md`](docs/BOOTSTRAP_GUIDE.md).
