@@ -23,6 +23,7 @@ const GITHUB_UPDATER = Object.freeze({
   tokenProperty: 'GITHUB_UPDATER_TOKEN',
   installedProperty: 'GITHUB_UPDATER_INSTALLED_MANIFEST',
   previewProperty: 'GITHUB_UPDATER_PREVIEW',
+  selectedBranchProperty: 'GITHUB_UPDATER_SELECTED_BRANCH',
   backupFolderProperty: 'GITHUB_UPDATER_BACKUP_FOLDER_ID',
   backupFolderName: 'VT Rank Tracker Backups',
   managedPrefixes: [
@@ -64,7 +65,8 @@ function onOpenGitHubUpdater_() {
     .addSubMenu(tokenMenu)
     .addSeparator()
     .addItem('First Install / Bootstrap Guide', 'showGitHubBootstrapGuide')
-    .addItem('Check Branches', 'showGitHubUpdaterBranches')
+    .addItem('Select Branch', 'selectGitHubUpdaterBranch')
+    .addItem('Check for Updates', 'checkGitHubUpdaterUpdates')
     .addItem('Preview Update', 'previewGitHubUpdate')
     .addItem('Install Previewed Update', 'installPreviewedGitHubUpdate')
     .addItem('Show Last Update', 'showGitHubUpdaterStatus')
@@ -127,25 +129,167 @@ function removeGitHubUpdaterToken() {
 }
 
 
-/** Lists repository branches from the GitHub API. */
-function showGitHubUpdaterBranches() {
+/**
+ * Lists branches for display and persists the user's exact branch selection.
+ * Apps Script menus do not support a native select control, so the user enters
+ * one exact branch name after reviewing the available list.
+ */
+function selectGitHubUpdaterBranch() {
   const branches = githubUpdaterFetchJson_(
     '/repos/' + GITHUB_UPDATER.owner + '/' +
     GITHUB_UPDATER.repository + '/branches?per_page=100'
   );
-
   if (!Array.isArray(branches) || !branches.length) {
     throw new Error('GitHub returned an empty branch list.');
   }
 
+  const selected = PropertiesService.getScriptProperties()
+    .getProperty(GITHUB_UPDATER.selectedBranchProperty) || GITHUB_UPDATER.defaultBranch;
   const lines = branches.map(function (item) {
-    return item.name + '  ' + item.commit.sha.slice(0, 12);
+    return (item.name === selected ? '▶ ' : '  ') +
+      item.name + '  ' + item.commit.sha.slice(0, 12);
   });
-  SpreadsheetApp.getUi().alert(
-    'Available GitHub branches',
-    lines.join('\n'),
-    SpreadsheetApp.getUi().ButtonSet.OK
+  const ui = SpreadsheetApp.getUi();
+  const response = ui.prompt(
+    'Select GitHub Branch',
+    'Available branches (▶ = currently selected):\\n\\n' +
+      lines.join('\\n') +
+      '\\n\\nEnter the exact branch name to use:',
+    ui.ButtonSet.OK_CANCEL
   );
+  if (response.getSelectedButton() !== ui.Button.OK) return;
+
+  const branchName = String(response.getResponseText() || '').trim();
+  if (!branchName) {
+    ui.alert('Branch was not changed.');
+    return;
+  }
+  const branch = branches.filter(function (item) {
+    return item.name === branchName;
+  })[0];
+  if (!branch) {
+    ui.alert('Unknown branch: ' + branchName + '\\nSelect a name from the list.');
+    return;
+  }
+
+  PropertiesService.getScriptProperties().setProperty(
+    GITHUB_UPDATER.selectedBranchProperty, branch.name
+  );
+  ui.alert(
+    'GitHub branch selected',
+    'Branch: ' + branch.name + '\\nHEAD: ' + branch.commit.sha,
+    ui.ButtonSet.OK
+  );
+}
+
+
+/** Returns the branch selected for all subsequent updater operations. */
+function githubUpdaterGetSelectedBranch_() {
+  return PropertiesService.getScriptProperties()
+    .getProperty(GITHUB_UPDATER.selectedBranchProperty) ||
+    GITHUB_UPDATER.defaultBranch;
+}
+
+
+/**
+ * Compares the installed commit with the selected branch HEAD.
+ * Only GitHub's commit comparison metadata and changed-file list are read;
+ * no source files are downloaded and no Apps Script files are modified.
+ */
+function checkGitHubUpdaterUpdates() {
+  const ui = SpreadsheetApp.getUi();
+  const manifestRaw = PropertiesService.getScriptProperties()
+    .getProperty(GITHUB_UPDATER.installedProperty);
+  if (!manifestRaw) {
+    ui.alert(
+      'Update check unavailable',
+      'No installed commit is recorded. Run Preview Update and install the selected branch first.',
+      ui.ButtonSet.OK
+    );
+    return;
+  }
+
+  const manifest = JSON.parse(manifestRaw);
+  if (!manifest.commit || !/^[a-f0-9]{40}$/i.test(manifest.commit)) {
+    throw new Error('Installed manifest does not contain a valid base commit SHA.');
+  }
+
+  const branchName = githubUpdaterGetSelectedBranch_();
+  const branch = githubUpdaterFetchJson_(
+    '/repos/' + GITHUB_UPDATER.owner + '/' +
+    GITHUB_UPDATER.repository + '/branches/' + encodeURIComponent(branchName)
+  );
+  const head = branch && branch.commit && branch.commit.sha;
+  if (!/^[a-f0-9]{40}$/i.test(String(head || ''))) {
+    throw new Error('GitHub did not return a valid HEAD SHA for ' + branchName + '.');
+  }
+
+  if (head === manifest.commit) {
+    ui.alert(
+      'VT Rank Tracker · updates',
+      'Already up to date.\\n\\nBranch: ' + branchName +
+      '\\nInstalled commit: ' + head,
+      ui.ButtonSet.OK
+    );
+    return;
+  }
+
+  const comparison = githubUpdaterFetchJson_(
+    '/repos/' + GITHUB_UPDATER.owner + '/' +
+    GITHUB_UPDATER.repository + '/compare/' +
+    manifest.commit + '...' + head
+  );
+  if (!comparison || !comparison.status) {
+    throw new Error('GitHub compare endpoint returned an incomplete response.');
+  }
+  if (comparison.total_commits > 0 && !Array.isArray(comparison.files)) {
+    throw new Error('GitHub did not return the changed-file list; refusing an incomplete update check.');
+  }
+  if (Array.isArray(comparison.files) && comparison.files.length >= 300) {
+    throw new Error('GitHub comparison reached its 300-file response limit. Use a narrower update range or inspect the branch manually.');
+  }
+
+  const managedChanges = (comparison.files || []).filter(function (file) {
+    return githubUpdaterIsManagedPath_(file.filename) &&
+      GITHUB_UPDATER.managedExtensions.indexOf(
+        String(file.filename).split('.').pop().toLowerCase()
+      ) !== -1;
+  });
+  const status = comparison.status;
+  let lines = [
+    'Branch: ' + branchName,
+    'Installed: ' + manifest.commit,
+    'Remote HEAD: ' + head,
+    'Commit relation: ' + status,
+    'Commits ahead: ' + Number(comparison.ahead_by || 0),
+    'Commits behind: ' + Number(comparison.behind_by || 0),
+    'Changed files in comparison: ' + (comparison.files || []).length,
+    'Changed managed source files: ' + managedChanges.length,
+    ''
+  ];
+
+  if (status === 'behind') {
+    lines.push('The selected branch is behind the installed commit. No update can be applied from this branch.');
+  } else if (status === 'diverged') {
+    lines.push('The selected branch and installed commit have diverged. Review the branch/base before updating.');
+  } else if (!managedChanges.length) {
+    lines.push('There are new commits, but no managed .gs source files changed. No source update is required.');
+  } else {
+    lines.push('Managed source changes:');
+    managedChanges.slice(0, 60).forEach(function (file) {
+      lines.push(
+        '• ' + file.status.toUpperCase() + '  ' + file.filename +
+        '  +' + Number(file.additions || 0) +
+        ' / -' + Number(file.deletions || 0)
+      );
+    });
+    if (managedChanges.length > 60) {
+      lines.push('… and ' + (managedChanges.length - 60) + ' more files');
+    }
+    lines.push('', 'Run Preview Update to inspect the complete install plan.');
+  }
+
+  ui.alert('VT Rank Tracker · updates', lines.join('\\n'), ui.ButtonSet.OK);
 }
 
 
@@ -155,15 +299,7 @@ function showGitHubUpdaterBranches() {
  */
 function previewGitHubUpdate() {
   const ui = SpreadsheetApp.getUi();
-  const response = ui.prompt(
-    'Preview GitHub Update',
-    'Branch name (default: ' + GITHUB_UPDATER.defaultBranch + ')',
-    ui.ButtonSet.OK_CANCEL
-  );
-  if (response.getSelectedButton() !== ui.Button.OK) return;
-
-  const branch = String(response.getResponseText() || '').trim() ||
-    GITHUB_UPDATER.defaultBranch;
+  const branch = githubUpdaterGetSelectedBranch_();
   const branchData = githubUpdaterFetchJson_(
     '/repos/' + GITHUB_UPDATER.owner + '/' +
     GITHUB_UPDATER.repository + '/branches/' +
