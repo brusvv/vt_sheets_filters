@@ -12,7 +12,7 @@ var VT_RANK_BOOTSTRAP_MARKER = "VT_RANK_TRACKER_BOOTSTRAP_V1";
 var VT_RANK_BOOTSTRAP_CONFIG = Object.freeze({
   owner: "brusvv",
   repository: "vt_sheets_filters",
-  defaultBranch: "github-updater",
+  defaultBranch: "beta-2",
   apiBase: "https://api.github.com",
   // Optional GitHub fine-grained PAT. Keep blank to use unauthenticated public access.
   // Recommended token permissions: Contents: Read-only for this repository.
