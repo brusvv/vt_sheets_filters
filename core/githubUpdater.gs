@@ -203,7 +203,7 @@ function checkGitHubUpdaterUpdates() {
   if (!manifestRaw) {
     ui.alert(
       'Update check unavailable',
-      'No installed commit is recorded. Run «Что нового» first to prepare the update plan.',
+      'No installed commit is recorded. Run “What’s New” first to prepare the update plan.',
       ui.ButtonSet.OK
     );
     return;
@@ -226,9 +226,9 @@ function checkGitHubUpdaterUpdates() {
 
   if (head === manifest.commit) {
     ui.alert(
-      'VT Rank Tracker · updates',
-      'Already up to date.\\n\\nBranch: ' + branchName +
-      '\\nInstalled commit: ' + head,
+      'VT Rank Tracker · Updates',
+      'Already up to date.\n\nBranch: ' + branchName +
+      '\nInstalled commit: ' + head,
       ui.ButtonSet.OK
     );
     return;
@@ -281,10 +281,10 @@ function checkGitHubUpdaterUpdates() {
     if (managedChanges.length > 60) {
       lines.push('… and ' + (managedChanges.length - 60) + ' more files');
     }
-    lines.push('', 'Open «Что нового» to inspect the complete install plan.');
+    lines.push('', 'Open “What’s New” to inspect the complete update plan.');
   }
 
-  ui.alert('VT Rank Tracker · updates', lines.join('\\n'), ui.ButtonSet.OK);
+  ui.alert('VT Rank Tracker · updates', lines.join('\n'), ui.ButtonSet.OK);
 }
 
 
