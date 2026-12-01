@@ -14,6 +14,8 @@
 - **AUD-004:** после изменения workflow требуется push-trigger verification на ветке; конфигурация теперь настроена на все ветки.
 
 - **AUD-005:** отсутствуют тесты ownership/scope для `createTriggers()` и сбоя создания триггера после удаления предыдущего.
+- **AUD-006:** нет теста конфликта basename между managed remote source и локальным unmanaged Apps Script файлом; такой конфликт может привести к перезаписи пользовательского файла.
+- **AUD-007:** нет fault-injection тестов `duplicateScenario()` и восстановления после ошибок `copyTo()`, `breakApart()` и `merge()`.
 
 ## Что проверять дальше
 
