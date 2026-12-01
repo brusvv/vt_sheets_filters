@@ -1866,3 +1866,23 @@ Script project, use the standalone bootstrap file
 
 Setup, required OAuth scopes, bootstrap procedure, safety checks and current
 limitations are documented in [docs/GITHUB_UPDATER.md](docs/GITHUB_UPDATER.md).
+
+
+---
+
+## Folder-level subsystem audits
+
+The folder-level READMEs document the current source modules, functions, dependencies, invariants, feature flags, and verification limits:
+
+- [bootstrap/](bootstrap/README.md) — standalone first-install bootstrap.
+- [config/](config/README.md) — CONFIG and coordinate helpers.
+- [core/](core/README.md) — custom functions, triggers, locks, and shared utilities.
+- [filtering/](filtering/README.md) — filters, FilterState, ManualState, and Energy Mask.
+- [performance/](performance/README.md) — Performance Tracer.
+- [rankscroller/](rankscroller/README.md) — Energy threshold window and visibility.
+- [scenarios/](scenarios/README.md) — scenario duplication and category merges.
+- [sorting/](sorting/README.md) — resolver, visible sort plan, and guarded transfer.
+- [tests/](tests/README.md) — Node test harness and coverage boundaries.
+- [experiments/visibility-probe/](experiments/visibility-probe/README.md) — isolated physical-visibility experiment.
+
+These documents are subsystem references, not claims of complete live Google Sheets acceptance. Current CI and live-workbook evidence remains recorded separately in [docs/TEST_LOG.md](docs/TEST_LOG.md).
