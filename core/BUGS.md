@@ -19,6 +19,13 @@
 - Remote basename collision check не сравнивает remote-файлы с локальными пользовательскими файлами вне предыдущего install manifest. Preview принимает одноимённый local file за обычный UPDATE, а apply заменяет запись в merged project content по basename.
 - Требуется ownership check по manifest и блокировка конфликтов до записи; добавить тест на custom local `triggers.gs`/другой совпадающий basename.
 
+### AUD-008 — Updater повторно читает полный Apps Script project для каждого unchanged-файла
+
+- **Приоритет:** Medium
+- **Файл:** `githubUpdater.gs`, `installPreviewedGitHubUpdate()`, `githubUpdaterGetExistingSource_()`.
+- Каждый unchanged-файл вызывает `githubUpdaterGetExistingSource_()`, который заново делает полный `projects/{scriptId}/content` GET. Это N+1 чтение при установке с большим количеством неизменённых файлов.
+- Требуется один локальный read + Map по basename; тестировать количество API-вызовов и fail-closed при отсутствии unchanged source.
+
 ## Что проверять дальше
 
 - Создание, удаление и повторную установку триггеров.
