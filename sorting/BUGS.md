@@ -23,6 +23,7 @@
 - **Скриншот:** сообщение `Sorting not applied: full C:L staging transfer has not passed real Google Sheets round-trip verification.` соответствует намеренному fail-closed поведению при `CONFIG.visibleSortTransferEnabled = false`; это не свидетельство поломки сортировки и не должно обходиться включением флага.
 - **Ограничение:** Node mocks не подтверждают поведение настоящего Google Sheets API, в частности перенос формул, форматирования, data validation, rich text и точное поведение row metadata. Нужен disposable-workbook acceptance.
 - **Открытые вопросы:** AUD-003 (legacy helpers); дополнительно проверить parity Dots A-Z с сортировкой Google Sheets для реальных значений и ручное скрытие строки, которая одновременно исключается фильтром.
+- **Функциональный блокер AUD-009:** ручная сортировка сейчас не применяется, потому что `CONFIG.visibleSortTransferEnabled = false`. Рассчитанный план отклоняется со статусом `TRANSFER_NOT_VERIFIED`, пользователь получает toast о непроверенном C:L round-trip. Это намеренный fail-closed gate, но для пользователя функция сортировки недоступна до live-приёмки. Не включать флаг без disposable-workbook проверки.
 
 ## Что проверять дальше
 
@@ -32,3 +33,15 @@
 - Поведение при изменении листа между чтением snapshot и применением плана.
 - Полнота staging round-trip и условия безопасного включения transfer feature flag.
 - Обработку пустых блоков и строк вне сценарных блоков.
+
+
+## AUD-009 — Сортировка не применяется до подтверждения staging round-trip
+
+- **Приоритет:** High (функциональный блокер)
+- **Статус:** NEEDS_LIVE_TEST
+- **Файлы:** `config/config.gs`, `sorting/sorting.gs`, `sorting/sortOperations.gs`, `sorting/visibleSortTransfer.gs`
+- **Наблюдаемое поведение:** пользователь нажимает сортировку, но строки не перемещаются; появляется toast `Sorting not applied: full C:L staging transfer has not passed real Google Sheets round-trip verification.`
+- **Причина:** `CONFIG.visibleSortTransferEnabled` равен `false`; `sortScenarioBlocksDetailed_()` возвращает `TRANSFER_NOT_VERIFIED`, а операция завершается без записи данных.
+- **Классификация:** защитный gate работает намеренно, но сортировка для пользователя функционально недоступна. Ошибка Planner/Resolver этим сообщением не доказана.
+- **Решение:** провести live round-trip на отдельной копии таблицы, проверить целостность C:L и сценарии восстановления, затем включить флаг и выполнить пользовательскую приёмку. Не обходить gate простым изменением boolean.
+- **Критерий закрытия:** документированная live-приёмка пройдена, флаг включён после проверки, ручная и автоматическая сортировка реально применяются.
