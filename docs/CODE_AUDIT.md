@@ -54,19 +54,30 @@
 ### AUD-004 — Push CI не включает текущую рабочую ветку
 
 - **Приоритет:** Medium
-- **Статус:** OPEN
+- **Статус:** FIXED (push run pending)
 - **Файл:** `.github/workflows/node-tests.yml`
-- **Суть:** push-фильтр перечисляет `chore/organize-repository` и `github-updater`, но не включает `fix/rank-scroller-next-rank-window`. Pull request trigger при этом настроен отдельно.
-- **Риск:** обычные push в текущую ветку не запускают этот workflow; проверка может зависеть от PR-события.
-- **Что сделать:** решить, нужен ли явный список поддерживаемых веток или запуск на все ветки; затем обновить фильтр и проверить фактический запуск.
+- **Суть:** прежний push-фильтр перечислял только `chore/organize-repository` и `github-updater`.
+- **Исправление:** branch allowlist удалён; workflow запускается на push в любую ветку. `pull_request` trigger сохранён.
+- **Проверка:** обновлённый YAML должен быть подтверждён фактическим push-run после коммита.
 - **Проверка:** push в ветку и подтверждение нового workflow run.
+
+### AUD-005 — createTriggers() может удалить не принадлежащие ему installable triggers
+
+- **Приоритет:** High
+- **Статус:** OPEN
+- **Файл:** `core/triggers.gs`, `createTriggers()`
+- **Суть:** удаляются все project triggers с handler `onEdit`, `handleEdit`, `rankScroller`, без проверки event source / spreadsheet ID и ownership. После этого создаётся один installable `handleEdit`.
+- **Риск:** setup может затронуть триггеры других сценариев/таблиц в том же Apps Script project. Если создание нового триггера после удаления завершится ошибкой, прежняя конфигурация уже потеряна.
+- **Что сделать:** определить ownership policy, фильтровать только принадлежащие модулю триггеры, проверить target spreadsheet и предусмотреть безопасный порядок замены/проверку результата.
+- **Тесты:** чужой trigger с совпадающим handler, другой spreadsheet, ошибка create после удаления, повторная установка, exactly-one managed trigger.
+- **Доказательство:** source inspection; live acceptance не выполнялась.
 
 ## Области, требующие продолжения аудита
 
 | Область | Текущий результат | Следующая проверка |
 |---|---|---|
 | Config | Подтверждённых дефектов пока нет | Проверить дефолты, feature flags, конфликтующие параметры |
-| Core | Подтверждённых дефектов пока нет | Триггеры, lock lifecycle, error propagation, updater |
+| Core | AUD-005 | Lock lifecycle, error propagation, updater trust/rollback |
 | Filtering | AUD-001 | Полные переходы FilterState/ManualState, fallback и очистка |
 | Performance | AUD-002 | Полнота JSON snapshot и корректность метрик |
 | Rank Scroller | Подтверждённых дефектов пока нет | Порядок вызовов, окна рангов, кэш и конкурентные изменения |
@@ -87,3 +98,4 @@
 | Дата | Изменение |
 |---|---|
 | 2026-12-01 | Зафиксированы AUD-001…AUD-004; созданы локальные BUGS.md в папках проекта. |
+| 2026-12-01 | Исправлен push trigger CI; подтверждён AUD-005 в createTriggers() при продолжении аудита core. |
