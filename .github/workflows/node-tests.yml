@@ -2,9 +2,6 @@ name: Node unit tests
 
 on:
   push:
-    branches:
-      - chore/organize-repository
-      - github-updater
   pull_request:
 
 permissions:
