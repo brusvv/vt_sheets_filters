@@ -17,6 +17,7 @@
 - **AUD-006:** нет теста конфликта basename между managed remote source и локальным unmanaged Apps Script файлом; такой конфликт может привести к перезаписи пользовательского файла.
 - **AUD-007:** нет fault-injection тестов `duplicateScenario()` и восстановления после ошибок `copyTo()`, `breakApart()` и `merge()`.
 - **AUD-008:** нет интеграционного теста install loop, который гарантирует один Projects API read для набора unchanged-файлов вместо повторного полного чтения проекта.
+- **AUD-010:** нет теста, который проверяет, что `saveManualHiddenRows()` отклоняет stale FilterState при `savedLastRow > lastRow` и после удаления/перестановки строк; проверить, что ManualState остаётся неизменным до повторного Apply Filters.
 - **AUD-009:** Node mocks недостаточны для подтверждения C:L staging round-trip. Нужна live-приёмка на disposable Google Spreadsheet с формулами, форматами, Data Validation, Rich Text, заметками, скрытыми строками, post-write snapshot и fault injection; отдельно проверить, что выключенный флаг блокирует перенос, а после успешной приёмки включённый флаг действительно позволяет сортировать.
 
 ## Что проверять дальше
