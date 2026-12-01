@@ -129,19 +129,30 @@
 - **Нужные тесты:** старый LastRow больше текущего после удаления строк; удаление строк из середины с изменением порядка; вставка/перемещение строк; проверка, что Save не меняет ManualState при stale FilterState; успешный Save после повторного Apply Filters.
 - **Доказательство:** source inspection: manualState.gs сравнивает только нижнюю границу LastRow и читает FilterState по текущим индексам; тестового сценария stale FilterState с savedLastRow > lastRow в filterStateGolden/Energy Mask integration suite не обнаружено. Требуется воспроизводящий regression test.
 
+### AUD-011 — custom function energy() зависит от активного листа и скрытого диапазона J2:…
+
+- **Приоритет:** Medium
+- **Статус:** OPEN — подтвердить фактическое использование формул и проверить в Google Sheets
+- **Файл:** core/customFunctions.gs, energy(score, requirements)
+- **Суть:** функция получает requirements аргументом, но ранговые значения читает отдельно через SpreadsheetApp.getActiveSpreadsheet().getActiveSheet().getRange(2, 10, 1, reqs.length). Следовательно, результат зависит от UI active sheet, а не от листа/диапазона, однозначно заданного аргументами формулы. Диапазон J2:… также не объявлен среди аргументов custom function.
+- **Риск:** при вызове формулы на нескольких листах или при смене активного листа функция может использовать ранговую шкалу не того листа. Изменение ячеек J2:… не является явной зависимостью формулы; пересчёт при их изменении нельзя надёжно гарантировать по графу зависимостей формулы.
+- **Что сделать:** проверить реальные формулы, использующие energy(), и определить требуемую модель. Предпочтительно передавать диапазон рангов явным аргументом (например, energy(score, requirements, rankValues)) либо передавать однозначный sheet/range input согласно ограничениям custom functions; не опираться на getActiveSheet().
+- **Нужные тесты:** несколько листов с разными J2:…; изменение переданного rank range вызывает пересчёт; смена active sheet не меняет результат для неизменных аргументов; пустой/одноэлементный/несортированный requirements range; длины requirements и rankValues должны совпадать.
+- **Доказательство:** source inspection; README проекта прямо описывает чтение из активного листа. В tests/getRank.boundaries.test.cjs проверяется getRank(), но тестов для energy() не обнаружено. Наличие фактических формул с energy() в пользовательской книге ещё не проверено.
+
 ## Области, требующие продолжения аудита
 
 | Область | Текущий результат | Следующая проверка |
 |---|---|---|
 | Config | Подтверждённых дефектов пока нет | Проверить дефолты, feature flags, конфликтующие параметры |
-| Core | AUD-005, AUD-006, AUD-008 | Lock lifecycle, updater manifest ownership, collision safety and API call efficiency |
+| Core | AUD-005, AUD-006, AUD-008, AUD-011 | Trigger ownership; updater ownership/API efficiency; custom function active-sheet dependency; Lock lifecycle tests |
 | Filtering | AUD-001, AUD-010 | Возобновляемость миграции; свежесть FilterState при сохранении ManualState после структурных изменений |
 | Performance | AUD-002 | Полнота JSON snapshot и корректность метрик |
 | Rank Scroller | Подтверждённых дефектов пока нет | Порядок вызовов, окна рангов, кэш и конкурентные изменения |
 | Scenarios | AUD-007 | Сценарные блоки, fault recovery дублирования, вставка/удаление строк |
 | Sorting | AUD-003 (legacy helpers); planner/resolver статически проверены, нового подтверждённого дефекта не найдено | Google Sheets round-trip, physical row visibility, locale/collation parity, legacy references |
 | Bootstrap | Подтверждённых дефектов пока нет | Согласованность bootstrap с текущей конфигурацией и API |
-| Tests | Покрытие неравномерно; gaps AUD-005…AUD-008 | Миграции, serializer, trigger ownership, updater collision/API call count, scenario fault injection |
+| Tests | Покрытие неравномерно; gaps AUD-001…AUD-011 | Миграции, serializer, trigger ownership, updater collision/API call count, scenario fault injection, Lock lifecycle, energy() dependencies |
 
 ## Проверки и ограничения
 
