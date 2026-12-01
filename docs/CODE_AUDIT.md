@@ -115,7 +115,7 @@
 | Performance | AUD-002 | Полнота JSON snapshot и корректность метрик |
 | Rank Scroller | Подтверждённых дефектов пока нет | Порядок вызовов, окна рангов, кэш и конкурентные изменения |
 | Scenarios | AUD-007 | Сценарные блоки, fault recovery дублирования, вставка/удаление строк |
-| Sorting | AUD-003 | Внешние вызовы legacy helpers, transfer safety, сортировка блоков |
+| Sorting | AUD-003 (legacy helpers); planner/resolver статически проверены, нового подтверждённого дефекта не найдено | Google Sheets round-trip, physical row visibility, locale/collation parity, legacy references |
 | Bootstrap | Подтверждённых дефектов пока нет | Согласованность bootstrap с текущей конфигурацией и API |
 | Tests | Покрытие неравномерно; gaps AUD-005…AUD-008 | Миграции, serializer, trigger ownership, updater collision/API call count, scenario fault injection |
 
@@ -134,3 +134,4 @@
 | 2026-12-01 | Исправлен push trigger CI; подтверждён AUD-005 в createTriggers() при продолжении аудита core. |
 | 2026-12-01 | Продолжен аудит Updater и Scenario Operations; добавлены AUD-006 и AUD-007. |
 | 2026-12-01 | Проверен install loop Updater; добавлен AUD-008 по повторным Projects API reads. |
+| 2026-12-01 | Проверены Visible Sort Resolver/Planner/Transfer и тесты; подтверждён безопасный fail-closed toast, новых дефектов алгоритма пока не подтверждено. Live Google Sheets round-trip остаётся обязательным gate. |
