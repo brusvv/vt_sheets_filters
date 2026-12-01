@@ -4,6 +4,10 @@
 **Last reviewed:** 2026-12-01  
 **Purpose:** one place to understand why each long-lived or recently created branch exists, what it contains, and which PR or acceptance gate owns it.
 
+## Development policy
+
+See [DEVELOPMENT_RULES.md](DEVELOPMENT_RULES.md) for branch creation, provenance, PR, evidence and audit rules. The policy below records this repository's current branch topology.
+
 ## Current working direction
 
 `beta-2` is the current integration / acceptance branch.
