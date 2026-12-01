@@ -53,7 +53,7 @@ Resolver проверяет FilterState, ManualState, физическую ви�
 
 ### Transfer — `visibleSortTransfer.gs`
 
-Основная точка входа — `transferVisibleSortPlan_(sheet, plan, visibilityContext, perfTrace)`. Внутренние helpers строят copy/paste requests, обеспечивают staging grid, формируют operation ID и ledger, снимают snapshot ячеек и сравнивают фактический результат с ожидаемым. Внутри функции также есть локальные callbacks для завершения и очистки staging.
+Полный перечень верхнеуровневых helpers: `transferVisibleSortPlan_`, `visibleSortTransferErrorMessage_`, `flattenVisibleSortMoves_`, `buildVisibleSortCopyRuns_`, `buildVisibleSortCopyPasteRequests_`, `ensureVisibleSortStageGrid_`, `buildVisibleSortOperationId_`, `readVisibleSortTransferLedger_`, `cleanupPreviousVisibleSortStages_`, `writeVisibleSortTransferLedger_`, `captureVisibleSortRangeSnapshot_`, `normalizeVisibleSortTransferValue_`, `describeVisibleSortValidation_`, `describeVisibleSortTextStyle_`, `describeVisibleSortRichText_`, `findVisibleSortCellMismatch_`, `findVisibleSortSnapshotMismatch_`, `buildVisibleSortExpectedSnapshot_`. Внутри `transferVisibleSortPlan_` также определены локальные callbacks `finish` и `cleanupStages`; они не являются глобальными API.
 
 ## Зависимости и поток
 
