@@ -12,6 +12,13 @@
 - Это может затронуть чужие installable triggers в том же Apps Script project; ошибка создания после удаления оставляет триггерную конфигурацию частично разрушенной.
 - Требуются ownership check, безопасная последовательность замены и тест на сбой создания.
 
+### AUD-006 — Updater может перезаписать локальный unmanaged файл при совпадении basename
+
+- **Приоритет:** High
+- **Файлы:** `githubUpdater.gs`, `previewGitHubUpdate()`, `githubUpdaterApplyFilesAtomically_()`.
+- Remote basename collision check не сравнивает remote-файлы с локальными пользовательскими файлами вне предыдущего install manifest. Preview принимает одноимённый local file за обычный UPDATE, а apply заменяет запись в merged project content по basename.
+- Требуется ownership check по manifest и блокировка конфликтов до записи; добавить тест на custom local `triggers.gs`/другой совпадающий basename.
+
 ## Что проверять дальше
 
 - Создание, удаление и повторную установку триггеров.
