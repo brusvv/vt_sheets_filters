@@ -38,6 +38,19 @@
 
 Это адаптеры общего уровня; реализация Performance Tracer находится в `performance/perf.gs`.
 
+### GitHub Updater — `githubUpdater.gs`
+
+- `onOpenGitHubUpdater_()` — добавляет меню обновления в таблицу.
+- `configureGitHubUpdaterToken()`, `showGitHubUpdaterTokenStatus()`, `removeGitHubUpdaterToken()` — управление необязательным GitHub token.
+- `selectGitHubUpdaterBranch()`, `githubUpdaterGetSelectedBranch_()` — выбор и чтение выбранной ветки.
+- `checkGitHubUpdaterUpdates()` — проверка наличия обновлений.
+- `previewGitHubUpdate()` — построение и сохранение плана обновления без записи исходников.
+- `installPreviewedGitHubUpdate()` — подтверждённая установка сохранённого preview.
+- `showGitHubUpdaterStatus()` — отображение состояния updater.
+- Внутренние API helpers: `githubUpdaterBuildGitHubHeaders_`, `githubUpdaterFetchJson_`, `githubUpdaterFetchRaw_`, `githubUpdaterGetToken_`, `githubUpdaterManagedTree_`, `githubUpdaterGetManagedChanges_`, `githubUpdaterAssertUniqueAppsScriptNames_`, `githubUpdaterIsManagedPath_`, `githubUpdaterGetLocalFiles_`, `githubUpdaterGetExistingSource_`, `githubUpdaterCreateBackup_`, `githubUpdaterGetBackupFolder_`, `githubUpdaterPruneBackups_`, `githubUpdaterApplyFilesAtomically_`, `githubUpdaterParsePath_`, `githubUpdaterVerifyInstalled_`, `githubUpdaterGitBlobSha_`, `githubUpdaterSha256_`.
+
+Updater управляет только managed source directories, сверяет Git tree/commit, проверяет уникальность имён после flattening директорий Apps Script, создаёт Drive backup и проверяет установленный проект read-back. Он не мигрирует саму таблицу и не заменяет bootstrap для первого запуска. Ограничения и точная процедура описаны в `docs/GITHUB_UPDATER.md`.
+
 ### Триггеры — `triggers.gs`
 
 - `noopMenuSpacer_()` — технический обработчик пункта-разделителя меню.
