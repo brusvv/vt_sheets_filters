@@ -105,6 +105,18 @@
 - **Нужные тесты:** несколько unchanged-файлов должны вызывать один Projects API GET; missing unchanged file должен блокировать update до `projects.updateContent`.
 - **Доказательство:** source inspection; тесты updater сейчас проверяют отдельные helper-функции, но не количество Projects API reads в полном install path.
 
+### AUD-009 — Пользовательская сортировка полностью заблокирована до live round-trip staging transfer
+
+- **Приоритет:** High (функциональный блокер)
+- **Статус:** NEEDS_LIVE_TEST
+- **Файлы:** `config/config.gs`, `sorting/sorting.gs`, `sorting/sortOperations.gs`, `sorting/visibleSortTransfer.gs`
+- **Суть:** `CONFIG.visibleSortTransferEnabled` установлен в `false`. При таком значении `sortScenarioBlocksDetailed_()` возвращает `TRANSFER_NOT_VERIFIED` вместо применения рассчитанного плана, а `runManualSortOperation_()` показывает toast: `Sorting not applied: full C:L staging transfer has not passed real Google Sheets round-trip verification.` Поэтому для пользователя ручная сортировка фактически не работает: план может быть рассчитан, но данные не перемещаются.
+- **Подтверждение:** поведение совпадает с предоставленным пользователем скриншотом; проверено по текущим значениям конфигурации и веткам обработки `TRANSFER_NOT_VERIFIED` в исходном коде.
+- **Важно:** fail-closed gate является намеренной защитой от неподтверждённого переноса, а не доказательством ошибки Planner/Resolver. Нельзя устранять симптом простым включением флага без приёмки.
+- **Что сделать:** выполнить полный round-trip на отдельной disposable-копии Google Spreadsheet: проверить перенос C:L, формул, значений, заметок, Data Validation, Rich Text и форматирования; проверить скрытые строки и восстановление staging после ошибок. После успешной приёмки включить feature flag и проверить ручную и автоматическую сортировку в реальной таблице.
+- **Критерий закрытия:** round-trip acceptance пройден и задокументирован; `visibleSortTransferEnabled` включён только после этого; пользователь подтверждает, что сортировка реально применяется.
+- **Нужные тесты:** тест, подтверждающий блокировку при выключенном флаге; integration acceptance с настоящим Google Sheets API; успешная сортировка и post-write snapshot verification; fault injection до/после записи и проверка восстановления.
+
 ## Области, требующие продолжения аудита
 
 | Область | Текущий результат | Следующая проверка |
