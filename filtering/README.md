@@ -69,7 +69,7 @@
 
 ### Energy Mask — `energyMask.gs`
 
-Основные API: `isEnergyMaskEnabledForSheet_`, `computeEnergyMask_`, `ensureEnergyMaskLayout_`, `validateEnergyMaskLayout_`, `readEnergyMaskStatus_`, `readEnergyMask_`, `writeEnergyMask_`, `markEnergyMaskStale_`, `syncEnergyMaskAfterFilters_`, `markEnergyMaskStaleForSheet_`, `beginEnergyMaskManualSave_`, `finishEnergyMaskManualSave_`, `failEnergyMaskSync_`.
+Полный перечень верхнеуровневых функций: `isEnergyMaskEnabledForSheet_`, `getEnergyMaskColumn_`, `computeEnergyMask_`, `ensureEnergyMaskLayout_`, `validateEnergyMaskLayout_`, `readEnergyMaskStatus_`, `readEnergyMask_`, `writeEnergyMask_`, `markEnergyMaskStale_`, `syncEnergyMaskIfEnabled_`, `syncEnergyMaskAfterFilters_`, `markEnergyMaskStaleForSheet_`, `beginEnergyMaskManualSave_`, `finishEnergyMaskManualSave_`, `failEnergyMaskSync_`, `getEnergyMaskStateSheet_`, `emitEnergyMaskEvent_`, `notifyEnergyMaskStale_`, `getEnergyMaskSheetName_`, `getEnergyMaskVersionLabel_`, `getEnergyMaskLastColumn_`, `isEmptyCellValue_`.
 
 Модуль управляет схемой, версией, заголовком и per-sheet статусом маски. Публикация должна идти в порядке STALE → значения → очистка старого хвоста → OK. Ошибка синхронизации не должна превращаться в ложный OK; вызывающие операции могут вернуть PARTIAL_SUCCESS.
 
