@@ -1714,16 +1714,30 @@ This section describes the current Git repository layout. It supplements the his
 
 ```text
 VT-Rank-Tracker/
+├── bootstrap/
+│   ├── README.md
+│   └── VT_RANK_BOOTSTRAP.gs       # First-install bootstrap
 ├── config/
+│   ├── README.md
 │   ├── config.gs                 # CONFIG and tracked sheet names
 │   └── configUtils.gs            # Column/index and A1 helpers
 ├── core/
+│   ├── README.md
 │   ├── customFunctions.gs        # Spreadsheet custom functions
+│   ├── githubUpdater.gs         # Previewed GitHub source updater
 │   ├── lock.gs                   # ScriptLock wrapper
 │   ├── operations.gs             # Shared operation tracing wrappers
 │   ├── triggers.gs               # onOpen, handleEdit and trigger setup
 │   └── utils.gs                  # Shared spreadsheet utilities/options
+├── docs/                         # Branch, test, updater and audit records
+├── experiments/
+│   └── visibility-probe/
+│       ├── README.md
+│       ├── visibilityProbe.gs    # Isolated visibility diagnostic
+│       └── appsscript.*.json     # Standalone / bound manifests
 ├── filtering/
+│   ├── README.md
+│   ├── energyMask.gs             # Derived mask schema and publication
 │   ├── filterData.gs             # Input reads and row boundaries
 │   ├── filterEngine.gs           # Dots/TOP visibility calculation
 │   ├── filterOperations.gs       # Reset and multi-sheet orchestration
@@ -1731,10 +1745,13 @@ VT-Rank-Tracker/
 │   ├── filterState.gs            # Persistent FilterState
 │   ├── filterVisibility.gs       # Physical visibility coordination
 │   ├── filters.gs                # applyFilters orchestration
+│   ├── manualState.gs            # Persistent manual exclusions
 │   └── rowVisibility.gs          # Grouped row show/hide primitives
 ├── performance/
+│   ├── README.md
 │   └── perf.gs                   # Performance Tracer and wrappers
 ├── rankscroller/
+│   ├── README.md
 │   ├── rankOperations.gs         # Public Rank Scroller operations
 │   ├── rankScroller.gs           # Rank Scroller orchestration
 │   ├── rankScrollerCalculator.gs # Pure Energy-to-column calculation
@@ -1742,15 +1759,20 @@ VT-Rank-Tracker/
 │   ├── rankScrollerState.gs      # Script Properties and dirty flags
 │   └── rankScrollerVisibility.gs # Column visibility operations
 ├── scenarios/
+│   ├── README.md
 │   ├── scenarioOperations.gs     # Duplicate scenario operations
 │   └── scenarios.gs              # Category merge helpers
 ├── sorting/
+│   ├── README.md
 │   ├── sortOperations.gs         # Manual sorting orchestration
-│   └── sorting.gs                # Scenario block sorting
-└── README.md                     # Technical documentation
+│   ├── sortVisibility.gs         # Read-only visibility resolver
+│   ├── sorting.gs                # Scenario block sorting
+│   ├── visibleSortPlan.gs        # Deterministic visible-row planner
+│   └── visibleSortTransfer.gs    # Staged transfer and verification
+├── tests/
+│   └── README.md                 # Node.js test harness and boundaries
+└── README.md                     # Project technical documentation
 ```
-
-The directory name `perfomance` is intentionally retained as currently stored in Git. Correcting its spelling would be a separate path rename and offers no functional benefit to this task.
 
 ### Module boundaries and cross-module dependencies
 
