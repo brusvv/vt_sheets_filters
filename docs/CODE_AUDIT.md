@@ -83,6 +83,17 @@
 - **Тесты:** чужой trigger с совпадающим handler, другой spreadsheet, ошибка create после удаления, повторная установка, exactly-one managed trigger.
 - **Доказательство:** source inspection; live acceptance не выполнялась.
 
+### AUD-005 — createTriggers() может удалить не принадлежащие ему installable triggers
+
+- **Приоритет:** High
+- **Статус:** OPEN
+- **Файл:** `core/triggers.gs`, `createTriggers()`
+- **Суть:** удаляются все project triggers с handler `onEdit`, `handleEdit`, `rankScroller`, без проверки event source / spreadsheet ID и ownership. После этого создаётся один installable `handleEdit`.
+- **Риск:** setup может затронуть триггеры других сценариев/таблиц в том же Apps Script project. Если создание нового триггера после удаления завершится ошибкой, прежняя конфигурация уже потеряна.
+- **Что сделать:** определить ownership policy, фильтровать только принадлежащие модулю триггеры, проверить target spreadsheet и предусмотреть безопасный порядок замены/проверку результата.
+- **Тесты:** чужой trigger с совпадающим handler, другой spreadsheet, ошибка create после удаления, повторная установка, exactly-one managed trigger.
+- **Доказательство:** source inspection; live acceptance не выполнялась.
+
 ## Области, требующие продолжения аудита
 
 | Область | Текущий результат | Следующая проверка |
