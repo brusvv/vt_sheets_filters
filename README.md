@@ -1869,6 +1869,10 @@ A read-only comparison and repeated benchmark for Apps Script physical row-visib
 The experiment is deliberately isolated and is not part of production sorting/filtering. It does not change the Resolver or enable Visible Sort Transfer. Live scenario reports and benchmark measurements must be collected on a disposable Google Spreadsheet; Node tests do not substitute for that integration test.
 
 
+## Development rules
+
+The branch, PR, audit and evidence standard is documented in [docs/DEVELOPMENT_RULES.md](docs/DEVELOPMENT_RULES.md).
+
 ## Branch registry and development flow
 
 The current integration / acceptance branch is `beta-2`. Before starting work, check [docs/BRANCHES.md](docs/BRANCHES.md) for the purpose, base, PR status, and acceptance gates of every active branch.
