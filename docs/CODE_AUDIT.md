@@ -58,8 +58,7 @@
 - **Файл:** `.github/workflows/node-tests.yml`
 - **Суть:** прежний push-фильтр перечислял только `chore/organize-repository` и `github-updater`.
 - **Исправление:** branch allowlist удалён; workflow запускается на push в любую ветку. `pull_request` trigger сохранён.
-- **Проверка:** обновлённый YAML должен быть подтверждён фактическим push-run после коммита.
-- **Проверка:** push в ветку и подтверждение нового workflow run.
+- **Проверка:** обновлённый YAML перечитан; фактический push-run требуется подтвердить после коммита.
 
 ### AUD-005 — createTriggers() может удалить не принадлежащие ему installable triggers
 
@@ -72,41 +71,41 @@
 - **Тесты:** чужой trigger с совпадающим handler, другой spreadsheet, ошибка create после удаления, повторная установка, exactly-one managed trigger.
 - **Доказательство:** source inspection; live acceptance не выполнялась.
 
-### AUD-005 — createTriggers() может удалить не принадлежащие ему installable triggers
+### AUD-006 — GitHub Updater может перезаписать пользовательский Apps Script файл с совпадающим basename
 
 - **Приоритет:** High
 - **Статус:** OPEN
-- **Файл:** `core/triggers.gs`, `createTriggers()`
-- **Суть:** удаляются все project triggers с handler `onEdit`, `handleEdit`, `rankScroller`, без проверки event source / spreadsheet ID и ownership. После этого создаётся один installable `handleEdit`.
-- **Риск:** setup может затронуть триггеры других сценариев/таблиц в том же Apps Script project. Если создание нового триггера после удаления завершится ошибкой, прежняя конфигурация уже потеряна.
-- **Что сделать:** определить ownership policy, фильтровать только принадлежащие модулю триггеры, проверить target spreadsheet и предусмотреть безопасный порядок замены/проверку результата.
-- **Тесты:** чужой trigger с совпадающим handler, другой spreadsheet, ошибка create после удаления, повторная установка, exactly-one managed trigger.
-- **Доказательство:** source inspection; live acceptance не выполнялась.
+- **Файл:** `core/githubUpdater.gs`, `previewGitHubUpdate()`, `githubUpdaterApplyFilesAtomically_()`
+- **Суть:** проверка `githubUpdaterAssertUniqueAppsScriptNames_()` выявляет совпадения только между файлами удалённого managed tree. Затем Preview строит `localByName` по всем локальным Apps Script-файлам и считает любой совпавший basename обычным UPDATE/UNCHANGED, не проверяя, что локальный файл принадлежит предыдущей установке updater.
+- **Риск:** пользовательский файл, например локальный `triggers.gs`, не связанный с managed manifest, будет включён в обновление вместо сохранения. В `githubUpdaterApplyFilesAtomically_()` запись `merged[parsed.name]` заменит содержимое одноимённого файла.
+- **Что сделать:** сравнивать remote managed basenames с локальными файлами, подтверждёнными предыдущим install manifest; при конфликте с неуправляемым файлом останавливать Preview/Install и сообщать точное имя конфликта.
+- **Нужные тесты:** локальный unmanaged basename collision; managed file from previous manifest; сохранение custom scripts без конфликтов; проверка, что конфликт блокирует запись до backup/write.
+- **Доказательство:** source inspection Preview → apply; отдельного теста на collision с локальным unmanaged file нет.
 
-### AUD-005 — createTriggers() может удалить не принадлежащие ему installable triggers
+### AUD-007 — duplicateScenario() оставляет частично изменённый лист при ошибке посреди операции
 
-- **Приоритет:** High
+- **Приоритет:** Medium
 - **Статус:** OPEN
-- **Файл:** `core/triggers.gs`, `createTriggers()`
-- **Суть:** удаляются все project triggers с handler `onEdit`, `handleEdit`, `rankScroller`, без проверки event source / spreadsheet ID и ownership. После этого создаётся один installable `handleEdit`.
-- **Риск:** setup может затронуть триггеры других сценариев/таблиц в том же Apps Script project. Если создание нового триггера после удаления завершится ошибкой, прежняя конфигурация уже потеряна.
-- **Что сделать:** определить ownership policy, фильтровать только принадлежащие модулю триггеры, проверить target spreadsheet и предусмотреть безопасный порядок замены/проверку результата.
-- **Тесты:** чужой trigger с совпадающим handler, другой spreadsheet, ошибка create после удаления, повторная установка, exactly-one managed trigger.
-- **Доказательство:** source inspection; live acceptance не выполнялась.
+- **Файл:** `scenarios/scenarioOperations.gs`, `duplicateScenario()`; `scenarios/scenarios.gs`, `extendCategoryMerges()`
+- **Суть:** операция сначала вставляет строку, затем последовательно копирует диапазоны, проверки данных, высоту строки и изменяет объединения категорий. Ошибка на любом последующем шаге выбрасывается наружу, но компенсационного удаления вставленной строки/восстановления объединений нет. Внутренний `catch` только фиксирует ошибку и повторно её выбрасывает.
+- **Риск:** сбой после `insertRowAfter()` может оставить пустую или частично скопированную строку. Сбой после `breakApart()` в `extendCategoryMerges()` может оставить категорию разъединённой.
+- **Что сделать:** определить безопасную стратегию восстановления: предварительный снимок необходимых значений/форматов/валидаций/объединений и rollback либо поэтапный компенсирующий сценарий с явной диагностикой неполного восстановления.
+- **Нужные тесты:** fault injection после insert, каждого copyTo, setRowHeight, breakApart и merge; проверка исходного состояния после rollback; явное сообщение, если rollback сам завершился ошибкой.
+- **Доказательство:** source inspection; в текущем списке tests нет отдельного scenarioOperations fault-injection suite.
 
 ## Области, требующие продолжения аудита
 
 | Область | Текущий результат | Следующая проверка |
 |---|---|---|
 | Config | Подтверждённых дефектов пока нет | Проверить дефолты, feature flags, конфликтующие параметры |
-| Core | AUD-005 | Lock lifecycle, error propagation, updater trust/rollback |
+| Core | AUD-005, AUD-006 | Lock lifecycle, updater manifest ownership and collision safety |
 | Filtering | AUD-001 | Полные переходы FilterState/ManualState, fallback и очистка |
 | Performance | AUD-002 | Полнота JSON snapshot и корректность метрик |
 | Rank Scroller | Подтверждённых дефектов пока нет | Порядок вызовов, окна рангов, кэш и конкурентные изменения |
-| Scenarios | Подтверждённых дефектов пока нет | Формирование блоков, пустые/дублирующиеся сценарии |
+| Scenarios | AUD-007 | Сценарные блоки, fault recovery дублирования, вставка/удаление строк |
 | Sorting | AUD-003 | Внешние вызовы legacy helpers, transfer safety, сортировка блоков |
 | Bootstrap | Подтверждённых дефектов пока нет | Согласованность bootstrap с текущей конфигурацией и API |
-| Tests | Покрытие неравномерно | Отдельные тесты миграций, audit serializer, entrypoints и ошибок |
+| Tests | Покрытие неравномерно; gaps AUD-005…AUD-007 | Миграции, serializer, trigger ownership, updater collisions, scenario fault injection |
 
 ## Проверки и ограничения
 
@@ -121,3 +120,4 @@
 |---|---|
 | 2026-12-01 | Зафиксированы AUD-001…AUD-004; созданы локальные BUGS.md в папках проекта. |
 | 2026-12-01 | Исправлен push trigger CI; подтверждён AUD-005 в createTriggers() при продолжении аудита core. |
+| 2026-12-01 | Продолжен аудит Updater и Scenario Operations; добавлены AUD-006 и AUD-007. |
