@@ -1908,3 +1908,21 @@ The folder-level READMEs document the current source modules, functions, depende
 - [experiments/visibility-probe/](experiments/visibility-probe/README.md) — isolated physical-visibility experiment.
 
 These documents are subsystem references, not claims of complete live Google Sheets acceptance. Current CI and live-workbook evidence remains recorded separately in [docs/TEST_LOG.md](docs/TEST_LOG.md).
+
+
+## Code audit and bug lists
+
+The active static code audit is tracked in [docs/CODE_AUDIT.md](docs/CODE_AUDIT.md). Each source folder has a local `BUGS.md` for findings and follow-up checks:
+
+- [bootstrap/BUGS.md](bootstrap/BUGS.md)
+- [config/BUGS.md](config/BUGS.md)
+- [core/BUGS.md](core/BUGS.md)
+- [filtering/BUGS.md](filtering/BUGS.md)
+- [performance/BUGS.md](performance/BUGS.md)
+- [rankscroller/BUGS.md](rankscroller/BUGS.md)
+- [scenarios/BUGS.md](scenarios/BUGS.md)
+- [sorting/BUGS.md](sorting/BUGS.md)
+- [tests/BUGS.md](tests/BUGS.md)
+- [docs/BUGS.md](docs/BUGS.md)
+
+The local lists share stable finding IDs with the central register. A folder with no confirmed finding still records the next audit targets; this does not mean that its audit is complete.
