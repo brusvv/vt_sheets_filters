@@ -29,3 +29,6 @@
 - Проверки побочных эффектов и порядка операций.
 - Различия между Node mocks и реальным Apps Script runtime.
 - Регрессионные тесты для миграций, блокировок и конкурентных изменений.
+
+- **AUD-012:** нет проверки количества `getRowHeight()`/`getColumnWidth()` вызовов в read-only JSON export и live acceptance для больших листов; проверить timeout/явный лимит и вариант без геометрии.
+- **Performance Tracer metrics:** нет unit-тестов `perfMergeIntervals_()`, `perfGetRootIntervals_()` и `perfCalculateStepMetrics_()` на вложенные/пересекающиеся/одинаковые/нулевые/out-of-trace интервалы и временные инварианты.
