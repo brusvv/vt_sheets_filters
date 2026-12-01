@@ -2,7 +2,7 @@
 
 **Repository:** `brusvv/vt_sheets_filters`  
 **Integration branch:** `beta-2`  
-**Last updated:** 2026-11-29
+**Last updated:** 2026-12-01
 
 This log records reproducible repository checks and keeps automated tests separate from live Google Sheets acceptance. A passing Node suite does not establish Apps Script runtime behavior or validate a real workbook.
 
