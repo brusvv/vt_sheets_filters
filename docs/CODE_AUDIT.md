@@ -93,19 +93,30 @@
 - **Нужные тесты:** fault injection после insert, каждого copyTo, setRowHeight, breakApart и merge; проверка исходного состояния после rollback; явное сообщение, если rollback сам завершился ошибкой.
 - **Доказательство:** source inspection; в текущем списке tests нет отдельного scenarioOperations fault-injection suite.
 
+### AUD-008 — GitHub Updater performs an N+1 Apps Script Projects API read for unchanged files
+
+- **Приоритет:** Medium
+- **Статус:** OPEN
+- **Файл:** `core/githubUpdater.gs`, `installPreviewedGitHubUpdate()`, `githubUpdaterGetExistingSource_()`
+- **Суть:** при сборке массива `installed` каждый элемент с действием `UNCHANGED` вызывает `githubUpdaterGetExistingSource_()`. Эта функция каждый раз заново вызывает `githubUpdaterGetLocalFiles_()`, которая делает полный GET `projects/{scriptId}/content`.
+- **Риск:** при большом числе неизменённых .gs-файлов одна установка повторно загружает весь проект много раз. Это увеличивает время, сетевые вызовы и вероятность упереться в Apps Script execution/API quotas.
+- **Что сделать:** прочитать локальный проект один раз после захвата lock и построить Map по имени файла; использовать её для всех unchanged-файлов. Перед записью сохранить текущий preflight read в одном месте, не размножая запросы.
+- **Нужные тесты:** несколько unchanged-файлов должны вызывать один Projects API GET; missing unchanged file должен блокировать update до `projects.updateContent`.
+- **Доказательство:** source inspection; тесты updater сейчас проверяют отдельные helper-функции, но не количество Projects API reads в полном install path.
+
 ## Области, требующие продолжения аудита
 
 | Область | Текущий результат | Следующая проверка |
 |---|---|---|
 | Config | Подтверждённых дефектов пока нет | Проверить дефолты, feature flags, конфликтующие параметры |
-| Core | AUD-005, AUD-006 | Lock lifecycle, updater manifest ownership and collision safety |
+| Core | AUD-005, AUD-006, AUD-008 | Lock lifecycle, updater manifest ownership, collision safety and API call efficiency |
 | Filtering | AUD-001 | Полные переходы FilterState/ManualState, fallback и очистка |
 | Performance | AUD-002 | Полнота JSON snapshot и корректность метрик |
 | Rank Scroller | Подтверждённых дефектов пока нет | Порядок вызовов, окна рангов, кэш и конкурентные изменения |
 | Scenarios | AUD-007 | Сценарные блоки, fault recovery дублирования, вставка/удаление строк |
 | Sorting | AUD-003 | Внешние вызовы legacy helpers, transfer safety, сортировка блоков |
 | Bootstrap | Подтверждённых дефектов пока нет | Согласованность bootstrap с текущей конфигурацией и API |
-| Tests | Покрытие неравномерно; gaps AUD-005…AUD-007 | Миграции, serializer, trigger ownership, updater collisions, scenario fault injection |
+| Tests | Покрытие неравномерно; gaps AUD-005…AUD-008 | Миграции, serializer, trigger ownership, updater collision/API call count, scenario fault injection |
 
 ## Проверки и ограничения
 
@@ -121,3 +132,4 @@
 | 2026-12-01 | Зафиксированы AUD-001…AUD-004; созданы локальные BUGS.md в папках проекта. |
 | 2026-12-01 | Исправлен push trigger CI; подтверждён AUD-005 в createTriggers() при продолжении аудита core. |
 | 2026-12-01 | Продолжен аудит Updater и Scenario Operations; добавлены AUD-006 и AUD-007. |
+| 2026-12-01 | Проверен install loop Updater; добавлен AUD-008 по повторным Projects API reads. |
