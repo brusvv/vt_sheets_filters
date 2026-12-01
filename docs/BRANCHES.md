@@ -1,7 +1,7 @@
 # Branch registry
 
 **Repository:** `brusvv/vt_sheets_filters`  
-**Last reviewed:** 2026-11-29  
+**Last reviewed:** 2026-12-01  
 **Purpose:** one place to understand why each long-lived or recently created branch exists, what it contains, and which PR or acceptance gate owns it.
 
 ## Current working direction
@@ -25,7 +25,7 @@
 | `feat/energy-mask-r5-1` | R5.1 baseline | PR #2 base | Parent baseline for R5.2. |
 | `feat/energy-mask-r5-2` | R5.2 implementation branch | PR #2 → `feat/energy-mask-r5-1` | Contains Intermediate Energy Mask. PR #2 remains Draft pending live acceptance. PRs #3–#6 have been merged into this branch. |
 | `beta-2` | **Current integration / acceptance branch** | Future work and short-lived PRs target this branch | Created from the updated R5.2 head after PRs #3–#6. Use for the next test and hardening cycle. |
-| `fix/rank-scroller-next-rank-window` | Rank Scroller next-threshold window semantics, input/visibility hardening, and folder-level subsystem audit documentation | PR #17 → `beta-2` | Draft; implementation CI 230/230 passed at `96fe87c` (run `46220034822`); documentation follow-up CI 254/254 passed at `4278014` (run `46616722927`). Live workbook acceptance remains required. This is the prerequisite branch for stacked PR #18. |
+| `fix/rank-scroller-next-rank-window` | Rank Scroller next-threshold window semantics, input/visibility hardening, and folder-level subsystem audit documentation | PR #17 → `beta-2` | Draft; implementation CI 230/230 passed at `96fe87c` (run `46220034822`); subsystem-documentation CI 254/254 passed at `4278014` (run `46616722927`). Later commits only refined Markdown inventories and the source-tree index; runtime source was unchanged. Live workbook acceptance remains required. This is the prerequisite branch for stacked PR #18. |
 | `fix/dots-filter-rank-scroller-refresh` | Dots Filter → Rank Scroller refresh + GitHub Updater integration | PR #18 → `fix/rank-scroller-next-rank-window` | Draft; CI 250/250 passed at `e7bac6a` (run `46337032170`, #173). Stacked on PR #17; do not merge before #17. After #17 is merged into `beta-2`, retarget #18 to `beta-2`. Live Google Sheets acceptance remains required. |
 | `feat/visible-sort-transfer` | Independent Visible Sort Transfer feature | PR #1 → `chore/organize-repository` | Separate feature line. Feature flag remains disabled; live disposable-workbook integration test has not been run. |
 | `docs/audit-standard-v1` | Documentation-only line | No PR currently | Holds audit standard, setup guide, roadmap, and Energy formula migration guide. It is not a code integration base. |
@@ -92,7 +92,7 @@ Retain `main`, `beta-2`, `chore/organize-repository`, `feat/energy-mask-r5-1`, `
 | #14 | Strict schema-invalidation gate (rejected) | `beta-2` | Closed, not merged | Rejected because it blocked ordinary filtering on schema mismatch; consumer-side schema validation is the correct boundary before Energy Mask formula integration. |
 | #15 | ManualState duplicate-row reproducer | `beta-2` | Closed, not merged | Test reproduced physical row identity drift with duplicate C:L keys; regression was carried into PR #16. |
 | #16 | ManualState physical duplicate-row resolution | `beta-2` | Merged | Energy Mask-enabled, AutoSort-disabled path now resolves physical rows; unresolved mappings leave mask STALE and return PARTIAL_SUCCESS. |
-| #17 | Rank Scroller next-threshold window | `beta-2` | Open, Draft | Stacked prerequisite for PR #18. Node CI 230/230 passed; no workbook formulas or production spreadsheet were changed. Live workbook acceptance remains required. |
+| #17 | Rank Scroller next-threshold window + subsystem audit documentation | `beta-2` | Open, Draft | Stacked prerequisite for PR #18. Runtime implementation CI 230/230 passed; documentation follow-up CI 254/254 passed. Subsequent commits only refined Markdown documentation. No workbook formulas or production spreadsheet were changed. Live workbook acceptance remains required. |
 | #18 | Refresh Rank Scroller after Dots Filter changes | `fix/rank-scroller-next-rank-window` | Open, Draft | Stacked on PR #17. Node CI 250/250 passed; live Google Sheets acceptance remains required. Merge #17 first, then retarget #18 to `beta-2`. |
 
 ## Branching rules from now on
@@ -136,4 +136,5 @@ Retain `main`, `beta-2`, `chore/organize-repository`, `feat/energy-mask-r5-1`, `
 | 2026-11-29 | Merged PR #12: ManualState Save now surfaces a warning when the Energy Mask refresh fails or remains stale; Node CI 217/217. |
 | 2026-11-29 | Merged PR #13: ManualState now reports rollback-step failures when best-effort restoration is incomplete; Node CI 218/218. |
 | 2026-11-29 | Added `docs/TEST_LOG.md` for CI and live acceptance evidence; recorded merged short-lived branches as cleanup candidates. |
+| 2026-12-01 | Added folder-level subsystem audit READMEs and refreshed the root source tree; CI 254/254 at documentation commit `4278014`. Follow-up commits refined documentation inventories only. |
 | 2026-11-29 | Audited Rank Scroller's Energy input: it currently reads M2/thresholds without a mask freshness gate; documented the future gate in `docs/TEST_LOG.md` because current formulas do not yet consume Energy Mask. |
