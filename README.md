@@ -1873,6 +1873,10 @@ The experiment is deliberately isolated and is not part of production sorting/fi
 
 The branch, PR, audit and evidence standard is documented in [docs/DEVELOPMENT_RULES.md](docs/DEVELOPMENT_RULES.md).
 
+## Development rules
+
+The branch, PR, audit and evidence standard is documented in [docs/DEVELOPMENT_RULES.md](docs/DEVELOPMENT_RULES.md).
+
 ## Branch registry and development flow
 
 The current integration / acceptance branch is `beta-2`. Before starting work, check [docs/BRANCHES.md](docs/BRANCHES.md) for the purpose, base, PR status, and acceptance gates of every active branch.
