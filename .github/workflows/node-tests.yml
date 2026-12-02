@@ -26,6 +26,8 @@ jobs:
         run: npm run inventory:ast
       - name: Regenerate dependency graph artifacts
         run: npm run graph:build
+      - name: Install Chrome for Mermaid CLI
+        run: npm exec --yes --package=puppeteer@23.10.4 -- puppeteer browsers install chrome
       - name: Validate Mermaid syntax
         run: |
           npm exec --yes --package=@mermaid-js/mermaid-cli@11.4.2 -- mmdc --version
