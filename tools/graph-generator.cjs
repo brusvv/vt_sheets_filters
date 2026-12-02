@@ -192,14 +192,18 @@ function buildGraph(inventory) {
 }
 
 // Conservative limits for Mermaid renderers with different text-size caps.
-const MAX_DIAGRAM_CHARS = 6500;
-const MAX_DIAGRAM_EDGES = 40;
-const MAX_DIAGRAM_NODES = 70;
-const MAX_LABEL_CHARS = 96;
+const MAX_DIAGRAM_CHARS = 2400;
+const MAX_DIAGRAM_EDGES = 16;
+const MAX_DIAGRAM_NODES = 28;
+const MAX_LABEL_CHARS = 80;
 
 function mermaidLabel(node) {
   const raw = String(node.label ?? node.id).replace(/\s+/g, ' ').trim();
-  return raw.length > MAX_LABEL_CHARS ? raw.slice(0, MAX_LABEL_CHARS - 1) + '…' : raw;
+  const shortened = raw.length > MAX_LABEL_CHARS ? raw.slice(0, MAX_LABEL_CHARS - 1) + '…' : raw;
+  // Mermaid's quoted-label parser is not consistent about backslash-escaped quotes.
+  // Use HTML entities for parser-sensitive characters; graph.json retains the exact label.
+  return shortened.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\\/g, '&#92;');
 }
 
 function renderDiagram(edges, nodeById) {
