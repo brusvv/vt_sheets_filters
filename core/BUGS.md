@@ -50,3 +50,13 @@
 - Для withProjectLock() не обнаружено отдельного тестового файла/набора.
 - Добавить тесты: waitLock timeout (callback не запускается); callback success/error; releaseLock вызывается ровно один раз после успешного acquire; ошибка release не маскирует исходную ошибку callback; сбой Performance Tracer не мешает release; parentTrace не закрывается внутри Lock Manager.
 - В просмотренных цепочках фильтрации, сортировки, сценариев и Rank Scroller повторного захвата ScriptLock внутри callback не обнаружено; live-конкурентная приёмка всё равно остаётся необходимой.
+
+### AUD-013 — multi-cell edit in Options can run full filter refresh twice
+
+- **Приоритет:** Low
+- **Статус:** OPEN
+- **Файл:** `core/triggers.gs`, `handleEdit(e)`, ветки `AUTO SORT` и `HIDE EMPTY SCORES`.
+- **Суть:** флаги `autoSortChanged` и `hideEmptyScoresChanged` вычисляются независимо. Если пользователь вставляет/изменяет диапазон, пересекающий одновременно `Options!A6` и `Options!A7`, обработчик последовательно вызывает `refreshAllFiltersAndRanks()` и `refreshAllFiltersOnly()`. Обе операции проходят по всем трём игровым листам; первая уже применяет актуальные значения Options, поэтому второй полный проход повторяет фильтрацию без необходимости.
+- **Последствие:** лишние Spreadsheet service calls и увеличение времени обработки одного edit event; дополнительная последовательность операций усложняет диагностику трассировки. По исходнику не доказано повреждение данных.
+- **Рекомендация:** агрегировать изменения Options в один план действий: один проход фильтрации по всем листам, AutoSort включать/пропускать по текущему значению A6, Rank Scroller запускать при необходимости.
+- **Тест:** эмулировать edit range `A6:A7`; ожидать один вызов all-sheet filter pipeline и один Rank Scroller run, без повторного `applyFilters` для тех же листов.
