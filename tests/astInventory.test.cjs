@@ -88,3 +88,9 @@ test('scope resolver respects block scope and does not leak let bindings', () =>
   assert.equal(local.has(calls[0]), true);
   assert.equal(local.has(calls[1]), false);
 });
+
+test('AST inventory classifies known JavaScript global constructors and helpers', () => {
+  const report = runInventory();
+  assert.ok(report.knownBuiltinCallCount >= 300);
+  assert.equal(report.unresolvedCount, 0, 'all current unresolved calls should be classified or resolved');
+});
