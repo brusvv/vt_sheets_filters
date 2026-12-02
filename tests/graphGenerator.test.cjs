@@ -125,7 +125,10 @@ test('Mermaid diagrams are renderer-safe, collision-safe, and preserve every edg
   assert.match(markdown, /SpreadsheetApp/);
 });
 
-test('Mermaid labels preserve punctuation and replace Mermaid-breaking ASCII quotes', () => {
+test('Mermaid labels preserve punctuation, replace quotes, and render synthetic angle-bracket placeholders', () => {
+  assert.equal(mermaidLabel({label: '<anonymous:bootstrap/file.gs:10>'}), '‹anonymous:bootstrap/file.gs:10›');
+  assert.equal(mermaidLabel({label: '<platform-event>'}), '‹platform-event›');
+  assert.equal(mermaidLabel({label: '<top-level>'}), '‹top-level›');
   const source = 'files.map({ name: "blob", path: "a\\\\b" }) & value < limit > floor [x] | y';
   const label = mermaidLabel({label: source});
   assert.equal(label, 'files.map({ name: ＂blob＂, path: ＂a\\\\b＂ }) & value < limit > floor [x] | y');
