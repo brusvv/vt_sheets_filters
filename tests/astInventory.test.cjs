@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const {spawnSync} = require('node:child_process');
 const path = require('node:path');
 const acorn = require('acorn');
-const {resolveLocalCallBindings, functionOwnerName} = require('../tools/ast-inventory.cjs');
+const {resolveLocalCallBindings, functionOwnerName, buildInventory} = require('../tools/ast-inventory.cjs');
 
 const root = path.resolve(__dirname, '..');
 const script = path.join(root, 'tools', 'ast-inventory.cjs');
@@ -175,8 +175,8 @@ test('function ownership resolves assigned arrows, object callbacks, and inline 
 
 
 test('AST inventory preserves distinct same-line direct call sites with source offsets', () => {
-  const report = runInventory();
-  const sameLine = report.calls.filter(call => call.file === 'filtering/energyMask.gs' && call.line === 204 && call.to === 'isEmptyCellValue_');
+  const inventory = buildInventory();
+  const sameLine = inventory.calls.filter(call => call.file === 'filtering/energyMask.gs' && call.line === 204 && call.to === 'isEmptyCellValue_');
   assert.equal(sameLine.length, 2);
   assert.equal(new Set(sameLine.map(call => call.column)).size, 2);
   assert.equal(new Set(sameLine.map(call => call.start)).size, 2);
