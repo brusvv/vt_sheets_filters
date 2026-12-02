@@ -337,7 +337,7 @@ A-01–A-05 пройдены или помечены BLOCKED/NOT APPLICABLE с �
 
 ## A2.1 — Mermaid output portability (2026-12-02)
 
-**Implementation status: completed and CI-verified on 2026-12-02 (commit `abd2234`; run `46818138536`).**
+**Implementation status: completed and CI-verified on 2026-12-02 (source-site build run `46818610636`).**
 
 The previous Markdown generator emitted one large Mermaid diagram per subsystem. The `core` subsystem alone contained 511 outgoing edges, which exceeded the text-size limit of some Mermaid renderers and caused errors such as `Maximum text size in diagram exceeded`.
 
@@ -350,15 +350,21 @@ The generator now:
 - emits a compact portable Markdown summary for hosts that do not render Mermaid fences;
 - uses a deterministic 128-bit suffix for Mermaid node IDs.
 
-Current graph snapshot: 1,448 JSON nodes, 2,843 distinct relationships and 2,896 source occurrences, rendered as 298 bounded Mermaid diagrams across 9 source subsystems. The `core` subsystem is split into 52 parts. The largest diagram is 2,400 characters. Thirty-seven exact edge groups account for 53 additional occurrences; none are discarded. The member-expression target nodes remain visible in their callers' diagrams.
+Current graph snapshot: 1,448 JSON nodes and 2,896 source-site-distinct edges, rendered as 300 bounded Mermaid diagrams across 9 source subsystems. The `core` subsystem is split into 54 parts. The largest diagram is 2,400 characters. The graph reports 0 duplicate edges and 0 coalesced occurrences. The member-expression target nodes remain visible in their callers' diagrams.
 
 **Renderer compatibility note:** Markdown itself does not standardize Mermaid rendering. GitHub and Confluence installations with Mermaid support can render the diagrams; hosts without Mermaid support will show code fences and should use the portable summary or `analysis/graph.json`. Mermaid implementations also differ in parser limits and label escaping; the reduced chunk size and entity-escaped labels address the observed failures, but a host without Mermaid support still cannot render diagrams.
 
-### A2.2 — Preserve source-site identity (next)
+### A2.2 — Preserve source-site identity
 
-The graph diagnostic initially reported 53 repeated edge occurrences (37 exact edge groups). These are now coalesced in the graph presentation with an explicit `occurrences` count; graph totals distinguish 2,843 distinct relationships from 2,896 source occurrences. Inspection confirms that at least several are distinct call sites located on the same source line, not duplicate AST traversal. Examples include two `isEmptyCellValue_` calls on line 204 of `filtering/energyMask.gs`, multiple chained menu calls on a single line, and repeated `CONFIG.rankScroller` accesses on one line.
+**Implementation status: completed and CI-verified on 2026-12-02.**
 
-The current inventory records line numbers but not columns/offsets, so distinct same-line sites can still be aggregated in the graph. The occurrence count prevents loss of multiplicity but does not identify each exact source site. Do not treat coalescing as source-site resolution. The correct follow-up is to add source column and AST start/end offsets to inventory records, include those coordinates in graph edge identity, regenerate both graph artifacts, and add tests proving that each distinct same-line site is preserved. This follow-up remains open.
+The AST inventory now records zero-based source column plus Acorn `start` / `end` offsets for direct calls, member calls, dynamic calls, callback registrations, and CONFIG member accesses. Graph edges retain these coordinates; dynamic-call node IDs include file, line, column, and start offset so distinct calls on one line cannot collapse into one node.
+
+Regression fixture: `filtering/energyMask.gs:204` contains two calls to `isEmptyCellValue_`. They are now represented as separate edges:
+- column 6, offsets 5718–5749;
+- column 41, offsets 5753–5783.
+
+The earlier 53 repeated edge occurrences across 37 line-only groups are now differentiated by source coordinates. Current graph diagnostics report 0 duplicate edges and 0 coalesced occurrences. Exact duplicate graph records are still safely coalesced with an explicit multiplicity field as a defensive fallback, but no such groups exist in the current snapshot.
 
 ### A2.3 — Remaining A2/A3 work
 
