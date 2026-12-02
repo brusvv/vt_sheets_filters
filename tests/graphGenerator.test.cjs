@@ -35,7 +35,7 @@ test('graph Markdown is deterministic and documents omitted data-flow edges', ()
   const first = buildMarkdown(graph);
   assert.equal(first, buildMarkdown(graph));
   assert.match(first, /## Graphs by subsystem/);
-  assert.match(first, /Portable edge index/);
+  assert.match(first, /Portable summary/);
   assert.match(first, /READS.*WRITES/);
 });
 
