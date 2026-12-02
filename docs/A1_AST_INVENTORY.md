@@ -218,3 +218,18 @@ The expanded graph now records 1,321 nodes and 2,916 edges: 662 direct project-g
 A source-site regression fix also corrected function ownership for calls nested in inline callbacks. Calls inside `withProjectLock(function() { ... })` are now attributed to the callback scope rather than to a local result variable initialized by the call. For example, `applyFilters` inside `refreshFiltersAndRanks` is owned by `callback:withProjectLock@172`, while `readSortVisibilityContext_` and `sortScenarioBlocksDetailed_` inside manual sorting are owned by `callback:withProjectLock@197`. This is important for execution-path reconciliation; it does not change runtime Apps Script behavior.
 
 The A2 graph models a conservative first set of five data resources through explicit contracts in `tools/data-contracts.cjs`: FilterState, ManualState, physical row visibility, physical column visibility, and Script Properties. It does not infer unlisted resource accesses, branch predicates, live formula callers or deployed trigger state.
+
+
+## A3 CI regression gate (2026-12-02)
+
+The PR workflow runs `npm run graph:regression` after the generated-artifact freshness check. The checked-in baseline is `analysis/graph-regression-baseline.json`; the checker is `tools/graph-regression-check.cjs`.
+
+The gate rejects:
+- new direct-Identifier call-graph cycles;
+- unresolved direct-Identifier calls;
+- unresolved callbacks not on the explicit allowlist;
+- duplicate node IDs, duplicate edges or coalesced edge groups.
+
+The only current unresolved callback allowlisted is `MENU:showGitHubBootstrapGuide` in `core/githubUpdater.gs` (AUD-015). The allowlist does not prevent the callback from being fixed; if it resolves, the gate remains green. `npm run graph:check` separately ensures the generated JSON and Mermaid artifacts are current.
+
+The new regression tests verify the passing baseline and rejection of a synthetic cycle, new unresolved callback, and duplicate/coalesced graph relationship. CI run `46820772948` passed on HEAD `576ea77f792b2bf9ace928bebfc6f03329715f26`.
