@@ -121,6 +121,29 @@ function resolveLocalCallBindings(ast) {
   return locallyBound;
 }
 
+function functionOwnerName(functionNode, ancestors, file = '<source>') {
+  if (functionNode?.id?.name) return functionNode.id.name;
+  const index = ancestors.lastIndexOf(functionNode);
+  const parent = index > 0 ? ancestors[index - 1] : null;
+  if (parent?.type === 'VariableDeclarator' && parent.id?.type === 'Identifier') return parent.id.name;
+  if (parent?.type === 'AssignmentExpression') {
+    if (parent.left?.type === 'Identifier') return parent.left.name;
+    const assignedPath = memberPath(parent.left);
+    if (assignedPath) return assignedPath;
+  }
+  if (parent?.type === 'Property' || parent?.type === 'MethodDefinition') {
+    const key = propertyName(parent.key);
+    if (key) return key;
+  }
+  if (parent?.type === 'CallExpression' || parent?.type === 'NewExpression') {
+    const callee = parent.callee?.type === 'MemberExpression'
+      ? memberPath(parent.callee)
+      : parent.callee?.name;
+    if (callee) return 'callback:' + callee + '@' + functionNode.loc.start.line;
+  }
+  return '<anonymous:' + file + ':' + functionNode.loc.start.line + '>';
+}
+
 function walk(node, visit, parent = null, ancestors = []) {
   if (!node || typeof node !== 'object') return;
   if (typeof node.type === 'string') visit(node, parent, ancestors);
@@ -235,8 +258,7 @@ function buildInventory() {
       if (node.type === 'CallExpression' || node.type === 'NewExpression') {
         const callerNode = ancestors.slice().reverse().find(item =>
           item.type === 'FunctionDeclaration' || item.type === 'FunctionExpression' || item.type === 'ArrowFunctionExpression');
-        const caller = callerNode?.id?.name ||
-          (callerNode?.type === 'FunctionExpression' && callerNode.id?.name) || '<top-level>';
+        const caller = callerNode ? functionOwnerName(callerNode, ancestors, file) : '<top-level>';
         if (node.callee.type === 'Identifier') {
           const record = {from: caller, to: node.callee.name, file, line: node.loc.start.line, kind: node.type === 'NewExpression' ? 'NEW' : 'CALL'};
           if (localShadowed.has(node)) localShadowedCalls.push(record);
@@ -363,4 +385,4 @@ process.stdout.write(JSON.stringify({
 
 }
 
-module.exports = {buildInventory, resolveLocalCallBindings};
+module.exports = {buildInventory, resolveLocalCallBindings, functionOwnerName};
