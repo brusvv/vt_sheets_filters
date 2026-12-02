@@ -77,7 +77,7 @@ function buildGraph(inventory) {
   for (const call of inventory.calls) {
     const from = callerNode(call.from, call.file);
     const to = globalNode(call.to);
-    edges.push({type: 'CALL', from, to, file: call.file, line: call.line, column: call.column, start: call.start, end: call.end, confidence: 'static-identifier'});
+    edges.push({type: 'CALL', from, to, file: call.file, line: call.line, confidence: 'static-identifier'});
   }
 
   for (const call of inventory.memberCalls || []) {
@@ -95,9 +95,6 @@ function buildGraph(inventory) {
       to,
       file: call.file,
       line: call.line,
-      column: call.column,
-      start: call.start,
-      end: call.end,
       expression: call.expression,
       computed: call.computed,
       confidence: 'static-member-path',
@@ -127,9 +124,6 @@ function buildGraph(inventory) {
       callbackKind: callback.kind,
       file: callback.file,
       line: callback.line,
-      column: callback.column,
-      start: callback.start,
-      end: callback.end,
       confidence: callback.dynamic ? 'dynamic-target' : 'static-registration',
       resolved: Boolean(callback.target && definitionsByName.has(callback.target))
     });
@@ -147,18 +141,18 @@ function buildGraph(inventory) {
       label: access.path,
       subsystem: 'config'
     });
-    edges.push({type: 'CONFIG', from, to, file: access.file, line: access.line, column: access.column, start: access.start, end: access.end, confidence: 'static-member-path'});
+    edges.push({type: 'CONFIG', from, to, file: access.file, line: access.line, confidence: 'static-member-path'});
   }
 
   for (const dynamic of inventory.dynamicCalls) {
     const from = callerNode(dynamic.caller, dynamic.file);
-    const to = addNode('dynamic:' + dynamic.file + ':' + dynamic.line + ':' + dynamic.column + ':' + dynamic.start, {
+    const to = addNode('dynamic:' + dynamic.file + ':' + dynamic.line, {
       type: 'DYNAMIC_CALL_SITE',
       label: dynamic.expression,
       subsystem: subsystem(dynamic.file),
       file: dynamic.file
     });
-    edges.push({type: 'DYNAMIC', from, to, file: dynamic.file, line: dynamic.line, column: dynamic.column, start: dynamic.start, end: dynamic.end, confidence: 'unresolved-callee'});
+    edges.push({type: 'DYNAMIC', from, to, file: dynamic.file, line: dynamic.line, confidence: 'unresolved-callee'});
   }
 
   for (const entry of inventory.entrypointsMentionedInTests) {
