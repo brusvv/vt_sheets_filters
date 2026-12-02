@@ -140,6 +140,18 @@ CI #343 добавил allowlist известных JavaScript global constructo
 
 Важно: `addSubMenu()` не регистрирует функцию-обработчик, а только вкладывает объект Menu, поэтому он не трактуется как callback. Реестр ограничен явно перечисленными API и пока не является универсальным обнаружением всех возможных callback conventions в Apps Script.
 
+## Function ownership labels
+
+В CI #359 улучшена атрибуция caller для анонимных функций. Вместо общего `<top-level>` анализатор теперь определяет имя функции, если она:
+- присвоена переменной (`const refreshRanks = () => ...`);
+- объявлена как callback-свойство объекта (`onSuccess: function () ...`);
+- передана inline в callback API (`callback:api.withSuccessHandler@line`);
+- присвоена через обычное выражение присваивания.
+
+Если надёжное имя вывести нельзя, используется стабильная метка с файлом и строкой: `<anonymous:file:line>`. Добавлен focused unit test на три типовых случая. CI #359: **265/265 тестов**, AST inventory — PASS.
+
+Run: https://github.com/brusvv/vt_sheets_filters/actions/runs/46806249826
+
 ## Следующие задачи A1
 
 1. Продолжить проверку редких binding edge cases (class scopes, loop/catch semantics, destructuring assignment, block function declarations); var hoisting и named function-expression self-binding покрыты тестами CI #349.
