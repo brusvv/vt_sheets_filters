@@ -282,10 +282,12 @@ function mermaidLabel(node) {
   const raw = String(node.label ?? node.id).replace(/\s+/g, ' ').trim();
   const shortened = raw.length > MAX_LABEL_CHARS ? raw.slice(0, MAX_LABEL_CHARS - 1) + '…' : raw;
 
-  // Preserve source punctuation. JSON.stringify() quotes and escapes the label;
-  // the Mermaid CLI test verifies whether the renderer accepts the original characters.
-  // Only control characters are normalized because they cannot be displayed reliably.
-  return shortened.replace(/[\u0000-\u001f\u007f]/g, ' ');
+  // Mermaid uses double quotes to delimit node labels and pipes to delimit edge labels.
+  // Preserve other source punctuation; substitute only these two grammar delimiters.
+  return shortened
+    .replace(/[\u0000-\u001f\u007f]/g, ' ')
+    .replace(/"/g, '＂')
+    .replace(/\|/g, '¦');
 }
 
 function renderDiagram(edges, nodeById) {
@@ -396,7 +398,7 @@ function buildMarkdown(graph, groups = graphGroups(graph)) {
     '',
     '## Mermaid label rendering',
     '',
-    'Node labels preserve source punctuation, including ASCII brackets, parentheses, quotes, pipes and ampersands. `renderDiagram()` uses JSON string quoting for labels; Mermaid CLI validation checks that generated syntax renders. Control characters are replaced with spaces and long labels are truncated for readability. Exact source text remains available in the referenced source file and `analysis/graph.json`.',
+    'Node labels preserve source punctuation except Mermaid syntax delimiters: double quotes are displayed as ＂ and pipes as ¦ so labels cannot terminate quoted node text or be parsed as edge-label separators. Parentheses, square/curly brackets, ampersands and other punctuation remain unchanged. Control characters are replaced with spaces and long labels are truncated for readability. Exact source text remains available in the referenced source file and `analysis/graph.json`.',
     '',
     '## Portable summary',
     '',
