@@ -327,3 +327,18 @@ Recommended next validation:
 - Check duplicate global function/constant definitions.
 - Detect strongly connected components among direct function calls, then manually review intentional recursion/indirection.
 - Compare every public entrypoint against at least one test or a documented live acceptance case.
+
+
+### 10.5 A1 AST cross-check (2026-12-02)
+
+The AST inventory now provides a reproducible cross-check of the A0 entrypoint map:
+
+- 18 menu registrations are detected across the primary menus and GitHub Updater nested menu.
+- One installable trigger registration is detected: `ScriptApp.newTrigger('handleEdit')`.
+- One simple trigger declaration is detected: `onOpen()`.
+- All statically discovered menu/trigger targets resolve to global definitions except `showGitHubBootstrapGuide` in `core/githubUpdater.gs` (AUD-015).
+- The A0 entrypoint table captures the primary workbook commands and formula entrypoints. The AST callback registry adds coverage for GitHub Updater menu actions that were not enumerated individually in the table.
+- The A1 direct-call graph currently reports 662 resolved direct Identifier calls, 81 local-shadowed calls excluded from global resolution, 348 known JavaScript global calls, 1 dynamic call and 0 direct-call SCC cycles.
+
+This is a static source cross-check, not live proof that the Sheets menus or installable trigger are present in a deployed workbook. The AST scan does not yet resolve MemberExpression calls or formula references outside checked-in fixtures. A0 remains the responsibility/data-contract map; A1 is the source-derived symbol/callback inventory. Differences between the two must be reviewed rather than mechanically overwritten.
+
