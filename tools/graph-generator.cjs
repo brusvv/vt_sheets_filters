@@ -64,6 +64,28 @@ function buildGraph(inventory) {
     edges.push({type: 'CALL', from, to, file: call.file, line: call.line, confidence: 'static-identifier'});
   }
 
+  for (const call of inventory.memberCalls || []) {
+    const from = callerNode(call.from, call.file);
+    const to = addNode('member:' + call.calleePath, {
+      type: 'MEMBER_EXPRESSION_TARGET',
+      label: call.calleePath,
+      subsystem: 'member-expression',
+      receiverPath: call.receiverPath,
+      method: call.method
+    });
+    edges.push({
+      type: 'MEMBER_CALL',
+      from,
+      to,
+      file: call.file,
+      line: call.line,
+      expression: call.expression,
+      computed: call.computed,
+      confidence: 'static-member-path',
+      resolution: 'unresolved-target-kind'
+    });
+  }
+
   for (const callback of inventory.callbacks) {
     const from = addNode('entry:' + callback.kind + ':' + callback.from, {
       type: 'EXTERNAL_ENTRYPOINT',
@@ -135,7 +157,8 @@ function buildGraph(inventory) {
       parser: inventory.parser,
       sourceFiles: inventory.counts.sourceFiles,
       globalDefinitions: inventory.counts.globalDefinitions,
-      directCalls: inventory.counts.directCalls
+      directCalls: inventory.counts.directCalls,
+      memberCalls: (inventory.memberCalls || []).length
     },
     counts: {
       nodes: sortedNodes.length,
@@ -185,8 +208,9 @@ function buildMarkdown(graph) {
     '- `CALLBACK` represents statically recognized registration/declaration sites; unresolved targets remain explicit nodes.',
     '- `CONFIG` records static CONFIG member-path accesses; it does not infer read/write direction.',
     '- `TESTS` uses name-mention heuristics only and is not proof of test execution.',
-    '- `DYNAMIC` records computed or otherwise non-Identifier call targets.',
-    '- MemberExpression method calls and workbook formulas outside checked-in fixtures are not a complete part of this graph.',
+    '- `DYNAMIC` records computed or otherwise non-static call targets.',
+    '- `MEMBER_CALL` records a statically readable member-expression path; it does not assert that the target is an Apps Script API or resolve project methods.',
+    '- Workbook formulas outside checked-in fixtures are not a complete part of this graph.',
     '- `READS` and `WRITES` are intentionally absent until state/data-flow evidence is modeled; do not infer them from naming.',
     '');
   return lines.join('\n');
