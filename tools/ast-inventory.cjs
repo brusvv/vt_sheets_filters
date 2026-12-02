@@ -437,7 +437,7 @@ function buildInventory() {
     entrypointsNotMentionedInTests: entrypointCandidates.filter(item => !testedEntrypoints.includes(item.name)),
     customFunctionReferencesInFixtures: formulas,
     limitations: [
-      'Identifier calls are syntactic references, not scope-resolved bindings; local shadowing can create false edges.',
+      'Identifier calls shadowed by function parameters, local declarations, catch bindings, or lexical block declarations are excluded from project-global call edges; cross-file global binding resolution remains name-based.',
       'Member-expression calls are not resolved to Apps Script APIs or project functions.',
       'String callbacks are collected only for addItem() and newTrigger().',
       'Formula discovery is limited to checked-in test fixtures; live spreadsheet formulas are unavailable.',
@@ -446,17 +446,22 @@ function buildInventory() {
   };
 }
 
-const inventory = buildInventory();
-if (process.argv.includes('--write')) {
-  fs.mkdirSync(path.dirname(OUTPUT), {recursive: true});
-  fs.writeFileSync(OUTPUT, JSON.stringify(inventory, null, 2) + '\n');
-  process.stdout.write('Wrote ' + path.relative(ROOT, OUTPUT) + '\n');
+if (require.main === module) {
+  const inventory = buildInventory();
+  if (process.argv.includes('--write')) {
+    fs.mkdirSync(path.dirname(OUTPUT), {recursive: true});
+    fs.writeFileSync(OUTPUT, JSON.stringify(inventory, null, 2) + '\n');
+    process.stdout.write('Wrote ' + path.relative(ROOT, OUTPUT) + '\n');
+  }
+  process.stdout.write(JSON.stringify({
+    counts: inventory.counts,
+    duplicateGlobals: inventory.duplicateGlobals,
+    unresolvedCount: inventory.unresolvedCalls.length,
+    localShadowedCallCount: inventory.localShadowedCalls.length,
+    cycles: inventory.cycles,
+    unresolvedCallbacks: inventory.callbackTargetsUnresolved,
+    entrypointsNotMentionedInTests: inventory.entrypointsNotMentionedInTests.map(item => item.name)
+  }, null, 2) + '\n');
 }
-process.stdout.write(JSON.stringify({
-  counts: inventory.counts,
-  duplicateGlobals: inventory.duplicateGlobals,
-  unresolvedCount: inventory.unresolvedCalls.length,\n  localShadowedCallCount: inventory.localShadowedCalls.length,
-  cycles: inventory.cycles,
-  unresolvedCallbacks: inventory.callbackTargetsUnresolved,
-  entrypointsNotMentionedInTests: inventory.entrypointsNotMentionedInTests.map(item => item.name)
-}, null, 2) + '\n');
+
+module.exports = {buildInventory, resolveLocalCallBindings};
