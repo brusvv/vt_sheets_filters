@@ -264,3 +264,51 @@ Node mocks are not proof of actual Apps Script event delivery, Google Sheets row
 - [Test gaps](../tests/BUGS.md) — missing regression and integration coverage
 - [Visible sort transfer acceptance notes](./visible-sort-transfer.md)
 - [Visibility probe](./visibility-probe.md)
+
+
+## 10. A0.1 — static entrypoint and global-namespace audit
+
+### 10.1 Entrypoint inventory
+
+| Entry point | Registered by / invoked from | Downstream path | Notes |
+|---|---|---|---|
+| `onOpen()` | Google Sheets open event | Builds Dots Filter, Sorting, Rank Scrolling Setup menus; calls `onOpenGitHubUpdater_()` | Menu construction is separate from edit routing |
+| `handleEdit(e)` | Installable trigger created by `createTriggers()` | Routes RankReqs, Options and tracked gameplay sheet edits | Main multi-domain event router |
+| `resetFilters()` | Dots Filter menu | Lock → `applyFilters` → flush → `rankScroller` | Active tracked sheet only |
+| `saveManualHiddenRows()` | Dots Filter menu | ManualState save path | Uses filter/physical visibility context |
+| `duplicateScenario()` | Dots Filter menu | Scenario operations | Separate mutation workflow |
+| `manualSortByScoreDesc()`, `manualSortByScoreAsc()`, `manualSortByDots()` | Sorting menu | `runManualSortOperation_` → resolver → planner → transfer gate | Transfer currently disabled |
+| `createTriggers()` | Rank Scrolling Setup menu | Deletes selected handler-name triggers and creates installable `handleEdit` | Ownership risk AUD-005 |
+| `forceRankScroller()` | Rank Scrolling Setup menu | Forces Rank Scroller synchronization | Public manual maintenance action |
+| `energy()`, `getRank()`, `matchColor()`, `showNextRank()` | Google Sheets formulas | Custom-function calculations | Formula entrypoints are not covered by onEdit tests |
+
+### 10.2 Global namespace coupling
+
+Apps Script source files are concatenated into a shared project namespace; directory boundaries do not provide module isolation. The codebase uses global function declarations, global `const CONFIG` and `RANK_TRACKED_SHEETS`, and helper functions ending in `_` as a naming convention rather than an access-control boundary.
+
+Consequences:
+
+- Renaming a global function can break menu strings, trigger handler names, spreadsheet formulas, or external callers even if local references are updated.
+- A file move does not create an import boundary.
+- Duplicate global declarations can override/compete according to Apps Script project semantics; serializer duplicate declaration is already recorded as AUD-002.
+- Static call-graph scans must separately account for string-based callbacks (menu/trigger), formula names, and indirect/dynamic calls.
+
+### 10.3 Confirmed multi-cell Options routing overlap — AUD-013
+
+In `handleEdit(e)`, `autoSortChanged` and `hideEmptyScoresChanged` are evaluated independently. A single pasted/edited range intersecting both `Options!A6` and `Options!A7` enters both branches:
+
+1. `refreshAllFiltersAndRanks()` filters all tracked sheets and then runs Rank Scroller.
+2. `refreshAllFiltersOnly()` filters all tracked sheets again.
+
+Both operations read the already-updated Options values. The second full filter pass is redundant for this event. This is a confirmed duplicate-work path, not evidence of incorrect workbook data. See AUD-013 in the central audit and `core/BUGS.md`.
+
+### 10.4 Static scan limitations and unresolved cycles
+
+This pass confirms the explicit entrypoint strings and the major direct orchestration calls inspected above. It does **not** certify the absence of all call cycles: a complete machine-generated call graph requires retrieving and parsing every source file in one local snapshot, including string-based callbacks and formula references. Dynamic dispatch, Apps Script services and external formula callers cannot be inferred from direct-call edges alone.
+
+Recommended next validation:
+- Export a pinned branch snapshot and run AST-based symbol definition/reference analysis over all `.gs` files.
+- Add a separate registry for menu callback strings, trigger handler strings and custom function names.
+- Check duplicate global function/constant definitions.
+- Detect strongly connected components among direct function calls, then manually review intentional recursion/indirection.
+- Compare every public entrypoint against at least one test or a documented live acceptance case.
