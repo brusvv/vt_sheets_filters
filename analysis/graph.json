@@ -15,8 +15,16 @@
   },
   "counts": {
     "nodes": 1448,
-    "edges": 2896,
+    "edges": 2843,
+    "edgeOccurrences": 2896,
     "byType": {
+      "CALL": 661,
+      "CALLBACK": 20,
+      "CONFIG": 217,
+      "DYNAMIC": 255,
+      "MEMBER_CALL": 1690
+    },
+    "occurrencesByType": {
       "CALL": 662,
       "CALLBACK": 20,
       "CONFIG": 218,
@@ -26,8 +34,10 @@
   },
   "diagnostics": {
     "duplicateNodeIds": 0,
-    "duplicateEdges": 53,
-    "unresolvedCallbackNodes": 1
+    "duplicateEdges": 0,
+    "unresolvedCallbackNodes": 1,
+    "coalescedEdgeGroups": 37,
+    "coalescedEdgeOccurrences": 53
   },
   "nodes": [
     {
@@ -16756,15 +16766,8 @@
       "to": "fn:isEmptyCellValue_",
       "file": "filtering/energyMask.gs",
       "line": 204,
-      "confidence": "static-identifier"
-    },
-    {
-      "type": "CALL",
-      "from": "fn:validateEnergyMaskLayout_",
-      "to": "fn:isEmptyCellValue_",
-      "file": "filtering/energyMask.gs",
-      "line": 204,
-      "confidence": "static-identifier"
+      "confidence": "static-identifier",
+      "occurrences": 2
     },
     {
       "type": "CALL",
@@ -19692,15 +19695,8 @@
       "to": "config:CONFIG.rankScroller",
       "file": "rankscroller/rankScrollerState.gs",
       "line": 212,
-      "confidence": "static-member-path"
-    },
-    {
-      "type": "CONFIG",
-      "from": "file:rankscroller/rankScrollerState.gs",
-      "to": "config:CONFIG.rankScroller",
-      "file": "rankscroller/rankScrollerState.gs",
-      "line": 212,
-      "confidence": "static-member-path"
+      "confidence": "static-member-path",
+      "occurrences": 2
     },
     {
       "type": "CONFIG",
@@ -20396,15 +20392,8 @@
       "to": "dynamic:sorting/visibleSortTransfer.gs:790",
       "file": "sorting/visibleSortTransfer.gs",
       "line": 790,
-      "confidence": "unresolved-callee"
-    },
-    {
-      "type": "DYNAMIC",
-      "from": "fn:buildVisibleSortOperationId_",
-      "to": "dynamic:sorting/visibleSortTransfer.gs:790",
-      "file": "sorting/visibleSortTransfer.gs",
-      "line": 790,
-      "confidence": "unresolved-callee"
+      "confidence": "unresolved-callee",
+      "occurrences": 2
     },
     {
       "type": "DYNAMIC",
@@ -20492,23 +20481,8 @@
       "to": "dynamic:core/triggers.gs:491",
       "file": "core/triggers.gs",
       "line": 491,
-      "confidence": "unresolved-callee"
-    },
-    {
-      "type": "DYNAMIC",
-      "from": "fn:createTriggers",
-      "to": "dynamic:core/triggers.gs:491",
-      "file": "core/triggers.gs",
-      "line": 491,
-      "confidence": "unresolved-callee"
-    },
-    {
-      "type": "DYNAMIC",
-      "from": "fn:createTriggers",
-      "to": "dynamic:core/triggers.gs:491",
-      "file": "core/triggers.gs",
-      "line": 491,
-      "confidence": "unresolved-callee"
+      "confidence": "unresolved-callee",
+      "occurrences": 3
     },
     {
       "type": "DYNAMIC",
@@ -20516,23 +20490,8 @@
       "to": "dynamic:core/customFunctions.gs:4",
       "file": "core/customFunctions.gs",
       "line": 4,
-      "confidence": "unresolved-callee"
-    },
-    {
-      "type": "DYNAMIC",
-      "from": "fn:energy",
-      "to": "dynamic:core/customFunctions.gs:4",
-      "file": "core/customFunctions.gs",
-      "line": 4,
-      "confidence": "unresolved-callee"
-    },
-    {
-      "type": "DYNAMIC",
-      "from": "fn:energy",
-      "to": "dynamic:core/customFunctions.gs:4",
-      "file": "core/customFunctions.gs",
-      "line": 4,
-      "confidence": "unresolved-callee"
+      "confidence": "unresolved-callee",
+      "occurrences": 3
     },
     {
       "type": "DYNAMIC",
@@ -20644,15 +20603,8 @@
       "to": "dynamic:filtering/filterData.gs:48",
       "file": "filtering/filterData.gs",
       "line": 48,
-      "confidence": "unresolved-callee"
-    },
-    {
-      "type": "DYNAMIC",
-      "from": "fn:getBottomN",
-      "to": "dynamic:filtering/filterData.gs:48",
-      "file": "filtering/filterData.gs",
-      "line": 48,
-      "confidence": "unresolved-callee"
+      "confidence": "unresolved-callee",
+      "occurrences": 2
     },
     {
       "type": "DYNAMIC",
@@ -20692,15 +20644,8 @@
       "to": "dynamic:filtering/filterState.gs:415",
       "file": "filtering/filterState.gs",
       "line": 415,
-      "confidence": "unresolved-callee"
-    },
-    {
-      "type": "DYNAMIC",
-      "from": "fn:getPreviousVisibility",
-      "to": "dynamic:filtering/filterState.gs:415",
-      "file": "filtering/filterState.gs",
-      "line": 415,
-      "confidence": "unresolved-callee"
+      "confidence": "unresolved-callee",
+      "occurrences": 2
     },
     {
       "type": "DYNAMIC",
@@ -20724,15 +20669,8 @@
       "to": "dynamic:filtering/filterData.gs:23",
       "file": "filtering/filterData.gs",
       "line": 23,
-      "confidence": "unresolved-callee"
-    },
-    {
-      "type": "DYNAMIC",
-      "from": "fn:getTopN",
-      "to": "dynamic:filtering/filterData.gs:23",
-      "file": "filtering/filterData.gs",
-      "line": 23,
-      "confidence": "unresolved-callee"
+      "confidence": "unresolved-callee",
+      "occurrences": 2
     },
     {
       "type": "DYNAMIC",
@@ -20788,15 +20726,8 @@
       "to": "dynamic:core/githubUpdater.gs:582",
       "file": "core/githubUpdater.gs",
       "line": 582,
-      "confidence": "unresolved-callee"
-    },
-    {
-      "type": "DYNAMIC",
-      "from": "fn:githubUpdaterFetchRaw_",
-      "to": "dynamic:core/githubUpdater.gs:582",
-      "file": "core/githubUpdater.gs",
-      "line": 582,
-      "confidence": "unresolved-callee"
+      "confidence": "unresolved-callee",
+      "occurrences": 2
     },
     {
       "type": "DYNAMIC",
@@ -20828,15 +20759,8 @@
       "to": "dynamic:core/githubUpdater.gs:626",
       "file": "core/githubUpdater.gs",
       "line": 626,
-      "confidence": "unresolved-callee"
-    },
-    {
-      "type": "DYNAMIC",
-      "from": "fn:githubUpdaterGetManagedChanges_",
-      "to": "dynamic:core/githubUpdater.gs:626",
-      "file": "core/githubUpdater.gs",
-      "line": 626,
-      "confidence": "unresolved-callee"
+      "confidence": "unresolved-callee",
+      "occurrences": 2
     },
     {
       "type": "DYNAMIC",
@@ -20876,15 +20800,8 @@
       "to": "dynamic:core/githubUpdater.gs:892",
       "file": "core/githubUpdater.gs",
       "line": 892,
-      "confidence": "unresolved-callee"
-    },
-    {
-      "type": "DYNAMIC",
-      "from": "fn:githubUpdaterGitBlobSha_",
-      "to": "dynamic:core/githubUpdater.gs:892",
-      "file": "core/githubUpdater.gs",
-      "line": 892,
-      "confidence": "unresolved-callee"
+      "confidence": "unresolved-callee",
+      "occurrences": 2
     },
     {
       "type": "DYNAMIC",
@@ -20900,15 +20817,8 @@
       "to": "dynamic:core/githubUpdater.gs:859",
       "file": "core/githubUpdater.gs",
       "line": 859,
-      "confidence": "unresolved-callee"
-    },
-    {
-      "type": "DYNAMIC",
-      "from": "fn:githubUpdaterParsePath_",
-      "to": "dynamic:core/githubUpdater.gs:859",
-      "file": "core/githubUpdater.gs",
-      "line": 859,
-      "confidence": "unresolved-callee"
+      "confidence": "unresolved-callee",
+      "occurrences": 2
     },
     {
       "type": "DYNAMIC",
@@ -20924,15 +20834,8 @@
       "to": "dynamic:core/githubUpdater.gs:902",
       "file": "core/githubUpdater.gs",
       "line": 902,
-      "confidence": "unresolved-callee"
-    },
-    {
-      "type": "DYNAMIC",
-      "from": "fn:githubUpdaterSha256_",
-      "to": "dynamic:core/githubUpdater.gs:902",
-      "file": "core/githubUpdater.gs",
-      "line": 902,
-      "confidence": "unresolved-callee"
+      "confidence": "unresolved-callee",
+      "occurrences": 2
     },
     {
       "type": "DYNAMIC",
@@ -21060,15 +20963,8 @@
       "to": "dynamic:core/triggers.gs:31",
       "file": "core/triggers.gs",
       "line": 31,
-      "confidence": "unresolved-callee"
-    },
-    {
-      "type": "DYNAMIC",
-      "from": "fn:onOpen",
-      "to": "dynamic:core/triggers.gs:31",
-      "file": "core/triggers.gs",
-      "line": 31,
-      "confidence": "unresolved-callee"
+      "confidence": "unresolved-callee",
+      "occurrences": 2
     },
     {
       "type": "DYNAMIC",
@@ -21076,39 +20972,8 @@
       "to": "dynamic:core/triggers.gs:35",
       "file": "core/triggers.gs",
       "line": 35,
-      "confidence": "unresolved-callee"
-    },
-    {
-      "type": "DYNAMIC",
-      "from": "fn:onOpen",
-      "to": "dynamic:core/triggers.gs:35",
-      "file": "core/triggers.gs",
-      "line": 35,
-      "confidence": "unresolved-callee"
-    },
-    {
-      "type": "DYNAMIC",
-      "from": "fn:onOpen",
-      "to": "dynamic:core/triggers.gs:35",
-      "file": "core/triggers.gs",
-      "line": 35,
-      "confidence": "unresolved-callee"
-    },
-    {
-      "type": "DYNAMIC",
-      "from": "fn:onOpen",
-      "to": "dynamic:core/triggers.gs:35",
-      "file": "core/triggers.gs",
-      "line": 35,
-      "confidence": "unresolved-callee"
-    },
-    {
-      "type": "DYNAMIC",
-      "from": "fn:onOpen",
-      "to": "dynamic:core/triggers.gs:35",
-      "file": "core/triggers.gs",
-      "line": 35,
-      "confidence": "unresolved-callee"
+      "confidence": "unresolved-callee",
+      "occurrences": 5
     },
     {
       "type": "DYNAMIC",
@@ -21116,31 +20981,8 @@
       "to": "dynamic:core/triggers.gs:42",
       "file": "core/triggers.gs",
       "line": 42,
-      "confidence": "unresolved-callee"
-    },
-    {
-      "type": "DYNAMIC",
-      "from": "fn:onOpen",
-      "to": "dynamic:core/triggers.gs:42",
-      "file": "core/triggers.gs",
-      "line": 42,
-      "confidence": "unresolved-callee"
-    },
-    {
-      "type": "DYNAMIC",
-      "from": "fn:onOpen",
-      "to": "dynamic:core/triggers.gs:42",
-      "file": "core/triggers.gs",
-      "line": 42,
-      "confidence": "unresolved-callee"
-    },
-    {
-      "type": "DYNAMIC",
-      "from": "fn:onOpen",
-      "to": "dynamic:core/triggers.gs:42",
-      "file": "core/triggers.gs",
-      "line": 42,
-      "confidence": "unresolved-callee"
+      "confidence": "unresolved-callee",
+      "occurrences": 4
     },
     {
       "type": "DYNAMIC",
@@ -21148,23 +20990,8 @@
       "to": "dynamic:core/triggers.gs:48",
       "file": "core/triggers.gs",
       "line": 48,
-      "confidence": "unresolved-callee"
-    },
-    {
-      "type": "DYNAMIC",
-      "from": "fn:onOpen",
-      "to": "dynamic:core/triggers.gs:48",
-      "file": "core/triggers.gs",
-      "line": 48,
-      "confidence": "unresolved-callee"
-    },
-    {
-      "type": "DYNAMIC",
-      "from": "fn:onOpen",
-      "to": "dynamic:core/triggers.gs:48",
-      "file": "core/triggers.gs",
-      "line": 48,
-      "confidence": "unresolved-callee"
+      "confidence": "unresolved-callee",
+      "occurrences": 3
     },
     {
       "type": "DYNAMIC",
@@ -21172,23 +20999,8 @@
       "to": "dynamic:core/githubUpdater.gs:63",
       "file": "core/githubUpdater.gs",
       "line": 63,
-      "confidence": "unresolved-callee"
-    },
-    {
-      "type": "DYNAMIC",
-      "from": "fn:onOpenGitHubUpdater_",
-      "to": "dynamic:core/githubUpdater.gs:63",
-      "file": "core/githubUpdater.gs",
-      "line": 63,
-      "confidence": "unresolved-callee"
-    },
-    {
-      "type": "DYNAMIC",
-      "from": "fn:onOpenGitHubUpdater_",
-      "to": "dynamic:core/githubUpdater.gs:63",
-      "file": "core/githubUpdater.gs",
-      "line": 63,
-      "confidence": "unresolved-callee"
+      "confidence": "unresolved-callee",
+      "occurrences": 3
     },
     {
       "type": "DYNAMIC",
@@ -21196,71 +21008,8 @@
       "to": "dynamic:core/githubUpdater.gs:68",
       "file": "core/githubUpdater.gs",
       "line": 68,
-      "confidence": "unresolved-callee"
-    },
-    {
-      "type": "DYNAMIC",
-      "from": "fn:onOpenGitHubUpdater_",
-      "to": "dynamic:core/githubUpdater.gs:68",
-      "file": "core/githubUpdater.gs",
-      "line": 68,
-      "confidence": "unresolved-callee"
-    },
-    {
-      "type": "DYNAMIC",
-      "from": "fn:onOpenGitHubUpdater_",
-      "to": "dynamic:core/githubUpdater.gs:68",
-      "file": "core/githubUpdater.gs",
-      "line": 68,
-      "confidence": "unresolved-callee"
-    },
-    {
-      "type": "DYNAMIC",
-      "from": "fn:onOpenGitHubUpdater_",
-      "to": "dynamic:core/githubUpdater.gs:68",
-      "file": "core/githubUpdater.gs",
-      "line": 68,
-      "confidence": "unresolved-callee"
-    },
-    {
-      "type": "DYNAMIC",
-      "from": "fn:onOpenGitHubUpdater_",
-      "to": "dynamic:core/githubUpdater.gs:68",
-      "file": "core/githubUpdater.gs",
-      "line": 68,
-      "confidence": "unresolved-callee"
-    },
-    {
-      "type": "DYNAMIC",
-      "from": "fn:onOpenGitHubUpdater_",
-      "to": "dynamic:core/githubUpdater.gs:68",
-      "file": "core/githubUpdater.gs",
-      "line": 68,
-      "confidence": "unresolved-callee"
-    },
-    {
-      "type": "DYNAMIC",
-      "from": "fn:onOpenGitHubUpdater_",
-      "to": "dynamic:core/githubUpdater.gs:68",
-      "file": "core/githubUpdater.gs",
-      "line": 68,
-      "confidence": "unresolved-callee"
-    },
-    {
-      "type": "DYNAMIC",
-      "from": "fn:onOpenGitHubUpdater_",
-      "to": "dynamic:core/githubUpdater.gs:68",
-      "file": "core/githubUpdater.gs",
-      "line": 68,
-      "confidence": "unresolved-callee"
-    },
-    {
-      "type": "DYNAMIC",
-      "from": "fn:onOpenGitHubUpdater_",
-      "to": "dynamic:core/githubUpdater.gs:68",
-      "file": "core/githubUpdater.gs",
-      "line": 68,
-      "confidence": "unresolved-callee"
+      "confidence": "unresolved-callee",
+      "occurrences": 9
     },
     {
       "type": "DYNAMIC",
@@ -21292,15 +21041,8 @@
       "to": "dynamic:performance/perf.gs:59",
       "file": "performance/perf.gs",
       "line": 59,
-      "confidence": "unresolved-callee"
-    },
-    {
-      "type": "DYNAMIC",
-      "from": "fn:perfGetMode_",
-      "to": "dynamic:performance/perf.gs:59",
-      "file": "performance/perf.gs",
-      "line": 59,
-      "confidence": "unresolved-callee"
+      "confidence": "unresolved-callee",
+      "occurrences": 2
     },
     {
       "type": "DYNAMIC",
@@ -21396,15 +21138,8 @@
       "to": "dynamic:filtering/energyMask.gs:299",
       "file": "filtering/energyMask.gs",
       "line": 299,
-      "confidence": "unresolved-callee"
-    },
-    {
-      "type": "DYNAMIC",
-      "from": "fn:readEnergyMask_",
-      "to": "dynamic:filtering/energyMask.gs:299",
-      "file": "filtering/energyMask.gs",
-      "line": 299,
-      "confidence": "unresolved-callee"
+      "confidence": "unresolved-callee",
+      "occurrences": 2
     },
     {
       "type": "DYNAMIC",
@@ -21444,15 +21179,8 @@
       "to": "dynamic:filtering/filterData.gs:212",
       "file": "filtering/filterData.gs",
       "line": 212,
-      "confidence": "unresolved-callee"
-    },
-    {
-      "type": "DYNAMIC",
-      "from": "fn:readFilterInputData_",
-      "to": "dynamic:filtering/filterData.gs:212",
-      "file": "filtering/filterData.gs",
-      "line": 212,
-      "confidence": "unresolved-callee"
+      "confidence": "unresolved-callee",
+      "occurrences": 2
     },
     {
       "type": "DYNAMIC",
@@ -21500,15 +21228,8 @@
       "to": "dynamic:sorting/sortVisibility.gs:384",
       "file": "sorting/sortVisibility.gs",
       "line": 384,
-      "confidence": "unresolved-callee"
-    },
-    {
-      "type": "DYNAMIC",
-      "from": "fn:readSortVisibilityContext_",
-      "to": "dynamic:sorting/sortVisibility.gs:384",
-      "file": "sorting/sortVisibility.gs",
-      "line": 384,
-      "confidence": "unresolved-callee"
+      "confidence": "unresolved-callee",
+      "occurrences": 2
     },
     {
       "type": "DYNAMIC",
@@ -21516,15 +21237,8 @@
       "to": "dynamic:sorting/sortVisibility.gs:410",
       "file": "sorting/sortVisibility.gs",
       "line": 410,
-      "confidence": "unresolved-callee"
-    },
-    {
-      "type": "DYNAMIC",
-      "from": "fn:readSortVisibilityContext_",
-      "to": "dynamic:sorting/sortVisibility.gs:410",
-      "file": "sorting/sortVisibility.gs",
-      "line": 410,
-      "confidence": "unresolved-callee"
+      "confidence": "unresolved-callee",
+      "occurrences": 2
     },
     {
       "type": "DYNAMIC",
@@ -21612,15 +21326,8 @@
       "to": "dynamic:performance/perf.gs:620",
       "file": "performance/perf.gs",
       "line": 620,
-      "confidence": "unresolved-callee"
-    },
-    {
-      "type": "DYNAMIC",
-      "from": "fn:setPerformanceMode",
-      "to": "dynamic:performance/perf.gs:620",
-      "file": "performance/perf.gs",
-      "line": 620,
-      "confidence": "unresolved-callee"
+      "confidence": "unresolved-callee",
+      "occurrences": 2
     },
     {
       "type": "DYNAMIC",
@@ -21724,15 +21431,8 @@
       "to": "dynamic:sorting/visibleSortTransfer.gs:262",
       "file": "sorting/visibleSortTransfer.gs",
       "line": 262,
-      "confidence": "unresolved-callee"
-    },
-    {
-      "type": "DYNAMIC",
-      "from": "fn:transferVisibleSortPlan_",
-      "to": "dynamic:sorting/visibleSortTransfer.gs:262",
-      "file": "sorting/visibleSortTransfer.gs",
-      "line": 262,
-      "confidence": "unresolved-callee"
+      "confidence": "unresolved-callee",
+      "occurrences": 2
     },
     {
       "type": "DYNAMIC",
@@ -21948,15 +21648,8 @@
       "to": "dynamic:bootstrap/VT_RANK_BOOTSTRAP.gs:522",
       "file": "bootstrap/VT_RANK_BOOTSTRAP.gs",
       "line": 522,
-      "confidence": "unresolved-callee"
-    },
-    {
-      "type": "DYNAMIC",
-      "from": "fn:vtRankBootstrapFingerprint_",
-      "to": "dynamic:bootstrap/VT_RANK_BOOTSTRAP.gs:522",
-      "file": "bootstrap/VT_RANK_BOOTSTRAP.gs",
-      "line": 522,
-      "confidence": "unresolved-callee"
+      "confidence": "unresolved-callee",
+      "occurrences": 2
     },
     {
       "type": "DYNAMIC",
@@ -22156,15 +21849,8 @@
       "to": "dynamic:bootstrap/VT_RANK_BOOTSTRAP.gs:341",
       "file": "bootstrap/VT_RANK_BOOTSTRAP.gs",
       "line": 341,
-      "confidence": "unresolved-callee"
-    },
-    {
-      "type": "DYNAMIC",
-      "from": "scope:bootstrap/VT_RANK_BOOTSTRAP.gs:<anonymous:bootstrap/VT_RANK_BOOTSTRAP.gs:338>",
-      "to": "dynamic:bootstrap/VT_RANK_BOOTSTRAP.gs:341",
-      "file": "bootstrap/VT_RANK_BOOTSTRAP.gs",
-      "line": 341,
-      "confidence": "unresolved-callee"
+      "confidence": "unresolved-callee",
+      "occurrences": 2
     },
     {
       "type": "DYNAMIC",
@@ -23994,18 +23680,8 @@
       "expression": "Number.isInteger",
       "computed": false,
       "confidence": "static-member-path",
-      "resolution": "unresolved-target-kind"
-    },
-    {
-      "type": "MEMBER_CALL",
-      "from": "fn:buildSortVisibilityContextFromSnapshots_",
-      "to": "member:Number.isInteger",
-      "file": "sorting/sortVisibility.gs",
-      "line": 45,
-      "expression": "Number.isInteger",
-      "computed": false,
-      "confidence": "static-member-path",
-      "resolution": "unresolved-target-kind"
+      "resolution": "unresolved-target-kind",
+      "occurrences": 2
     },
     {
       "type": "MEMBER_CALL",
@@ -25941,18 +25617,8 @@
       "expression": "JSON.stringify",
       "computed": false,
       "confidence": "static-member-path",
-      "resolution": "unresolved-target-kind"
-    },
-    {
-      "type": "MEMBER_CALL",
-      "from": "fn:findVisibleSortCellMismatch_",
-      "to": "member:JSON.stringify",
-      "file": "sorting/visibleSortTransfer.gs",
-      "line": 1047,
-      "expression": "JSON.stringify",
-      "computed": false,
-      "confidence": "static-member-path",
-      "resolution": "unresolved-target-kind"
+      "resolution": "unresolved-target-kind",
+      "occurrences": 2
     },
     {
       "type": "MEMBER_CALL",
@@ -25963,18 +25629,8 @@
       "expression": "JSON.stringify",
       "computed": false,
       "confidence": "static-member-path",
-      "resolution": "unresolved-target-kind"
-    },
-    {
-      "type": "MEMBER_CALL",
-      "from": "fn:findVisibleSortCellMismatch_",
-      "to": "member:JSON.stringify",
-      "file": "sorting/visibleSortTransfer.gs",
-      "line": 1066,
-      "expression": "JSON.stringify",
-      "computed": false,
-      "confidence": "static-member-path",
-      "resolution": "unresolved-target-kind"
+      "resolution": "unresolved-target-kind",
+      "occurrences": 2
     },
     {
       "type": "MEMBER_CALL",
@@ -25985,18 +25641,8 @@
       "expression": "JSON.stringify",
       "computed": false,
       "confidence": "static-member-path",
-      "resolution": "unresolved-target-kind"
-    },
-    {
-      "type": "MEMBER_CALL",
-      "from": "fn:findVisibleSortCellMismatch_",
-      "to": "member:JSON.stringify",
-      "file": "sorting/visibleSortTransfer.gs",
-      "line": 1084,
-      "expression": "JSON.stringify",
-      "computed": false,
-      "confidence": "static-member-path",
-      "resolution": "unresolved-target-kind"
+      "resolution": "unresolved-target-kind",
+      "occurrences": 2
     },
     {
       "type": "MEMBER_CALL",
@@ -26007,18 +25653,8 @@
       "expression": "JSON.stringify",
       "computed": false,
       "confidence": "static-member-path",
-      "resolution": "unresolved-target-kind"
-    },
-    {
-      "type": "MEMBER_CALL",
-      "from": "fn:findVisibleSortCellMismatch_",
-      "to": "member:JSON.stringify",
-      "file": "sorting/visibleSortTransfer.gs",
-      "line": 1095,
-      "expression": "JSON.stringify",
-      "computed": false,
-      "confidence": "static-member-path",
-      "resolution": "unresolved-target-kind"
+      "resolution": "unresolved-target-kind",
+      "occurrences": 2
     },
     {
       "type": "MEMBER_CALL",
@@ -27756,18 +27392,8 @@
       "expression": "write.getResponseCode",
       "computed": false,
       "confidence": "static-member-path",
-      "resolution": "unresolved-target-kind"
-    },
-    {
-      "type": "MEMBER_CALL",
-      "from": "fn:githubUpdaterApplyFilesAtomically_",
-      "to": "member:write.getResponseCode",
-      "file": "core/githubUpdater.gs",
-      "line": 849,
-      "expression": "write.getResponseCode",
-      "computed": false,
-      "confidence": "static-member-path",
-      "resolution": "unresolved-target-kind"
+      "resolution": "unresolved-target-kind",
+      "occurrences": 2
     },
     {
       "type": "MEMBER_CALL",
@@ -36061,18 +35687,8 @@
       "expression": "response.getResponseCode",
       "computed": false,
       "confidence": "static-member-path",
-      "resolution": "unresolved-target-kind"
-    },
-    {
-      "type": "MEMBER_CALL",
-      "from": "fn:vtRankBootstrapUpdateProjectContent_",
-      "to": "member:response.getResponseCode",
-      "file": "bootstrap/VT_RANK_BOOTSTRAP.gs",
-      "line": 486,
-      "expression": "response.getResponseCode",
-      "computed": false,
-      "confidence": "static-member-path",
-      "resolution": "unresolved-target-kind"
+      "resolution": "unresolved-target-kind",
+      "occurrences": 2
     },
     {
       "type": "MEMBER_CALL",
@@ -36138,18 +35754,8 @@
       "expression": "branch.indexOf",
       "computed": false,
       "confidence": "static-member-path",
-      "resolution": "unresolved-target-kind"
-    },
-    {
-      "type": "MEMBER_CALL",
-      "from": "fn:vtRankBootstrapValidateBranch_",
-      "to": "member:branch.indexOf",
-      "file": "bootstrap/VT_RANK_BOOTSTRAP.gs",
-      "line": 285,
-      "expression": "branch.indexOf",
-      "computed": false,
-      "confidence": "static-member-path",
-      "resolution": "unresolved-target-kind"
+      "resolution": "unresolved-target-kind",
+      "occurrences": 2
     },
     {
       "type": "MEMBER_CALL",
@@ -37414,18 +37020,8 @@
       "expression": "Number.isInteger",
       "computed": false,
       "confidence": "static-member-path",
-      "resolution": "unresolved-target-kind"
-    },
-    {
-      "type": "MEMBER_CALL",
-      "from": "scope:experiments/visibility-probe/visibilityProbe.gs:<anonymous:experiments/visibility-probe/visibilityProbe.gs:711>",
-      "to": "member:Number.isInteger",
-      "file": "experiments/visibility-probe/visibilityProbe.gs",
-      "line": 712,
-      "expression": "Number.isInteger",
-      "computed": false,
-      "confidence": "static-member-path",
-      "resolution": "unresolved-target-kind"
+      "resolution": "unresolved-target-kind",
+      "occurrences": 2
     },
     {
       "type": "MEMBER_CALL",
