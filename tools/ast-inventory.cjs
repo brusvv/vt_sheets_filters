@@ -56,6 +56,23 @@ function memberPath(node) {
   return null;
 }
 
+function staticCallMemberPath(node) {
+  const parts = [];
+  let current = node;
+  while (current && current.type === 'MemberExpression') {
+    if (current.computed && current.property.type !== 'Literal') return null;
+    const part = current.computed ? propertyName(current.property) : current.property.name;
+    if (part === null) return null;
+    parts.unshift(part);
+    current = current.object;
+  }
+  if (current && current.type === 'Identifier') {
+    parts.unshift(current.name);
+    return parts.join('.');
+  }
+  return null;
+}
+
 function collectPatternNames(pattern, names = []) {
   if (!pattern) return names;
   if (pattern.type === 'Identifier') names.push(pattern.name);
@@ -264,8 +281,10 @@ function buildInventory() {
           if (localShadowed.has(node)) localShadowedCalls.push(record);
           else calls.push(record);
         } else if (node.callee.type === 'MemberExpression') {
-          const method = propertyName(node.callee.property);
-          const calleePath = memberPath(node.callee);
+          const method = node.callee.computed && node.callee.property.type !== 'Literal'
+            ? null
+            : propertyName(node.callee.property);
+          const calleePath = staticCallMemberPath(node.callee);
           if (calleePath) {
             const lastDot = calleePath.lastIndexOf('.');
             memberCalls.push({
