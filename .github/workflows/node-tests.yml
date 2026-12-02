@@ -24,3 +24,9 @@ jobs:
         run: npm test
       - name: Validate Apps Script AST inventory
         run: npm run inventory:ast
+      - name: Build dependency graph
+        run: npm run graph:build
+      - name: Verify generated graph determinism
+        run: npm run graph:check
+      - name: Report graph diagnostics
+        run: npm run graph:report
