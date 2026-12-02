@@ -59,10 +59,23 @@ CI #309 для PR #17 завершился **Success** на merge-коммите
 - Поиск custom functions ограничен файлами fixtures; реальные формулы пользовательской книги недоступны.
 - Глобальные переменные сейчас учитываются как определения, но read/write references и точные scope-aware symbol bindings ещё не построены.
 
+## Scope-aware resolution — первый этап
+
+В `tools/ast-inventory.cjs` добавлен локальный lexical-scope resolver для прямых вызовов Identifier. Он строит scope tree для Program, функций, блоков, циклов и catch clauses; учитывает параметры, function declarations, переменные и destructuring patterns. Вызов, имя которого разрешается в локальный binding (например, параметр `getRank`), отделяется в `localShadowedCalls` и не попадает в project-global call graph.
+
+Ограничения этой итерации:
+- Program scope исключён из local-shadowing, поскольку Apps Script использует общий global namespace проекта.
+- Межфайловое разрешение глобальных имён по-прежнему name-based; дублирующие globals остаются отдельным finding.
+- Built-ins и Apps Script services ещё не классифицированы как отдельные категории.
+- Это scope-aware фильтрация прямых Identifier calls, а не полноценный ECMAScript binding/reference analyzer.
+
+Добавлены unit tests для parameter shadowing, локального function binding и изоляции block-scoped `let`. Результаты CI для этого изменения будут добавлены после завершения workflow.
+
 ## Следующие задачи A1
 
-1. Добавить scope-aware анализ Identifier references и отличать local bindings, built-ins, Apps Script services и project globals.
-2. Расширить callback registry и проверять разрешение каждого статического callback на глобальный символ.
+1. Расширить scope resolver на дополнительные binding forms и edge cases (class scopes, named expressions, loop/catch semantics, destructuring).
+2. Разделить unresolved identifiers на local shadowed, known JS built-ins, Apps Script globals/services и действительно unknown project references.
+3. Расширить callback registry и проверять разрешение каждого статического callback на глобальный символ.
 3. Добавить отдельные registry для trigger strings, custom function references и внешних entrypoints.
 4. Улучшить function ownership для вложенных/анонимных функций, чтобы рёбра не сливались в условный узел `<top-level>`.
 5. Вывести частотный список unresolved имён и классифицировать их; только после этого формировать actionable diagnostics.
