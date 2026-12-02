@@ -100,9 +100,16 @@ test('Mermaid diagrams are renderer-safe, collision-safe, and preserve every edg
     assert.equal(new Set(declarations).size, declarations.length, 'duplicate node declaration');
 
     for (const line of body.split('\n').slice(1)) {
-      assert.match(line,
-        /^  n_[A-Za-z0-9_]+\["(?:\\\\.|[^"\\\\])*"\]$|^  n_[A-Za-z0-9_]+ -->\|[A-Z_]+(?::[A-Z_]+)?(?: ×\d+)?\| n_[A-Za-z0-9_]+$/,
-        'diagram contains a line outside the generated Mermaid grammar subset');
+      if (line.includes(' -->|')) {
+        assert.match(line,
+          /^  n_[A-Za-z0-9_]+ -->\|[A-Z_]+(?::[A-Z_]+)?(?: ×\d+)?\| n_[A-Za-z0-9_]+$/,
+          'diagram contains an invalid edge');
+      } else {
+        assert.match(line, /^  n_[A-Za-z0-9_]+\[.*\]$/, 'invalid node declaration');
+        const labelStart = line.indexOf('[') + 1;
+        assert.equal(typeof JSON.parse(line.slice(labelStart, -1)), 'string',
+          'node label must be a valid JSON string');
+      }
     }
     const edges = body.split('\n').filter(line => line.includes(' -->|'));
     assert.ok(edges.length > 0);
