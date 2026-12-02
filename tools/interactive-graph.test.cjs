@@ -86,6 +86,12 @@ test('interactive graph contains no external runtime dependencies', () => {
   assert.match(html, /fetch\('\.\.\/analysis\/graph\.json'\)/);
 });
 
+test('layout fitting and back navigation labels are implemented', () => {
+  assert.ok(html.includes('function fitToView(nodes)'));
+  assert.ok(html.includes('fitToView(nodes)'));
+  assert.ok(html.includes("state.drillFile?'← Back to files':'← Back to overview'"));
+});
+
 test('pan and cursor-centered zoom update the SVG transform without rebuilding the graph', () => {
   assert.ok(html.includes('function applyTransform()'));
   assert.ok(html.includes('state.scene.setAttribute'));
