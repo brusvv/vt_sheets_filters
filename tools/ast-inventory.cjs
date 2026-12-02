@@ -354,6 +354,7 @@ process.stdout.write(JSON.stringify({
   unresolvedCount: inventory.unresolvedCalls.length,
   knownBuiltinCallCount: inventory.knownBuiltinCalls.length,
   localShadowedCallCount: inventory.localShadowedCalls.length,
+  callbacks: inventory.callbacks,
   topUnresolvedNames,
   cycles: inventory.cycles,
   unresolvedCallbacks: inventory.callbackTargetsUnresolved,
