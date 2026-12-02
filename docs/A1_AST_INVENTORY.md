@@ -197,3 +197,15 @@ Important scope limits:
 Workflow `.github/workflows/node-tests.yml` устанавливает зависимости через `npm ci`, запускает `npm test` и `npm run inventory:ast`. Run #297 завершился Success: 254/254 теста прошли, AST inventory завершился успешно. Run #309 также завершился Success: 258/258 тестов прошли, включая четыре теста анализатора; AST inventory завершился успешно.
 
 Это проверка Node/Acorn и статического анализа исходников. Она не является live acceptance в Google Apps Script и не проверяет поведение меню в реальной таблице.
+
+
+## Source-site identity (2026-12-02)
+
+The AST inventory now attaches exact source coordinates to call and access records:
+
+- `column` — zero-based starting column from Acorn locations;
+- `start` / `end` — source character offsets for the complete call expression or member expression.
+
+These fields are recorded for direct Identifier calls, MemberExpression calls, dynamic calls, callback registration calls/declarations, and static `CONFIG.*` accesses. The graph propagates them to edges, and dynamic-call node IDs include the source offset. This prevents distinct expressions on one line from collapsing into the same graph site.
+
+Regression case: the two `isEmptyCellValue_` calls in `filtering/energyMask.gs:204` are represented separately at columns 6 and 41. Exact source offsets are asserted in `tests/astInventory.test.cjs` and `tests/graphGenerator.test.cjs`.
