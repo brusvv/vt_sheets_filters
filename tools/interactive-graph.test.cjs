@@ -34,6 +34,8 @@ test('interactive graph exposes overview, project-only, and full graph modes', (
 test('subsystem overview aggregates only visible subsystem-to-subsystem edges', () => {
   assert.ok(html.includes('const groupSet=new Set(groups)'));
   assert.ok(html.includes('!groupSet.has(x)||!groupSet.has(y)'));
+  assert.ok(html.includes('if(!state.types.has(e.type))continue;'));
+  assert.match(html, /value="subsystem"/);
 });
 
 test('subsystem overview supports hierarchical subsystem and file drilldown', () => {
