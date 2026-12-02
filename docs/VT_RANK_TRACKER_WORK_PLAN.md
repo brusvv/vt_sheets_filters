@@ -350,7 +350,7 @@ The generator now:
 - emits a compact portable Markdown summary for hosts that do not render Mermaid fences;
 - uses a deterministic 128-bit suffix for Mermaid node IDs.
 
-Current graph snapshot: 1,448 JSON nodes and 2,896 source-site-distinct edges, rendered as 300 bounded Mermaid diagrams across 9 source subsystems. The `core` subsystem is split into 54 parts. The largest diagram is 2,400 characters. The graph reports 0 duplicate edges and 0 coalesced occurrences. The member-expression target nodes remain visible in their callers' diagrams.
+Current graph snapshot: 1,321 JSON nodes and 2,916 source-site-distinct edges (including 11 READS and 9 WRITES edges), rendered as 297 bounded Mermaid diagrams across 9 source subsystems. The `core` subsystem is split into 54 parts. The largest diagram is 2,400 characters. The graph reports 0 duplicate edges and 0 coalesced occurrences. The member-expression target nodes remain visible in their callers' diagrams.
 
 **Renderer compatibility note:** Markdown itself does not standardize Mermaid rendering. GitHub and Confluence installations with Mermaid support can render the diagrams; hosts without Mermaid support will show code fences and should use the portable summary or `analysis/graph.json`. Mermaid implementations also differ in parser limits and label escaping; the reduced chunk size and entity-escaped labels address the observed failures, but a host without Mermaid support still cannot render diagrams.
 
@@ -368,12 +368,12 @@ The earlier 53 repeated edge occurrences across 37 line-only groups are now diff
 
 ### A2.3 — Remaining A2/A3 work
 
-**Completed on 2026-12-02:** item 1 (A0 ↔ A2 execution-path reconciliation) and callback-owner correction. See [A0 reconciliation](./A0_DEPENDENCY_GRAPH_AND_COUPLING_REGISTER.md#106-a2-graph-reconciliation-2026-12-02).
+**Completed on 2026-12-02:** A0 ↔ A2 execution-path reconciliation, callback-owner correction, and the first explicit data-flow model. See [A0 reconciliation](./A0_DEPENDENCY_GRAPH_AND_COUPLING_REGISTER.md#106-a2-graph-reconciliation-2026-12-02) and `tools/data-contracts.cjs`.
 
 Remaining:
-1. Model `READS` and `WRITES` only where explicit state/data-flow evidence exists; do not infer them from function names.
+1. Expand the curated `READS`/`WRITES` registry only when new resource accessors have direct source evidence; do not infer edges from function names.
 2. Add A3 CI regression gates for newly introduced cycles, unresolved callbacks, duplicate graph edges, and stale generated artifacts.
 3. Keep external Apps Script services, formula entrypoints, and dynamic dispatch limitations explicit.
 4. Keep runtime Apps Script files unchanged during this static-analysis work.
 
-The A2 graph now includes 1,316 nodes and 2,896 edges (CALL 662, CALLBACK 20, CONFIG 218, DYNAMIC 297, MEMBER_CALL 1,699). Its caller ownership is corrected for inline callbacks and covered by tests. Current diagnostics: 0 duplicate node IDs, 0 duplicate edges, 0 coalesced occurrences, 1 unresolved callback (AUD-015). Mermaid output: 294 bounded diagrams, maximum 2,400 characters. Runtime Apps Script code remains unchanged.
+The A2 graph now includes 1,321 nodes and 2,916 edges (CALL 662, CALLBACK 20, CONFIG 218, DYNAMIC 297, MEMBER_CALL 1,699, READS 11, WRITES 9). Five explicit data resources are modeled in `tools/data-contracts.cjs`. Caller ownership is corrected for inline callbacks and covered by tests. Current diagnostics: 0 duplicate node IDs, 0 duplicate edges, 0 coalesced occurrences, 1 unresolved callback (AUD-015). Mermaid output: 297 bounded diagrams, maximum 2,400 characters. Runtime Apps Script code remains unchanged.
