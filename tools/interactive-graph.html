@@ -93,7 +93,7 @@ function visibleGraph(){
  const edges=state.graph.edges.filter(e=>ids.has(e.from)&&ids.has(e.to)&&state.types.has(e.type));
  const connected=new Set();
  for(const e of edges){connected.add(e.from);connected.add(e.to)}
- const nodes=allNodes.filter(n=>connected.has(n.id)||n.type==='DATA_RESOURCE'||n.type==='EXTERNAL_ENTRYPOINT');
+ const nodes=allNodes.filter(n=>connected.has(n.id)||n.type==='GLOBAL_SYMBOL'||n.type==='SOURCE_FILE'||n.type==='DATA_RESOURCE'||n.type==='EXTERNAL_ENTRYPOINT');
  return{nodes,edges};
 }
 function seedLayout(nodes,edges){
