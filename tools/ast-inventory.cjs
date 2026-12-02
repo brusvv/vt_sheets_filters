@@ -123,8 +123,7 @@ function resolveLocalCallBindings(ast) {
 
 function functionOwnerName(functionNode, ancestors, file = '<source>') {
   if (functionNode?.id?.name) return functionNode.id.name;
-  const index = ancestors.lastIndexOf(functionNode);
-  const parent = index > 0 ? ancestors[index - 1] : null;
+  const parent = ancestors.length ? ancestors[ancestors.length - 1] : null;
   if (parent?.type === 'VariableDeclarator' && parent.id?.type === 'Identifier') return parent.id.name;
   if (parent?.type === 'AssignmentExpression') {
     if (parent.left?.type === 'Identifier') return parent.left.name;
