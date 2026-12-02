@@ -368,12 +368,34 @@ The earlier 53 repeated edge occurrences across 37 line-only groups are now diff
 
 ### A2.3 — Remaining A2/A3 work
 
-**Completed on 2026-12-02:** A0 ↔ A2 execution-path reconciliation, callback-owner correction, and the first explicit data-flow model. See [A0 reconciliation](./A0_DEPENDENCY_GRAPH_AND_COUPLING_REGISTER.md#106-a2-graph-reconciliation-2026-12-02) and `tools/data-contracts.cjs`.
+**Completed on 2026-12-02:** A0 ↔ A2 execution-path reconciliation, callback-owner correction, first explicit data-flow model, and A3 CI regression gates. See [A0 reconciliation](./A0_DEPENDENCY_GRAPH_AND_COUPLING_REGISTER.md#106-a2-graph-reconciliation-2026-12-02), `tools/data-contracts.cjs`, and `analysis/graph-regression-baseline.json`.
 
-Remaining:
+Ongoing maintenance:
 1. Expand the curated `READS`/`WRITES` registry only when new resource accessors have direct source evidence; do not infer edges from function names.
-2. Add A3 CI regression gates for newly introduced cycles, unresolved callbacks, duplicate graph edges, and stale generated artifacts.
-3. Keep external Apps Script services, formula entrypoints, and dynamic dispatch limitations explicit.
-4. Keep runtime Apps Script files unchanged during this static-analysis work.
+2. Keep external Apps Script services, formula entrypoints, dynamic dispatch limitations, branch predicates and live workbook behavior explicit.
+3. Keep runtime Apps Script files unchanged during this static-analysis work.
 
-The A2 graph now includes 1,321 nodes and 2,916 edges (CALL 662, CALLBACK 20, CONFIG 218, DYNAMIC 297, MEMBER_CALL 1,699, READS 11, WRITES 9). Five explicit data resources are modeled in `tools/data-contracts.cjs`. Caller ownership is corrected for inline callbacks and covered by tests. Current diagnostics: 0 duplicate node IDs, 0 duplicate edges, 0 coalesced occurrences, 1 unresolved callback (AUD-015). Mermaid output: 297 bounded diagrams, maximum 2,400 characters. Runtime Apps Script code remains unchanged.
+### A3.1 — CI regression gates (2026-12-02)
+
+**Implementation status: completed and CI-verified on HEAD `576ea77f792b2bf9ace928bebfc6f03329715f26` (run `46820772948`).**
+
+The PR workflow now runs:
+- `npm test`;
+- `npm run inventory:ast`;
+- `npm run graph:check` to detect stale generated `graph.json` / Mermaid artifacts;
+- `npm run graph:regression` to compare current diagnostics with `analysis/graph-regression-baseline.json`;
+- `npm run graph:report`.
+
+The regression baseline allows:
+- 0 direct-Identifier call-graph cycles;
+- 0 unresolved direct-Identifier calls;
+- 0 duplicate graph node IDs;
+- 0 duplicate graph edges;
+- 0 coalesced edge groups;
+- one explicitly allowlisted unresolved menu callback: `showGitHubBootstrapGuide` in `core/githubUpdater.gs` (AUD-015).
+
+A new unresolved callback not on the allowlist fails CI. The checker also has unit tests proving that a newly introduced direct-call cycle, unresolved callback, duplicate edge or coalesced edge group is rejected. Resolving AUD-015 does not fail CI; the allowlist is a ceiling for known debt, not a requirement to preserve the defect.
+
+Current A2 graph: 1,321 nodes and 2,916 edges (CALL 662, CALLBACK 20, CONFIG 218, DYNAMIC 297, MEMBER_CALL 1,699, READS 11, WRITES 9). Five explicit data resources are modeled in `tools/data-contracts.cjs`. Current diagnostics remain within baseline: 0 duplicate node IDs, 0 duplicate edges, 0 coalesced groups, 0 direct-call cycles, 0 unresolved Identifier calls and 1 allowlisted unresolved callback. Mermaid output contains 297 bounded diagrams with a maximum size of 2,400 characters.
+
+**Runtime Apps Script source remains unchanged.**
