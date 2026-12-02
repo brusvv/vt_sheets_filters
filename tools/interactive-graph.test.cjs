@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 
 const root = path.resolve(__dirname, '..');
 const graph = JSON.parse(fs.readFileSync(path.join(root, 'analysis/graph.json'), 'utf8'));
@@ -51,4 +52,12 @@ test('interactive graph renders an accessible SVG and dependency details panel',
   assert.match(html, /id="details"/);
   assert.match(html, /Incoming/);
   assert.match(html, /Outgoing/);
+});
+
+test('inline visualization JavaScript parses under the supported Node runtime', () => {
+  const start = html.indexOf('<script>');
+  const end = html.lastIndexOf('</script>');
+  assert.ok(start >= 0 && end > start, 'inline script boundaries must exist');
+  const source = html.slice(start + '<script>'.length, end);
+  assert.doesNotThrow(() => new vm.Script(source));
 });
