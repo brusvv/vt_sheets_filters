@@ -7,6 +7,7 @@
  */
 const fs = require('node:fs');
 const path = require('node:path');
+const crypto = require('node:crypto');
 const {buildInventory} = require('./ast-inventory.cjs');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -18,8 +19,10 @@ function subsystem(file) {
 }
 
 function safeId(value) {
-  // Full-path encoding avoids collisions caused by truncation or punctuation normalization.
-  return 'n_' + Array.from(value).map(char => char.codePointAt(0).toString(16)).join('_');
+  // Readable prefix plus a long digest prevents truncation/punctuation collisions.
+  const readable = value.replace(/[^a-zA-Z0-9_]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 36) || 'node';
+  const digest = crypto.createHash('sha256').update(value, 'utf8').digest('hex').slice(0, 24);
+  return 'n_' + readable + '_' + digest;
 }
 
 function buildGraph(inventory) {
