@@ -47,8 +47,14 @@ function buildGraph(inventory) {
 
   const nodes = new Map();
   const edges = [];
+  const nodeIdCollisions = [];
   function addNode(id, node) {
-    if (!nodes.has(id)) nodes.set(id, {id, ...node});
+    const candidate = {id, ...node};
+    if (!nodes.has(id)) {
+      nodes.set(id, candidate);
+    } else if (JSON.stringify(nodes.get(id)) !== JSON.stringify(candidate)) {
+      nodeIdCollisions.push({id, existing: nodes.get(id), incoming: candidate});
+    }
     return id;
   }
   function globalNode(name) {
@@ -250,7 +256,7 @@ function buildGraph(inventory) {
       occurrencesByType
     },
     diagnostics: {
-      duplicateNodeIds: nodes.size - new Set(nodes.keys()).size,
+      duplicateNodeIds: nodeIdCollisions.length,
       duplicateEdges: 0,
       coalescedEdgeGroups,
       coalescedEdgeOccurrences: edgeOccurrences - sortedEdges.length,
