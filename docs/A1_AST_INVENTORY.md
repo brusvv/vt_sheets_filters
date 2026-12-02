@@ -89,7 +89,7 @@ CI #333 завершился **Success** на PR merge ref, содержащем
 
 ## Классификация unresolved Identifier calls
 
-Следующий прогон CI #343 добавил allowlist известных JavaScript global constructors/helpers и подтвердил **0 unclassified Identifier calls** в текущем дереве.
+CI #343 добавил allowlist известных JavaScript global constructors/helpers и подтвердил **0 unclassified Identifier calls** в текущем дереве. Последующий CI #349 после расширения тестов scope resolver также завершился Success: **263/263 тестов**.
 
 - CI #343: **261/261 тестов прошли**, AST inventory успешно завершился.
 - Всего прямых Identifier calls: 1,010.
@@ -98,7 +98,8 @@ CI #333 завершился **Success** на PR merge ref, содержащем
 - Вызовы известных JavaScript globals: **348**.
 - Не классифицированных Identifier calls: **0**.
 - 35 файлов; 261 definition record; 260 уникальных глобальных имён; 1 dynamic call; 19 string callbacks; 0 direct-call SCC.
-- Run: https://github.com/brusvv/vt_sheets_filters/actions/runs/46805546268
+- CI #343 run: https://github.com/brusvv/vt_sheets_filters/actions/runs/46805546268
+- CI #349 run (scope edge cases): https://github.com/brusvv/vt_sheets_filters/actions/runs/46805652642
 
 Все 348 вызовов в текущем снимке распределились по 11 известным именам:
 
@@ -121,7 +122,7 @@ CI #333 завершился **Success** на PR merge ref, содержащем
 
 ## Следующие задачи A1
 
-1. Расширить scope resolver на дополнительные binding forms и edge cases (class scopes, named expressions, loop/catch semantics, destructuring); добавить проверки для `var` hoisting и block function declarations.
+1. Продолжить проверку редких binding edge cases (class scopes, loop/catch semantics, destructuring assignment, block function declarations); var hoisting и named function-expression self-binding покрыты тестами CI #349.
 2. Добавить реестр Apps Script globals/services и проверять его отдельно; текущие 348 Identifier calls классифицированы как JavaScript globals, unclassified calls — 0.
 3. Расширить callback registry и проверять разрешение каждого статического callback на глобальный символ.
 3. Добавить отдельные registry для trigger strings, custom function references и внешних entrypoints.
