@@ -26,7 +26,8 @@ function buildFilterVisibility_(
   sheet,
   manualHiddenCounts,
   perfTrace,
-  resolvedManualHiddenRows = null
+  resolvedManualHiddenRows = null,
+  bottomN = null
 ) {
   // --------------------------------------------------
   // Применение Dots и формирование групп
@@ -120,23 +121,27 @@ function buildFilterVisibility_(
   );
 
   // --------------------------------------------------
-  // Применение TOP
+  // Применение TOP / BOTTOM
   // --------------------------------------------------
 
   stepStarted = Date.now();
 
-  if (topN !== null) {
+  if (topN !== null || bottomN !== null) {
     groups.forEach(results => {
       results.sort((a, b) => {
-        if (b.score !== a.score) {
-          return b.score - a.score;
+        if (a.score !== b.score) {
+          return topN !== null
+            ? b.score - a.score
+            : a.score - b.score;
         }
 
         return a.row - b.row;
       });
 
+      const keepN = topN !== null ? topN : bottomN;
+
       results.forEach((result, index) => {
-        if (index >= topN) {
+        if (index >= keepN) {
           filterRowsToHide.add(result.row);
         }
       });
@@ -145,10 +150,11 @@ function buildFilterVisibility_(
 
   filterPerfStep_(
     perfTrace,
-    'Calculate TOP',
+    'Calculate TOP / BOTTOM',
     stepStarted,
     {
       topN: topN,
+      bottomN: bottomN,
       filterRowsToHide: filterRowsToHide.size
     }
   );

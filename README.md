@@ -5,6 +5,11 @@
 согласованной архитектуре и доступным исходным фрагментам, а не по
 полному экспорту текущего Apps Script проекта.
 
+## Архитектура и аудит зависимостей
+
+- [A0 — Dependency Graph & Coupling Register](docs/A0_DEPENDENCY_GRAPH_AND_COUPLING_REGISTER.md): карта потоков вызовов, состояния, блокировок, точек связанности и сквозных тестов.
+- [Реестр статического аудита](docs/CODE_AUDIT.md): подтверждённые находки AUD-001… и дальнейшие проверки.
+
 ## 1. Назначение
 
 Проект Google Sheets / Apps Script автоматизирует таблицу результатов
@@ -1714,16 +1719,30 @@ This section describes the current Git repository layout. It supplements the his
 
 ```text
 VT-Rank-Tracker/
+├── bootstrap/
+│   ├── README.md
+│   └── VT_RANK_BOOTSTRAP.gs       # First-install bootstrap
 ├── config/
+│   ├── README.md
 │   ├── config.gs                 # CONFIG and tracked sheet names
 │   └── configUtils.gs            # Column/index and A1 helpers
 ├── core/
+│   ├── README.md
 │   ├── customFunctions.gs        # Spreadsheet custom functions
+│   ├── githubUpdater.gs         # Previewed GitHub source updater
 │   ├── lock.gs                   # ScriptLock wrapper
 │   ├── operations.gs             # Shared operation tracing wrappers
 │   ├── triggers.gs               # onOpen, handleEdit and trigger setup
 │   └── utils.gs                  # Shared spreadsheet utilities/options
+├── docs/                         # Branch, test, updater and audit records
+├── experiments/
+│   └── visibility-probe/
+│       ├── README.md
+│       ├── visibilityProbe.gs    # Isolated visibility diagnostic
+│       └── appsscript.*.json     # Standalone / bound manifests
 ├── filtering/
+│   ├── README.md
+│   ├── energyMask.gs             # Derived mask schema and publication
 │   ├── filterData.gs             # Input reads and row boundaries
 │   ├── filterEngine.gs           # Dots/TOP visibility calculation
 │   ├── filterOperations.gs       # Reset and multi-sheet orchestration
@@ -1731,10 +1750,13 @@ VT-Rank-Tracker/
 │   ├── filterState.gs            # Persistent FilterState
 │   ├── filterVisibility.gs       # Physical visibility coordination
 │   ├── filters.gs                # applyFilters orchestration
+│   ├── manualState.gs            # Persistent manual exclusions
 │   └── rowVisibility.gs          # Grouped row show/hide primitives
 ├── performance/
+│   ├── README.md
 │   └── perf.gs                   # Performance Tracer and wrappers
 ├── rankscroller/
+│   ├── README.md
 │   ├── rankOperations.gs         # Public Rank Scroller operations
 │   ├── rankScroller.gs           # Rank Scroller orchestration
 │   ├── rankScrollerCalculator.gs # Pure Energy-to-column calculation
@@ -1742,15 +1764,20 @@ VT-Rank-Tracker/
 │   ├── rankScrollerState.gs      # Script Properties and dirty flags
 │   └── rankScrollerVisibility.gs # Column visibility operations
 ├── scenarios/
+│   ├── README.md
 │   ├── scenarioOperations.gs     # Duplicate scenario operations
 │   └── scenarios.gs              # Category merge helpers
 ├── sorting/
+│   ├── README.md
 │   ├── sortOperations.gs         # Manual sorting orchestration
-│   └── sorting.gs                # Scenario block sorting
-└── README.md                     # Technical documentation
+│   ├── sortVisibility.gs         # Read-only visibility resolver
+│   ├── sorting.gs                # Scenario block sorting
+│   ├── visibleSortPlan.gs        # Deterministic visible-row planner
+│   └── visibleSortTransfer.gs    # Staged transfer and verification
+├── tests/
+│   └── README.md                 # Node.js test harness and boundaries
+└── README.md                     # Project technical documentation
 ```
-
-The directory name `perfomance` is intentionally retained as currently stored in Git. Correcting its spelling would be a separate path rename and offers no functional benefit to this task.
 
 ### Module boundaries and cross-module dependencies
 
@@ -1847,6 +1874,14 @@ A read-only comparison and repeated benchmark for Apps Script physical row-visib
 The experiment is deliberately isolated and is not part of production sorting/filtering. It does not change the Resolver or enable Visible Sort Transfer. Live scenario reports and benchmark measurements must be collected on a disposable Google Spreadsheet; Node tests do not substitute for that integration test.
 
 
+## Development rules
+
+The branch, PR, audit and evidence standard is documented in [docs/DEVELOPMENT_RULES.md](docs/DEVELOPMENT_RULES.md).
+
+## Development rules
+
+The branch, PR, audit and evidence standard is documented in [docs/DEVELOPMENT_RULES.md](docs/DEVELOPMENT_RULES.md).
+
 ## Branch registry and development flow
 
 The current integration / acceptance branch is `beta-2`. Before starting work, check [docs/BRANCHES.md](docs/BRANCHES.md) for the purpose, base, PR status, and acceptance gates of every active branch.
@@ -1855,3 +1890,52 @@ Use `beta-2` for the next R5.2 hardening and acceptance work. Keep R5.2 and Visi
 
 
 Automated CI runs and live disposable-workbook acceptance evidence are recorded separately in [docs/TEST_LOG.md](docs/TEST_LOG.md).
+
+
+## GitHub Updater and First Install
+
+For an existing Apps Script project, use the **GitHub Updater** menu and the
+Preview → confirmed install flow. For a brand-new spreadsheet-bound Apps
+Script project, use the standalone bootstrap file
+[`bootstrap/VT_RANK_BOOTSTRAP.gs`](bootstrap/VT_RANK_BOOTSTRAP.gs).
+
+Setup, required OAuth scopes, bootstrap procedure, safety checks and current
+limitations are documented in [docs/GITHUB_UPDATER.md](docs/GITHUB_UPDATER.md).
+
+
+---
+
+## Folder-level subsystem audits
+
+The folder-level READMEs document the current source modules, functions, dependencies, invariants, feature flags, and verification limits:
+
+- [bootstrap/](bootstrap/README.md) — standalone first-install bootstrap.
+- [config/](config/README.md) — CONFIG and coordinate helpers.
+- [core/](core/README.md) — custom functions, triggers, locks, and shared utilities.
+- [filtering/](filtering/README.md) — filters, FilterState, ManualState, and Energy Mask.
+- [performance/](performance/README.md) — Performance Tracer.
+- [rankscroller/](rankscroller/README.md) — Energy threshold window and visibility.
+- [scenarios/](scenarios/README.md) — scenario duplication and category merges.
+- [sorting/](sorting/README.md) — resolver, visible sort plan, and guarded transfer.
+- [tests/](tests/README.md) — Node test harness and coverage boundaries.
+- [experiments/visibility-probe/](experiments/visibility-probe/README.md) — isolated physical-visibility experiment.
+
+These documents are subsystem references, not claims of complete live Google Sheets acceptance. Current CI and live-workbook evidence remains recorded separately in [docs/TEST_LOG.md](docs/TEST_LOG.md).
+
+
+## Code audit and bug lists
+
+The active static code audit is tracked in [docs/CODE_AUDIT.md](docs/CODE_AUDIT.md). Each source folder has a local `BUGS.md` for findings and follow-up checks:
+
+- [bootstrap/BUGS.md](bootstrap/BUGS.md)
+- [config/BUGS.md](config/BUGS.md)
+- [core/BUGS.md](core/BUGS.md)
+- [filtering/BUGS.md](filtering/BUGS.md)
+- [performance/BUGS.md](performance/BUGS.md)
+- [rankscroller/BUGS.md](rankscroller/BUGS.md)
+- [scenarios/BUGS.md](scenarios/BUGS.md)
+- [sorting/BUGS.md](sorting/BUGS.md)
+- [tests/BUGS.md](tests/BUGS.md)
+- [docs/BUGS.md](docs/BUGS.md)
+
+The local lists share stable finding IDs with the central register. A folder with no confirmed finding still records the next audit targets; this does not mean that its audit is complete.

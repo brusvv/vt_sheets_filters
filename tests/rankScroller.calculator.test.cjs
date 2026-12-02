@@ -19,11 +19,6 @@ vm.runInContext(
 );
 
 const START_COLUMN = 14;
-const TOTAL_COLUMNS = 16;
-const THRESHOLDS = Array.from(
-  {length: TOTAL_COLUMNS},
-  (_, index) => 100 + index * 100
-);
 
 const LEVEL_THRESHOLDS = {
   Novice: [
@@ -49,131 +44,131 @@ const LEVEL_THRESHOLDS = {
   ]
 };
 
-function calculate(energy, visibleColumns = 4, values = THRESHOLDS) {
+function calculate(
+  energy,
+  values,
+  visibleColumns = 4,
+  columnsBehind = 2
+) {
   return context.calculateRankScrollerTargetColumn_(
     energy,
     values,
     START_COLUMN,
     values.length,
-    visibleColumns
+    visibleColumns,
+    columnsBehind
   );
 }
 
-test('Rank Scroller calculator: below first threshold and first exact boundary', () => {
+function expectedStartIndex(energy, thresholds, visibleColumns, columnsBehind) {
+  let nextRankIndex = thresholds.findIndex(value => energy < value);
+  if (nextRankIndex === -1) nextRankIndex = thresholds.length - 1;
+  return Math.max(
+    0,
+    Math.min(
+      nextRankIndex - columnsBehind,
+      thresholds.length - visibleColumns
+    )
+  );
+}
+
+test('Rank Scroller uses the next rank threshold, not the achieved-rank floor', () => {
+  const thresholds = LEVEL_THRESHOLDS.Intermediate;
+
+  // Energy 630: next rank is 633.333 (Diamond II).
+  // Two columns behind and one ahead => S:V (indices 5..8).
   assert.deepEqual(
-    JSON.parse(JSON.stringify(calculate(99))),
-    {success: true, currentColumn: START_COLUMN}
+    JSON.parse(JSON.stringify(calculate(630, thresholds, 4, 2))),
+    {success: true, currentColumn: START_COLUMN + 5}
   );
 
-  assert.deepEqual(
-    JSON.parse(JSON.stringify(calculate(100))),
-    {success: true, currentColumn: START_COLUMN}
+  // The window must remain stable throughout the same rank interval.
+  assert.equal(calculate(601, thresholds, 4, 2).currentColumn, START_COLUMN + 5);
+  assert.equal(calculate(632.999, thresholds, 4, 2).currentColumn, START_COLUMN + 5);
+});
+
+test('exact threshold advances the next-rank anchor to the following threshold', () => {
+  const thresholds = LEVEL_THRESHOLDS.Intermediate;
+
+  assert.equal(
+    calculate(600, thresholds, 4, 2).currentColumn,
+    START_COLUMN + 5
   );
-
-  assert.deepEqual(
-    JSON.parse(JSON.stringify(calculate(199.999))),
-    {success: true, currentColumn: START_COLUMN}
+  assert.equal(
+    calculate(thresholds[7], thresholds, 4, 2).currentColumn,
+    START_COLUMN + 6
   );
 });
 
-test('Rank Scroller calculator: exact intermediate thresholds select their own column', () => {
-  for (let index = 0; index <= 11; index++) {
-    const energy = THRESHOLDS[index];
-    const result = calculate(energy);
+test('Columns Behind controls the exact number of columns before the next rank', () => {
+  const thresholds = LEVEL_THRESHOLDS.Intermediate;
+  const energy = 630;
 
-    assert.equal(result.success, true, `Energy ${energy}`);
-    assert.equal(
-      result.currentColumn,
-      START_COLUMN + index,
-      `Energy ${energy}`
-    );
-  }
+  assert.equal(calculate(energy, thresholds, 4, 0).currentColumn, START_COLUMN + 7);
+  assert.equal(calculate(energy, thresholds, 4, 1).currentColumn, START_COLUMN + 6);
+  assert.equal(calculate(energy, thresholds, 4, 2).currentColumn, START_COLUMN + 5);
+  assert.equal(calculate(energy, thresholds, 4, 3).currentColumn, START_COLUMN + 4);
 });
 
-test('Rank Scroller calculator: values between thresholds stay in the lower interval', () => {
-  for (let index = 0; index < 12; index++) {
-    const energy = THRESHOLDS[index] + 50;
-    const result = calculate(energy);
+test('window clamps at the first and last available columns', () => {
+  const thresholds = LEVEL_THRESHOLDS.Intermediate;
 
-    assert.equal(result.success, true, `Energy ${energy}`);
-    assert.equal(result.currentColumn, START_COLUMN + index);
-  }
+  assert.equal(calculate(0, thresholds, 4, 2).currentColumn, START_COLUMN);
+  assert.equal(
+    calculate(10000, thresholds, 4, 2).currentColumn,
+    START_COLUMN + thresholds.length - 4
+  );
 });
 
-test('Rank Scroller calculator: right edge clamps the visible window', () => {
-  // With four visible columns, the last valid window starts at threshold index 12.
-  assert.equal(calculate(1299.999).currentColumn, START_COLUMN + 11);
-  assert.equal(calculate(1300).currentColumn, START_COLUMN + 12);
-  assert.equal(calculate(1600).currentColumn, START_COLUMN + 12);
-  assert.equal(calculate(5000).currentColumn, START_COLUMN + 12);
-});
+test('all three workbook threshold sets follow the same next-rank window semantics', () => {
+  for (const [level, thresholds] of Object.entries(LEVEL_THRESHOLDS)) {
+    const visibleColumns = 4;
 
-test('Rank Scroller calculator: one visible column reaches the final threshold', () => {
-  assert.equal(calculate(1599.999, 1).currentColumn, START_COLUMN + 14);
-  assert.equal(calculate(1600, 1).currentColumn, START_COLUMN + 15);
-  assert.equal(calculate(5000, 1).currentColumn, START_COLUMN + 15);
-});
+    for (const energy of [
+      thresholds[0] - 0.001,
+      ...thresholds,
+      ...thresholds.slice(0, -1).map((value, index) =>
+        (value + thresholds[index + 1]) / 2
+      ),
+      thresholds[thresholds.length - 1] + 100
+    ]) {
+      const result = calculate(energy, thresholds, visibleColumns, 2);
 
-test('Rank Scroller calculator: when all columns are visible, the window stays at the start', () => {
-  assert.equal(calculate(99, TOTAL_COLUMNS).currentColumn, START_COLUMN);
-  assert.equal(calculate(100, TOTAL_COLUMNS).currentColumn, START_COLUMN);
-  assert.equal(calculate(5000, TOTAL_COLUMNS).currentColumn, START_COLUMN);
-});
-
-test('Rank Scroller calculator: real workbook thresholds work on all three levels', () => {
-  for (const [level, values] of Object.entries(LEVEL_THRESHOLDS)) {
-    const clampIndex = values.length - 4;
-
-    assert.equal(
-      calculate(values[0] - 0.001, 4, values).currentColumn,
-      START_COLUMN,
-      `${level}: below first threshold`
-    );
-
-    for (let index = 0; index < clampIndex; index++) {
-      const exact = calculate(values[index], 4, values);
-      assert.equal(exact.success, true, `${level}: exact threshold ${index}`);
+      assert.equal(result.success, true, `${level}: Energy ${energy}`);
       assert.equal(
-        exact.currentColumn,
-        START_COLUMN + index,
-        `${level}: exact threshold ${index}`
-      );
-
-      const midpoint = (values[index] + values[index + 1]) / 2;
-      const between = calculate(midpoint, 4, values);
-      assert.equal(between.success, true, `${level}: midpoint ${index}`);
-      assert.equal(
-        between.currentColumn,
-        START_COLUMN + index,
-        `${level}: midpoint ${index}`
+        result.currentColumn,
+        START_COLUMN + expectedStartIndex(
+          energy,
+          thresholds,
+          visibleColumns,
+          2
+        ),
+        `${level}: Energy ${energy}`
       );
     }
-
-    assert.equal(
-      calculate(values[clampIndex], 4, values).currentColumn,
-      START_COLUMN + clampIndex,
-      `${level}: first value at the right-edge window`
-    );
-
-    assert.equal(
-      calculate(values[values.length - 1] + 100, 4, values).currentColumn,
-      START_COLUMN + clampIndex,
-      `${level}: beyond last threshold`
-    );
-
-    assert.equal(
-      calculate(values[values.length - 1], 1, values).currentColumn,
-      START_COLUMN + values.length - 1,
-      `${level}: one-column window at final threshold`
-    );
   }
 });
 
-test('Rank Scroller calculator: invalid threshold data fails when no interval can be resolved', () => {
-  const invalid = Array(TOTAL_COLUMNS).fill('');
-
-  assert.deepEqual(
-    JSON.parse(JSON.stringify(calculate(500, 4, invalid))),
-    {success: false}
+test('invalid, unordered, or duplicate thresholds fail closed', () => {
+  assert.equal(
+    calculate(500, Array(16).fill(''), 4, 2).success,
+    false
   );
+  assert.equal(
+    calculate(500, [100, 200, 150, ...Array(13).fill(300)], 4, 2).success,
+    false
+  );
+  assert.equal(
+    calculate(500, [100, 200, 200, ...Array(13).fill(300)], 4, 2).success,
+    false
+  );
+});
+
+test('invalid window settings fail closed', () => {
+  const thresholds = LEVEL_THRESHOLDS.Intermediate;
+
+  assert.equal(calculate(630, thresholds, 0, 2).success, false);
+  assert.equal(calculate(630, thresholds, 17, 2).success, false);
+  assert.equal(calculate(630, thresholds, 4, -1).success, false);
+  assert.equal(calculate(NaN, thresholds, 4, 2).success, false);
 });

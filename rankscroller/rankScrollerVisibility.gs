@@ -133,54 +133,48 @@ function showRankScrollerTierColumns_(
     };
   }
 
-  // Сначала скрываем весь диапазон.
-  const hideStarted = perfTrace ? Date.now() : 0;
-  sheet.hideColumns(
-    startColumn,
-    totalColumns
-  );
-  if (perfTrace) {
-    triggerPerfStep_(perfTrace, 'Rank Scroller: hideColumns', hideStarted, {
-      sheet: sheet.getName(),
-      calls: 1,
-      columns: totalColumns
+  // Resolve and validate the complete threshold set before changing visibility.
+  const thresholds = energyValues
+    .slice(0, totalColumns)
+    .map(value => {
+      if (value === '' || value === null || value === undefined) return NaN;
+      return Number(value);
     });
+
+  if (!thresholds.every(Number.isFinite)) {
+    return {
+      success: false,
+      groupsCount: 0,
+      groups: []
+    };
   }
 
   const visibleGroups = [];
-
   let groupStart = -1;
   let groupLength = 0;
 
-  // Ищем непрерывные группы значений,
-  // которые делятся на 100 без остатка.
   for (let i = 0; i < totalColumns; i++) {
-    const value = energyValues[i];
+    const value = thresholds[i];
+    const hundredMultiple =
+      Math.abs(value / 100 - Math.round(value / 100)) < 1e-9;
 
-    if (
-      typeof value === 'number' &&
-      value % 100 === 0
-    ) {
+    if (hundredMultiple) {
       if (groupStart === -1) {
         groupStart = startColumn + i;
         groupLength = 1;
       } else {
         groupLength++;
       }
-
     } else if (groupStart !== -1) {
       visibleGroups.push({
         start: groupStart,
         length: groupLength
       });
-
       groupStart = -1;
       groupLength = 0;
     }
   }
 
-  // Добавляем последнюю группу,
-  // если подходящие значения находятся в конце массива.
   if (groupStart !== -1) {
     visibleGroups.push({
       start: groupStart,
@@ -188,19 +182,34 @@ function showRankScrollerTierColumns_(
     });
   }
 
-  // Показываем найденные группы.
-  const showStarted = perfTrace ? Date.now() : 0;
+  // Never hide the entire threshold range if no valid tier group was found.
+  if (visibleGroups.length === 0) {
+    return {
+      success: false,
+      groupsCount: 0,
+      groups: []
+    };
+  }
+
+  let stepStarted = perfTrace ? Date.now() : 0;
+  sheet.hideColumns(startColumn, totalColumns);
+  if (perfTrace) {
+    triggerPerfStep_(perfTrace, 'Rank Scroller: hideColumns', stepStarted, {
+      sheet: sheet.getName(),
+      calls: 1,
+      columns: totalColumns
+    });
+  }
+
+  stepStarted = perfTrace ? Date.now() : 0;
   visibleGroups.forEach(function(group) {
-    sheet.showColumns(
-      group.start,
-      group.length
-    );
+    sheet.showColumns(group.start, group.length);
   });
   if (perfTrace) {
-    triggerPerfStep_(perfTrace, 'Rank Scroller: showColumns groups', showStarted, {
+    triggerPerfStep_(perfTrace, 'Rank Scroller: showColumns groups', stepStarted, {
       sheet: sheet.getName(),
       calls: visibleGroups.length,
-      groups: visibleGroups.length,
+      groups: visibleGroups.length
     });
   }
 

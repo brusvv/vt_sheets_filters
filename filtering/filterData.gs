@@ -9,7 +9,8 @@
 
 
 /**
- * Преобразует режим фильтрации в количество лучших результатов.
+ * Преобразует режим TOP в количество лучших результатов.
+ * BOTTOM-N разбирается отдельно через getBottomN().
  *
  * BEST SCORES -> 1
  * TOP-5       -> 5
@@ -33,6 +34,27 @@ function getTopN(mode) {
   }
 
   return null;
+}
+
+
+/**
+ * Преобразует режим BOTTOM в количество худших результатов.
+ *
+ * BOTTOM-2 -> 2
+ * BOTTOM-5 -> 5
+ * Для остальных режимов возвращает null.
+ */
+function getBottomN(mode) {
+  const normalizedMode = String(mode || '')
+    .trim()
+    .toUpperCase();
+
+  const match = normalizedMode.match(/^BOTTOM-(\d+)$/);
+  const number = match ? Number(match[1]) : null;
+
+  return Number.isInteger(number) && number > 0
+    ? number
+    : null;
 }
 
 
@@ -183,6 +205,7 @@ function readFilterInputData_(
   const data = allData.slice(CONFIG.firstRow - 1);
 
   const topN = getTopN(mode);
+  const bottomN = getBottomN(mode);
 
   const selectedDots = new Set(
     dotsFilter
@@ -216,6 +239,7 @@ function readFilterInputData_(
       sheet: sheet.getName(),
       mode: mode,
       topN: topN,
+      bottomN: bottomN,
       selectedDots: Array.from(selectedDots),
       getRangeMs: getRangeMs,
       getValuesMs: getValuesMs,
@@ -227,6 +251,7 @@ function readFilterInputData_(
     data: data,
     mode: mode,
     topN: topN,
+    bottomN: bottomN,
     selectedDots: selectedDots
   };
 }

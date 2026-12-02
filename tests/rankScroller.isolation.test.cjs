@@ -92,6 +92,7 @@ function makeSheet(name, lastRow = 2) {
 
     getName() { return this.name; },
     getLastRow() { return this.lastRow; },
+    getMaxColumns() { return 36; },
 
     getRange(...args) {
       const range = typeof args[0] === 'string'
@@ -227,6 +228,7 @@ function createFixture() {
     Novice: makeSheet('Novice'),
     Intermediate: makeSheet('Intermediate'),
     Advanced: makeSheet('Advanced'),
+    _FilterState: makeSheet('_FilterState', 40),
     RankReqs: makeSheet('RankReqs', 26),
     Options: makeSheet('Options', 11)
   };
@@ -475,7 +477,6 @@ test('engine rejects a non-game sheet before getSheetByName', () => {
       thresholdColumns: 16,
       thresholdStartColumn: 14
     },
-    2,
     fixture.workbook
   );
 
@@ -573,3 +574,145 @@ test('game-sheet helper rejects an explicit RankReqs target', () => {
   assert.equal(fixture.sheets.RankReqs.writes.length, 0);
   assert.equal(fixture.sheets.RankReqs.columnEvents.length, 0);
 });
+
+
+test('Rank Tiers disabled: only exact hundred-threshold groups are shown', () => {
+  const fixture = createFixture();
+  const sheet = fixture.sheets.Intermediate;
+  const values = [400, 433.3333333333, 466.6666666667, 500, 533.3333333333, 566.6666666667, 600];
+
+  const result = fixture.context.showRankScrollerTierColumns_(
+    sheet,
+    14,
+    values.length,
+    values
+  );
+
+  assert.equal(result.success, true);
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(result.groups)),
+    [
+      {start: 14, length: 1},
+      {start: 17, length: 1},
+      {start: 20, length: 1}
+    ]
+  );
+  assert.deepEqual(
+    sheet.columnEvents,
+    [
+      {method: 'hideColumns', start: 14, count: 7},
+      {method: 'showColumns', start: 14, count: 1},
+      {method: 'showColumns', start: 17, count: 1},
+      {method: 'showColumns', start: 20, count: 1}
+    ]
+  );
+});
+
+test('Rank Tiers disabled: malformed thresholds fail before any visibility mutation', () => {
+  const fixture = createFixture();
+  const sheet = fixture.sheets.Intermediate;
+
+  const result = fixture.context.showRankScrollerTierColumns_(
+    sheet,
+    14,
+    4,
+    [400, '', 600, 700]
+  );
+
+  assert.equal(result.success, false);
+  assert.deepEqual(sheet.columnEvents, []);
+});
+
+test('Rank Tiers disabled: no hundred-threshold groups does not hide every column', () => {
+  const fixture = createFixture();
+  const sheet = fixture.sheets.Intermediate;
+
+  const result = fixture.context.showRankScrollerTierColumns_(
+    sheet,
+    14,
+    3,
+    [433.3333333333, 466.6666666667, 533.3333333333]
+  );
+
+  assert.equal(result.success, false);
+  assert.deepEqual(sheet.columnEvents, []);
+});
+
+
+test('Energy Mask STALE blocks Rank Scroller before Energy is read or columns change', () => {
+  const fixture = createFixture();
+  const sheet = fixture.sheets.Intermediate;
+  const state = fixture.sheets._FilterState;
+
+  vm.runInContext(
+    "CONFIG.energyMask.enabled = true; CONFIG.energyMask.sheets = ['Intermediate'];",
+    fixture.context
+  );
+  state.grid[0][17] = 'EnergyMask:1';
+  state.grid[0][19] = 'Intermediate Energy Mask';
+  state.grid[1][19] = 'STALE';
+
+  const result = fixture.context.readRankScrollerSheetData_(
+    {
+      sheetName: 'Intermediate',
+      ...vm.runInContext('CONFIG.rankScroller.sheets.Intermediate', fixture.context)
+    },
+    fixture.workbook
+  );
+
+  assert.equal(result.success, false);
+  assert.equal(sheet.columnEvents.length, 0);
+});
+
+test('Energy Mask with unknown schema blocks Rank Scroller fail-closed', () => {
+  const fixture = createFixture();
+  const state = fixture.sheets._FilterState;
+
+  vm.runInContext(
+    "CONFIG.energyMask.enabled = true; CONFIG.energyMask.sheets = ['Intermediate'];",
+    fixture.context
+  );
+  state.grid[0][17] = 'EnergyMask:0';
+  state.grid[0][19] = 'Intermediate Energy Mask';
+  state.grid[1][19] = 'OK';
+
+  const result = fixture.context.readRankScrollerSheetData_(
+    {
+      sheetName: 'Intermediate',
+      ...vm.runInContext('CONFIG.rankScroller.sheets.Intermediate', fixture.context)
+    },
+    fixture.workbook
+  );
+
+  assert.equal(result.success, false);
+  assert.equal(fixture.sheets.Intermediate.columnEvents.length, 0);
+});
+
+test('Energy Mask OK with matching schema allows Rank Scroller to read Energy', () => {
+  const fixture = createFixture();
+  const state = fixture.sheets._FilterState;
+
+  vm.runInContext(
+    "CONFIG.energyMask.enabled = true; CONFIG.energyMask.sheets = ['Intermediate'];",
+    fixture.context
+  );
+  state.grid[0][17] = 'EnergyMask:1';
+  state.grid[0][19] = 'Intermediate Energy Mask';
+  state.grid[1][19] = 'OK';
+
+  const maskStatus = fixture.context.readEnergyMaskStatus_(state, fixture.sheets.Intermediate);
+  assert.equal(maskStatus.ok, true, JSON.stringify(maskStatus));
+
+  const result = fixture.context.readRankScrollerSheetData_(
+    {
+      sheetName: 'Intermediate',
+      ...vm.runInContext('CONFIG.rankScroller.sheets.Intermediate', fixture.context)
+    },
+    fixture.workbook
+  );
+
+  assert.equal(result.success, true, JSON.stringify(result));
+  assert.equal(result.energyValue, 620);
+});
+
+// Integration coverage: Energy Mask status gates Rank Scroller Energy reads.

@@ -881,6 +881,30 @@ test('R5.2-8b2: старая OK-маска не считается актуал�
   assert.equal(workbook.stateWrites.length, writesBefore);
 });
 
+test('R5.2-8b3: пустая схема с оставшимся OK считается UNKNOWN', function() {
+  const {workbook, fixture} = createWorkbook();
+
+  setDots(workbook, '');
+  apply(workbook);
+  assert.equal(statusOf(workbook), 'OK');
+
+  // Имитируем потерю/очистку обоих маркеров схемы при сохранённом статусе.
+  workbook.stateSheet.grid[0][17] = '';
+  workbook.stateSheet.grid[0][MASK_COL - 1] = '';
+  workbook.stateSheet.grid[1][MASK_COL - 1] = 'OK';
+
+  const status = workbook.project.readEnergyMaskStatus_(
+    workbook.stateSheet,
+    workbook.gameSheet
+  );
+
+  assert.equal(status.ok, false);
+  assert.equal(status.stale, false);
+  assert.equal(status.unknown, true);
+  assert.equal(status.initialized, false);
+  assert.equal(status.reason, 'LAYOUT_NOT_INITIALIZED');
+});
+
 test('R5.2-8c: чужой заголовок колонки маски: ничего не пишется, фильтрация работает', function() {
   const {workbook, fixture} = createWorkbook();
 

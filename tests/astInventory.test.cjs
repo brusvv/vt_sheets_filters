@@ -1,0 +1,200 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {spawnSync} = require('node:child_process');
+const path = require('node:path');
+const acorn = require('acorn');
+const {resolveLocalCallBindings, functionOwnerName, buildInventory} = require('../tools/ast-inventory.cjs');
+
+const root = path.resolve(__dirname, '..');
+const script = path.join(root, 'tools', 'ast-inventory.cjs');
+
+function runInventory() {
+  const result = spawnSync(process.execPath, [script], {
+    cwd: root,
+    encoding: 'utf8'
+  });
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+  return JSON.parse(result.stdout);
+}
+
+test('AST inventory parses the complete Apps Script source tree', () => {
+  const report = runInventory();
+  assert.ok(report.counts.sourceFiles >= 30);
+  assert.ok(report.counts.globalDefinitions > 0);
+  assert.ok(report.counts.directCalls > 0);
+});
+
+test('AST inventory reports known duplicate global definition', () => {
+  const report = runInventory();
+  const duplicate = report.duplicateGlobals.find(item => item.name === 'auditRichTextMatrix_');
+  assert.ok(duplicate, 'expected AUD-002 duplicate to remain visible');
+  assert.equal(duplicate.definitions.length, 2);
+});
+
+test('AST inventory exposes unresolved menu callback instead of silently dropping it', () => {
+  const report = runInventory();
+  const callback = report.unresolvedCallbacks.find(item => item.target === 'showGitHubBootstrapGuide');
+  assert.ok(callback, 'expected AUD-015 missing menu callback to be reported');
+  assert.equal(callback.kind, 'MENU');
+});
+
+test('AST inventory does not report direct-call SCC cycles in current source', () => {
+  const report = runInventory();
+  assert.deepEqual(report.cycles, []);
+});
+
+test('scope resolver excludes calls shadowed by parameters and local declarations', () => {
+  const ast = acorn.parse(`
+    function parameterShadow(getRank) { getRank(); }
+    function localShadow() { const getRank = () => 1; getRank(); }
+    function globalReference() { getRank(); }
+  `, {ecmaVersion: 'latest', sourceType: 'script'});
+  const local = resolveLocalCallBindings(ast);
+  const calls = [];
+  function visit(node) {
+    if (!node || typeof node !== 'object') return;
+    if (node.type === 'CallExpression' && node.callee.type === 'Identifier') calls.push(node);
+    for (const value of Object.values(node)) {
+      if (Array.isArray(value)) value.forEach(visit);
+      else if (value && typeof value === 'object') visit(value);
+    }
+  }
+  visit(ast);
+  assert.equal(calls.length, 3);
+  assert.equal(calls.filter(call => local.has(call)).length, 2);
+});
+
+test('scope resolver respects block scope and does not leak let bindings', () => {
+  const ast = acorn.parse(`
+    function scoped() {
+      { let energy = () => 1; energy(); }
+      energy();
+    }
+  `, {ecmaVersion: 'latest', sourceType: 'script'});
+  const local = resolveLocalCallBindings(ast);
+  const calls = [];
+  function visit(node) {
+    if (!node || typeof node !== 'object') return;
+    if (node.type === 'CallExpression' && node.callee.type === 'Identifier') calls.push(node);
+    for (const value of Object.values(node)) {
+      if (Array.isArray(value)) value.forEach(visit);
+      else if (value && typeof value === 'object') visit(value);
+    }
+  }
+  visit(ast);
+  assert.equal(calls.length, 2);
+  assert.equal(local.has(calls[0]), true);
+  assert.equal(local.has(calls[1]), false);
+});
+
+test('AST inventory classifies known JavaScript global constructors and helpers', () => {
+  const report = runInventory();
+  assert.ok(report.knownBuiltinCallCount >= 300);
+  assert.equal(report.unresolvedCount, 0, 'all current unresolved calls should be classified or resolved');
+});
+
+test('scope resolver applies var hoisting across nested blocks', () => {
+  const ast = acorn.parse(`
+    function hoisted() {
+      callTarget();
+      { var callTarget = function() {}; }
+    }
+  `, {ecmaVersion: 'latest', sourceType: 'script'});
+  const local = resolveLocalCallBindings(ast);
+  const calls = [];
+  function visit(node) {
+    if (!node || typeof node !== 'object') return;
+    if (node.type === 'CallExpression' && node.callee.type === 'Identifier') calls.push(node);
+    for (const value of Object.values(node)) {
+      if (Array.isArray(value)) value.forEach(visit);
+      else if (value && typeof value === 'object') visit(value);
+    }
+  }
+  visit(ast);
+  assert.equal(calls.length, 1);
+  assert.equal(local.has(calls[0]), true);
+});
+
+test('scope resolver handles named function-expression self bindings', () => {
+  const ast = acorn.parse(`
+    const outer = function inner() { inner(); };
+    function unrelated() { inner(); }
+  `, {ecmaVersion: 'latest', sourceType: 'script'});
+  const local = resolveLocalCallBindings(ast);
+  const calls = [];
+  function visit(node) {
+    if (!node || typeof node !== 'object') return;
+    if (node.type === 'CallExpression' && node.callee.type === 'Identifier') calls.push(node);
+    for (const value of Object.values(node)) {
+      if (Array.isArray(value)) value.forEach(visit);
+      else if (value && typeof value === 'object') visit(value);
+    }
+  }
+  visit(ast);
+  assert.equal(calls.length, 2);
+  assert.equal(local.has(calls[0]), true);
+  assert.equal(local.has(calls[1]), false);
+});
+
+test('AST inventory distinguishes menu, installable trigger, and simple trigger callbacks', () => {
+  const report = runInventory();
+  const menu = report.callbacks.find(item => item.kind === 'MENU' && item.target === 'showGitHubBootstrapGuide');
+  const installable = report.callbacks.find(item => item.kind === 'INSTALLABLE_TRIGGER' && item.target === 'handleEdit');
+  const simple = report.callbacks.find(item => item.kind === 'SIMPLE_TRIGGER' && item.target === 'onOpen');
+  assert.ok(menu, 'missing GitHub guide callback should remain visible');
+  assert.ok(installable, 'installable edit trigger should be registered');
+  assert.ok(simple, 'simple onOpen trigger should be registered');
+  assert.ok(report.counts.callbackKinds.MENU > 0);
+  assert.ok(report.counts.callbackKinds.INSTALLABLE_TRIGGER > 0);
+  assert.ok(report.counts.callbackKinds.SIMPLE_TRIGGER > 0);
+});
+
+test('function ownership resolves assigned arrows, object callbacks, and inline callbacks', () => {
+  const ast = acorn.parse(`
+    const refreshRanks = () => recalculate();
+    const handlers = {onSuccess: function () { finish(); }};
+    function install() { api.withSuccessHandler(() => done()); }
+  `, {ecmaVersion: 'latest', sourceType: 'script', locations: true});
+  const owners = [];
+  function visit(node, ancestors = []) {
+    if (!node || typeof node !== 'object' || typeof node.type !== 'string') return;
+    if (['FunctionExpression', 'ArrowFunctionExpression'].includes(node.type)) {
+      owners.push(functionOwnerName(node, ancestors, 'fixture.gs'));
+    }
+    const next = ancestors.concat(node);
+    for (const value of Object.values(node)) {
+      if (Array.isArray(value)) value.forEach(child => visit(child, next));
+      else if (value && typeof value === 'object') visit(value, next);
+    }
+  }
+  visit(ast);
+  assert.deepEqual(owners, ['refreshRanks', 'onSuccess', 'callback:api.withSuccessHandler@4']);
+});
+
+
+test('AST inventory preserves distinct same-line direct call sites with source offsets', () => {
+  const inventory = buildInventory();
+  const sameLine = inventory.calls.filter(call => call.file === 'filtering/energyMask.gs' && call.line === 204 && call.to === 'isEmptyCellValue_');
+  assert.equal(sameLine.length, 2);
+  assert.equal(new Set(sameLine.map(call => call.column)).size, 2);
+  assert.equal(new Set(sameLine.map(call => call.start)).size, 2);
+  assert.ok(sameLine.every(call => Number.isInteger(call.end) && call.end > call.start));
+});
+
+
+test('AST call ownership stays with inline lock callbacks, not result variables', () => {
+  const inventory = buildInventory();
+  const filterCall = inventory.calls.find(call => call.file === 'filtering/filterOperations.gs' && call.to === 'applyFilters' && call.line === 215);
+  assert.ok(filterCall);
+  assert.equal(filterCall.from, 'callback:withProjectLock@172');
+
+  const visibilityCall = inventory.calls.find(call => call.file === 'sorting/sortOperations.gs' && call.to === 'readSortVisibilityContext_' && call.line === 265);
+  assert.ok(visibilityCall);
+  assert.equal(visibilityCall.from, 'callback:withProjectLock@197');
+
+  const planCall = inventory.calls.find(call => call.file === 'sorting/sortOperations.gs' && call.to === 'sortScenarioBlocksDetailed_' && call.line === 278);
+  assert.ok(planCall);
+  assert.equal(planCall.from, 'callback:withProjectLock@197');
+});

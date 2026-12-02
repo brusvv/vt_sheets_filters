@@ -1,0 +1,202 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {buildInventory} = require('../tools/ast-inventory.cjs');
+const {DATA_RESOURCES, DATA_CONTRACTS} = require('../tools/data-contracts.cjs');
+const {buildGraph, buildMarkdown, buildGraphDocuments, mermaidLabel, safeId, MAX_DIAGRAM_CHARS, MAX_DIAGRAM_EDGES, MAX_DIAGRAM_NODES, DIAGRAMS_PER_PAGE} = require('../tools/graph-generator.cjs');
+
+test('graph generator emits typed direct-call, callback, config, and member-call edges', () => {
+  const graph = buildGraph(buildInventory());
+  const types = new Set(graph.edges.map(edge => edge.type));
+  for (const type of ['CALL', 'CALLBACK', 'CONFIG', 'MEMBER_CALL', 'READS', 'WRITES']) assert.ok(types.has(type));
+  assert.ok(graph.nodes.some(node => node.type === 'UNRESOLVED_CALLBACK' && node.label === 'showGitHubBootstrapGuide'));
+  assert.ok(graph.edges.some(edge => edge.type === 'CALLBACK' && edge.callbackKind === 'INSTALLABLE_TRIGGER' && edge.resolved));
+});
+
+test('member-expression inventory preserves static paths without claiming API resolution', () => {
+  const inventory = buildInventory();
+  assert.ok(inventory.memberCalls.length > 0);
+  assert.ok(inventory.memberCalls.some(call => call.calleePath.startsWith('SpreadsheetApp.')));
+  const graph = buildGraph(inventory);
+  const memberNodes = graph.nodes.filter(node => node.type === 'MEMBER_EXPRESSION_TARGET');
+  assert.ok(memberNodes.length > 0);
+  assert.ok(memberNodes.every(node => node.id.startsWith('member:')));
+});
+
+test('READS and WRITES edges come only from explicit source-inspected data contracts', () => {
+  const inventory = buildInventory();
+  const graph = buildGraph(inventory);
+  const resources = graph.nodes.filter(node => node.type === 'DATA_RESOURCE');
+  assert.equal(resources.length, DATA_RESOURCES.length);
+
+  for (const contract of DATA_CONTRACTS) {
+    const edge = graph.edges.find(item =>
+      item.type === contract.type &&
+      item.from === 'fn:' + contract.function &&
+      item.to === contract.resource &&
+      item.file === contract.file &&
+      item.line === contract.line
+    );
+    assert.ok(edge, 'missing explicit data contract: ' + contract.function + ' ' + contract.type);
+    assert.equal(edge.confidence, 'explicit-data-contract');
+    assert.equal(edge.evidence, contract.evidence);
+  }
+
+  assert.ok(graph.edges.some(edge =>
+    edge.type === 'READS' &&
+    edge.from === 'fn:saveManualHiddenRows' &&
+    edge.to === 'resource:sheet:_FilterState:filter-visibility'
+  ));
+  assert.ok(graph.edges.some(edge =>
+    edge.type === 'WRITES' &&
+    edge.from === 'fn:showRowsInGroups' &&
+    edge.to === 'resource:spreadsheet:physical-row-visibility'
+  ));
+});
+
+test('graph generator keeps test-name evidence explicitly low confidence', () => {
+  const graph = buildGraph(buildInventory());
+  const testEdges = graph.edges.filter(edge => edge.type === 'TESTS');
+  assert.ok(testEdges.every(edge => edge.confidence === 'name-mention-only'));
+  assert.ok(testEdges.every(edge => edge.evidence.includes('not proof')));
+});
+
+test('graph Markdown is deterministic and documents omitted data-flow edges', () => {
+  const graph = buildGraph(buildInventory());
+  const first = buildMarkdown(graph);
+  assert.equal(first, buildMarkdown(graph));
+  assert.match(first, /## Subsystem diagrams/);
+  assert.match(first, /Portable summary/);
+  assert.match(first, /READS.*WRITES/);
+});
+
+test('graph report CLI emits parseable diagnostic JSON', () => {
+  const {spawnSync} = require('node:child_process');
+  const path = require('node:path');
+  const result = spawnSync(process.execPath, [path.resolve(__dirname, '../tools/graph-generator.cjs'), '--report'], {cwd: path.resolve(__dirname, '..'), encoding: 'utf8'});
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+  const report = JSON.parse(result.stdout);
+  assert.ok(report.graph.nodes > 0);
+  assert.ok(report.graph.edges > 0);
+  assert.equal(report.unresolvedIdentifierCalls, 0);
+});
+
+test('Mermaid diagrams are renderer-safe, collision-safe, and preserve every edge once', () => {
+  assert.notEqual(safeId('a/b'), safeId('a_b'));
+  assert.notEqual(safeId('x'.repeat(80) + 'A'), safeId('x'.repeat(80) + 'B'));
+  const graph = buildGraph(buildInventory());
+  const documents = buildGraphDocuments(graph);
+  const markdown = [...documents.values()].join('\n');
+  const blocks = markdown.split('\n\`\`\`mermaid\n').slice(1).map(block => block.split('\n\`\`\`')[0]);
+  assert.ok(blocks.length > 10, 'large subsystem graphs should be split into bounded chunks');
+  let edgeCount = 0;
+  for (const body of blocks) {
+    assert.ok(body.length <= MAX_DIAGRAM_CHARS, 'diagram exceeds text-size limit');
+    assert.ok(body.startsWith('flowchart LR'));
+    assert.doesNotMatch(body, /&(?:quot|amp|lt|gt);|&#\d+;/, 'labels must not contain HTML entities');
+    const declarations = [...body.matchAll(/^  (n_[A-Za-z0-9_]+)\[/gm)].map(match => match[1]);
+    assert.ok(declarations.length > 0, 'diagram must declare at least one node');
+    assert.equal(new Set(declarations).size, declarations.length, 'duplicate node declaration');
+
+    for (const line of body.split('\n').slice(1)) {
+      assert.match(line,
+        /^  n_[A-Za-z0-9_]+\["[^"]*"\]$|^  n_[A-Za-z0-9_]+ -->\|[A-Z_]+(?::[A-Z_]+)?(?: ×\d+)?\| n_[A-Za-z0-9_]+$/,
+        'diagram contains a line outside the generated Mermaid grammar subset');
+    }
+    const edges = body.split('\n').filter(line => line.includes(' -->|'));
+    assert.ok(edges.length > 0);
+    assert.ok(edges.length <= MAX_DIAGRAM_EDGES);
+    assert.ok(declarations.length <= MAX_DIAGRAM_NODES);
+    edgeCount += edges.length;
+  }
+  assert.equal(edgeCount, graph.edges.length, 'every distinct relationship must be rendered exactly once');
+  assert.equal(graph.edges.reduce((sum, edge) => sum + (edge.occurrences || 1), 0), graph.counts.edgeOccurrences);
+  assert.equal(graph.diagnostics.duplicateEdges, 0);
+  assert.equal(graph.diagnostics.coalescedEdgeOccurrences, graph.counts.edgeOccurrences - graph.counts.edges);
+  assert.match(markdown, /MEMBER_CALL/);
+  assert.match(markdown, /SpreadsheetApp/);
+});
+
+test('Mermaid labels normalize parser-sensitive characters without HTML entities or syntax quotes', () => {
+  const label = mermaidLabel({
+    label: 'files.map({ name: "blob", path: "a\\\\b" }) & value < limit > floor [x]'
+  });
+  assert.match(label, /＂/);
+  assert.match(label, /＆/);
+  assert.match(label, /‹/);
+  assert.match(label, /›/);
+  assert.match(label, /／/);
+  assert.match(label, /［/);
+  assert.match(label, /］/);
+  assert.doesNotMatch(label, /["'\\\\<>\[\]&]/);
+
+  const graph = buildGraph(buildInventory());
+  const documents = buildGraphDocuments(graph);
+  const markdown = [...documents.values()].join('\n');
+  assert.doesNotMatch(markdown, /&quot;|&amp;|&lt;|&gt;|&#92;/);
+  assert.doesNotMatch(markdown, /\\\\"/);
+});
+
+test('graph documentation uses lightweight subsystem indexes and bounded diagram pages', () => {
+  const graph = buildGraph(buildInventory()), documents = buildGraphDocuments(graph);
+  const subsystemCount = new Set(graph.edges.map(edge => { const node = graph.nodes.find(item => item.id === edge.from); return node ? node.subsystem : 'unknown'; })).size;
+  assert.ok(documents.size > subsystemCount + 2);
+  const path = require('node:path'), root = path.resolve(__dirname, '..');
+  assert.ok(documents.has(path.join(root, 'docs', 'GENERATED_DEPENDENCY_GRAPH.md')));
+  assert.ok(documents.has(path.join(root, 'docs', 'graphs', 'README.md')));
+  const allDocs = [...documents.values()].join('\n');
+  assert.match(allDocs, /# Dependency Graphs/);
+  assert.match(allDocs, /# Dependency Graph — bootstrap/);
+  assert.match(allDocs, /\[← Graph index\]/);
+  for (const [file, content] of documents) {
+    if (!/-part-\d+\.md$/.test(file)) continue;
+    const blocks = (content.match(/^\s*```mermaid\s*$/gm) || []).length;
+    assert.ok(blocks > 0 && blocks <= DIAGRAMS_PER_PAGE, file + ' has ' + blocks + ' Mermaid blocks');
+  }
+  for (const [file, content] of documents) {
+    if (!/\/graphs\/[^/]+\.md$/.test(file) || /-part-\d+\.md$/.test(file) || file.endsWith('/README.md')) continue;
+    assert.doesNotMatch(content, /^\s*```mermaid\s*$/m, 'subsystem landing pages must not embed diagrams');
+    assert.match(content, /-part-01\.md/);
+  }
+});
+
+
+
+test('graph keeps same-line call sites separate by column and AST offsets', () => {
+  const graph = buildGraph(buildInventory());
+  const sameLine = graph.edges.filter(edge => edge.type === 'CALL' && edge.file === 'filtering/energyMask.gs' && edge.line === 204 && edge.to === 'fn:isEmptyCellValue_');
+  assert.equal(sameLine.length, 2);
+  assert.equal(new Set(sameLine.map(edge => edge.start)).size, 2);
+  assert.ok(sameLine.every(edge => Number.isInteger(edge.column) && edge.occurrences === undefined));
+});
+
+
+test('callback entrypoint nodes are scoped to their registration source file', () => {
+  const inventory = buildInventory();
+  inventory.callbacks = inventory.callbacks.concat({
+    kind: 'MENU', target: 'onOpen', from: 'onOpen',
+    file: 'another/menu.gs', line: 1, column: 0, start: 0, end: 10
+  });
+  const graph = buildGraph(inventory);
+  assert.equal(graph.diagnostics.duplicateNodeIds, 0);
+  const owners = graph.nodes.filter(node =>
+    node.type === 'EXTERNAL_ENTRYPOINT' && node.label === 'onOpen'
+  );
+  assert.equal(owners.length, 2);
+  assert.ok(owners.some(node => node.file === 'core/triggers.gs'));
+  assert.ok(owners.some(node => node.file === 'another/menu.gs'));
+});
+
+
+test('nested dynamic call sites sharing a start offset retain distinct end offsets', () => {
+  const graph = buildGraph(buildInventory());
+  const nested = graph.nodes.filter(node =>
+    node.type === 'DYNAMIC_CALL_SITE' &&
+    node.file === 'core/githubUpdater.gs' &&
+    node.line === 68 && node.column === 2 && node.start === 2070
+  );
+  assert.ok(nested.length > 1);
+  assert.equal(new Set(nested.map(node => node.end)).size, nested.length);
+  assert.equal(graph.diagnostics.duplicateNodeIds, 0);
+});

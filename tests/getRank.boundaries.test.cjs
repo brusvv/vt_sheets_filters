@@ -124,3 +124,70 @@ for (const [levelName, level] of Object.entries(LEVELS)) {
     );
   });
 }
+
+
+test('getRank: empty score input never marks a rank Complete', () => {
+  const level = LEVELS.Intermediate;
+  const thresholds = [Array(level.headers.length).fill(0)];
+
+  assert.equal(
+    context.getRank(630, [], level.energy, thresholds, level.headers, false, 'empty-scores'),
+    'Diamond I '
+  );
+  assert.equal(
+    context.getRank(630, [], level.energy, thresholds, level.headers, true, 'empty-scores-complete'),
+    'Unranked'
+  );
+});
+
+test('getRank: missing or misaligned score threshold rows fail closed for Complete', () => {
+  const level = LEVELS.Intermediate;
+  const scores = [100, 200];
+
+  assert.equal(
+    context.getRank(630, scores, level.energy, [[0, 0, 0]], level.headers, false, 'short-matrix'),
+    'Diamond I '
+  );
+  assert.equal(
+    context.getRank(630, scores, level.energy, [[0, 0, 0]], level.headers, true, 'short-matrix-complete'),
+    'Unranked'
+  );
+
+  assert.equal(
+    context.getRank(630, scores, level.energy, [[0], [0]], level.headers, false, 'short-rows'),
+    'Diamond I '
+  );
+});
+
+test('getRank: complete rank requires every supplied score to meet every subgroup threshold', () => {
+  const headers = ['Rank I', 'Rank II', 'Rank III'];
+  const energy = [100, 200, 300];
+  const scoreThresholds = [
+    [10, 20, 30],
+    [5, 15, 25]
+  ];
+
+  assert.equal(
+    context.getRank(250, [30, 25], energy, scoreThresholds, headers, false, 'complete-current'),
+    'Rank II  Complete'
+  );
+  assert.equal(
+    context.getRank(250, [30, 25], energy, scoreThresholds, headers, true, 'complete-highest'),
+    'Rank III Complete'
+  );
+  assert.equal(
+    context.getRank(250, [30, 24], energy, scoreThresholds, headers, true, 'not-complete'),
+    'Rank II Complete'
+  );
+});
+
+test('getRank: malformed Energy/header dimensions return Unranked', () => {
+  assert.equal(
+    context.getRank(100, [10], [100, 200], [[1, 2]], ['Rank I'], false, 'energy-mismatch'),
+    'Unranked'
+  );
+  assert.equal(
+    context.getRank('not-a-number', [10], [100], [[1]], ['Rank I'], false, 'invalid-energy'),
+    'Unranked'
+  );
+});

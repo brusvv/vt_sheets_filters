@@ -1,0 +1,401 @@
+# VT Rank Tracker — рабочий план
+
+**Repository:** `brusvv/vt_sheets_filters`  
+**Working branch:** `fix/rank-scroller-next-rank-window`  
+**Baseline:** `e400f03feb4777aab43b7fac0570fcf4f2441e9f`  
+**Updated:** 2026-11-30
+
+Этот документ объединяет две независимые приёмки: фильтрацию модов и последующее влияние фильтрации на Energy / Rank Scroller. Результаты одной задачи не засчитываются как доказательство другой.
+
+Все live-проверки Google Sheets выполняются только в отдельной копии книги. Исходную рабочую таблицу не использовать.
+
+## 1. Задача A — фильтрация модов
+
+### 1.1. Контракт
+
+- `BEST SCORES`: одна лучшая попытка на сценарий.
+- `TOP-N`: N наибольших High Score на сценарий.
+- `BOTTOM-N`: N наименьших High Score на сценарий.
+- Числовой режим N сохраняет прежнюю семантику и не смешивается с BOTTOM-N.
+- Группировка и отбор выполняются отдельно для каждого сценария.
+- Пустые и нечисловые High Score не участвуют в ранжировании; скрытие пустых строк регулируется существующим `hideEmptyScores`.
+- При одинаковом Score применяется детерминированный tie-break по номеру исходной строки по возрастанию.
+- Фильтр оставляет строго не более N строк, а не N уникальных значений Score.
+
+### 1.2. Уже подтверждено пользователем
+
+| Проверка | Статус | Примечание |
+|---|---|---|
+| BOTTOM-2 | PASS | В каждом сценарии остаются два наименьших результата |
+| TOP-2 | PASS | Остаются два лучших результата |
+| TOP-3 | PASS | Остаются три лучших результата |
+| Равенство в TOP | PASS | При равных результатах выбирается более ранняя строка |
+| Равные минимумы BOTTOM-2 | PARTIAL | Наблюдавшийся случай корректен; случай трёх одинаковых минимумов ещё не проверен |
+| Переключение J1 | PASS | Таблица обновляется |
+| Dots вместе с TOP/BOTTOM | DEFERRED | Отдельная UX-задача, не входит в базовую приёмку |
+
+### 1.3. Оставшиеся live-тесты
+
+**A-01 — tie-break на границе BOTTOM-N**
+
+1. В одном тестовом сценарии временно задать четыре High Score в порядке строк: 100, 100, 100, 200.
+2. Выбрать BOTTOM-2.
+3. Ожидание: видимы ровно первые две строки со Score 100; третья строка со Score 100 и строка 200 скрыты.
+4. Переставить тестовые значения между физическими строками и повторить.
+5. Ожидание: среди равных значений снова остаются две строки с меньшими номерами строк.
+6. Восстановить данные и зафиксировать результат.
+
+**A-02 — меньше N / ровно N / больше N**
+
+1. Проверить сценарий с одной допустимой числовой попыткой при TOP-2 и BOTTOM-2.
+2. Проверить сценарий ровно с двумя допустимыми попытками.
+3. Проверить сценарий с тремя и более попытками.
+4. Если TOP-3/BOTTOM-3 доступны, повторить для N=3.
+5. Ожидание: видимы min(N, число допустимых попыток) строк.
+6. Восстановить данные.
+
+**A-03 — пустые и нечисловые High Score**
+
+1. Подготовить в тестовом сценарии числовые значения, пустую ячейку и текст в High Score.
+2. Проверить TOP-2 и BOTTOM-2.
+3. Убедиться, что пустое/текстовое значение не вытесняет числовую попытку из ранжирования.
+4. Если можно переключать `hideEmptyScores`, проверить оба состояния.
+5. Восстановить данные.
+
+**A-04 — независимость сценариев**
+
+1. Подготовить два сценария с разными наборами результатов.
+2. Проверить BOTTOM-2 и TOP-2.
+3. Убедиться, что N рассчитывается отдельно внутри каждой группы, а не глобально по листу.
+4. Проверить группу, в которой допустимых попыток меньше N.
+
+**A-05 — регрессия режимов**
+
+1. Последовательно переключить BEST SCORES → TOP-2 → BOTTOM-2 → TOP-3 → числовой режим.
+2. Проверить результат каждого режима.
+3. Убедиться, что не остаётся видимость от предыдущего режима.
+4. Проверить Reset Filters.
+
+### 1.4. Автоматизированная регрессия
+
+На точном SHA проверить:
+
+- `getTopN()`: BEST SCORES, TOP-N, числовой режим; BOTTOM-N не должен распознаваться как TOP-N.
+- `getBottomN()`: BOTTOM-N возвращает N; остальные режимы — null; невалидные N отклоняются.
+- `buildFilterVisibility_()`: TOP сортирует по убыванию, BOTTOM — по возрастанию; tie-break стабилен; отбор раздельный по сценарию.
+- Старые вызовы `buildFilterVisibility_()` без аргумента bottomN остаются совместимыми.
+- Полный Node.js regression suite запускается и фиксируется вместе с SHA и числом тестов.
+
+### 1.5. Отдельная UX-задача: Dots + TOP/BOTTOM
+
+Пока не менять это поведение в рамках текущей приёмки. Отдельно согласовать, должен ли выбор Dots сбрасывать J1 в нейтральный режим или показывать явное предупреждение.
+
+### 1.6. Критерии завершения A
+
+A-01–A-05 пройдены или помечены BLOCKED/NOT APPLICABLE с причиной; Node suite запущен на зафиксированном SHA; прежние режимы не регрессировали; тестовые данные восстановлены.
+
+---
+
+## 2. Задача B — Energy и Rank Scroller
+
+### 2.1. Разделение ответственности
+
+- Фильтр определяет, какие строки считаются допустимыми в FilterState.
+- Формулы Energy выбирают лучшую попытку среди строк, которые формула считает допустимыми, затем агрегируют Energy сценариев и групп.
+- `getRank` сопоставляет Energy с ранговыми порогами.
+- Rank Scroller использует Energy и пороги для позиционирования окна колонок.
+
+Поэтому изменение видимых строк само по себе ещё не доказывает корректность Energy. Необходимо отдельно сверить FilterState, формулы Energy, Rank и окно Rank Scroller.
+
+### 2.2. Уже проверено
+
+На Intermediate при Energy=630, Rank Tiers=TRUE проверены следующие параметры:
+
+| Columns Behind | Columns Ahead | Ожидаемое окно | Статус |
+|---:|---:|---|---|
+| 2 | 1 | S:V | PASS |
+| 0 | 1 | U:V | PASS |
+| 1 | 1 | T:V | PASS |
+| 3 | 1 | R:V | PASS |
+
+Также пользователь наблюдал обновление таблицы после переключения J1. Это не заменяет отдельную контролируемую проверку пересчёта Energy после изменения High Score.
+
+### 2.3. Live-тесты Energy
+
+Все тесты выполнять на копии Intermediate. До принятия формул Novice/Advanced не считать их проверенными.
+
+**B-01 — контрольная точка без изменений**
+
+1. Записать M2 (Energy), D1 (Rank), видимое окно Rank Scroller.
+2. Сохранить формулу M2 и формулы групповых Energy-ячеек.
+3. Выполнить штатное обновление без изменения данных.
+4. Ожидание: M2, D1 и окно не меняются.
+5. Повторить обновление и проверить отсутствие побочных изменений.
+
+**B-02 — изменение High Score**
+
+1. Выбрать сценарий с двумя или более допустимыми попытками.
+2. Записать Score каждой попытки и исходные Energy.
+3. Изменить лучшую попытку так, чтобы другая попытка стала лучшей допустимой.
+4. Выполнить штатное обновление фильтров/рангов.
+5. Проверить выбранную формулой попытку, Energy сценария, Energy группы, M2 и D1.
+6. Вернуть исходный Score и проверить восстановление результатов.
+
+**B-03 — влияние режима фильтрации на Energy**
+
+1. Установить Dots в All/пустое состояние, чтобы Dots не ограничивал выборку.
+2. Записать M2, D1, окно Rank Scroller и набор допустимых строк.
+3. Выбрать TOP-2; дождаться обновления и записать FilterState, M2, D1 и окно.
+4. Выбрать BOTTOM-2; повторить фиксацию.
+5. Сверить строки, отмеченные допустимыми в FilterState, с теми строками, которые реально использует формула Energy.
+6. Проверить, что M2 пересчитался по актуальному FilterState, D1 соответствует M2, а Rank Scroller использует новое значение.
+7. Вернуть исходный режим.
+
+**Важная семантика:** если формула Energy выбирает MAX Score среди строк с FilterState=TRUE, то при BOTTOM-2 она выберет более высокий Score из двух оставленных минимальных попыток. Это ожидаемое следствие текущей формулы, но его нужно подтвердить в живой таблице, а не предполагать по одному скриншоту.
+
+**B-04 — исключение лучшей попытки**
+
+1. Исключить лучшую попытку сценария штатным фильтром.
+2. Проверить, что следующая допустимая попытка становится кандидатом формулы.
+3. Проверить Energy сценария, группы, M2 и D1.
+4. Снять фильтр и проверить возврат прежнего результата.
+
+**B-05 — пустой сценарий и пустая подгруппа**
+
+1. Исключить все допустимые попытки одного сценария, оставив другие сценарии группы.
+2. Проверить, что пустой сценарий получает предусмотренное формулой значение и не обнуляет группу, если в ней есть другие валидные результаты.
+3. Затем исключить все допустимые попытки всей подгруппы.
+4. Проверить поведение групповой формулы и M2 при нулевом значении / ошибке HARMEAN.
+5. Проверить D1 и Rank Scroller при Energy=0 / Unranked.
+6. Восстановить данные.
+
+**B-06 — переход через порог ранга**
+
+1. Подготовить Energy ниже порога и точно на/выше порога.
+2. Проверить D1 до и после перехода.
+3. Проверить позиционирование Rank Scroller относительно нового ранга и следующего порога.
+4. Повторить на границе подранга и на границе целого ранга.
+5. Восстановить данные.
+
+**B-07 — изоляция листов**
+
+1. Зафиксировать Energy, Rank и окно Novice, Intermediate, Advanced.
+2. Изменить данные только на Intermediate и выполнить обновление.
+3. Убедиться, что другие листы не изменились.
+4. Не подключённые или неготовые уровни помечать BLOCKED, не PASS.
+
+### 2.4. Live-тесты Rank Scroller
+
+**B-08 — Columns Behind / Ahead**
+
+1. Повторить уже проверенные четыре комбинации на стабильном Energy.
+2. Дополнительно проверить начало и конец диапазона рангов.
+3. Проверить ограничение окна доступными колонками.
+4. Проверить пустые/некорректные настройки и предусмотренный fallback.
+
+**B-09 — Rank Tiers**
+
+1. При Rank Tiers=TRUE проверить окно по подрангам.
+2. Переключить Rank Tiers=FALSE и проверить окно по целым рангам.
+3. Вернуть TRUE и убедиться, что подранги восстановились.
+
+**B-10 — триггеры**
+
+1. Изменить High Score и проверить маршрут обновления.
+2. Изменить J1 и проверить маршрут обновления.
+3. Изменить Columns Behind/Ahead.
+4. Сверить порядок: обновление фильтра/рангов → Rank Scroller.
+5. Проверить, что нерелевантные изменения не запускают лишнюю работу.
+
+**B-11 — границы и Unranked**
+
+1. Проверить Energy ниже первого порога.
+2. Проверить точное значение первого порога.
+3. Проверить границы подрангов и целых рангов.
+4. Проверить последний порог и Energy выше максимума.
+5. Проверить Energy=0 / Unranked.
+6. Убедиться, что Scroller не обращается к несуществующим колонкам.
+
+### 2.5. Граница Energy Mask R5
+
+Проверки FilterState, ManualState, STALE/OK, Resolver, LockService, rollback и миграций остаются отдельными задачами R5. Node/mock-тесты не являются доказательством поведения реальной Google Sheets или LockService.
+
+До отдельного принятия R5:
+- `energyMask.enabled` остаётся false;
+- миграции не выполнять на основной книге;
+- для каждого листа сохранять отдельный live acceptance;
+- Rank Scroller не должен считать старое или невалидное Energy актуальным.
+
+### 2.6. Критерии завершения B
+
+Подтверждён пересчёт Energy после изменения High Score и режима; D1 соответствует M2; Rank Scroller использует актуальный Energy; проверены пороги, подранги, Unranked, границы окна и изоляция листов; все live-тесты выполнены в копии книги.
+
+---
+
+## 3. Статус на 2026-11-30
+
+### Задача A
+
+- BOTTOM-2, TOP-2 и TOP-3 проверены пользователем.
+- Tie-break для равных результатов TOP проверен.
+- Tie-break для трёх одинаковых минимальных значений в BOTTOM-2 — NOT RUN.
+- Dots + TOP/BOTTOM — DEFERRED.
+- Полный Node.js regression suite на текущем HEAD должен быть подтверждён отдельно.
+
+### Задача B
+
+- Четыре комбинации Columns Behind/Ahead на Intermediate — PASS.
+- Реакция на переключение J1 наблюдалась.
+- Контролируемый тест связи FilterState → Energy → Rank → Rank Scroller — NOT RUN.
+- B-01–B-11 остаются планом приёмки, кроме явно отмеченных PASS.
+
+## 4. Правила отчётности
+
+Каждому тесту присваивать один статус: `NOT RUN`, `PASS`, `FAIL`, `BLOCKED` или `DEFERRED`.
+
+Для каждого результата фиксировать:
+- дату и лист;
+- исходные и тестовые значения;
+- выбранный режим фильтрации;
+- наблюдаемые строки и FilterState;
+- Energy M2 и Rank D1;
+- видимое окно Rank Scroller;
+- скриншот или журнал, если доступны.
+
+Скриншот подтверждает только видимое поведение конкретного сценария. Он не заменяет проверку формул, FilterState, кода или автоматизированного набора.
+
+---
+
+## 5. Задача C — архитектурный аудит и автоматическое построение Dependency Graph
+
+Эта задача дополняет приёмку фильтрации и цепочки Energy / Rank Scroller. Она не заменяет live acceptance и не является разрешением на runtime-рефакторинг.
+
+### 5.1. Текущий результат A0
+
+- Создана ручная архитектурная карта в `docs/A0_DEPENDENCY_GRAPH_AND_COUPLING_REGISTER.md`.
+- Зафиксированы основные entrypoints, execution paths, shared state и связи между подсистемами.
+- Отдельно отражены меню Sheets, installable triggers, AutoSort и взаимодействие FilterState / ManualState / физической видимости.
+- Карта является проверяемой документацией, но пока не генерируется из полного AST и не гарантирует обнаружение всех динамических связей Apps Script.
+
+### 5.2. План автоматизации
+
+**A1 — AST Inventory (следующий этап)**
+
+Построить статический инвентарь на зафиксированном Git SHA:
+- определения глобальных функций и переменных во всех `.gs`-файлах;
+- прямые вызовы функций и межфайловые зависимости;
+- дублирующиеся глобальные определения;
+- неразрешённые вызовы и динамические вызовы;
+- strongly connected components (циклы прямых вызовов);
+- публичные entrypoints и их тестовое покрытие;
+- строковые callbacks меню и installable triggers;
+- custom functions, вызываемые из формул, насколько это можно извлечь из доступных исходников и fixtures;
+- обращения к CONFIG и feature flags.
+
+Использовать JavaScript AST parser вместо регулярных выражений. Предварительный выбор — `acorn` с закреплённой версией как `devDependency`: CI уже использует Node.js 22, а репозиторий не имеет `package.json` и production dependency graph. Добавление parser dependency должно сопровождаться `package.json` и lockfile; текущий `node --test tests/*.test.cjs` оставить без изменений. Парсить `.gs` как script с явно зафиксированным `ecmaVersion`; при синтаксической ошибке останавливать inventory, а не выдавать частичный граф. Анализатор должен учитывать, что Apps Script объединяет `.gs`-файлы в глобальное пространство имён: каталоги не создают module isolation, а суффикс `_` не является механизмом приватности.
+
+**A2 — Graph Generator**
+
+На основе инвентаря генерировать:
+- `graph.json` — машиночитаемые узлы и рёбра с типом связи, источником и confidence;
+- Mermaid-графы по подсистемам и основным execution paths;
+- coupling register;
+- отчёт о дубликатах, циклах, unresolved references и entrypoints без тестов.
+
+Типы связей как минимум: `CALL`, `CALLBACK`, `READS`, `WRITES`, `CONFIG`, `TESTS`, `DYNAMIC`. Не смешивать прямые вызовы с косвенными зависимостями и чтением/записью состояния.
+
+**A3 — CI Integration**
+
+Добавить команды:
+- `npm run graph:build` — пересоздать артефакты;
+- `npm run graph:check` — проверить актуальность сгенерированных файлов;
+- `npm run graph:report` — вывести диагностический отчёт.
+
+Подключить `graph:check` к PR workflow. CI должен обнаруживать устаревшие артефакты, новые циклы и новые неразрешённые ссылки. Новые предупреждения не должны автоматически считаться дефектами без классификации.
+
+### 5.3. Ограничения и правила доказательности
+
+Статический анализ не всегда может восстановить:
+- вызовы из формул пользовательской Google Sheets, если формулы не представлены в репозитории;
+- внешние вызовы Apps Script API;
+- динамически сформированные имена функций;
+- runtime-поведение триггеров и интеграций.
+
+Такие зависимости заносить в отдельный реестр external / unresolved entrypoints. Не объявлять функцию неиспользуемой только потому, что AST не нашёл её вызов. Не удалять и не переименовывать символы автоматически.
+
+### 5.4. Критерии завершения C
+
+- A1 построен на конкретном SHA, результаты воспроизводимы.
+- A0 сопоставлен с AST-инвентарём; все расхождения объяснены.
+- A2 генерирует JSON и Mermaid без ручного редактирования сгенерированных блоков.
+- Проверены дубликаты, циклы, callback registry и unresolved references.
+- A3 проверяет актуальность графа на PR.
+- Ограничения статического анализа и внешние entrypoints документированы.
+- Runtime-файлы не изменяются в рамках этой задачи.
+
+**Статус на 2026-12-02:** A0 — выполнен как ручная архитектурная карта. A1 — начальная реализация выполнена: добавлены `package.json`, lockfile с `acorn@8.15.0`, `tools/ast-inventory.cjs`, CI parse/inventory step и `docs/A1_AST_INVENTORY.md`. Первичный прогон на commit `b0a23b58e6114da0a58983aae4ca7fd8bb1a3c30`: 35 `.gs` разобраны; 261 global definition record / 260 unique names; 1,091 direct identifier calls, 662 name-matched calls, 429 unresolved identifier calls (не классифицированы, не считать дефектами), 1 dynamic call, 19 string callbacks, 0 SCC cycles. Подтверждены duplicate `auditRichTextMatrix_` (AUD-002) и отсутствующий menu handler `showGitHubBootstrapGuide` (AUD-015). CI #297 Success: 254/254 tests + AST inventory. A1 остаётся незавершённой: четыре unit tests анализатора добавлены и прошли в CI #309 (258/258); первичная проверка статических строковых callbacks уже выявляет AUD-015. Scope-aware resolution и первичная классификация завершены и прошли CI #343: 261/261 тестов; CI #349 расширил edge-case coverage до 263/263. 81 локально затенённый вызов выделен отдельно, 348 вызовов отнесены к 11 известным JavaScript globals, unclassified Identifier calls — 0. Далее — дополнительные edge cases resolver, registry Apps Script globals/services, расширение callback registry на function-expression/arrow callbacks и иные APIs, улучшение function ownership и сопоставление A0 с AST. Callback registry расширен и прошёл CI #356: 264/264; обнаружено 18 menu registrations, 1 installable trigger (`handleEdit`) и 1 simple trigger (`onOpen`), AUD-015 остаётся видимым unresolved menu target. Атрибуция анонимных функций улучшена и прошла CI #359: 265/265; покрыты function expressions/arrow functions, присвоенные переменным, callback-свойства объектов и inline callbacks. Текущие 348 вызовов классифицированы как 11 известных JavaScript globals; unclassified Identifier calls — 0. Первоначальные 429 unresolved calls распределены: 81 local-shadowed + 348 известных JavaScript globals. Неизвестных прямых Identifier calls в текущем снимке — 0; это не покрывает MemberExpression и dynamic calls. A2 начат: `tools/graph-generator.cjs` формирует типизированные JSON-узлы/рёбра и Mermaid по подсистемам. CI #364 успешно собрал 423 nodes / 901 edges (CALL 662, CALLBACK 20, CONFIG 218, DYNAMIC 1), 269/269 тестов; генерация и check прошли в runner. Сгенерированные `analysis/graph.json` и `docs/GENERATED_DEPENDENCY_GRAPH.md` зафиксированы в репозитории. Workflow переведён на check-only: `graph:check` сравнивает committed outputs с пересчитанными данными и должен выявлять drift. Следующий шаг A2 — добавить MemberExpression/API edges и сопоставить A0 execution paths; затем завершить A3 порогами регрессии по новым циклам и unresolved callbacks. `READS`/`WRITES` пока не выводятся без явной модели state/data-flow. Runtime-код Apps Script не менялся.
+
+## A2.1 — Mermaid output portability (2026-12-02)
+
+**Implementation status: completed and CI-verified on 2026-12-02 (source-site build run `46818610636`).**
+
+The previous Markdown generator emitted one large Mermaid diagram per subsystem. The `core` subsystem alone contained 511 outgoing edges, which exceeded the text-size limit of some Mermaid renderers and caused errors such as `Maximum text size in diagram exceeded`.
+
+The generator now:
+- groups edges by the subsystem of their source node, so member-expression targets appear beside their callers rather than as one isolated mega-diagram;
+- splits each subsystem into deterministic Mermaid chunks, capped at 16 edges, 28 nodes, and 2,400 characters per diagram;
+- shortens long display labels only; the complete labels, source metadata, confidence, and relationships remain in `analysis/graph.json`;
+- coalesces identical graph relationships from the same recorded source location, preserving their multiplicity in `occurrences` and displaying it on the edge;
+- encodes parser-sensitive characters in Mermaid labels as HTML entities instead of relying on backslash-escaped quotes;
+- emits a compact portable Markdown summary for hosts that do not render Mermaid fences;
+- uses a deterministic 128-bit suffix for Mermaid node IDs.
+
+Current graph snapshot: 1,367 JSON nodes and 2,916 source-site-distinct edges (including 11 READS and 9 WRITES edges), rendered as 300 bounded Mermaid diagrams across 9 source subsystems. The `core` subsystem is split into 54 parts. The largest diagram is 2,399 characters. The graph reports 0 duplicate edges and 0 coalesced occurrences. The member-expression target nodes remain visible in their callers' diagrams.
+
+**Renderer compatibility note:** Markdown itself does not standardize Mermaid rendering. GitHub and Confluence installations with Mermaid support can render the diagrams; hosts without Mermaid support will show code fences and should use the portable summary or `analysis/graph.json`. Mermaid implementations also differ in parser limits and label escaping; the reduced chunk size and entity-escaped labels address the observed failures, but a host without Mermaid support still cannot render diagrams.
+
+### A2.2 — Preserve source-site identity
+
+**Implementation status: completed and CI-verified on 2026-12-02.**
+
+The AST inventory now records zero-based source column plus Acorn `start` / `end` offsets for direct calls, member calls, dynamic calls, callback registrations, and CONFIG member accesses. Graph edges retain these coordinates; dynamic-call node IDs include file, line, column, start and end offsets so nested calls sharing a start position cannot collapse into one node.
+
+Regression fixture: `filtering/energyMask.gs:204` contains two calls to `isEmptyCellValue_`. They are now represented as separate edges:
+- column 6, offsets 5718–5749;
+- column 41, offsets 5753–5783.
+
+The earlier 53 repeated edge occurrences across 37 line-only groups are now differentiated by source coordinates. Current graph diagnostics report 0 duplicate edges and 0 coalesced occurrences. Exact duplicate graph records are still safely coalesced with an explicit multiplicity field as a defensive fallback, but no such groups exist in the current snapshot.
+
+### A2.3 — Remaining A2/A3 work
+
+**Completed on 2026-12-02:** A0 ↔ A2 execution-path reconciliation, callback-owner correction, first explicit data-flow model, and A3 CI regression gates. See [A0 reconciliation](./A0_DEPENDENCY_GRAPH_AND_COUPLING_REGISTER.md#106-a2-graph-reconciliation-2026-12-02), `tools/data-contracts.cjs`, and `analysis/graph-regression-baseline.json`.
+
+Ongoing maintenance:
+1. Expand the curated `READS`/`WRITES` registry only when new resource accessors have direct source evidence; do not infer edges from function names.
+2. Keep external Apps Script services, formula entrypoints, dynamic dispatch limitations, branch predicates and live workbook behavior explicit.
+3. Keep runtime Apps Script files unchanged during this static-analysis work.
+
+### A3.1 — CI regression gates (2026-12-02)
+
+**Implementation status: completed and CI-verified on HEAD `e80e867cba58ac6602f6fe654a258d5bc446565c` (run `46821625236`).**
+
+The PR workflow now runs:
+- `npm test`;
+- `npm run inventory:ast`;
+- `npm run graph:check` to detect stale generated `graph.json` / Mermaid artifacts;
+- `npm run graph:regression` to compare current diagnostics with `analysis/graph-regression-baseline.json`;
+- `npm run graph:report`.
+
+The regression baseline allows:
+- 0 direct-Identifier call-graph cycles;
+- 0 unresolved direct-Identifier calls;
+- 0 duplicate graph node IDs;
+- 0 duplicate graph edges;
+- 0 coalesced edge groups;
+- one explicitly allowlisted unresolved menu callback: `showGitHubBootstrapGuide` in `core/githubUpdater.gs` (AUD-015).
+
+A new unresolved callback not on the allowlist fails CI. The checker also has unit tests proving that a newly introduced direct-call cycle, unresolved callback, duplicate edge or coalesced edge group is rejected. Resolving AUD-015 does not fail CI; the allowlist is a ceiling for known debt, not a requirement to preserve the defect.
+
+Current A2 graph: 1,367 nodes and 2,916 edges (CALL 662, CALLBACK 20, CONFIG 218, DYNAMIC 297, MEMBER_CALL 1,699, READS 11, WRITES 9). Five explicit data resources are modeled in `tools/data-contracts.cjs`. Current diagnostics remain within baseline: 0 duplicate node IDs, 0 duplicate edges, 0 coalesced groups, 0 direct-call cycles, 0 unresolved Identifier calls and 1 allowlisted unresolved callback. Mermaid output contains 300 bounded diagrams with a maximum size of 2,399 characters.
+
+**Runtime Apps Script source remains unchanged.**

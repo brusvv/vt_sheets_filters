@@ -79,7 +79,6 @@ function getRank(
 ) {
   const started = Date.now();
 
-  // Сохраняем размеры входных данных до преобразования массивов.
   const inputInfo = {
     source: sourceLabel,
     userScores: Array.isArray(userScores)
@@ -98,96 +97,146 @@ function getRank(
     energy: energy
   };
 
-  var rank = "Unranked";
-  var energyIndex = -1;
-  var highestCompleteRank = "Unranked";
+  let rank = 'Unranked';
+  let energyIndex = -1;
+  let highestCompleteRank = 'Unranked';
 
-  // Convert inputs to arrays
-  userScores = userScores.flat();
-  energyRequirements = energyRequirements.flat();
-  scoreThresholds = scoreThresholds.map(row => row.flat());
-  headers = headers.flat();
+  // Google Sheets can pass ranges as 2D arrays; normalize to rows/columns.
+  const toFlatArray = value => {
+    if (!Array.isArray(value)) return null;
+    return value.flat();
+  };
 
-  let energyChecks = 0;
-  let scoreChecks = 0;
-  let completeRankChecks = 0;
+  const normalizedScores = toFlatArray(userScores);
+  const normalizedEnergy = toFlatArray(energyRequirements);
+  const normalizedHeaders = toFlatArray(headers);
 
-  // Find the highest index of the energy requirement for the normal rank
-  for (var i = 0; i < energyRequirements.length; i++) {
-    energyChecks++;
+  const normalizedScoreThresholds = Array.isArray(scoreThresholds)
+    ? scoreThresholds.map(row =>
+        Array.isArray(row) ? row.flat() : [row]
+      )
+    : null;
 
-    if (energy >= energyRequirements[i]) {
-      rank = headers[i] + " ";
+  const energyInputValid =
+    Number.isFinite(Number(energy)) &&
+    normalizedEnergy !== null &&
+    normalizedHeaders !== null &&
+    normalizedEnergy.length > 0 &&
+    normalizedEnergy.length === normalizedHeaders.length &&
+    normalizedEnergy.every(value =>
+      value !== '' && value !== null && Number.isFinite(Number(value))
+    ) &&
+    normalizedHeaders.every(value =>
+      value !== '' && value !== null && value !== undefined
+    );
+
+  if (!energyInputValid) {
+    console.log('[GETRANK DIAGNOSTICS]', JSON.stringify({
+      ...inputInfo,
+      result: 'Unranked',
+      reason: 'INVALID_ENERGY_INPUT',
+      durationMs: Date.now() - started
+    }));
+    return 'Unranked';
+  }
+
+  // Keep the existing rank-selection rule: highest reached Energy threshold.
+  for (let i = 0; i < normalizedEnergy.length; i++) {
+    if (Number(energy) >= Number(normalizedEnergy[i])) {
+      rank = normalizedHeaders[i] + ' ';
       energyIndex = i;
     }
   }
 
-  // Check if all user scores meet the score thresholds for the complete rank
-  var isComplete = true;
+  const scoreMatrixValid =
+    normalizedScores !== null &&
+    normalizedScoreThresholds !== null &&
+    normalizedScores.length > 0 &&
+    normalizedScoreThresholds.length === normalizedScores.length &&
+    normalizedScoreThresholds.every(row =>
+      row.length === normalizedHeaders.length &&
+      row.every(value =>
+        value !== '' &&
+        value !== null &&
+        value !== undefined &&
+        Number.isFinite(Number(value))
+      )
+    ) &&
+    normalizedScores.every(value =>
+      value !== '' &&
+      value !== null &&
+      value !== undefined &&
+      Number.isFinite(Number(value))
+    );
 
-  if (energyIndex !== -1) {
-    for (var i = 0; i < userScores.length; i++) {
+  let scoreChecks = 0;
+  let completeRankChecks = 0;
+  let isComplete = false;
+
+  // Missing/misaligned score data must never produce a false Complete result.
+  if (scoreMatrixValid && energyIndex !== -1) {
+    isComplete = true;
+
+    for (let i = 0; i < normalizedScores.length; i++) {
       scoreChecks++;
 
-      if (userScores[i] < scoreThresholds[i][energyIndex]) {
+      if (
+        Number(normalizedScores[i]) <
+        Number(normalizedScoreThresholds[i][energyIndex])
+      ) {
         isComplete = false;
         break;
       }
     }
-  } else {
-    isComplete = false;
   }
 
-  // Determine the highest complete rank if the toggle is on
-  if (showCompleteRank) {
-    for (var i = 0; i < headers.length; i++) {
-      var currentRank = headers[i];
-      var complete = true;
+  if (showCompleteRank === true && scoreMatrixValid) {
+    for (let i = 0; i < normalizedHeaders.length; i++) {
+      let complete = true;
 
-      for (var j = 0; j < userScores.length; j++) {
+      for (let j = 0; j < normalizedScores.length; j++) {
         completeRankChecks++;
 
-        if (userScores[j] < scoreThresholds[j][i]) {
+        if (
+          Number(normalizedScores[j]) <
+          Number(normalizedScoreThresholds[j][i])
+        ) {
           complete = false;
           break;
         }
       }
 
       if (complete) {
-        highestCompleteRank = currentRank;
+        highestCompleteRank = normalizedHeaders[i];
       }
     }
   }
 
-  // Return the highest complete rank if the toggle is on and requirements are met
-  var result;
+  let result;
 
-  if (showCompleteRank && highestCompleteRank !== "Unranked") {
-    result = highestCompleteRank + " Complete";
-
-  } else if (isComplete && rank !== "Unranked") {
-    result = rank + " Complete";
-
-  } else if (rank !== "Unranked" && showCompleteRank !== true) {
+  if (showCompleteRank === true) {
+    result = highestCompleteRank !== 'Unranked'
+      ? highestCompleteRank + ' Complete'
+      : 'Unranked';
+  } else if (isComplete && rank !== 'Unranked') {
+    result = rank + ' Complete';
+  } else if (rank !== 'Unranked') {
     result = rank;
-
   } else {
-    result = "Unranked";
+    result = 'Unranked';
   }
 
-  // Diagnostics
   console.log('[GETRANK DIAGNOSTICS]', JSON.stringify({
     ...inputInfo,
     result: result,
-    energyChecks: energyChecks,
     scoreChecks: scoreChecks,
     completeRankChecks: completeRankChecks,
+    scoreMatrixValid: scoreMatrixValid,
     durationMs: Date.now() - started
   }));
 
   return result;
 }
-
 
 /**
  * Определяет цвет на основе значения Energy и порогов.

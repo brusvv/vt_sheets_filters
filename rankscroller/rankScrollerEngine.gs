@@ -55,7 +55,6 @@ function hideUnhideColumnsForNamedRange(
   const sheetData =
     readRankScrollerSheetData_(
       config,
-      colBehind,
       spreadsheet,
       trace
     );
@@ -93,6 +92,7 @@ function hideUnhideColumnsForNamedRange(
       config,
       sheetData,
       visibleColumns,
+      colBehind,
       rankTiersValue,
       trace
     );
@@ -114,8 +114,9 @@ function hideUnhideColumnsForNamedRange(
  * Energy и EnergyThreshold читаются одним запросом
  * из общей строки M2:AB2 или M2:AC2.
  *
- * Корректировка Energy:
- * energyValue -= 20 * colBehind
+ * Energy сохраняется без корректировки.
+ * Смещение окна выполняется по индексу следующего порога
+ * внутри Rank Scroller Calculator.
  *
  * @return {{
  *   success: boolean,
@@ -128,7 +129,6 @@ function hideUnhideColumnsForNamedRange(
  */
 function readRankScrollerSheetData_(
   config,
-  colBehind,
   spreadsheet,
   trace = null
 ) {
@@ -199,6 +199,36 @@ function readRankScrollerSheetData_(
     return { success: false };
   }
 
+  // Если Energy Mask включена для листа, Rank Scroller имеет право
+  // читать Energy только при подтверждённом статусе OK и валидной схеме.
+  // STALE/UNKNOWN не должны приводить к прокрутке по устаревшей Energy.
+  if (isEnergyMaskEnabledForSheet_(sheet)) {
+    const maskStateSheet = spreadsheet.getSheetByName(
+      CONFIG.energyMask.stateSheetName
+    );
+
+    if (!maskStateSheet) {
+      recordEvent('RANK_SCROLLER_ENERGY_MASK_BLOCKED', {
+        sheet: config.sheetName,
+        reason: 'NO_STATE_SHEET'
+      });
+      return {success: false};
+    }
+
+    const maskStatus = readEnergyMaskStatus_(maskStateSheet, sheet);
+
+    if (!maskStatus.ok) {
+      recordEvent('RANK_SCROLLER_ENERGY_MASK_BLOCKED', {
+        sheet: config.sheetName,
+        reason: maskStatus.stale
+          ? 'STALE'
+          : (maskStatus.reason || 'STATUS_NOT_OK'),
+        status: maskStatus.status
+      });
+      return {success: false};
+    }
+  }
+
   // Читаем Energy и EnergyThreshold одним запросом.
   stepStartedAt = Date.now();
 
@@ -239,8 +269,6 @@ function readRankScrollerSheetData_(
 
     return { success: false };
   }
-
-  energyValue -= 20 * colBehind;
 
   recordStep(
     'Read Energy and thresholds: ' + config.sheetName,
@@ -381,6 +409,7 @@ function updateRankScrollerVisibility_(
   config,
   sheetData,
   visibleColumns,
+  colBehind,
   rankTiersValue,
   trace = null
 ) {
@@ -489,7 +518,8 @@ function updateRankScrollerVisibility_(
       energyValues,
       startColumn,
       totalColumns,
-      visibleColumns
+      visibleColumns,
+      colBehind
     );
 
   if (!calculation.success) {

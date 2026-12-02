@@ -2,8 +2,6 @@ name: Node unit tests
 
 on:
   push:
-    branches:
-      - chore/organize-repository
   pull_request:
 
 permissions:
@@ -19,5 +17,22 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+      - name: Install development dependencies
+        run: npm ci
       - name: Run unit tests
-        run: node --test tests/*.test.cjs
+        run: npm test
+      - name: Validate Apps Script AST inventory
+        run: npm run inventory:ast
+      - name: Regenerate dependency graph artifacts
+        run: npm run graph:build
+      - name: Validate Mermaid syntax
+        run: |
+          npm exec --yes --package=@mermaid-js/mermaid-cli@11.4.2 -- mmdc --version
+          npm exec --yes --package=@mermaid-js/mermaid-cli@11.4.2 -- node tools/validate-mermaid.cjs
+      - name: Verify generated graph artifacts are deterministic
+        run: npm run graph:check
+      - name: Enforce graph regression baseline
+        run: npm run graph:regression
+      - name: Report graph diagnostics
+        run: npm run graph:report

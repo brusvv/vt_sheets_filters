@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "maxDirectCallCycles": 0,
+  "maxUnresolvedIdentifierCalls": 0,
+  "maxDuplicateNodeIds": 0,
+  "maxDuplicateEdges": 0,
+  "maxCoalescedEdgeGroups": 0,
+  "allowedUnresolvedCallbacks": [
+    {
+      "kind": "MENU",
+      "target": "showGitHubBootstrapGuide",
+      "file": "core/githubUpdater.gs"
+    }
+  ],
+  "maxUnresolvedCallbackNodes": 1
+}

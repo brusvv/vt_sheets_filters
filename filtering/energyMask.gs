@@ -240,6 +240,28 @@ function readEnergyMaskStatus_(stateSheet, sheet) {
     };
   }
 
+  // Пустые маркеры означают, что схема ещё не создана. Наличие
+  // оставшегося OK в строке статуса не превращает такой блок в валидный:
+  // это может быть старый статус после очистки/повреждения заголовков.
+  if (!layout.initialized) {
+    const settings = CONFIG.energyMask;
+    const orphanedStatus = stateSheet
+      .getRange(settings.statusRow, getEnergyMaskColumn_(sheet))
+      .getValue();
+    const hasOrphanedStatus = !isEmptyCellValue_(orphanedStatus);
+
+    return {
+      status: orphanedStatus,
+      ok: false,
+      stale: false,
+      initialized: false,
+      unknown: hasOrphanedStatus,
+      reason: hasOrphanedStatus
+        ? 'LAYOUT_NOT_INITIALIZED'
+        : null
+    };
+  }
+
   const settings = CONFIG.energyMask;
   const status = stateSheet
     .getRange(settings.statusRow, getEnergyMaskColumn_(sheet))
