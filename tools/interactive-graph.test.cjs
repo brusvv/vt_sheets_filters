@@ -58,6 +58,8 @@ test('file drilldown includes direct cross-subsystem dependencies and secondary 
   assert.ok(html.includes('if(state.view===\'subsystem\'&&state.drillSubsystem&&state.drillFile)'));
   assert.ok(html.includes('(n.definitions||[]).some(d=>d.file===state.drillFile)'));
   assert.ok(html.includes('if(ids.has(e.from)||ids.has(e.to))'));
+  assert.ok(html.includes('const coreIds=new Set(core.map(n=>n.id))'));
+  assert.ok(html.includes('if(coreIds.has(e.from)||coreIds.has(e.to))'));
   assert.ok(html.includes('(n.definitions||[]).map(d=>d.file)'));
 });
 
