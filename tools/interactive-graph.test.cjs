@@ -54,6 +54,24 @@ test('interactive graph supports all edge type filters and node search', () => {
   assert.match(html, /state\.types\.has\(e\.type\)/);
 });
 
+test('file drilldown uses layered node placement and source links', () => {
+  assert.ok(html.includes('if(state.drillFile){'));
+  assert.ok(html.includes("new Set(['GLOBAL_SYMBOL'])"));
+  assert.ok(html.includes('function sourceUrl(file,line)'));
+  assert.ok(html.includes('function sourceLink(file,line,label)'));
+  assert.ok(html.includes("'/blob/feat/interactive-project-graph/'"));
+  assert.ok(html.includes('target="_blank" rel="noopener noreferrer"'));
+});
+
+test('selected node supports incoming and outgoing edge direction filters', () => {
+  assert.ok(html.includes("direction:'both'"));
+  assert.ok(html.includes("state.direction==='outgoing'"));
+  assert.ok(html.includes("state.direction==='incoming'"));
+  assert.match(html, /data-direction="both"/);
+  assert.match(html, /data-direction="outgoing"/);
+  assert.match(html, /data-direction="incoming"/);
+});
+
 test('interactive graph contains no external runtime dependencies', () => {
   assert.doesNotMatch(html, /<script[^>]+src=/i);
   assert.doesNotMatch(html, /<link[^>]+href=/i);
