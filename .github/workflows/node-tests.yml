@@ -26,5 +26,7 @@ jobs:
         run: npm run inventory:ast
       - name: Verify committed dependency graph artifacts
         run: npm run graph:check
+      - name: Enforce graph regression baseline
+        run: npm run graph:regression
       - name: Report graph diagnostics
         run: npm run graph:report
