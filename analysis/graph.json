@@ -14,22 +14,26 @@
     "memberCalls": 1699
   },
   "counts": {
-    "nodes": 1316,
-    "edges": 2896,
-    "edgeOccurrences": 2896,
+    "nodes": 1321,
+    "edges": 2914,
+    "edgeOccurrences": 2914,
     "byType": {
       "CALL": 662,
       "CALLBACK": 20,
       "CONFIG": 218,
       "DYNAMIC": 297,
-      "MEMBER_CALL": 1699
+      "MEMBER_CALL": 1699,
+      "READS": 9,
+      "WRITES": 9
     },
     "occurrencesByType": {
       "CALL": 662,
       "CALLBACK": 20,
       "CONFIG": 218,
       "DYNAMIC": 297,
-      "MEMBER_CALL": 1699
+      "MEMBER_CALL": 1699,
+      "READS": 9,
+      "WRITES": 9
     }
   },
   "diagnostics": {
@@ -11963,6 +11967,46 @@
       "subsystem": "member-expression",
       "receiverPath": "write",
       "method": "getResponseCode"
+    },
+    {
+      "id": "resource:script-properties",
+      "type": "DATA_RESOURCE",
+      "label": "Apps Script · Script Properties",
+      "subsystem": "rankscroller",
+      "resourceKind": "SCRIPT_PROPERTIES",
+      "description": "Project-wide Script Properties store; Rank Scroller uses Energy/options snapshots and rankDirty_* keys."
+    },
+    {
+      "id": "resource:sheet:_FilterState:filter-visibility",
+      "type": "DATA_RESOURCE",
+      "label": "_FilterState · FilterState visibility (A:H)",
+      "subsystem": "filtering",
+      "resourceKind": "SPREADSHEET_STATE",
+      "description": "Per-sheet automatic filter visibility vectors and LastRow metadata."
+    },
+    {
+      "id": "resource:sheet:_FilterState:manual-state",
+      "type": "DATA_RESOURCE",
+      "label": "_FilterState · ManualState exclusions (J:Q)",
+      "subsystem": "filtering",
+      "resourceKind": "SPREADSHEET_STATE",
+      "description": "Per-sheet content-derived manual exclusion keys, duplicate counts and metadata."
+    },
+    {
+      "id": "resource:spreadsheet:physical-column-visibility",
+      "type": "DATA_RESOURCE",
+      "label": "Spreadsheet · physical column visibility",
+      "subsystem": "spreadsheet",
+      "resourceKind": "SPREADSHEET_UI_STATE",
+      "description": "Actual shown/hidden rank threshold columns."
+    },
+    {
+      "id": "resource:spreadsheet:physical-row-visibility",
+      "type": "DATA_RESOURCE",
+      "label": "Spreadsheet · physical row visibility",
+      "subsystem": "spreadsheet",
+      "resourceKind": "SPREADSHEET_UI_STATE",
+      "description": "Actual user/filter hidden state of gameplay rows."
     },
     {
       "id": "scope:bootstrap/VT_RANK_BOOTSTRAP.gs:<anonymous:bootstrap/VT_RANK_BOOTSTRAP.gs:165>",
@@ -50120,6 +50164,168 @@
       "computed": false,
       "confidence": "static-member-path",
       "resolution": "unresolved-target-kind"
+    },
+    {
+      "type": "READS",
+      "from": "fn:getPreviousVisibility",
+      "to": "resource:sheet:_FilterState:filter-visibility",
+      "file": "filtering/filterState.gs",
+      "line": 321,
+      "confidence": "explicit-data-contract",
+      "evidence": "Reads FilterState metadata and the saved per-row visibility vector."
+    },
+    {
+      "type": "READS",
+      "from": "fn:getRankScrollerProperties_",
+      "to": "resource:script-properties",
+      "file": "rankscroller/rankScrollerState.gs",
+      "line": 21,
+      "confidence": "explicit-data-contract",
+      "evidence": "Reads the Script Properties store with getProperties()."
+    },
+    {
+      "type": "READS",
+      "from": "fn:loadManualHiddenKeyCounts_",
+      "to": "resource:sheet:_FilterState:manual-state",
+      "file": "filtering/manualState.gs",
+      "line": 70,
+      "confidence": "explicit-data-contract",
+      "evidence": "Reads ManualState metadata and content-key rows into duplicate-aware counts."
+    },
+    {
+      "type": "READS",
+      "from": "fn:readSortVisibilityContext_",
+      "to": "resource:spreadsheet:physical-row-visibility",
+      "file": "sorting/sortVisibility.gs",
+      "line": 306,
+      "confidence": "explicit-data-contract",
+      "evidence": "Reads physical row visibility through Apps Script row methods or the optional Sheets API path."
+    },
+    {
+      "type": "READS",
+      "from": "fn:resolvePreviousPhysicalVisibility_",
+      "to": "resource:spreadsheet:physical-row-visibility",
+      "file": "filtering/filterVisibility.gs",
+      "line": 130,
+      "confidence": "explicit-data-contract",
+      "evidence": "Reads isRowHiddenByUser for manually hidden rows while reconstructing prior physical visibility."
+    },
+    {
+      "type": "READS",
+      "from": "fn:saveManualHiddenRows",
+      "to": "resource:sheet:_FilterState:filter-visibility",
+      "file": "filtering/manualState.gs",
+      "line": 152,
+      "confidence": "explicit-data-contract",
+      "evidence": "Reads FilterState metadata and visibility to exclude filter-hidden rows from manual capture."
+    },
+    {
+      "type": "READS",
+      "from": "fn:saveManualHiddenRows",
+      "to": "resource:sheet:_FilterState:manual-state",
+      "file": "filtering/manualState.gs",
+      "line": 152,
+      "confidence": "explicit-data-contract",
+      "evidence": "Reads the previous ManualState metadata and keys for safe replacement/rollback."
+    },
+    {
+      "type": "READS",
+      "from": "fn:saveManualHiddenRows",
+      "to": "resource:spreadsheet:physical-row-visibility",
+      "file": "filtering/manualState.gs",
+      "line": 152,
+      "confidence": "explicit-data-contract",
+      "evidence": "Reads isRowHiddenByUser for rows that passed FilterState before saving manual exclusions."
+    },
+    {
+      "type": "READS",
+      "from": "fn:updateVisibleRowsState",
+      "to": "resource:sheet:_FilterState:filter-visibility",
+      "file": "filtering/filterState.gs",
+      "line": 550,
+      "confidence": "explicit-data-contract",
+      "evidence": "Reads the previous FilterState metadata before deciding whether to update it."
+    },
+    {
+      "type": "WRITES",
+      "from": "fn:hideRowsInGroups",
+      "to": "resource:spreadsheet:physical-row-visibility",
+      "file": "filtering/rowVisibility.gs",
+      "line": 81,
+      "confidence": "explicit-data-contract",
+      "evidence": "Calls Sheet.hideRows for the selected row groups."
+    },
+    {
+      "type": "WRITES",
+      "from": "fn:markAllRankSheetsDirtyLocked_",
+      "to": "resource:script-properties",
+      "file": "rankscroller/rankScrollerState.gs",
+      "line": 143,
+      "confidence": "explicit-data-contract",
+      "evidence": "Writes the per-sheet rankDirty_* keys with setProperties()."
+    },
+    {
+      "type": "WRITES",
+      "from": "fn:markRankSheetDirtyLocked_",
+      "to": "resource:script-properties",
+      "file": "rankscroller/rankScrollerState.gs",
+      "line": 107,
+      "confidence": "explicit-data-contract",
+      "evidence": "Writes one rankDirty_* key with setProperty()."
+    },
+    {
+      "type": "WRITES",
+      "from": "fn:saveManualHiddenRows",
+      "to": "resource:sheet:_FilterState:manual-state",
+      "file": "filtering/manualState.gs",
+      "line": 152,
+      "confidence": "explicit-data-contract",
+      "evidence": "Writes ManualState metadata and content-derived exclusion keys; attempts rollback on write failure."
+    },
+    {
+      "type": "WRITES",
+      "from": "fn:saveRankScrollerProperties_",
+      "to": "resource:script-properties",
+      "file": "rankscroller/rankScrollerState.gs",
+      "line": 36,
+      "confidence": "explicit-data-contract",
+      "evidence": "Persists the supplied Rank Scroller property snapshot with setProperties()."
+    },
+    {
+      "type": "WRITES",
+      "from": "fn:showRankScrollerColumns_",
+      "to": "resource:spreadsheet:physical-column-visibility",
+      "file": "rankscroller/rankScrollerVisibility.gs",
+      "line": 36,
+      "confidence": "explicit-data-contract",
+      "evidence": "Hides the configured threshold range and shows the selected Rank Scroller window."
+    },
+    {
+      "type": "WRITES",
+      "from": "fn:showRankScrollerTierColumns_",
+      "to": "resource:spreadsheet:physical-column-visibility",
+      "file": "rankscroller/rankScrollerVisibility.gs",
+      "line": 114,
+      "confidence": "explicit-data-contract",
+      "evidence": "Hides the threshold range and shows validated tier column groups."
+    },
+    {
+      "type": "WRITES",
+      "from": "fn:showRowsInGroups",
+      "to": "resource:spreadsheet:physical-row-visibility",
+      "file": "filtering/rowVisibility.gs",
+      "line": 21,
+      "confidence": "explicit-data-contract",
+      "evidence": "Calls Sheet.showRows for the selected row groups."
+    },
+    {
+      "type": "WRITES",
+      "from": "fn:updateVisibleRowsState",
+      "to": "resource:sheet:_FilterState:filter-visibility",
+      "file": "filtering/filterState.gs",
+      "line": 550,
+      "confidence": "explicit-data-contract",
+      "evidence": "Writes FilterState metadata and the changed visibility vector."
     }
   ]
 }
