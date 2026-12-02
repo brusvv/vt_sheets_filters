@@ -273,9 +273,14 @@ function buildInventory() {
 
     walk(ast, (node, parent, ancestors) => {
       if (node.type === 'CallExpression' || node.type === 'NewExpression') {
-        const callerNode = ancestors.slice().reverse().find(item =>
+        const callerIndex = ancestors.findLastIndex(item =>
           item.type === 'FunctionDeclaration' || item.type === 'FunctionExpression' || item.type === 'ArrowFunctionExpression');
-        const caller = callerNode ? functionOwnerName(callerNode, ancestors, file) : '<top-level>';
+        const callerNode = callerIndex >= 0 ? ancestors[callerIndex] : null;
+        // Pass the caller function's own ancestors, not the call expression's
+        // ancestors. Otherwise a call assigned to a variable can be mistaken
+        // for a function assigned to that variable (e.g. const result = foo()).
+        const callerAncestors = callerIndex >= 0 ? ancestors.slice(0, callerIndex) : [];
+        const caller = callerNode ? functionOwnerName(callerNode, callerAncestors, file) : '<top-level>';
         if (node.callee.type === 'Identifier') {
           const record = {from: caller, to: node.callee.name, file, line: node.loc.start.line, column: node.loc.start.column, start: node.start, end: node.end, kind: node.type === 'NewExpression' ? 'NEW' : 'CALL'};
           if (localShadowed.has(node)) localShadowedCalls.push(record);
