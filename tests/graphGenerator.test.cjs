@@ -128,7 +128,7 @@ test('Mermaid diagrams are renderer-safe, collision-safe, and preserve every edg
 test('Mermaid labels preserve source punctuation including ASCII quotes and pipes', () => {
   const source = 'files.map({ name: "blob", path: "a\\\\b" }) & value < limit > floor [x] | y';
   const label = mermaidLabel({label: source});
-  assert.equal(label, 'files.map({ name: "blob", path: "a\\\\\\\\b" }) & value < limit > floor [x] | y');
+  assert.equal(label, 'files.map({ name: "blob", path: "a\\\\b" }) & value < limit > floor [x] | y');
   assert.match(label, /[(){}\[\]]/);
   assert.match(label, /&/);
   assert.match(label, /</);
