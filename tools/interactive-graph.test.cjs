@@ -86,6 +86,12 @@ test('interactive graph contains no external runtime dependencies', () => {
   assert.match(html, /fetch\('\.\.\/analysis\/graph\.json'\)/);
 });
 
+test('SVG graph nodes expose keyboard activation semantics', () => {
+  assert.ok(html.includes("role:'button',tabindex:'0'"));
+  assert.ok(html.includes("ev.key==='Enter'||ev.key===' '"));
+  assert.ok(html.includes("new MouseEvent('click',{bubbles:true})"));
+});
+
 test('layout fitting and back navigation labels are implemented', () => {
   assert.ok(html.includes('function fitToView(nodes)'));
   assert.ok(html.includes('fitToView(nodes)'));
