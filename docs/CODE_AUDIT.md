@@ -59,11 +59,11 @@
 ### AUD-004 — Push CI не включает текущую рабочую ветку
 
 - **Приоритет:** Medium
-- **Статус:** FIXED (push run pending)
+- **Статус:** FIXED — push и pull_request подтверждены на одном HEAD
 - **Файл:** `.github/workflows/node-tests.yml`
 - **Суть:** прежний push-фильтр перечислял только `chore/organize-repository` и `github-updater`.
 - **Исправление:** branch allowlist удалён; workflow запускается на push в любую ветку. `pull_request` trigger сохранён.
-- **Проверка:** обновлённый YAML перечитан; фактический push-run требуется подтвердить после коммита.
+- **Проверка:** push run #285 — Success; pull_request run #286 — Success; оба на HEAD `78d748c0f56295c1921dcbfe7753d845221cda23`. Workflow: https://github.com/brusvv/vt_sheets_filters/actions/workflows/node-tests.yml. Это подтверждает оба event triggers на указанном HEAD; текущий workflow YAML также использует Node.js 22.
 
 ### AUD-005 — createTriggers() может удалить не принадлежащие ему installable triggers
 
