@@ -11,5 +11,6 @@
       "target": "showGitHubBootstrapGuide",
       "file": "core/githubUpdater.gs"
     }
-  ]
+  ],
+  "maxUnresolvedCallbackNodes": 1
 }
