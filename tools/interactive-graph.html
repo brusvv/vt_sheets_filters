@@ -206,7 +206,7 @@ function fitToView(nodes){
  for(const n of nodes){const p=state.positions.get(n.id);if(!p)continue;const s=sizeFor(n);minX=Math.min(minX,p.x-s.w/2);maxX=Math.max(maxX,p.x+s.w/2);minY=Math.min(minY,p.y-s.h/2);maxY=Math.max(maxY,p.y+s.h/2)}
  if(!Number.isFinite(minX))return;
  const width=Math.max(1,maxX-minX),height=Math.max(1,maxY-minY);
- state.scale=Math.max(.25,Math.min(1,(rect.width-pad*2)/width,(rect.height-pad*2)/height));
+ state.scale=Math.max(.05,Math.min(1,(rect.width-pad*2)/width,(rect.height-pad*2)/height));
  state.tx=(rect.width-width*state.scale)/2-minX*state.scale;
  state.ty=(rect.height-height*state.scale)/2-minY*state.scale;
 }
