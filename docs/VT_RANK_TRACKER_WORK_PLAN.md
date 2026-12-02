@@ -368,9 +368,12 @@ The earlier 53 repeated edge occurrences across 37 line-only groups are now diff
 
 ### A2.3 — Remaining A2/A3 work
 
-1. Reconcile generated execution paths against the manual A0 map and explain all mismatches.
-2. Model `READS` and `WRITES` only where explicit state/data-flow evidence exists; do not infer them from function names.
-3. Add A3 CI regression gates for newly introduced cycles, unresolved callbacks, duplicate graph edges, and stale generated artifacts.
-4. Keep external Apps Script services, formula entrypoints, and dynamic dispatch limitations explicit.
-5. Keep runtime Apps Script files unchanged during this static-analysis work.
+**Completed on 2026-12-02:** item 1 (A0 ↔ A2 execution-path reconciliation) and callback-owner correction. See [A0 reconciliation](./A0_DEPENDENCY_GRAPH_AND_COUPLING_REGISTER.md#106-a2-graph-reconciliation-2026-12-02).
 
+Remaining:
+1. Model `READS` and `WRITES` only where explicit state/data-flow evidence exists; do not infer them from function names.
+2. Add A3 CI regression gates for newly introduced cycles, unresolved callbacks, duplicate graph edges, and stale generated artifacts.
+3. Keep external Apps Script services, formula entrypoints, and dynamic dispatch limitations explicit.
+4. Keep runtime Apps Script files unchanged during this static-analysis work.
+
+The A2 graph now includes 1,316 nodes and 2,896 edges (CALL 662, CALLBACK 20, CONFIG 218, DYNAMIC 297, MEMBER_CALL 1,699). Its caller ownership is corrected for inline callbacks and covered by tests. Current diagnostics: 0 duplicate node IDs, 0 duplicate edges, 0 coalesced occurrences, 1 unresolved callback (AUD-015). Mermaid output: 294 bounded diagrams, maximum 2,400 characters. Runtime Apps Script code remains unchanged.
