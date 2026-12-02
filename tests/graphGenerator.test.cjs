@@ -101,7 +101,7 @@ test('Mermaid diagrams are renderer-safe, collision-safe, and preserve every edg
 
     for (const line of body.split('\n').slice(1)) {
       assert.match(line,
-        /^  n_[A-Za-z0-9_]+\["[^"]*"\]$|^  n_[A-Za-z0-9_]+ -->\|[A-Z_]+(?::[A-Z_]+)?(?: ×\d+)?\| n_[A-Za-z0-9_]+$/,
+        /^  n_[A-Za-z0-9_]+\["(?:\\\\.|[^"\\\\])*"\]$|^  n_[A-Za-z0-9_]+ -->\|[A-Z_]+(?::[A-Z_]+)?(?: ×\d+)?\| n_[A-Za-z0-9_]+$/,
         'diagram contains a line outside the generated Mermaid grammar subset');
     }
     const edges = body.split('\n').filter(line => line.includes(' -->|'));
@@ -118,24 +118,20 @@ test('Mermaid diagrams are renderer-safe, collision-safe, and preserve every edg
   assert.match(markdown, /SpreadsheetApp/);
 });
 
-test('Mermaid labels normalize parser-sensitive characters without HTML entities or syntax quotes', () => {
-  const label = mermaidLabel({
-    label: 'files.map({ name: "blob", path: "a\\\\b" }) & value < limit > floor [x]'
-  });
-  assert.match(label, /＂/);
-  assert.match(label, /＆/);
-  assert.match(label, /‹/);
-  assert.match(label, /›/);
-  assert.match(label, /／/);
-  assert.match(label, /［/);
-  assert.match(label, /］/);
-  assert.doesNotMatch(label, /["'\\\\<>\[\]&]/);
+test('Mermaid labels preserve source punctuation instead of substituting lookalike Unicode', () => {
+  const source = 'files.map({ name: "blob", path: "a\\\\\\\\b" }) & value < limit > floor [x] | y';
+  const label = mermaidLabel({label: source});
+  assert.equal(label, source);
+  assert.match(label, /[(){}\[\]"]/);
+  assert.match(label, /\|/);
+  assert.match(label, /&/);
+  assert.match(label, /</);
+  assert.match(label, />/);
+  assert.doesNotMatch(label, /[（）（）［］｛｝＂¦＆‹›／＃：]/);
 
   const graph = buildGraph(buildInventory());
-  const documents = buildGraphDocuments(graph);
-  const markdown = [...documents.values()].join('\n');
+  const markdown = [...buildGraphDocuments(graph).values()].join('\n');
   assert.doesNotMatch(markdown, /&quot;|&amp;|&lt;|&gt;|&#92;/);
-  assert.doesNotMatch(markdown, /\\\\"/);
 });
 
 test('graph documentation uses lightweight subsystem indexes and bounded diagram pages', () => {

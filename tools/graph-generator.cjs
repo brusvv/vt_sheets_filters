@@ -282,21 +282,10 @@ function mermaidLabel(node) {
   const raw = String(node.label ?? node.id).replace(/\s+/g, ' ').trim();
   const shortened = raw.length > MAX_LABEL_CHARS ? raw.slice(0, MAX_LABEL_CHARS - 1) + '…' : raw;
 
-  // GitHub decodes HTML entities inside Mermaid blocks before parsing them.
-  // Emit labels with no quote, entity, or structural delimiter from source text.
-  return shortened
-    .replace(/[\u0000-\u001f\u007f]/g, ' ')
-    .replace(/&/g, '＆')
-    .replace(/["']/g, '＂')
-    .replace(/</g, '‹')
-    .replace(/>/g, '›')
-    .replace(/\\/g, '／')
-    .replace(/[|;]/g, '¦')
-    .replace(/[\[\]{}()]/g, character => ({
-      '[': '［', ']': '］', '{': '｛', '}': '｝', '(': '（', ')': '）'
-    })[character])
-    .replace(/#/g, '＃')
-    .replace(/:/g, '：');
+  // Preserve source punctuation. JSON.stringify() quotes and escapes the label;
+  // the Mermaid CLI test verifies whether the renderer accepts the original characters.
+  // Only control characters are normalized because they cannot be displayed reliably.
+  return shortened.replace(/[\u0000-\u001f\u007f]/g, ' ');
 }
 
 function renderDiagram(edges, nodeById) {
@@ -407,7 +396,7 @@ function buildMarkdown(graph, groups = graphGroups(graph)) {
     '',
     '## Mermaid label rendering',
     '',
-    'Mermaid node labels are display-safe, not byte-for-byte source excerpts. The generator sanitizes source-derived labels in `mermaidLabel()` to avoid Mermaid/HTML parsing conflicts: ASCII structural characters are replaced with visually similar Unicode forms (for example `(` → `（`, `[` → `［`, `"` → `＂`, `|` → `¦`, and `&` → `＆`). This affects diagram labels only; it does not rewrite source files or `analysis/graph.json`. Treat labels as readable identifiers, not copy-pasteable JavaScript. For exact source text, use the referenced source file and line/column/offset metadata in `analysis/graph.json`.',
+    'Node labels preserve source punctuation, including ASCII brackets, parentheses, quotes, pipes and ampersands. `renderDiagram()` uses JSON string quoting for labels; Mermaid CLI validation checks that generated syntax renders. Control characters are replaced with spaces and long labels are truncated for readability. Exact source text remains available in the referenced source file and `analysis/graph.json`.',
     '',
     '## Portable summary',
     '',
