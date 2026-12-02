@@ -335,3 +335,34 @@ A-01–A-05 пройдены или помечены BLOCKED/NOT APPLICABLE с �
 
 **Статус на 2026-12-02:** A0 — выполнен как ручная архитектурная карта. A1 — начальная реализация выполнена: добавлены `package.json`, lockfile с `acorn@8.15.0`, `tools/ast-inventory.cjs`, CI parse/inventory step и `docs/A1_AST_INVENTORY.md`. Первичный прогон на commit `b0a23b58e6114da0a58983aae4ca7fd8bb1a3c30`: 35 `.gs` разобраны; 261 global definition record / 260 unique names; 1,091 direct identifier calls, 662 name-matched calls, 429 unresolved identifier calls (не классифицированы, не считать дефектами), 1 dynamic call, 19 string callbacks, 0 SCC cycles. Подтверждены duplicate `auditRichTextMatrix_` (AUD-002) и отсутствующий menu handler `showGitHubBootstrapGuide` (AUD-015). CI #297 Success: 254/254 tests + AST inventory. A1 остаётся незавершённой: четыре unit tests анализатора добавлены и прошли в CI #309 (258/258); первичная проверка статических строковых callbacks уже выявляет AUD-015. Scope-aware resolution и первичная классификация завершены и прошли CI #343: 261/261 тестов; CI #349 расширил edge-case coverage до 263/263. 81 локально затенённый вызов выделен отдельно, 348 вызовов отнесены к 11 известным JavaScript globals, unclassified Identifier calls — 0. Далее — дополнительные edge cases resolver, registry Apps Script globals/services, расширение callback registry на function-expression/arrow callbacks и иные APIs, улучшение function ownership и сопоставление A0 с AST. Callback registry расширен и прошёл CI #356: 264/264; обнаружено 18 menu registrations, 1 installable trigger (`handleEdit`) и 1 simple trigger (`onOpen`), AUD-015 остаётся видимым unresolved menu target. Атрибуция анонимных функций улучшена и прошла CI #359: 265/265; покрыты function expressions/arrow functions, присвоенные переменным, callback-свойства объектов и inline callbacks. Текущие 348 вызовов классифицированы как 11 известных JavaScript globals; unclassified Identifier calls — 0. Первоначальные 429 unresolved calls распределены: 81 local-shadowed + 348 известных JavaScript globals. Неизвестных прямых Identifier calls в текущем снимке — 0; это не покрывает MemberExpression и dynamic calls. A2 начат: `tools/graph-generator.cjs` формирует типизированные JSON-узлы/рёбра и Mermaid по подсистемам. CI #364 успешно собрал 423 nodes / 901 edges (CALL 662, CALLBACK 20, CONFIG 218, DYNAMIC 1), 269/269 тестов; генерация и check прошли в runner. Сгенерированные `analysis/graph.json` и `docs/GENERATED_DEPENDENCY_GRAPH.md` зафиксированы в репозитории. Workflow переведён на check-only: `graph:check` сравнивает committed outputs с пересчитанными данными и должен выявлять drift. Следующий шаг A2 — добавить MemberExpression/API edges и сопоставить A0 execution paths; затем завершить A3 порогами регрессии по новым циклам и unresolved callbacks. `READS`/`WRITES` пока не выводятся без явной модели state/data-flow. Runtime-код Apps Script не менялся.
 
+## A2.1 — Mermaid output portability (2026-12-02)
+
+**Implementation status: completed in the working branch; CI confirmation after the final artifact update is pending.**
+
+The previous Markdown generator emitted one large Mermaid diagram per subsystem. The `core` subsystem alone contained 511 outgoing edges, which exceeded the text-size limit of some Mermaid renderers and caused errors such as `Maximum text size in diagram exceeded`.
+
+The generator now:
+- groups edges by the subsystem of their source node, so member-expression targets appear beside their callers rather than as one isolated mega-diagram;
+- splits each subsystem into deterministic Mermaid chunks, capped at 40 edges, 70 nodes, and 6,500 characters per diagram;
+- shortens long display labels only; the complete labels, source metadata, confidence, and relationships remain in `analysis/graph.json`;
+- emits a compact portable Markdown summary for hosts that do not render Mermaid fences;
+- uses a deterministic 128-bit suffix for Mermaid node IDs.
+
+Current graph snapshot: 1,448 JSON nodes and 2,896 edges, rendered as 104 bounded Mermaid diagrams across 9 source subsystems. The largest diagram is exactly 6,500 characters. The member-expression target nodes remain visible in their callers' diagrams.
+
+**Renderer compatibility note:** Markdown itself does not standardize Mermaid rendering. GitHub and Confluence installations with Mermaid support can render the diagrams; hosts without Mermaid support will show code fences and should use the portable summary or `analysis/graph.json`. This is a renderer capability difference, not a syntax defect.
+
+### A2.2 — Preserve source-site identity (next)
+
+The graph diagnostic reports 53 repeated edge occurrences (37 exact edge groups). Inspection of source confirms that at least several are distinct call sites located on the same source line, not necessarily duplicate AST traversal. Examples include two `isEmptyCellValue_` calls on line 204 of `filtering/energyMask.gs`, multiple chained menu calls on a single line, and repeated `CONFIG.rankScroller` accesses on one line.
+
+The current inventory records line numbers but not columns/offsets, so distinct same-line sites can collapse to the same graph edge or dynamic-call node. Do not delete these edges as “duplicates”. The correct follow-up is to add source column and AST start/end offsets to inventory records, include those coordinates in graph edge identity, regenerate both graph artifacts, and add tests proving that each distinct same-line site is preserved. This follow-up was inspected but deliberately deferred from A2.1 so the renderer fix could remain independently reviewable.
+
+### A2.3 — Remaining A2/A3 work
+
+1. Reconcile generated execution paths against the manual A0 map and explain all mismatches.
+2. Model `READS` and `WRITES` only where explicit state/data-flow evidence exists; do not infer them from function names.
+3. Add A3 CI regression gates for newly introduced cycles, unresolved callbacks, duplicate graph edges, and stale generated artifacts.
+4. Keep external Apps Script services, formula entrypoints, and dynamic dispatch limitations explicit.
+5. Keep runtime Apps Script files unchanged during this static-analysis work.
+
