@@ -88,20 +88,20 @@ test('Mermaid diagrams are renderer-safe, collision-safe, and preserve every edg
   const graph = buildGraph(buildInventory());
   const documents = buildGraphDocuments(graph);
   const markdown = [...documents.values()].join('\n');
-  const blocks = markdown.split('\n```mermaid\n').slice(1).map(block => block.split('\n```')[0]);
+  const blocks = markdown.split('\n\`\`\`mermaid\n').slice(1).map(block => block.split('\n\`\`\`')[0]);
   assert.ok(blocks.length > 10, 'large subsystem graphs should be split into bounded chunks');
   let edgeCount = 0;
   for (const body of blocks) {
     assert.ok(body.length <= MAX_DIAGRAM_CHARS, 'diagram exceeds text-size limit');
     assert.ok(body.startsWith('flowchart LR'));
-    assert.doesNotMatch(body, /(?<!&amp;)\\\\"/, 'labels must not use backslash-escaped quotes');
+    assert.doesNotMatch(body, /&(?:quot|amp|lt|gt);|&#\d+;/, 'labels must not contain HTML entities');
     const declarations = [...body.matchAll(/^  (n_[A-Za-z0-9_]+)\[/gm)].map(match => match[1]);
     assert.ok(declarations.length > 0, 'diagram must declare at least one node');
     assert.equal(new Set(declarations).size, declarations.length, 'duplicate node declaration');
 
     for (const line of body.split('\n').slice(1)) {
       assert.match(line,
-        /^  n_[A-Za-z0-9_]+\['[^']*'\]$|^  n_[A-Za-z0-9_]+ -->\|[A-Z_]+(?::[A-Z_]+)?(?: ×\d+)?\| n_[A-Za-z0-9_]+$/,
+        /^  n_[A-Za-z0-9_]+\["[^"]*"\]$|^  n_[A-Za-z0-9_]+ -->\|[A-Z_]+(?::[A-Z_]+)?(?: ×\d+)?\| n_[A-Za-z0-9_]+$/,
         'diagram contains a line outside the generated Mermaid grammar subset');
     }
     const edges = body.split('\n').filter(line => line.includes(' -->|'));
@@ -117,7 +117,6 @@ test('Mermaid diagrams are renderer-safe, collision-safe, and preserve every edg
   assert.match(markdown, /MEMBER_CALL/);
   assert.match(markdown, /SpreadsheetApp/);
 });
-
 
 test('Mermaid labels normalize parser-sensitive characters without HTML entities or syntax quotes', () => {
   const label = mermaidLabel({
