@@ -232,4 +232,4 @@ The gate rejects:
 
 The only current unresolved callback allowlisted is `MENU:showGitHubBootstrapGuide` in `core/githubUpdater.gs` (AUD-015). The allowlist does not prevent the callback from being fixed; if it resolves, the gate remains green. `npm run graph:check` separately ensures the generated JSON and Mermaid artifacts are current.
 
-The new regression tests verify the passing baseline and rejection of a synthetic cycle, new unresolved callback, and duplicate/coalesced graph relationship. CI run `46820772948` passed on HEAD `576ea77f792b2bf9ace928bebfc6f03329715f26`.
+The new regression tests verify the passing baseline and rejection of a synthetic cycle, new unresolved callback, and duplicate/coalesced graph relationship. Latest CI run `46821625236` passed on HEAD `e80e867cba58ac6602f6fe654a258d5bc446565c`.
