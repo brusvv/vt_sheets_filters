@@ -6063,7 +6063,6 @@ Markdown hosts without Mermaid support cannot render Mermaid code fences as diag
 
 The JSON contains all node metadata, source locations, confidence values, and edges. Use a Mermaid-enabled Markdown host for the diagrams above.
 
-
 ## Interpretation notes
 
 - CALL represents resolved direct Identifier calls only.
