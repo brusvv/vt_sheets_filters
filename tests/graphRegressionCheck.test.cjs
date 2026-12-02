@@ -1,0 +1,64 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const {buildInventory} = require('../tools/ast-inventory.cjs');
+const {buildGraph} = require('../tools/graph-generator.cjs');
+const {checkRegression} = require('../tools/graph-regression-check.cjs');
+
+const baseline = JSON.parse(fs.readFileSync(
+  path.resolve(__dirname, '../analysis/graph-regression-baseline.json'),
+  'utf8'
+));
+
+test('current graph satisfies the committed regression baseline', () => {
+  const inventory = buildInventory();
+  const graph = buildGraph(inventory);
+  const result = checkRegression(baseline, inventory, graph);
+  assert.equal(result.ok, true, result.failures.join('\n'));
+  assert.deepEqual(result.failures, []);
+});
+
+test('regression gate rejects newly introduced direct-call cycles', () => {
+  const inventory = buildInventory();
+  const graph = buildGraph(inventory);
+  const changed = {...inventory, cycles: [['fn:a', 'fn:b']]};
+  const result = checkRegression(baseline, changed, graph);
+  assert.equal(result.ok, false);
+  assert.match(result.failures.join('\n'), /Direct Identifier call cycles/);
+});
+
+test('regression gate allows only the documented unresolved callback', () => {
+  const inventory = buildInventory();
+  const graph = buildGraph(inventory);
+  const changed = {
+    ...inventory,
+    callbackTargetsUnresolved: inventory.callbackTargetsUnresolved.concat({
+      kind: 'MENU',
+      target: 'newMissingMenuHandler',
+      file: 'core/triggers.gs'
+    })
+  };
+  const result = checkRegression(baseline, changed, graph);
+  assert.equal(result.ok, false);
+  assert.match(result.failures.join('\n'), /New unresolved callbacks/);
+});
+
+test('regression gate rejects duplicate and coalesced graph relationships', () => {
+  const inventory = buildInventory();
+  const graph = buildGraph(inventory);
+  const changed = {
+    ...graph,
+    diagnostics: {
+      ...graph.diagnostics,
+      duplicateEdges: 1,
+      coalescedEdgeGroups: 1
+    }
+  };
+  const result = checkRegression(baseline, inventory, changed);
+  assert.equal(result.ok, false);
+  assert.match(result.failures.join('\n'), /Duplicate graph edges/);
+  assert.match(result.failures.join('\n'), /Coalesced edge groups/);
+});
