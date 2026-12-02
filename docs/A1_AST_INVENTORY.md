@@ -37,6 +37,18 @@ npm run inventory:ast:write
 2. **Missing menu callback — AUD-015:** `core/githubUpdater.gs` регистрирует `showGitHubBootstrapGuide` для пункта `First Install / Bootstrap Guide`, но среди всех 35 `.gs`-файлов глобального определения нет. Standalone `bootstrap/VT_RANK_BOOTSTRAP.gs` также не содержит эту функцию. Выбор этого пункта меню не имеет реализованного обработчика.
 3. **No direct-call cycles detected:** результат относится только к графу, построенному по прямым вызовам Identifier, и не исключает циклы через callbacks, свойства объектов, строки или динамическую диспетчеризацию.
 
+## Проверка анализатора
+
+CI #309 для PR #17 завершился **Success** на merge-коммите `18fb967a710d81a444ccb31508fc0313a0d3bffb`, включающем branch HEAD `4c06b37a828dcd6448cd7f9419f12d7cfdc0a5c9`.
+
+- Node.js 22.23.5; Acorn dependency установлена через `npm ci`.
+- **258/258 тестов прошли**, включая четыре теста AST inventory.
+- Шаг `Validate Apps Script AST inventory` завершился успешно.
+- AST output сохранил исходные метрики: 35 файлов, 261 definition record, 260 unique names, 1,091 direct calls, 662 name-matched calls, 429 unresolved calls, 1 dynamic call, 19 callbacks, 0 direct-call SCC.
+- Run: https://github.com/brusvv/vt_sheets_filters/actions/runs/46803274055
+
+Это CI PR merge ref, а не live acceptance Google Sheets. Тесты подтверждают работу парсера/анализатора на репозитории и текущие ожидаемые сигналы; они не подтверждают runtime-поведение Apps Script.
+
 ## Ограничения текущей версии
 
 - 429 unresolved identifier calls **не являются списком дефектов**. Текущий алгоритм не разрешает лексические области видимости, локальные функции, параметры, shadowing и встроенные/Apps Script globals. Поэтому возможны ложные unresolved и ложные edges.
@@ -58,6 +70,6 @@ npm run inventory:ast:write
 
 ## CI
 
-Workflow `.github/workflows/node-tests.yml` устанавливает зависимости через `npm ci`, запускает `npm test` и `npm run inventory:ast`. Run #297 завершился Success: 254/254 теста прошли, AST inventory завершился успешно.
+Workflow `.github/workflows/node-tests.yml` устанавливает зависимости через `npm ci`, запускает `npm test` и `npm run inventory:ast`. Run #297 завершился Success: 254/254 теста прошли, AST inventory завершился успешно. Run #309 также завершился Success: 258/258 тестов прошли, включая четыре теста анализатора; AST inventory завершился успешно.
 
 Это проверка Node/Acorn и статического анализа исходников. Она не является live acceptance в Google Apps Script и не проверяет поведение меню в реальной таблице.
