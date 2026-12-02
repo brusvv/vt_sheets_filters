@@ -71,7 +71,7 @@ flowchart LR
   n_config_CONFIG_optionsSheetName_48a585acf60508c7a339b3ebf10ad34a["CONFIG.optionsSheetName"]
   n_config_CONFIG_perfDefaultMode_d394be886fb948a8751d1f9f07e9acbf["CONFIG.perfDefaultMode"]
   n_config_CONFIG_perfModeCell_57a81b75e3da3c21f080c6cb1b86c088["CONFIG.perfModeCell"]
-  n_dynamic_performance_jsonAudit_gs_370_0798ad302925b21ee16844dd2bfac751["rule.getRanges（）.map"]
+  n_dynamic_performance_jsonAudit_gs_370_0798ad302925b21ee16844dd2bfac751["rule.getRanges().map"]
   n_file_performance_perf_gs_4834f4bae87d72c16f48e9cfca4963a0["performance/perf.gs"]
   n_fn_auditConditionalRule_12df82328d7770e38ece40a17bb5e07a["auditConditionalRule_"]
   n_fn_auditNormalizeValue_da9b51b7fc8d70750c28cd63f039df62["auditNormalizeValue_"]
@@ -81,7 +81,7 @@ flowchart LR
   n_fn_triggerPerfEvent_585d8dcb428c5e79b7fc7a2b5ba322dc["triggerPerfEvent_"]
   n_fn_triggerPerfStart_de38b15a830a8ad5ea9a979a1ce53414["triggerPerfStart_"]
   n_fn_triggerPerfStep_c7bd432e3146cfcba7b23482eed04a0c["triggerPerfStep_"]
-  n_scope_performance_jsonAudit_gs_callb_0d4cbca7dc732b307def0a413d26f20f["callback：row.map@183"]
+  n_scope_performance_jsonAudit_gs_callb_0d4cbca7dc732b307def0a413d26f20f["callback:row.map@183"]
   n_fn_triggerPerfEvent_585d8dcb428c5e79b7fc7a2b5ba322dc -->|CALL| n_fn_perfEvent_a366bb7926a3054fc39956231b19ac74
   n_fn_triggerPerfStart_de38b15a830a8ad5ea9a979a1ce53414 -->|CALL| n_fn_perfStart_fa9afda3e33ee0a32d71b5b640b5f57c
   n_fn_triggerPerfStep_c7bd432e3146cfcba7b23482eed04a0c -->|CALL| n_fn_perfStep_2c7f9d622363a2698fff960896423ec4
@@ -96,13 +96,13 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  n_dynamic_performance_jsonAudit_gs_129_30fcef6beff149f9611cb09f8ae2b276["range.getMergedRanges（）.map"]
-  n_dynamic_performance_jsonAudit_gs_168_d2b2963359ffd4aa8107862b5237a2d1["sheet .getConditionalFormatRules（） .map"]
-  n_dynamic_performance_jsonAudit_gs_17__095f6cbbbed6853b6111a2f9b589fbf2["new Date（）.toISOString"]
-  n_dynamic_performance_jsonAudit_gs_207_3e5a017fd94f2c3424c37cb03dc83863["value.getSheet（）.getName"]
-  n_dynamic_performance_jsonAudit_gs_24__63bcecf06b7c5b3bf527be34fdb35f96["ss.getActiveSheet（）.getName"]
-  n_dynamic_performance_jsonAudit_gs_347_79c15a7b506d742fbaa022d4fecccc84["rule.getCriteriaValues（） .map"]
-  n_dynamic_performance_jsonAudit_gs_380_5eeedd613faa5af1c103af0217a82616["booleanCondition .getCriteriaValues（） .map"]
+  n_dynamic_performance_jsonAudit_gs_129_30fcef6beff149f9611cb09f8ae2b276["range.getMergedRanges().map"]
+  n_dynamic_performance_jsonAudit_gs_168_d2b2963359ffd4aa8107862b5237a2d1["sheet .getConditionalFormatRules() .map"]
+  n_dynamic_performance_jsonAudit_gs_17__095f6cbbbed6853b6111a2f9b589fbf2["new Date().toISOString"]
+  n_dynamic_performance_jsonAudit_gs_207_3e5a017fd94f2c3424c37cb03dc83863["value.getSheet().getName"]
+  n_dynamic_performance_jsonAudit_gs_24__63bcecf06b7c5b3bf527be34fdb35f96["ss.getActiveSheet().getName"]
+  n_dynamic_performance_jsonAudit_gs_347_79c15a7b506d742fbaa022d4fecccc84["rule.getCriteriaValues() .map"]
+  n_dynamic_performance_jsonAudit_gs_380_5eeedd613faa5af1c103af0217a82616["booleanCondition .getCriteriaValues() .map"]
   n_fn_auditConditionalRule_12df82328d7770e38ece40a17bb5e07a["auditConditionalRule_"]
   n_fn_auditExportSheet_6b49228e9657320ac391fe129a0baa5f["auditExportSheet_"]
   n_fn_auditFilter_03874312bd37bd37072f29e13c3400a4["auditFilter_"]
@@ -121,13 +121,13 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  n_dynamic_performance_jsonAudit_gs_27__13d8a90b413eb72985fb20a1661f4b3c["ss.getNamedRanges（）.map"]
-  n_dynamic_performance_jsonAudit_gs_37__4e9777e2533345b513e3839b931987d8["ss.getSheets（）.map"]
-  n_dynamic_performance_perf_gs_107_9_21_10aa5b62df645d8f9740ecffaaa4d1b4["Utilities.getUuid（）.slice"]
-  n_dynamic_performance_perf_gs_477_17_9_a48ad7c70a2401f4a0c4697efffa27fd["［＂INFO＂, ＂DEBUG＂］.includes"]
-  n_dynamic_performance_perf_gs_501_27_9_65806069eb3f53cf2f3c2dc82cf531de["String（status）.toUpperCase"]
-  n_dynamic_performance_perf_gs_59_29_13_293432bfe6488eae29ac81a6e6c5ac99["String（ optionsSheet.getRange（ CONFIG.perfModeCell ¦¦ ＂A10＂ ）.getValue（） ）.trim"]
-  n_dynamic_performance_perf_gs_59_29_13_2948b8bfe65a1b6a29b38fa6e6cbe311["String（ optionsSheet.getRange（ CONFIG.perfModeCell ¦¦ ＂A10＂ ）.getValue（） ）.trim…"]
+  n_dynamic_performance_jsonAudit_gs_27__13d8a90b413eb72985fb20a1661f4b3c["ss.getNamedRanges().map"]
+  n_dynamic_performance_jsonAudit_gs_37__4e9777e2533345b513e3839b931987d8["ss.getSheets().map"]
+  n_dynamic_performance_perf_gs_107_9_21_10aa5b62df645d8f9740ecffaaa4d1b4["Utilities.getUuid().slice"]
+  n_dynamic_performance_perf_gs_477_17_9_a48ad7c70a2401f4a0c4697efffa27fd["['INFO', 'DEBUG'].includes"]
+  n_dynamic_performance_perf_gs_501_27_9_65806069eb3f53cf2f3c2dc82cf531de["String(status).toUpperCase"]
+  n_dynamic_performance_perf_gs_59_29_13_293432bfe6488eae29ac81a6e6c5ac99["String( optionsSheet.getRange( CONFIG.perfModeCell || 'A10' ).getValue() ).trim"]
+  n_dynamic_performance_perf_gs_59_29_13_2948b8bfe65a1b6a29b38fa6e6cbe311["String( optionsSheet.getRange( CONFIG.perfModeCell || 'A10' ).getValue() ).trim…"]
   n_fn_exportReadOnlyAuditJson_d8e266ede14879a6cfbd50ab2deac40b["exportReadOnlyAuditJson"]
   n_fn_perfCreateId_3fafd89f62907af8a1f240b29e8275d9["perfCreateId_"]
   n_fn_perfEnd_30dd69a484873aacf7a15949c4521283["perfEnd_"]
@@ -146,19 +146,19 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  n_dynamic_performance_jsonAudit_gs_32__4615b813c2c3099f77f6b51cce1252de["range.getSheet（）.getName"]
-  n_dynamic_performance_perf_gs_137_16_2_b19e975dec2d16460147845d7a732657["new Date（）.toISOString"]
-  n_dynamic_performance_perf_gs_213_17_3_1a95548032e5660287ced1ca31c821b7["intervals.slice（）.sort"]
-  n_dynamic_performance_perf_gs_573_15_1_d5a8c2fe82c0e2c3fc3cc6516a4220ae["new Date（）.toISOString"]
-  n_dynamic_performance_perf_gs_60_8_136_d60b529244aa96baaa02f89d8f6cb337["optionsSheet.getRange（ CONFIG.perfModeCell ¦¦ ＂A10＂ ）.getValue"]
-  n_dynamic_performance_perf_gs_620_9_11_2d39be1e75a0c3e1b81c05cec08bca6e["String（mode）.trim"]
-  n_dynamic_performance_perf_gs_620_9_11_2d32cc1e759abcfdb8230bcec091f34e["String（mode）.trim（）.toUpperCase"]
+  n_dynamic_performance_jsonAudit_gs_32__4615b813c2c3099f77f6b51cce1252de["range.getSheet().getName"]
+  n_dynamic_performance_perf_gs_137_16_2_b19e975dec2d16460147845d7a732657["new Date().toISOString"]
+  n_dynamic_performance_perf_gs_213_17_3_1a95548032e5660287ced1ca31c821b7["intervals.slice().sort"]
+  n_dynamic_performance_perf_gs_573_15_1_d5a8c2fe82c0e2c3fc3cc6516a4220ae["new Date().toISOString"]
+  n_dynamic_performance_perf_gs_60_8_136_d60b529244aa96baaa02f89d8f6cb337["optionsSheet.getRange( CONFIG.perfModeCell || 'A10' ).getValue"]
+  n_dynamic_performance_perf_gs_620_9_11_2d39be1e75a0c3e1b81c05cec08bca6e["String(mode).trim"]
+  n_dynamic_performance_perf_gs_620_9_11_2d32cc1e759abcfdb8230bcec091f34e["String(mode).trim().toUpperCase"]
   n_fn_perfGetMode_aab8c3557e91cd2a52b1b3e8b1b02b11["perfGetMode_"]
   n_fn_perfLog_b37f605cf6e46851e3b7620f03626c7e["perfLog_"]
   n_fn_perfMergeIntervals_690ef2e8e1b394d5e9559ace0d80d32c["perfMergeIntervals_"]
   n_fn_perfStart_fa9afda3e33ee0a32d71b5b640b5f57c["perfStart_"]
   n_fn_setPerformanceMode_a85ac402027537709c88d4e0d93537ab["setPerformanceMode"]
-  n_scope_performance_jsonAudit_gs_anony_01d1dd73aec7d9b9e0ba06f41e26af08["‹anonymous：performance/jsonAudit.gs：27›"]
+  n_scope_performance_jsonAudit_gs_anony_01d1dd73aec7d9b9e0ba06f41e26af08["‹anonymous:performance/jsonAudit.gs:27›"]
   n_fn_perfGetMode_aab8c3557e91cd2a52b1b3e8b1b02b11 -->|DYNAMIC| n_dynamic_performance_perf_gs_60_8_136_d60b529244aa96baaa02f89d8f6cb337
   n_fn_perfLog_b37f605cf6e46851e3b7620f03626c7e -->|DYNAMIC| n_dynamic_performance_perf_gs_573_15_1_d5a8c2fe82c0e2c3fc3cc6516a4220ae
   n_fn_perfMergeIntervals_690ef2e8e1b394d5e9559ace0d80d32c -->|DYNAMIC| n_dynamic_performance_perf_gs_213_17_3_1a95548032e5660287ced1ca31c821b7

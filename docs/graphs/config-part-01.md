@@ -10,7 +10,7 @@ Diagrams 1–2 of 2.
 ```mermaid
 flowchart LR
   n_config_CONFIG_firstRow_ea8d30eaa59cb3bb5e28852d1a2217ba["CONFIG.firstRow"]
-  n_dynamic_config_configUtils_gs_53_5_8_fda8ff4c2b8492e25686b95e3303c397["/^［A-Z］+$/i.test"]
+  n_dynamic_config_configUtils_gs_53_5_8_fda8ff4c2b8492e25686b95e3303c397["/^[A-Z]+$/i.test"]
   n_file_config_configUtils_gs_eaf541e459e4d66f2fbf8bbdba6c0a3e["config/configUtils.gs"]
   n_fn_columnLetterToIndex_6acac3fe83bc7adac7ea732425e269d3["columnLetterToIndex"]
   n_fn_columnToIndex_d63d1c48a93f17a39dec80f43610ff0c["columnToIndex_"]

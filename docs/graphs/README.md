@@ -27,7 +27,7 @@ The full node/edge metadata, source locations and confidence fields are in [anal
 
 ## Mermaid label rendering
 
-Mermaid node labels are display-safe, not byte-for-byte source excerpts. The generator sanitizes source-derived labels in `mermaidLabel()` to avoid Mermaid/HTML parsing conflicts: ASCII structural characters are replaced with visually similar Unicode forms (for example `(` → `（`, `[` → `［`, `"` → `＂`, `|` → `¦`, and `&` → `＆`). This affects diagram labels only; it does not rewrite source files or `analysis/graph.json`. Treat labels as readable identifiers, not copy-pasteable JavaScript. For exact source text, use the referenced source file and line/column/offset metadata in `analysis/graph.json`.
+Mermaid node labels preserve source punctuation, including ASCII pipes (`|`), parentheses, square and curly brackets, ampersands, and angle brackets. ASCII double quotes are replaced with the visually similar full-width form (`＂`) because raw quotes break Mermaid quoted node-label syntax. Control characters are replaced with spaces and long labels are truncated for readability. These transformations affect diagram labels only; source files and `analysis/graph.json` retain the original text. Use the source file and its line/column/offset metadata for exact source text.
 
 ## Portable summary
 

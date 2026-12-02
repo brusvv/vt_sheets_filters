@@ -100,9 +100,16 @@ test('Mermaid diagrams are renderer-safe, collision-safe, and preserve every edg
     assert.equal(new Set(declarations).size, declarations.length, 'duplicate node declaration');
 
     for (const line of body.split('\n').slice(1)) {
-      assert.match(line,
-        /^  n_[A-Za-z0-9_]+\["[^"]*"\]$|^  n_[A-Za-z0-9_]+ -->\|[A-Z_]+(?::[A-Z_]+)?(?: ×\d+)?\| n_[A-Za-z0-9_]+$/,
-        'diagram contains a line outside the generated Mermaid grammar subset');
+      if (line.includes(' -->|')) {
+        assert.match(line,
+          /^  n_[A-Za-z0-9_]+ -->\|[A-Z_]+(?::[A-Z_]+)?(?: ×\d+)?\| n_[A-Za-z0-9_]+$/,
+          'diagram contains an invalid edge');
+      } else {
+        assert.match(line, /^  n_[A-Za-z0-9_]+\[.*\]$/, 'invalid node declaration');
+        const labelStart = line.indexOf('[') + 1;
+        assert.equal(typeof JSON.parse(line.slice(labelStart, -1)), 'string',
+          'node label must be a valid JSON string');
+      }
     }
     const edges = body.split('\n').filter(line => line.includes(' -->|'));
     assert.ok(edges.length > 0);
@@ -118,24 +125,22 @@ test('Mermaid diagrams are renderer-safe, collision-safe, and preserve every edg
   assert.match(markdown, /SpreadsheetApp/);
 });
 
-test('Mermaid labels normalize parser-sensitive characters without HTML entities or syntax quotes', () => {
-  const label = mermaidLabel({
-    label: 'files.map({ name: "blob", path: "a\\\\b" }) & value < limit > floor [x]'
-  });
-  assert.match(label, /＂/);
-  assert.match(label, /＆/);
-  assert.match(label, /‹/);
-  assert.match(label, /›/);
-  assert.match(label, /／/);
-  assert.match(label, /［/);
-  assert.match(label, /］/);
-  assert.doesNotMatch(label, /["'\\\\<>\[\]&]/);
+test('Mermaid labels preserve punctuation, replace quotes, and render synthetic angle-bracket placeholders', () => {
+  assert.equal(mermaidLabel({label: '<anonymous:bootstrap/file.gs:10>'}), '‹anonymous:bootstrap/file.gs:10›');
+  assert.equal(mermaidLabel({label: '<platform-event>'}), '‹platform-event›');
+  assert.equal(mermaidLabel({label: '<top-level>'}), '‹top-level›');
+  const source = 'files.map({ name: "blob", path: "a\\\\b" }) & value < limit > floor [x] | y';
+  const label = mermaidLabel({label: source});
+  assert.equal(label, 'files.map({ name: ＂blob＂, path: ＂a\\\\b＂ }) & value < limit > floor [x] | y');
+  assert.match(label, /[(){}\[\]]/);
+  assert.match(label, /&/);
+  assert.match(label, /</);
+  assert.match(label, />/);
+  assert.match(label, /[＂|]/);
 
   const graph = buildGraph(buildInventory());
-  const documents = buildGraphDocuments(graph);
-  const markdown = [...documents.values()].join('\n');
+  const markdown = [...buildGraphDocuments(graph).values()].join('\n');
   assert.doesNotMatch(markdown, /&quot;|&amp;|&lt;|&gt;|&#92;/);
-  assert.doesNotMatch(markdown, /\\\\"/);
 });
 
 test('graph documentation uses lightweight subsystem indexes and bounded diagram pages', () => {

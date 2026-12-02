@@ -15,10 +15,10 @@ flowchart LR
   n_member_entry_path_split_c915d4f9b15a9ff4490811ca8201873b["entry.path.split"]
   n_member_errors_push_9143f813616daeca5da8aa10e438de93["errors.push"]
   n_member_item_commit_sha_slice_0089cef7be58811369475d7f2fc52b62["item.commit.sha.slice"]
-  n_scope_core_githubUpdater_gs_callback_713f211e01a6d24704763323127ef2b0["callback：backups.sort@772"]
-  n_scope_core_githubUpdater_gs_callback_871ccce1cafa8e104d4b2280ac58fc53["callback：branches.map@152"]
-  n_scope_core_githubUpdater_gs_callback_20fa7d29a7c7af0f58378c9ad172a0e0["callback：entries.filter@610"]
-  n_scope_core_githubUpdater_gs_callback_e38d2804bed83ed4ba4df2471d5a11af["callback：expected.forEach@875"]
+  n_scope_core_githubUpdater_gs_callback_713f211e01a6d24704763323127ef2b0["callback:backups.sort@772"]
+  n_scope_core_githubUpdater_gs_callback_871ccce1cafa8e104d4b2280ac58fc53["callback:branches.map@152"]
+  n_scope_core_githubUpdater_gs_callback_20fa7d29a7c7af0f58378c9ad172a0e0["callback:entries.filter@610"]
+  n_scope_core_githubUpdater_gs_callback_e38d2804bed83ed4ba4df2471d5a11af["callback:expected.forEach@875"]
   n_scope_core_githubUpdater_gs_callback_713f211e01a6d24704763323127ef2b0 -->|MEMBER_CALL| n_member_b_dateCreated_getTime_efacecb91519bd726ff9f869a086e94f
   n_scope_core_githubUpdater_gs_callback_871ccce1cafa8e104d4b2280ac58fc53 -->|MEMBER_CALL| n_member_item_commit_sha_slice_0089cef7be58811369475d7f2fc52b62
   n_scope_core_githubUpdater_gs_callback_20fa7d29a7c7af0f58378c9ad172a0e0 -->|MEMBER_CALL| n_member_entry_path_split_c915d4f9b15a9ff4490811ca8201873b
@@ -37,8 +37,8 @@ flowchart LR
   n_member_managedHandlers_includes_0e3084103e06883013b10639d7c41133["managedHandlers.includes"]
   n_member_path_indexOf_631bb045b3413fbb06185384e88baa00["path.indexOf"]
   n_member_trigger_getHandlerFunction_6e288befd240b5792922e69f9aee12e2["trigger.getHandlerFunction"]
-  n_scope_core_githubUpdater_gs_callback_100c4d79317e773187e4b48725ae63a4["callback：GITHUB_UPDATER.managedPrefixes.some@663"]
-  n_scope_core_triggers_gs_anonymous_cor_cb18f0e254514b1d2437174a195f7416["‹anonymous：core/triggers.gs：481›"]
+  n_scope_core_githubUpdater_gs_callback_100c4d79317e773187e4b48725ae63a4["callback:GITHUB_UPDATER.managedPrefixes.some@663"]
+  n_scope_core_triggers_gs_anonymous_cor_cb18f0e254514b1d2437174a195f7416["‹anonymous:core/triggers.gs:481›"]
   n_scope_core_triggers_gs_columnToNumbe_88ef0424c181b071de5c2c9cdbd67ce4["columnToNumber_"]
   n_scope_core_githubUpdater_gs_callback_100c4d79317e773187e4b48725ae63a4 -->|MEMBER_CALL| n_member_path_indexOf_631bb045b3413fbb06185384e88baa00
   n_scope_core_triggers_gs_anonymous_cor_cb18f0e254514b1d2437174a195f7416 -->|MEMBER_CALL| n_member_managedHandlers_includes_0e3084103e06883013b10639d7c41133

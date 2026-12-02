@@ -9,18 +9,18 @@ Diagrams 7–12 of 24.
 
 ```mermaid
 flowchart LR
-  n_dynamic_performance_jsonAudit_gs_236_76ff6c4d9614a0f2d4b0b27f411616c5["value.getRuns（）.map"]
-  n_dynamic_performance_jsonAudit_gs_272_6feabcd5fa80f908839ae665d8f3cd0f["rule.getCriteriaValues（）.map"]
-  n_dynamic_performance_jsonAudit_gs_296_e0bb648b24de14d1e6d0cb0578b96b92["value.getRuns（）.map"]
+  n_dynamic_performance_jsonAudit_gs_236_76ff6c4d9614a0f2d4b0b27f411616c5["value.getRuns().map"]
+  n_dynamic_performance_jsonAudit_gs_272_6feabcd5fa80f908839ae665d8f3cd0f["rule.getCriteriaValues().map"]
+  n_dynamic_performance_jsonAudit_gs_296_e0bb648b24de14d1e6d0cb0578b96b92["value.getRuns().map"]
   n_fn_auditConditionalRule_12df82328d7770e38ece40a17bb5e07a["auditConditionalRule_"]
   n_member_booleanCondition_getCriteriaT_57b7d970f40910ad1f93377550698926["booleanCondition.getCriteriaType"]
   n_member_booleanCondition_getCriteriaV_4c39c51d0eeb907ba7d116b301fd140c["booleanCondition.getCriteriaValues"]
   n_member_rule_getBooleanCondition_92b9e0b72665b4f27d0f5f76b778c1b1["rule.getBooleanCondition"]
   n_member_rule_getGradientCondition_0b9f2beb4954f2882e190f098825377d["rule.getGradientCondition"]
   n_member_rule_getRanges_6b8134ab1fc659119f7e437e83ca92ca["rule.getRanges"]
-  n_scope_performance_jsonAudit_gs_callb_f3df53a7ce34f50d74eceb4137f366e2["callback：row.map@229"]
-  n_scope_performance_jsonAudit_gs_callb_f3ecc4a7ce403f6c74df5e4137e7ecef["callback：row.map@266"]
-  n_scope_performance_jsonAudit_gs_callb_f3f347a7ce4589b3750ee7413810467c["callback：row.map@289"]
+  n_scope_performance_jsonAudit_gs_callb_f3df53a7ce34f50d74eceb4137f366e2["callback:row.map@229"]
+  n_scope_performance_jsonAudit_gs_callb_f3ecc4a7ce403f6c74df5e4137e7ecef["callback:row.map@266"]
+  n_scope_performance_jsonAudit_gs_callb_f3f347a7ce4589b3750ee7413810467c["callback:row.map@289"]
   n_scope_performance_jsonAudit_gs_callb_f3df53a7ce34f50d74eceb4137f366e2 -->|DYNAMIC| n_dynamic_performance_jsonAudit_gs_236_76ff6c4d9614a0f2d4b0b27f411616c5
   n_scope_performance_jsonAudit_gs_callb_f3ecc4a7ce403f6c74df5e4137e7ecef -->|DYNAMIC| n_dynamic_performance_jsonAudit_gs_272_6feabcd5fa80f908839ae665d8f3cd0f
   n_scope_performance_jsonAudit_gs_callb_f3f347a7ce4589b3750ee7413810467c -->|DYNAMIC| n_dynamic_performance_jsonAudit_gs_296_e0bb648b24de14d1e6d0cb0578b96b92

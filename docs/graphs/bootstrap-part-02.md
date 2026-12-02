@@ -9,16 +9,16 @@ Diagrams 7–12 of 21.
 
 ```mermaid
 flowchart LR
-  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__42086169b9a4f29bb69c799762be9e2a["/／.gs$/i.test"]
-  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__94f6784b79861d02387ea58eb7274b69["entry.path.split（＂/＂）.map"]
-  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__94f9764b79884f73387b1f8eb72431e0["entry.path.split（＂/＂）.map（encodeURIComponent）.join"]
-  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__5123b538a8cea98be5237604c42dd720["function （） ｛ var headers = ｛ Accept： ＂application/vnd.github.raw＂ ｝¦ if （VT_RA…"]
-  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__8146330cdb3328f7480b36dc1519f620["（＂0＂ + value.toString（16））.slice"]
-  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__e426cd407e85db898e049e0fcb865cb2["（＂0＂ + value.toString（16））.slice"]
-  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_f0a0065280f5f5acadb5967ffd88345d["callback：digest.map@568"]
-  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_f0b4935281078e4dad93917ffd6b4578["callback：digest.map@581"]
-  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_a99a81189d0b628ba98ff3ce73375d56["callback：entries.filter@293"]
-  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_01849a1e0f5b3b4515611d6d60b9604e["callback：entries.map@338"]
+  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__42086169b9a4f29bb69c799762be9e2a["/\\.gs$/i.test"]
+  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__94f6784b79861d02387ea58eb7274b69["entry.path.split(＂/＂).map"]
+  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__94f9764b79884f73387b1f8eb72431e0["entry.path.split(＂/＂).map(encodeURIComponent).join"]
+  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__5123b538a8cea98be5237604c42dd720["function () { var headers = { Accept: ＂application/vnd.github.raw＂ }; if (VT_RA…"]
+  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__8146330cdb3328f7480b36dc1519f620["(＂0＂ + value.toString(16)).slice"]
+  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__e426cd407e85db898e049e0fcb865cb2["(＂0＂ + value.toString(16)).slice"]
+  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_f0a0065280f5f5acadb5967ffd88345d["callback:digest.map@568"]
+  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_f0b4935281078e4dad93917ffd6b4578["callback:digest.map@581"]
+  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_a99a81189d0b628ba98ff3ce73375d56["callback:entries.filter@293"]
+  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_01849a1e0f5b3b4515611d6d60b9604e["callback:entries.map@338"]
   n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_f0a0065280f5f5acadb5967ffd88345d -->|DYNAMIC| n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__8146330cdb3328f7480b36dc1519f620
   n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_f0b4935281078e4dad93917ffd6b4578 -->|DYNAMIC| n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__e426cd407e85db898e049e0fcb865cb2
   n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_a99a81189d0b628ba98ff3ce73375d56 -->|DYNAMIC| n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__42086169b9a4f29bb69c799762be9e2a
@@ -31,17 +31,17 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__7acf6f3f3174270372885d1ffcd50aa8["String（file.source ¦¦ ＂＂）.indexOf"]
+  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__7acf6f3f3174270372885d1ffcd50aa8["String(file.source || ＂＂).indexOf"]
   n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__c7b03d031530d1b1a4dc5d527f7d7e3c["/rate limit exceeded/i.test"]
-  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__b34540111c63a5b161f94d33f26e89a6["Utilities.newBlob（source）.getBytes"]
-  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__d4acc8a8491911e90f89b615851c2616["String（entry.sha）.toLowerCase"]
+  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__b34540111c63a5b161f94d33f26e89a6["Utilities.newBlob(source).getBytes"]
+  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__d4acc8a8491911e90f89b615851c2616["String(entry.sha).toLowerCase"]
   n_fn_vtRankBootstrapAssertRequiredFile_7ce1d9ff22524e6e7d73da4925d33fef["vtRankBootstrapAssertRequiredFiles_"]
   n_fn_vtRankBootstrapCreateAndVerifyBac_092fdb8ba07f2aba999aa5bcbb3daf47["vtRankBootstrapCreateAndVerifyBackup_"]
   n_member_Array_isArray_3d66fa713adfe9b7361d04a4d6e0d466["Array.isArray"]
   n_member_DriveApp_createFolder_294df9751446609e3f22b39b4d635d67["DriveApp.createFolder"]
   n_member_files_forEach_1b2dcd4f676e163a5d8811ba7002db3f["files.forEach"]
-  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_01770a1e0f4fbc3915531d6d60ad22f2["callback：entries.map@370"]
-  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_9e525ff20191d32a3afa1af7fb5054d7["callback：scripts.filter@258"]
+  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_01770a1e0f4fbc3915531d6d60ad22f2["callback:entries.map@370"]
+  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_9e525ff20191d32a3afa1af7fb5054d7["callback:scripts.filter@258"]
   n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_01770a1e0f4fbc3915531d6d60ad22f2 -->|DYNAMIC| n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__c7b03d031530d1b1a4dc5d527f7d7e3c
   n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_01770a1e0f4fbc3915531d6d60ad22f2 -->|DYNAMIC| n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__b34540111c63a5b161f94d33f26e89a6
   n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_01770a1e0f4fbc3915531d6d60ad22f2 -->|DYNAMIC| n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__d4acc8a8491911e90f89b615851c2616
