@@ -62,3 +62,16 @@ test('regression gate rejects duplicate and coalesced graph relationships', () =
   assert.match(result.failures.join('\n'), /Duplicate graph edges/);
   assert.match(result.failures.join('\n'), /Coalesced edge groups/);
 });
+
+
+test('regression gate rejects newly unresolved dynamic callback nodes', () => {
+  const inventory = buildInventory();
+  inventory.callbacks = inventory.callbacks.concat({
+    kind: 'MENU', target: null, dynamic: true, from: 'onOpen',
+    file: 'core/triggers.gs', line: 999, column: 0, start: 0, end: 1
+  });
+  const graph = buildGraph(inventory);
+  const result = checkRegression(baseline, inventory, graph);
+  assert.equal(result.ok, false);
+  assert.match(result.failures.join('\\n'), /Unresolved callback nodes/);
+});
