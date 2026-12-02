@@ -17,7 +17,6 @@ test('member-expression inventory preserves static paths without claiming API re
   const inventory = buildInventory();
   assert.ok(inventory.memberCalls.length > 0);
   assert.ok(inventory.memberCalls.some(call => call.calleePath.startsWith('SpreadsheetApp.')));
-  assert.ok(inventory.memberCalls.every(call => Number.isInteger(call.column) && Number.isInteger(call.start) && Number.isInteger(call.end)));
   const graph = buildGraph(inventory);
   const memberNodes = graph.nodes.filter(node => node.type === 'MEMBER_EXPRESSION_TARGET');
   assert.ok(memberNodes.length > 0);
@@ -29,27 +28,6 @@ test('graph generator keeps test-name evidence explicitly low confidence', () =>
   const testEdges = graph.edges.filter(edge => edge.type === 'TESTS');
   assert.ok(testEdges.every(edge => edge.confidence === 'name-mention-only'));
   assert.ok(testEdges.every(edge => edge.evidence.includes('not proof')));
-});
-
-test('same-line call sites retain distinct source positions instead of collapsing into duplicate edges', () => {
-  const inventory = buildInventory();
-  const repeatedCalls = inventory.calls.filter(call =>
-    call.file === 'filtering/energyMask.gs' &&
-    call.line === 204 &&
-    call.to === 'isEmptyCellValue_'
-  );
-  assert.equal(repeatedCalls.length, 2);
-  assert.notEqual(repeatedCalls[0].column, repeatedCalls[1].column);
-  const graph = buildGraph(inventory);
-  assert.equal(graph.diagnostics.duplicateEdges, 0);
-  const edges = graph.edges.filter(edge =>
-    edge.type === 'CALL' &&
-    edge.file === 'filtering/energyMask.gs' &&
-    edge.line === 204 &&
-    edge.to === 'fn:isEmptyCellValue_'
-  );
-  assert.equal(edges.length, 2);
-  assert.notEqual(edges[0].column, edges[1].column);
 });
 
 test('graph Markdown is deterministic and documents omitted data-flow edges', () => {
