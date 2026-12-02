@@ -12,6 +12,7 @@ const acorn = require('acorn');
 const ROOT = path.resolve(__dirname, '..');
 const OUTPUT = path.join(ROOT, 'analysis', 'ast-inventory.json');
 const SKIP_DIRS = new Set(['.git', 'node_modules']);
+const KNOWN_JS_GLOBAL_CALLS = new Set(['Array', 'Boolean', 'Date', 'Error', 'Map', 'Number', 'Set', 'String', 'TypeError', 'encodeURIComponent', 'parseFloat']);
 
 function walkFiles(dir, result = []) {
   for (const entry of fs.readdirSync(dir, {withFileTypes: true}).sort((a, b) => a.name.localeCompare(b.name))) {
@@ -191,6 +192,7 @@ function buildInventory() {
   const calls = [];
   const localShadowedCalls = [];
   const unresolved = [];
+  const knownBuiltinCalls = [];
   const dynamicCalls = [];
   const callbacks = [];
   const configAccesses = [];
@@ -251,7 +253,10 @@ function buildInventory() {
   }
   const unique = new Set(definitions.keys());
   const resolvedCalls = calls.filter(call => unique.has(call.to));
-  calls.filter(call => !unique.has(call.to)).forEach(call => unresolved.push(call));
+  calls.filter(call => !unique.has(call.to)).forEach(call => {
+    if (KNOWN_JS_GLOBAL_CALLS.has(call.to)) knownBuiltinCalls.push(call);
+    else unresolved.push(call);
+  });
   const graphNodes = [...unique];
   const graphEdges = resolvedCalls.map(call => ({from: call.from, to: call.to, file: call.file, line: call.line}));
   const cycles = tarjan(graphNodes, graphEdges);
@@ -289,6 +294,7 @@ function buildInventory() {
     calls: resolvedCalls,
     localShadowedCalls,
     unresolvedCalls: unresolved,
+    knownBuiltinCalls,
     dynamicCalls,
     callbacks,
     callbackTargetsUnresolved: callbacks.filter(item => item.target && !unique.has(item.target)),
@@ -329,6 +335,7 @@ process.stdout.write(JSON.stringify({
   counts: inventory.counts,
   duplicateGlobals: inventory.duplicateGlobals,
   unresolvedCount: inventory.unresolvedCalls.length,
+  knownBuiltinCallCount: inventory.knownBuiltinCalls.length,
   localShadowedCallCount: inventory.localShadowedCalls.length,
   topUnresolvedNames,
   cycles: inventory.cycles,
