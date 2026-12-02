@@ -283,13 +283,16 @@ function buildMarkdown(graph) {
       lines.push(fence, '');
     });
   }
-  lines.push('## Portable edge index', '',
-    'For Markdown hosts without Mermaid support, use the machine-readable JSON or the compact edge list below. The list preserves edge type and source/target identifiers; it is not a substitute for the full node metadata.',
-    '', '| Type | From | To | Source |', '|---|---|---|---|');
-  for (const edge of graph.edges) {
-    const source = nodeById.get(edge.from);
-    lines.push('|' + edge.type + '|' + edge.from + '|' + edge.to + '|' + (edge.file || (source && source.file) || '') + '|');
+  lines.push('## Portable summary', '',
+    'Markdown hosts without Mermaid support cannot render Mermaid code fences as diagrams. The complete portable representation is analysis/graph.json; the summary below remains readable in any Markdown renderer.',
+    '',
+    '| Edge type | Count |',
+    '|---|---:|');
+  for (const [type, count] of Object.entries(graph.counts.byType)) {
+    lines.push('|' + type + '|' + count + '|');
   }
+  lines.push('', 'The JSON contains all node metadata, source locations, confidence values, and edges. Use a Mermaid-enabled Markdown host for the diagrams above.', '');
+
   lines.push('', '## Interpretation notes', '',
     '- CALL represents resolved direct Identifier calls only.',
     '- CALLBACK represents statically recognized registration/declaration sites; unresolved targets remain explicit nodes.',
