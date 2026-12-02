@@ -2,6 +2,25 @@
 
 const {test, expect} = require('@playwright/test');
 
+test('overview automatically fits all subsystem nodes inside the visible stage', async ({page}) => {
+  await page.goto('/tools/interactive-graph.html');
+  await expect(page.locator('#status')).toContainText('nodes');
+  const stage = await page.locator('#stage').boundingBox();
+  const boxes = await page.locator('#graph .node.subsystem').evaluateAll(nodes =>
+    nodes.map(node => {
+      const r = node.getBoundingClientRect();
+      return {x:r.x,y:r.y,right:r.right,bottom:r.bottom};
+    })
+  );
+  expect(boxes).toHaveLength(9);
+  for (const box of boxes) {
+    expect(box.x).toBeGreaterThanOrEqual(stage.x - 1);
+    expect(box.y).toBeGreaterThanOrEqual(stage.y - 1);
+    expect(box.right).toBeLessThanOrEqual(stage.x + stage.width + 1);
+    expect(box.bottom).toBeLessThanOrEqual(stage.y + stage.height + 1);
+  }
+});
+
 test('overview drills down through subsystem and file, then returns', async ({page}) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
@@ -20,6 +39,7 @@ test('overview drills down through subsystem and file, then returns', async ({pa
 
   await page.locator('#graph .node.subsystem').filter({hasText: 'filters.gs'}).click();
   await expect(page.locator('#details')).toContainText('Source file');
+  await expect(page.locator('#back')).toHaveText('← Back to files');
   const fileNodeCount = await page.locator('#graph .node').count();
   expect(fileNodeCount).toBeGreaterThan(1);
   expect(fileNodeCount).toBeLessThan(250);
