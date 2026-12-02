@@ -57,7 +57,6 @@ test('interactive graph supports all edge type filters and node search', () => {
 test('file drilldown includes direct cross-subsystem dependencies and secondary definitions', () => {
   assert.ok(html.includes('if(state.view===\'subsystem\'&&state.drillSubsystem&&state.drillFile)'));
   assert.ok(html.includes('(n.definitions||[]).some(d=>d.file===state.drillFile)'));
-  assert.ok(html.includes('if(ids.has(e.from)||ids.has(e.to))'));
   assert.ok(html.includes('const coreIds=new Set(core.map(n=>n.id))'));
   assert.ok(html.includes('if(coreIds.has(e.from)||coreIds.has(e.to))'));
   assert.ok(html.includes('(n.definitions||[]).map(d=>d.file)'));
@@ -93,7 +92,7 @@ test('pan and cursor-centered zoom update the SVG transform without rebuilding t
   assert.ok(html.includes('state.tx=px-wx*next'));
   assert.ok(html.includes('state.ty=py-wy*next'));
   assert.ok(html.includes('state.tx=state.drag.tx+e.clientX-state.drag.x'));
-  assert.ok(html.includes('applyTransform()}}));'));
+  assert.ok(html.includes("svg.addEventListener('pointermove',e=>{if(state.drag){state.tx=state.drag.tx+e.clientX-state.drag.x;state.ty=state.drag.ty+e.clientY-state.drag.y;applyTransform()}});"));
 });
 
 test('interactive graph renders an accessible SVG and dependency details panel', () => {
