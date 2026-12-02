@@ -2,7 +2,12 @@
 'use strict';
 
 /**
- * Render all generated Mermaid blocks through one Mermaid CLI process.
+ * Render every Mermaid fence in the generated graph Markdown files.
+ *
+ * Mermaid CLI supports Markdown input and replaces each Mermaid fence with
+ * an SVG reference in the output Markdown. This validates the real fences
+ * using the same parser/renderer used by GitHub-compatible Mermaid tooling.
+ *
  * Usage: node tools/validate-mermaid.cjs [mmdc executable path]
  */
 const fs = require('node:fs');
@@ -13,32 +18,68 @@ const {spawnSync} = require('node:child_process');
 const ROOT = path.resolve(__dirname, '..');
 const DOCS = path.join(ROOT, 'docs', 'graphs');
 const TEMP = fs.mkdtempSync(path.join(os.tmpdir(), 'vt-mermaid-'));
-const inputDir = path.join(TEMP, 'input');
-const outputDir = path.join(TEMP, 'output');
-fs.mkdirSync(inputDir, {recursive: true});
-fs.mkdirSync(outputDir, {recursive: true});
-let count = 0;
+
+function countMermaidBlocks(markdown) {
+  return (markdown.match(/^\s*```mermaid\s*$/gm) || []).length;
+}
+
+function fail(message) {
+  throw new Error(message);
+}
+
+let totalDiagrams = 0;
+let totalRendered = 0;
 try {
-  for (const name of fs.readdirSync(DOCS).filter(name => name.endsWith('.md')).sort()) {
-    const source = fs.readFileSync(path.join(DOCS, name), 'utf8');
-    source.split('```mermaid').slice(1).forEach(part => {
-      const body = part.split('\n```')[0].trim();
-      if (!body) return;
-      count += 1;
-      fs.writeFileSync(path.join(inputDir, String(count).padStart(4, '0') + '.mmd'), body + '\n');
-    });
-  }
-  if (!count) throw new Error('No Mermaid blocks found in ' + DOCS);
+  const files = fs.readdirSync(DOCS)
+    .filter(name => name.endsWith('.md') && name !== 'README.md')
+    .sort();
+
+  if (!files.length) fail('No generated graph Markdown files found in ' + DOCS);
+
   const executable = process.argv[2] || 'mmdc';
-  const result = spawnSync(executable, ['-i', inputDir, '-o', outputDir, '-e', 'svg', '-q'],
-    {cwd: ROOT, encoding: 'utf8', timeout: 240000, maxBuffer: 8 * 1024 * 1024});
-  if (result.error || result.status !== 0) {
-    process.stderr.write((result.stderr || result.stdout || String(result.error || 'Mermaid CLI failed')) + '\n');
-    throw new Error('Mermaid CLI rejected generated diagram blocks.');
+
+  for (const name of files) {
+    const sourcePath = path.join(DOCS, name);
+    const markdown = fs.readFileSync(sourcePath, 'utf8');
+    const expected = countMermaidBlocks(markdown);
+    if (!expected) continue;
+
+    totalDiagrams += expected;
+    const outputDir = path.join(TEMP, path.basename(name, '.md'));
+    fs.mkdirSync(outputDir, {recursive: true});
+    const outputMarkdown = path.join(outputDir, 'rendered.md');
+
+    const result = spawnSync(executable,
+      ['-i', sourcePath, '-o', outputMarkdown, '-q'],
+      {cwd: ROOT, encoding: 'utf8', timeout: 240000, maxBuffer: 8 * 1024 * 1024});
+
+    if (result.error || result.status !== 0) {
+      const details = result.stderr || result.stdout || String(result.error || 'Mermaid CLI failed');
+      process.stderr.write(details + '\n');
+      fail('Mermaid rendering failed for docs/graphs/' + name +
+        ' (' + expected + ' diagram(s), exit ' + result.status + ').');
+    }
+
+    const rendered = fs.readdirSync(outputDir)
+      .filter(file => file.endsWith('.svg')).length;
+
+    if (rendered !== expected) {
+      fail('Mermaid rendered ' + rendered + ' of ' + expected +
+        ' diagrams in docs/graphs/' + name + '.');
+    }
+
+    totalRendered += rendered;
+    process.stdout.write('Validated docs/graphs/' + name + ': ' +
+      rendered + ' diagram(s).\n');
   }
-  const rendered = fs.readdirSync(outputDir).filter(name => name.endsWith('.svg'));
-  if (rendered.length !== count) throw new Error('Mermaid rendered ' + rendered.length + ' of ' + count + ' diagrams.');
-  process.stdout.write('Successfully rendered ' + count + ' Mermaid diagrams.\n');
+
+  if (!totalDiagrams) fail('No Mermaid blocks found in ' + DOCS);
+  if (totalRendered !== totalDiagrams) {
+    fail('Rendered ' + totalRendered + ' of ' + totalDiagrams + ' Mermaid diagrams.');
+  }
+
+  process.stdout.write('Successfully rendered all ' + totalRendered +
+    ' Mermaid diagrams across ' + files.length + ' graph files.\n');
 } finally {
   fs.rmSync(TEMP, {recursive: true, force: true});
 }
