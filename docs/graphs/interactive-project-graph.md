@@ -24,7 +24,7 @@ The mode selector is useful for switching to a broad source graph; the overview 
 - Filter edge types with the checkboxes.
 - Select a node to highlight its immediate neighbors and inspect incoming/outgoing dependencies. Toggle the graph between both directions, outgoing-only, and incoming-only links.
 - Open source-file and definition links directly at the relevant GitHub file or line.
-- File drilldown uses a deterministic layered layout: callers/scopes, project functions, then dependency targets.
+- File drilldown uses a deterministic layered layout: callers/scopes, project functions, then dependency targets. It includes direct one-hop dependencies even when they belong to another subsystem, and accounts for secondary definitions of global symbols.
 - Drag the canvas to pan; use the mouse wheel to zoom.
 - Reset view returns to the subsystem overview.
 
