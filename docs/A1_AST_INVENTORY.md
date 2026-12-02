@@ -206,16 +206,16 @@ The AST inventory now attaches exact source coordinates to call and access recor
 - `column` — zero-based starting column from Acorn locations;
 - `start` / `end` — source character offsets for the complete call expression or member expression.
 
-These fields are recorded for direct Identifier calls, MemberExpression calls, dynamic calls, callback registration calls/declarations, and static `CONFIG.*` accesses. The graph propagates them to edges, and dynamic-call node IDs include the source offset. This prevents distinct expressions on one line from collapsing into the same graph site.
+These fields are recorded for direct Identifier calls, MemberExpression calls, dynamic calls, callback registration calls/declarations, and static `CONFIG.*` accesses. The graph propagates them to edges, and dynamic-call node IDs include both source start and end offsets, including nested calls that share the same starting token. This prevents distinct expressions on one line from collapsing into the same graph site.
 
 Regression case: the two `isEmptyCellValue_` calls in `filtering/energyMask.gs:204` are represented separately at columns 6 and 41. Exact source offsets are asserted in `tests/astInventory.test.cjs` and `tests/graphGenerator.test.cjs`.
 
 
 ## Expanded A2 cross-check (2026-12-02)
 
-The expanded graph now records 1,321 nodes and 2,916 edges: 662 direct project-global calls, 20 callback/platform-entrypoint edges, 218 CONFIG accesses, 297 dynamic callee sites, 1,699 static MemberExpression call paths, 11 READS edges and 9 WRITES edges. It reports 0 duplicate node IDs, 0 duplicate edges, 0 coalesced occurrences, and 1 unresolved callback (`showGitHubBootstrapGuide`, AUD-015).
+The expanded graph now records 1,367 nodes and 2,916 edges: 662 direct project-global calls, 20 callback/platform-entrypoint edges, 218 CONFIG accesses, 297 dynamic callee sites, 1,699 static MemberExpression call paths, 11 READS edges and 9 WRITES edges. It reports 0 duplicate node IDs, 0 duplicate edges, 0 coalesced occurrences, and 1 unresolved callback (`showGitHubBootstrapGuide`, AUD-015).
 
-A source-site regression fix also corrected function ownership for calls nested in inline callbacks. Calls inside `withProjectLock(function() { ... })` are now attributed to the callback scope rather than to a local result variable initialized by the call. For example, `applyFilters` inside `refreshFiltersAndRanks` is owned by `callback:withProjectLock@172`, while `readSortVisibilityContext_` and `sortScenarioBlocksDetailed_` inside manual sorting are owned by `callback:withProjectLock@197`. This is important for execution-path reconciliation; it does not change runtime Apps Script behavior.
+A source-site regression fix also corrected function ownership for calls nested in inline callbacks. Calls inside `withProjectLock(function() { ... })` are now attributed to the callback scope rather than to a local result variable initialized by the call. Nested dynamic member-call chains sharing a start offset are distinguished by their end offsets. For example, `applyFilters` inside `refreshFiltersAndRanks` is owned by `callback:withProjectLock@172`, while `readSortVisibilityContext_` and `sortScenarioBlocksDetailed_` inside manual sorting are owned by `callback:withProjectLock@197`. This is important for execution-path reconciliation; it does not change runtime Apps Script behavior.
 
 The A2 graph models a conservative first set of five data resources through explicit contracts in `tools/data-contracts.cjs`: FilterState, ManualState, physical row visibility, physical column visibility, and Script Properties. It does not infer unlisted resource accesses, branch predicates, live formula callers or deployed trigger state.
 
