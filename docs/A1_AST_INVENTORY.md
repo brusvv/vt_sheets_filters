@@ -180,7 +180,7 @@ Important scope limits:
 - The graph generator has not yet modeled `READS` / `WRITES`; CONFIG edges deliberately do not guess direction.
 - `TESTS` edges are emitted only when a name-mention heuristic matches. Current report found no such matches, so no TESTS edges are emitted.
 - MemberExpression calls are not yet represented as resolved API/function edges.
-- Generated artifacts were created and checked inside CI but are not yet committed as tracked outputs. Therefore this CI step proves generator execution and deterministic output within the job, not detection of stale committed graph artifacts. A3 must switch to check-only against committed generated files once artifact generation is captured and reviewed.
+- Generated outputs are now committed as tracked files: `analysis/graph.json` and `docs/GENERATED_DEPENDENCY_GRAPH.md`. The workflow has been changed to check-only (`npm run graph:check`) so PR CI compares committed artifacts against freshly computed output and fails on drift. The graph generator itself remains available locally via `npm run graph:build`.
 
 ## Следующие задачи A1
 
