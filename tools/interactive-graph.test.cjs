@@ -1,0 +1,54 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const graph = JSON.parse(fs.readFileSync(path.join(root, 'analysis/graph.json'), 'utf8'));
+const html = fs.readFileSync(path.join(__dirname, 'interactive-graph.html'), 'utf8');
+
+test('interactive graph fixture matches generated graph schema', () => {
+  assert.equal(graph.schemaVersion, 1);
+  assert.equal(graph.counts.nodes, graph.nodes.length);
+  assert.equal(graph.counts.edges, graph.edges.length);
+  const ids = new Set(graph.nodes.map(node => node.id));
+  assert.equal(ids.size, graph.nodes.length);
+  for (const edge of graph.edges) {
+    assert.ok(ids.has(edge.from), 'missing source node: ' + edge.from);
+    assert.ok(ids.has(edge.to), 'missing target node: ' + edge.to);
+  }
+});
+
+test('interactive graph exposes overview, project-only, and full graph modes', () => {
+  assert.match(html, /value="overview"/);
+  assert.match(html, /value="project"/);
+  assert.match(html, /value="full"/);
+  assert.match(html, /function makeOverview\(/);
+  assert.match(html, /function visibleGraph\(/);
+  assert.match(html, /MEMBER_EXPRESSION_TARGET/);
+});
+
+test('interactive graph supports all edge type filters and node search', () => {
+  for (const type of Object.keys(graph.counts.byType)) {
+    assert.ok(html.includes(type), 'missing edge type control: ' + type);
+  }
+  assert.match(html, /id="search"/);
+  assert.match(html, /state\.query/);
+  assert.match(html, /state\.types\.has\(e\.type\)/);
+});
+
+test('interactive graph contains no external runtime dependencies', () => {
+  assert.doesNotMatch(html, /https?:\/\//);
+  assert.doesNotMatch(html, /<script[^>]+src=/i);
+  assert.match(html, /fetch\('\.\.\/analysis\/graph\.json'\)/);
+});
+
+test('interactive graph renders an accessible SVG and dependency details panel', () => {
+  assert.match(html, /role="img"/);
+  assert.match(html, /aria-label="Interactive dependency graph"/);
+  assert.match(html, /id="details"/);
+  assert.match(html, /Incoming/);
+  assert.match(html, /Outgoing/);
+});
