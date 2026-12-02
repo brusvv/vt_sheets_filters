@@ -137,3 +137,16 @@ test('scope resolver handles named function-expression self bindings', () => {
   assert.equal(local.has(calls[0]), true);
   assert.equal(local.has(calls[1]), false);
 });
+
+test('AST inventory distinguishes menu, installable trigger, and simple trigger callbacks', () => {
+  const report = runInventory();
+  const menu = report.callbacks.find(item => item.kind === 'MENU' && item.target === 'showGitHubBootstrapGuide');
+  const installable = report.callbacks.find(item => item.kind === 'INSTALLABLE_TRIGGER' && item.target === 'handleEdit');
+  const simple = report.callbacks.find(item => item.kind === 'SIMPLE_TRIGGER' && item.target === 'onOpen');
+  assert.ok(menu, 'missing GitHub guide callback should remain visible');
+  assert.ok(installable, 'installable edit trigger should be registered');
+  assert.ok(simple, 'simple onOpen trigger should be registered');
+  assert.ok(report.counts.callbackKinds.MENU > 0);
+  assert.ok(report.counts.callbackKinds.INSTALLABLE_TRIGGER > 0);
+  assert.ok(report.counts.callbackKinds.SIMPLE_TRIGGER > 0);
+});
