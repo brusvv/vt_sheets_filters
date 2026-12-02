@@ -202,6 +202,12 @@ function outputs() {
 }
 
 function main() {
+  const inventory = buildInventory();
+  if (process.argv.includes('--report')) {
+    const graph = buildGraph(inventory);
+    process.stdout.write(JSON.stringify({graph: graph.counts, inventory: inventory.counts, duplicateGlobals: inventory.duplicateGlobals, unresolvedCallbacks: inventory.callbackTargetsUnresolved, unresolvedIdentifierCalls: inventory.unresolvedCalls.length, dynamicCalls: inventory.dynamicCalls.length}, null, 2) + '\\n');
+    return;
+  }
   const expected = outputs();
   if (process.argv.includes('--check')) {
     const stale = [];
