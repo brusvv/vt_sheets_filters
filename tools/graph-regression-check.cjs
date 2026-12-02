@@ -35,6 +35,10 @@ function checkRegression(baseline, inventory, graph) {
       callbackKey(item)
     ).join(', '));
   }
+  if (graph.diagnostics.unresolvedCallbackNodes > baseline.maxUnresolvedCallbackNodes) {
+    failures.push('Unresolved callback nodes: ' + graph.diagnostics.unresolvedCallbackNodes +
+      ' > allowed ' + baseline.maxUnresolvedCallbackNodes);
+  }
   if (graph.diagnostics.duplicateNodeIds > baseline.maxDuplicateNodeIds) {
     failures.push('Duplicate graph node IDs: ' + graph.diagnostics.duplicateNodeIds +
       ' > allowed ' + baseline.maxDuplicateNodeIds);
