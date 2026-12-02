@@ -68,3 +68,19 @@ test('graph report CLI emits parseable diagnostic JSON', () => {
   assert.ok(report.graph.edges > 0);
   assert.equal(report.unresolvedIdentifierCalls, 0);
 });
+
+test('Mermaid graph declares nodes once and uses collision-safe IDs', () => {
+  const {safeId} = require('../tools/graph-generator.cjs');
+  assert.notEqual(safeId('a/b'), safeId('a_b'));
+  assert.notEqual(safeId('x'.repeat(80) + 'A'), safeId('x'.repeat(80) + 'B'));
+
+  const graph = buildGraph(buildInventory());
+  const markdown = buildMarkdown(graph);
+  for (const section of markdown.split(/^### /m).slice(1)) {
+    const body = section.split('```mermaid')[1]?.split('```')[0] || '';
+    const declarations = [...body.matchAll(/^  (n_[a-f0-9_]+)\[/gm)].map(match => match[1]);
+    assert.equal(new Set(declarations).size, declarations.length, 'duplicate Mermaid node declaration');
+    assert.match(body, /-->\|/);
+  }
+  assert.match(markdown, /MEMBER_CALL/);
+});
