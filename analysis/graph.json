@@ -37,7 +37,189 @@
     }
   },
   "diagnostics": {
-    "duplicateNodeIds": 0,
+    "duplicateNodeIds": 46,
+    "duplicateNodeIdExamples": [
+      {
+        "id": "dynamic:bootstrap/VT_RANK_BOOTSTRAP.gs:341:21:13339",
+        "existing": {
+          "type": "DYNAMIC_CALL_SITE",
+          "label": "entry.path.split(\"/\").map(encodeURIComponent).join",
+          "subsystem": "bootstrap",
+          "file": "bootstrap/VT_RANK_BOOTSTRAP.gs"
+        },
+        "incoming": {
+          "type": "DYNAMIC_CALL_SITE",
+          "label": "entry.path.split(\"/\").map",
+          "subsystem": "bootstrap",
+          "file": "bootstrap/VT_RANK_BOOTSTRAP.gs"
+        }
+      },
+      {
+        "id": "dynamic:bootstrap/VT_RANK_BOOTSTRAP.gs:522:19:19613",
+        "existing": {
+          "type": "DYNAMIC_CALL_SITE",
+          "label": "(files || []).map(function (file) {\n    return {\n      name: String(file.name || \"\"),\n      type: String(file.type || \"\"),\n      sha256: vtRankBootstrapSha256_(String(file.source || \"\"))\n    };\n  }).sort",
+          "subsystem": "bootstrap",
+          "file": "bootstrap/VT_RANK_BOOTSTRAP.gs"
+        },
+        "incoming": {
+          "type": "DYNAMIC_CALL_SITE",
+          "label": "(files || []).map",
+          "subsystem": "bootstrap",
+          "file": "bootstrap/VT_RANK_BOOTSTRAP.gs"
+        }
+      },
+      {
+        "id": "dynamic:core/customFunctions.gs:4:18:131",
+        "existing": {
+          "type": "DYNAMIC_CALL_SITE",
+          "label": "SpreadsheetApp.getActiveSpreadsheet().getActiveSheet()\n    .getRange(2, 10, 1, reqs.length)\n    .getValues",
+          "subsystem": "core",
+          "file": "core/customFunctions.gs"
+        },
+        "incoming": {
+          "type": "DYNAMIC_CALL_SITE",
+          "label": "SpreadsheetApp.getActiveSpreadsheet().getActiveSheet()\n    .getRange",
+          "subsystem": "core",
+          "file": "core/customFunctions.gs"
+        }
+      },
+      {
+        "id": "dynamic:core/customFunctions.gs:4:18:131",
+        "existing": {
+          "type": "DYNAMIC_CALL_SITE",
+          "label": "SpreadsheetApp.getActiveSpreadsheet().getActiveSheet()\n    .getRange(2, 10, 1, reqs.length)\n    .getValues",
+          "subsystem": "core",
+          "file": "core/customFunctions.gs"
+        },
+        "incoming": {
+          "type": "DYNAMIC_CALL_SITE",
+          "label": "SpreadsheetApp.getActiveSpreadsheet().getActiveSheet",
+          "subsystem": "core",
+          "file": "core/customFunctions.gs"
+        }
+      },
+      {
+        "id": "dynamic:core/githubUpdater.gs:63:20:1808",
+        "existing": {
+          "type": "DYNAMIC_CALL_SITE",
+          "label": "ui.createMenu('GitHub Token')\n    .addItem(tokenConfigured ? 'Update Token' : 'Configure Token', 'configureGitHubUpdaterToken')\n    .addItem('Check Token Status', 'showGitHubUpdaterTokenStatus')\n    .addItem",
+          "subsystem": "core",
+          "file": "core/githubUpdater.gs"
+        },
+        "incoming": {
+          "type": "DYNAMIC_CALL_SITE",
+          "label": "ui.createMenu('GitHub Token')\n    .addItem(tokenConfigured ? 'Update Token' : 'Configure Token', 'configureGitHubUpdaterToken')\n    .addItem",
+          "subsystem": "core",
+          "file": "core/githubUpdater.gs"
+        }
+      },
+      {
+        "id": "dynamic:core/githubUpdater.gs:63:20:1808",
+        "existing": {
+          "type": "DYNAMIC_CALL_SITE",
+          "label": "ui.createMenu('GitHub Token')\n    .addItem(tokenConfigured ? 'Update Token' : 'Configure Token', 'configureGitHubUpdaterToken')\n    .addItem('Check Token Status', 'showGitHubUpdaterTokenStatus')\n    .addItem",
+          "subsystem": "core",
+          "file": "core/githubUpdater.gs"
+        },
+        "incoming": {
+          "type": "DYNAMIC_CALL_SITE",
+          "label": "ui.createMenu('GitHub Token')\n    .addItem",
+          "subsystem": "core",
+          "file": "core/githubUpdater.gs"
+        }
+      },
+      {
+        "id": "dynamic:core/githubUpdater.gs:68:2:2070",
+        "existing": {
+          "type": "DYNAMIC_CALL_SITE",
+          "label": "ui.createMenu('GitHub Updater')\n    .addSubMenu(tokenMenu)\n    .addSeparator()\n    .addItem('First Install / Bootstrap Guide', 'showGitHubBootstrapGuide')\n    .addItem('Select Branch', 'selectGitHubUpdaterBranch')\n    .addItem('Check for Updates', 'checkGitHubUpdaterUpdates')\n    .addItem('What’s New', 'previewGitHubUpdate')\n    .addItem('Install Update', 'installPreviewedGitHubUpdate')\n    .addItem('Show Last Update', 'showGitHubUpdaterStatus')\n    .addToUi",
+          "subsystem": "core",
+          "file": "core/githubUpdater.gs"
+        },
+        "incoming": {
+          "type": "DYNAMIC_CALL_SITE",
+          "label": "ui.createMenu('GitHub Updater')\n    .addSubMenu(tokenMenu)\n    .addSeparator()\n    .addItem('First Install / Bootstrap Guide', 'showGitHubBootstrapGuide')\n    .addItem('Select Branch', 'selectGitHubUpdaterBranch')\n    .addItem('Check for Updates', 'checkGitHubUpdaterUpdates')\n    .addItem('What’s New', 'previewGitHubUpdate')\n    .addItem('Install Update', 'installPreviewedGitHubUpdate')\n    .addItem",
+          "subsystem": "core",
+          "file": "core/githubUpdater.gs"
+        }
+      },
+      {
+        "id": "dynamic:core/githubUpdater.gs:68:2:2070",
+        "existing": {
+          "type": "DYNAMIC_CALL_SITE",
+          "label": "ui.createMenu('GitHub Updater')\n    .addSubMenu(tokenMenu)\n    .addSeparator()\n    .addItem('First Install / Bootstrap Guide', 'showGitHubBootstrapGuide')\n    .addItem('Select Branch', 'selectGitHubUpdaterBranch')\n    .addItem('Check for Updates', 'checkGitHubUpdaterUpdates')\n    .addItem('What’s New', 'previewGitHubUpdate')\n    .addItem('Install Update', 'installPreviewedGitHubUpdate')\n    .addItem('Show Last Update', 'showGitHubUpdaterStatus')\n    .addToUi",
+          "subsystem": "core",
+          "file": "core/githubUpdater.gs"
+        },
+        "incoming": {
+          "type": "DYNAMIC_CALL_SITE",
+          "label": "ui.createMenu('GitHub Updater')\n    .addSubMenu(tokenMenu)\n    .addSeparator()\n    .addItem('First Install / Bootstrap Guide', 'showGitHubBootstrapGuide')\n    .addItem('Select Branch', 'selectGitHubUpdaterBranch')\n    .addItem('Check for Updates', 'checkGitHubUpdaterUpdates')\n    .addItem('What’s New', 'previewGitHubUpdate')\n    .addItem",
+          "subsystem": "core",
+          "file": "core/githubUpdater.gs"
+        }
+      },
+      {
+        "id": "dynamic:core/githubUpdater.gs:68:2:2070",
+        "existing": {
+          "type": "DYNAMIC_CALL_SITE",
+          "label": "ui.createMenu('GitHub Updater')\n    .addSubMenu(tokenMenu)\n    .addSeparator()\n    .addItem('First Install / Bootstrap Guide', 'showGitHubBootstrapGuide')\n    .addItem('Select Branch', 'selectGitHubUpdaterBranch')\n    .addItem('Check for Updates', 'checkGitHubUpdaterUpdates')\n    .addItem('What’s New', 'previewGitHubUpdate')\n    .addItem('Install Update', 'installPreviewedGitHubUpdate')\n    .addItem('Show Last Update', 'showGitHubUpdaterStatus')\n    .addToUi",
+          "subsystem": "core",
+          "file": "core/githubUpdater.gs"
+        },
+        "incoming": {
+          "type": "DYNAMIC_CALL_SITE",
+          "label": "ui.createMenu('GitHub Updater')\n    .addSubMenu(tokenMenu)\n    .addSeparator()\n    .addItem('First Install / Bootstrap Guide', 'showGitHubBootstrapGuide')\n    .addItem('Select Branch', 'selectGitHubUpdaterBranch')\n    .addItem('Check for Updates', 'checkGitHubUpdaterUpdates')\n    .addItem",
+          "subsystem": "core",
+          "file": "core/githubUpdater.gs"
+        }
+      },
+      {
+        "id": "dynamic:core/githubUpdater.gs:68:2:2070",
+        "existing": {
+          "type": "DYNAMIC_CALL_SITE",
+          "label": "ui.createMenu('GitHub Updater')\n    .addSubMenu(tokenMenu)\n    .addSeparator()\n    .addItem('First Install / Bootstrap Guide', 'showGitHubBootstrapGuide')\n    .addItem('Select Branch', 'selectGitHubUpdaterBranch')\n    .addItem('Check for Updates', 'checkGitHubUpdaterUpdates')\n    .addItem('What’s New', 'previewGitHubUpdate')\n    .addItem('Install Update', 'installPreviewedGitHubUpdate')\n    .addItem('Show Last Update', 'showGitHubUpdaterStatus')\n    .addToUi",
+          "subsystem": "core",
+          "file": "core/githubUpdater.gs"
+        },
+        "incoming": {
+          "type": "DYNAMIC_CALL_SITE",
+          "label": "ui.createMenu('GitHub Updater')\n    .addSubMenu(tokenMenu)\n    .addSeparator()\n    .addItem('First Install / Bootstrap Guide', 'showGitHubBootstrapGuide')\n    .addItem('Select Branch', 'selectGitHubUpdaterBranch')\n    .addItem",
+          "subsystem": "core",
+          "file": "core/githubUpdater.gs"
+        }
+      },
+      {
+        "id": "dynamic:core/githubUpdater.gs:68:2:2070",
+        "existing": {
+          "type": "DYNAMIC_CALL_SITE",
+          "label": "ui.createMenu('GitHub Updater')\n    .addSubMenu(tokenMenu)\n    .addSeparator()\n    .addItem('First Install / Bootstrap Guide', 'showGitHubBootstrapGuide')\n    .addItem('Select Branch', 'selectGitHubUpdaterBranch')\n    .addItem('Check for Updates', 'checkGitHubUpdaterUpdates')\n    .addItem('What’s New', 'previewGitHubUpdate')\n    .addItem('Install Update', 'installPreviewedGitHubUpdate')\n    .addItem('Show Last Update', 'showGitHubUpdaterStatus')\n    .addToUi",
+          "subsystem": "core",
+          "file": "core/githubUpdater.gs"
+        },
+        "incoming": {
+          "type": "DYNAMIC_CALL_SITE",
+          "label": "ui.createMenu('GitHub Updater')\n    .addSubMenu(tokenMenu)\n    .addSeparator()\n    .addItem('First Install / Bootstrap Guide', 'showGitHubBootstrapGuide')\n    .addItem",
+          "subsystem": "core",
+          "file": "core/githubUpdater.gs"
+        }
+      },
+      {
+        "id": "dynamic:core/githubUpdater.gs:68:2:2070",
+        "existing": {
+          "type": "DYNAMIC_CALL_SITE",
+          "label": "ui.createMenu('GitHub Updater')\n    .addSubMenu(tokenMenu)\n    .addSeparator()\n    .addItem('First Install / Bootstrap Guide', 'showGitHubBootstrapGuide')\n    .addItem('Select Branch', 'selectGitHubUpdaterBranch')\n    .addItem('Check for Updates', 'checkGitHubUpdaterUpdates')\n    .addItem('What’s New', 'previewGitHubUpdate')\n    .addItem('Install Update', 'installPreviewedGitHubUpdate')\n    .addItem('Show Last Update', 'showGitHubUpdaterStatus')\n    .addToUi",
+          "subsystem": "core",
+          "file": "core/githubUpdater.gs"
+        },
+        "incoming": {
+          "type": "DYNAMIC_CALL_SITE",
+          "label": "ui.createMenu('GitHub Updater')\n    .addSubMenu(tokenMenu)\n    .addSeparator()\n    .addItem",
+          "subsystem": "core",
+          "file": "core/githubUpdater.gs"
+        }
+      }
+    ],
     "duplicateEdges": 0,
     "coalescedEdgeGroups": 0,
     "coalescedEdgeOccurrences": 0,
@@ -3070,28 +3252,28 @@
       "end": 31880
     },
     {
-      "id": "entry:INSTALLABLE_TRIGGER:createTriggers",
+      "id": "entry:INSTALLABLE_TRIGGER:core/triggers.gs:createTriggers",
       "type": "EXTERNAL_ENTRYPOINT",
       "label": "createTriggers",
       "subsystem": "core",
       "file": "core/triggers.gs"
     },
     {
-      "id": "entry:MENU:onOpen",
-      "type": "EXTERNAL_ENTRYPOINT",
-      "label": "onOpen",
-      "subsystem": "core",
-      "file": "core/triggers.gs"
-    },
-    {
-      "id": "entry:MENU:onOpenGitHubUpdater_",
+      "id": "entry:MENU:core/githubUpdater.gs:onOpenGitHubUpdater_",
       "type": "EXTERNAL_ENTRYPOINT",
       "label": "onOpenGitHubUpdater_",
       "subsystem": "core",
       "file": "core/githubUpdater.gs"
     },
     {
-      "id": "entry:SIMPLE_TRIGGER:<platform-event>",
+      "id": "entry:MENU:core/triggers.gs:onOpen",
+      "type": "EXTERNAL_ENTRYPOINT",
+      "label": "onOpen",
+      "subsystem": "core",
+      "file": "core/triggers.gs"
+    },
+    {
+      "id": "entry:SIMPLE_TRIGGER:core/triggers.gs:<platform-event>",
       "type": "EXTERNAL_ENTRYPOINT",
       "label": "<platform-event>",
       "subsystem": "core",
@@ -13164,7 +13346,7 @@
       "file": "sorting/visibleSortTransfer.gs"
     },
     {
-      "id": "unresolved:MENU:showGitHubBootstrapGuide",
+      "id": "unresolved:MENU:core/githubUpdater.gs:showGitHubBootstrapGuide",
       "type": "UNRESOLVED_CALLBACK",
       "label": "showGitHubBootstrapGuide",
       "subsystem": "core",
@@ -20456,7 +20638,7 @@
     },
     {
       "type": "CALLBACK",
-      "from": "entry:INSTALLABLE_TRIGGER:createTriggers",
+      "from": "entry:INSTALLABLE_TRIGGER:core/triggers.gs:createTriggers",
       "to": "fn:handleEdit",
       "callbackKind": "INSTALLABLE_TRIGGER",
       "file": "core/triggers.gs",
@@ -20469,124 +20651,7 @@
     },
     {
       "type": "CALLBACK",
-      "from": "entry:MENU:onOpen",
-      "to": "fn:createTriggers",
-      "callbackKind": "MENU",
-      "file": "core/triggers.gs",
-      "line": 48,
-      "column": 2,
-      "start": 1281,
-      "end": 1368,
-      "confidence": "static-registration",
-      "resolved": true
-    },
-    {
-      "type": "CALLBACK",
-      "from": "entry:MENU:onOpen",
-      "to": "fn:duplicateScenario",
-      "callbackKind": "MENU",
-      "file": "core/triggers.gs",
-      "line": 35,
-      "column": 2,
-      "start": 820,
-      "end": 1034,
-      "confidence": "static-registration",
-      "resolved": true
-    },
-    {
-      "type": "CALLBACK",
-      "from": "entry:MENU:onOpen",
-      "to": "fn:forceRankScroller",
-      "callbackKind": "MENU",
-      "file": "core/triggers.gs",
-      "line": 48,
-      "column": 2,
-      "start": 1281,
-      "end": 1426,
-      "confidence": "static-registration",
-      "resolved": true
-    },
-    {
-      "type": "CALLBACK",
-      "from": "entry:MENU:onOpen",
-      "to": "fn:manualSortByDots",
-      "callbackKind": "MENU",
-      "file": "core/triggers.gs",
-      "line": 42,
-      "column": 2,
-      "start": 1054,
-      "end": 1261,
-      "confidence": "static-registration",
-      "resolved": true
-    },
-    {
-      "type": "CALLBACK",
-      "from": "entry:MENU:onOpen",
-      "to": "fn:manualSortByScoreAsc",
-      "callbackKind": "MENU",
-      "file": "core/triggers.gs",
-      "line": 42,
-      "column": 2,
-      "start": 1054,
-      "end": 1212,
-      "confidence": "static-registration",
-      "resolved": true
-    },
-    {
-      "type": "CALLBACK",
-      "from": "entry:MENU:onOpen",
-      "to": "fn:manualSortByScoreDesc",
-      "callbackKind": "MENU",
-      "file": "core/triggers.gs",
-      "line": 42,
-      "column": 2,
-      "start": 1054,
-      "end": 1146,
-      "confidence": "static-registration",
-      "resolved": true
-    },
-    {
-      "type": "CALLBACK",
-      "from": "entry:MENU:onOpen",
-      "to": "fn:noopMenuSpacer_",
-      "callbackKind": "MENU",
-      "file": "core/triggers.gs",
-      "line": 31,
-      "column": 2,
-      "start": 731,
-      "end": 800,
-      "confidence": "static-registration",
-      "resolved": true
-    },
-    {
-      "type": "CALLBACK",
-      "from": "entry:MENU:onOpen",
-      "to": "fn:resetFilters",
-      "callbackKind": "MENU",
-      "file": "core/triggers.gs",
-      "line": 35,
-      "column": 2,
-      "start": 820,
-      "end": 894,
-      "confidence": "static-registration",
-      "resolved": true
-    },
-    {
-      "type": "CALLBACK",
-      "from": "entry:MENU:onOpen",
-      "to": "fn:saveManualHiddenRows",
-      "callbackKind": "MENU",
-      "file": "core/triggers.gs",
-      "line": 35,
-      "column": 2,
-      "start": 820,
-      "end": 958,
-      "confidence": "static-registration",
-      "resolved": true
-    },
-    {
-      "type": "CALLBACK",
-      "from": "entry:MENU:onOpenGitHubUpdater_",
+      "from": "entry:MENU:core/githubUpdater.gs:onOpenGitHubUpdater_",
       "to": "fn:checkGitHubUpdaterUpdates",
       "callbackKind": "MENU",
       "file": "core/githubUpdater.gs",
@@ -20599,7 +20664,7 @@
     },
     {
       "type": "CALLBACK",
-      "from": "entry:MENU:onOpenGitHubUpdater_",
+      "from": "entry:MENU:core/githubUpdater.gs:onOpenGitHubUpdater_",
       "to": "fn:configureGitHubUpdaterToken",
       "callbackKind": "MENU",
       "file": "core/githubUpdater.gs",
@@ -20612,7 +20677,7 @@
     },
     {
       "type": "CALLBACK",
-      "from": "entry:MENU:onOpenGitHubUpdater_",
+      "from": "entry:MENU:core/githubUpdater.gs:onOpenGitHubUpdater_",
       "to": "fn:installPreviewedGitHubUpdate",
       "callbackKind": "MENU",
       "file": "core/githubUpdater.gs",
@@ -20625,7 +20690,7 @@
     },
     {
       "type": "CALLBACK",
-      "from": "entry:MENU:onOpenGitHubUpdater_",
+      "from": "entry:MENU:core/githubUpdater.gs:onOpenGitHubUpdater_",
       "to": "fn:previewGitHubUpdate",
       "callbackKind": "MENU",
       "file": "core/githubUpdater.gs",
@@ -20638,7 +20703,7 @@
     },
     {
       "type": "CALLBACK",
-      "from": "entry:MENU:onOpenGitHubUpdater_",
+      "from": "entry:MENU:core/githubUpdater.gs:onOpenGitHubUpdater_",
       "to": "fn:removeGitHubUpdaterToken",
       "callbackKind": "MENU",
       "file": "core/githubUpdater.gs",
@@ -20651,7 +20716,7 @@
     },
     {
       "type": "CALLBACK",
-      "from": "entry:MENU:onOpenGitHubUpdater_",
+      "from": "entry:MENU:core/githubUpdater.gs:onOpenGitHubUpdater_",
       "to": "fn:selectGitHubUpdaterBranch",
       "callbackKind": "MENU",
       "file": "core/githubUpdater.gs",
@@ -20664,7 +20729,7 @@
     },
     {
       "type": "CALLBACK",
-      "from": "entry:MENU:onOpenGitHubUpdater_",
+      "from": "entry:MENU:core/githubUpdater.gs:onOpenGitHubUpdater_",
       "to": "fn:showGitHubUpdaterStatus",
       "callbackKind": "MENU",
       "file": "core/githubUpdater.gs",
@@ -20677,7 +20742,7 @@
     },
     {
       "type": "CALLBACK",
-      "from": "entry:MENU:onOpenGitHubUpdater_",
+      "from": "entry:MENU:core/githubUpdater.gs:onOpenGitHubUpdater_",
       "to": "fn:showGitHubUpdaterTokenStatus",
       "callbackKind": "MENU",
       "file": "core/githubUpdater.gs",
@@ -20690,8 +20755,8 @@
     },
     {
       "type": "CALLBACK",
-      "from": "entry:MENU:onOpenGitHubUpdater_",
-      "to": "unresolved:MENU:showGitHubBootstrapGuide",
+      "from": "entry:MENU:core/githubUpdater.gs:onOpenGitHubUpdater_",
+      "to": "unresolved:MENU:core/githubUpdater.gs:showGitHubBootstrapGuide",
       "callbackKind": "MENU",
       "file": "core/githubUpdater.gs",
       "line": 68,
@@ -20703,7 +20768,124 @@
     },
     {
       "type": "CALLBACK",
-      "from": "entry:SIMPLE_TRIGGER:<platform-event>",
+      "from": "entry:MENU:core/triggers.gs:onOpen",
+      "to": "fn:createTriggers",
+      "callbackKind": "MENU",
+      "file": "core/triggers.gs",
+      "line": 48,
+      "column": 2,
+      "start": 1281,
+      "end": 1368,
+      "confidence": "static-registration",
+      "resolved": true
+    },
+    {
+      "type": "CALLBACK",
+      "from": "entry:MENU:core/triggers.gs:onOpen",
+      "to": "fn:duplicateScenario",
+      "callbackKind": "MENU",
+      "file": "core/triggers.gs",
+      "line": 35,
+      "column": 2,
+      "start": 820,
+      "end": 1034,
+      "confidence": "static-registration",
+      "resolved": true
+    },
+    {
+      "type": "CALLBACK",
+      "from": "entry:MENU:core/triggers.gs:onOpen",
+      "to": "fn:forceRankScroller",
+      "callbackKind": "MENU",
+      "file": "core/triggers.gs",
+      "line": 48,
+      "column": 2,
+      "start": 1281,
+      "end": 1426,
+      "confidence": "static-registration",
+      "resolved": true
+    },
+    {
+      "type": "CALLBACK",
+      "from": "entry:MENU:core/triggers.gs:onOpen",
+      "to": "fn:manualSortByDots",
+      "callbackKind": "MENU",
+      "file": "core/triggers.gs",
+      "line": 42,
+      "column": 2,
+      "start": 1054,
+      "end": 1261,
+      "confidence": "static-registration",
+      "resolved": true
+    },
+    {
+      "type": "CALLBACK",
+      "from": "entry:MENU:core/triggers.gs:onOpen",
+      "to": "fn:manualSortByScoreAsc",
+      "callbackKind": "MENU",
+      "file": "core/triggers.gs",
+      "line": 42,
+      "column": 2,
+      "start": 1054,
+      "end": 1212,
+      "confidence": "static-registration",
+      "resolved": true
+    },
+    {
+      "type": "CALLBACK",
+      "from": "entry:MENU:core/triggers.gs:onOpen",
+      "to": "fn:manualSortByScoreDesc",
+      "callbackKind": "MENU",
+      "file": "core/triggers.gs",
+      "line": 42,
+      "column": 2,
+      "start": 1054,
+      "end": 1146,
+      "confidence": "static-registration",
+      "resolved": true
+    },
+    {
+      "type": "CALLBACK",
+      "from": "entry:MENU:core/triggers.gs:onOpen",
+      "to": "fn:noopMenuSpacer_",
+      "callbackKind": "MENU",
+      "file": "core/triggers.gs",
+      "line": 31,
+      "column": 2,
+      "start": 731,
+      "end": 800,
+      "confidence": "static-registration",
+      "resolved": true
+    },
+    {
+      "type": "CALLBACK",
+      "from": "entry:MENU:core/triggers.gs:onOpen",
+      "to": "fn:resetFilters",
+      "callbackKind": "MENU",
+      "file": "core/triggers.gs",
+      "line": 35,
+      "column": 2,
+      "start": 820,
+      "end": 894,
+      "confidence": "static-registration",
+      "resolved": true
+    },
+    {
+      "type": "CALLBACK",
+      "from": "entry:MENU:core/triggers.gs:onOpen",
+      "to": "fn:saveManualHiddenRows",
+      "callbackKind": "MENU",
+      "file": "core/triggers.gs",
+      "line": 35,
+      "column": 2,
+      "start": 820,
+      "end": 958,
+      "confidence": "static-registration",
+      "resolved": true
+    },
+    {
+      "type": "CALLBACK",
+      "from": "entry:SIMPLE_TRIGGER:core/triggers.gs:<platform-event>",
       "to": "fn:onOpen",
       "callbackKind": "SIMPLE_TRIGGER",
       "file": "core/triggers.gs",
