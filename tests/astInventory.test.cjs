@@ -4,6 +4,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {spawnSync} = require('node:child_process');
 const path = require('node:path');
+const acorn = require('acorn');
+const {resolveLocalCallBindings} = require('../tools/ast-inventory.cjs');
 
 const root = path.resolve(__dirname, '..');
 const script = path.join(root, 'tools', 'ast-inventory.cjs');
@@ -41,4 +43,48 @@ test('AST inventory exposes unresolved menu callback instead of silently droppin
 test('AST inventory does not report direct-call SCC cycles in current source', () => {
   const report = runInventory();
   assert.deepEqual(report.cycles, []);
+});
+
+test('scope resolver excludes calls shadowed by parameters and local declarations', () => {
+  const ast = acorn.parse(`
+    function parameterShadow(getRank) { getRank(); }
+    function localShadow() { const getRank = () => 1; getRank(); }
+    function globalReference() { getRank(); }
+  `, {ecmaVersion: 'latest', sourceType: 'script'});
+  const local = resolveLocalCallBindings(ast);
+  const calls = [];
+  function visit(node) {
+    if (!node || typeof node !== 'object') return;
+    if (node.type === 'CallExpression' && node.callee.type === 'Identifier') calls.push(node);
+    for (const value of Object.values(node)) {
+      if (Array.isArray(value)) value.forEach(visit);
+      else if (value && typeof value === 'object') visit(value);
+    }
+  }
+  visit(ast);
+  assert.equal(calls.length, 3);
+  assert.equal(calls.filter(call => local.has(call)).length, 2);
+});
+
+test('scope resolver respects block scope and does not leak let bindings', () => {
+  const ast = acorn.parse(`
+    function scoped() {
+      { let energy = () => 1; energy(); }
+      energy();
+    }
+  `, {ecmaVersion: 'latest', sourceType: 'script'});
+  const local = resolveLocalCallBindings(ast);
+  const calls = [];
+  function visit(node) {
+    if (!node || typeof node !== 'object') return;
+    if (node.type === 'CallExpression' && node.callee.type === 'Identifier') calls.push(node);
+    for (const value of Object.values(node)) {
+      if (Array.isArray(value)) value.forEach(visit);
+      else if (value && typeof value === 'object') visit(value);
+    }
+  }
+  visit(ast);
+  assert.equal(calls.length, 2);
+  assert.equal(local.has(calls[0]), true);
+  assert.equal(local.has(calls[1]), false);
 });
