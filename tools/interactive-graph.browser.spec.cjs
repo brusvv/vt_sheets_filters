@@ -21,6 +21,18 @@ test('overview automatically fits all subsystem nodes inside the visible stage',
   }
 });
 
+test('overview edge-type filters remove aggregated edges', async ({page}) => {
+  await page.goto('/tools/interactive-graph.html');
+  await expect(page.locator('#status')).toContainText('nodes');
+  await page.locator('#types input').evaluateAll(inputs => {
+    inputs.forEach(input => {
+      input.checked = false;
+      input.dispatchEvent(new Event('change', {bubbles:true}));
+    });
+  });
+  await expect(page.locator('#status')).toContainText('9 nodes · 0 visible edges');
+});
+
 test('overview drills down through subsystem and file, then returns', async ({page}) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
@@ -34,6 +46,7 @@ test('overview drills down through subsystem and file, then returns', async ({pa
   // Enter a subsystem, then open one of its source files.
   await page.locator('#graph .node.subsystem').filter({hasText: 'filtering'}).click();
   await expect(page.locator('#back')).toBeVisible();
+  await expect(page.locator('#view')).toHaveValue('subsystem');
   await expect(page.locator('#details')).toContainText('Source files');
   await expect(page.locator('#graph .node.subsystem')).toHaveCount(10);
 
