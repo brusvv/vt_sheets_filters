@@ -56,6 +56,8 @@ const DATA_CONTRACTS = [
   // ManualState: content-keyed exclusions stored in the same hidden sheet.
   {type: 'READS', function: 'loadManualHiddenKeyCounts_', resource: 'resource:sheet:_FilterState:manual-state', file: 'filtering/manualState.gs', line: 70, evidence: 'Reads ManualState metadata and content-key rows into duplicate-aware counts.'},
   {type: 'READS', function: 'saveManualHiddenRows', resource: 'resource:sheet:_FilterState:filter-visibility', file: 'filtering/manualState.gs', line: 152, evidence: 'Reads FilterState metadata and visibility to exclude filter-hidden rows from manual capture.'},
+  {type: 'READS', function: 'readSortVisibilityContext_', resource: 'resource:sheet:_FilterState:filter-visibility', file: 'sorting/sortVisibility.gs', line: 306, evidence: 'Reads FilterState metadata and the per-row visibility snapshot before constructing the sort context.'},
+  {type: 'READS', function: 'readSortVisibilityContext_', resource: 'resource:sheet:_FilterState:manual-state', file: 'sorting/sortVisibility.gs', line: 306, evidence: 'Reads ManualState metadata and content keys before constructing the sort context.'},
   {type: 'READS', function: 'saveManualHiddenRows', resource: 'resource:sheet:_FilterState:manual-state', file: 'filtering/manualState.gs', line: 152, evidence: 'Reads the previous ManualState metadata and keys for safe replacement/rollback.'},
   {type: 'WRITES', function: 'saveManualHiddenRows', resource: 'resource:sheet:_FilterState:manual-state', file: 'filtering/manualState.gs', line: 152, evidence: 'Writes ManualState metadata and content-derived exclusion keys; attempts rollback on write failure.'},
 
