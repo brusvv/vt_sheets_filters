@@ -81,6 +81,19 @@ test('full graph renders the complete generated dependency set within a practica
   await expect(page.locator('#status')).toContainText('2,916 visible edges');
   await expect(page.locator('#graph .node')).toHaveCount(1367);
   await expect(page.locator('#graph .edge')).toHaveCount(2916);
+  const stage = await page.locator('#stage').boundingBox();
+  const boxes = await page.locator('#graph .node').evaluateAll(nodes =>
+    nodes.map(node => {
+      const r = node.getBoundingClientRect();
+      return {x:r.x,y:r.y,right:r.right,bottom:r.bottom};
+    })
+  );
+  for (const box of boxes) {
+    expect(box.x).toBeGreaterThanOrEqual(stage.x - 1);
+    expect(box.y).toBeGreaterThanOrEqual(stage.y - 1);
+    expect(box.right).toBeLessThanOrEqual(stage.x + stage.width + 1);
+    expect(box.bottom).toBeLessThanOrEqual(stage.y + stage.height + 1);
+  }
   expect(Date.now() - start).toBeLessThan(10000);
 });
 
