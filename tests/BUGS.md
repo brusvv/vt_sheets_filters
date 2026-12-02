@@ -37,3 +37,6 @@
 
 
 - **AUD-014:** нет теста на compaction transfer ledger при более чем 40 записях. Нужно подтвердить, что `WRITE_UNKNOWN` и `VERIFY_FAILED` записи не вытесняются завершёнными операциями и соответствующий operation ID продолжает блокировать replay.
+
+
+- **AUD-015:** нет проверки соответствия строковых callback-имён из `ui.createMenu().addItem()` глобальным функциям Apps Script. Сейчас `First Install / Bootstrap Guide` ссылается на отсутствующий `showGitHubBootstrapGuide`. Добавить callback registry test с отрицательным тестом для неизвестного handler.
