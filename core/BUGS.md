@@ -65,9 +65,18 @@
 ### AUD-015 — GitHub Updater menu callback не определён
 
 - **Приоритет:** Medium
-- **Статус:** OPEN
+- **Статус:** OPEN — проектное решение определено, runtime fix не внесён
 - **Файл:** `core/githubUpdater.gs`, `onOpenGitHubUpdater_()`.
 - Пункт меню `First Install / Bootstrap Guide` зарегистрирован со строковым callback `showGitHubBootstrapGuide`, но такой глобальной функции нет среди 35 Apps Script `.gs`-файлов репозитория. Standalone `bootstrap/VT_RANK_BOOTSTRAP.gs` не содержит этой функции и не является частью обычного managed source set.
 - При выборе пункта меню обработчик не будет найден.
-- Исправить: добавить handler в managed source либо убрать/заменить пункт меню.
-- Нужен тест, разрешающий каждый строковый callback меню в глобальную функцию.
+- Автор подтвердил, что пункт задумывался как справочная инструкция по первоначальной установке через standalone Bootstrap; вызов handler остался в меню, но функция не была реализована.
+
+**Согласованное направление исправления:**
+- Полная инструкция — в одном каноническом Markdown-документе (`docs/GITHUB_UPDATER.md` либо `docs/BOOTSTRAP_GUIDE.md`).
+- Компактный глобальный `showGitHubBootstrapGuide()` — отдельным файлом в `core/`; показывает краткие шаги и ссылку на документацию.
+- Handler только справочный: не запускает Bootstrap/Install Update, не меняет настройки и не работает с токеном.
+- Инструкция должна покрыть Google Apps Script API и Drive API, GCP binding, standalone Bootstrap и разрешения, Fine-grained PAT (`Contents: Read-only` для `brusvv/vt_sheets_filters`), сохранение токена и выбор ветки, Check for Updates / What's New / Install Update, резервную копию и восстановление через Apps Script API.
+- Перед публикацией сверить каждый шаг с текущим кодом; перечисленное выше — заявленный автором замысел guide, а не подтверждение текущего поведения всех шагов.
+- Не дублировать установочную логику standalone Bootstrap в managed source.
+
+**Тесты:** общий callback registry должен разрешать каждый статический menu callback; отрицательный тест неизвестного handler; mock-тест guide handler без side effects; live click test в копии Google Spreadsheet.
