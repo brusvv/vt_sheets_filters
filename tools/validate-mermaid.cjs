@@ -18,6 +18,8 @@ const {spawnSync} = require('node:child_process');
 const ROOT = path.resolve(__dirname, '..');
 const DOCS = path.join(ROOT, 'docs', 'graphs');
 const TEMP = fs.mkdtempSync(path.join(os.tmpdir(), 'vt-mermaid-'));
+const PUPPETEER_CONFIG = path.join(TEMP, 'puppeteer.json');
+fs.writeFileSync(PUPPETEER_CONFIG, JSON.stringify({args: ['--no-sandbox', '--disable-setuid-sandbox']}));
 
 function countMermaidBlocks(markdown) {
   return (markdown.match(/^\s*```mermaid\s*$/gm) || []).length;
@@ -50,7 +52,7 @@ try {
     const outputMarkdown = path.join(outputDir, 'rendered.md');
 
     const result = spawnSync(executable,
-      ['-i', sourcePath, '-o', outputMarkdown, '-q'],
+      ['-i', sourcePath, '-o', outputMarkdown, '-q', '-p', PUPPETEER_CONFIG],
       {cwd: ROOT, encoding: 'utf8', timeout: 240000, maxBuffer: 8 * 1024 * 1024});
 
     if (result.error || result.status !== 0) {
