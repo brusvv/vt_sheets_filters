@@ -233,3 +233,10 @@ The gate rejects:
 The only current unresolved callback allowlisted is `MENU:showGitHubBootstrapGuide` in `core/githubUpdater.gs` (AUD-015). The allowlist does not prevent the callback from being fixed; if it resolves, the gate remains green. `npm run graph:check` separately ensures the generated JSON and Mermaid artifacts are current.
 
 The new regression tests verify the passing baseline and rejection of a synthetic cycle, new unresolved callback, and duplicate/coalesced graph relationship. Latest CI run `46821625236` passed on HEAD `e80e867cba58ac6602f6fe654a258d5bc446565c`.
+
+
+## Mermaid diagram labels are sanitized
+
+The AST inventory and generated graph JSON preserve source-location metadata. The Mermaid renderer applies a separate display-safety transformation in `tools/graph-generator.cjs` (`mermaidLabel()`): characters that can conflict with Mermaid syntax or GitHub HTML-entity decoding are replaced with visually similar Unicode characters. For example, ordinary parentheses, square brackets, quotes, vertical bars and ampersands may appear as `（ ）`, `［ ］`, `＂`, `¦` and `＆` in diagram labels.
+
+This transformation affects only rendered Mermaid labels. It does not alter parsed source, AST inventory records, or `analysis/graph.json`. Therefore a diagram label is a readable visual hint, not a lossless/copyable JavaScript expression. Follow the source file and source coordinates/offsets for exact code.
