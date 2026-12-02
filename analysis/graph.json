@@ -15,15 +15,15 @@
   },
   "counts": {
     "nodes": 1321,
-    "edges": 2914,
-    "edgeOccurrences": 2914,
+    "edges": 2916,
+    "edgeOccurrences": 2916,
     "byType": {
       "CALL": 662,
       "CALLBACK": 20,
       "CONFIG": 218,
       "DYNAMIC": 297,
       "MEMBER_CALL": 1699,
-      "READS": 9,
+      "READS": 11,
       "WRITES": 9
     },
     "occurrencesByType": {
@@ -32,7 +32,7 @@
       "CONFIG": 218,
       "DYNAMIC": 297,
       "MEMBER_CALL": 1699,
-      "READS": 9,
+      "READS": 11,
       "WRITES": 9
     }
   },
@@ -50191,6 +50191,24 @@
       "line": 70,
       "confidence": "explicit-data-contract",
       "evidence": "Reads ManualState metadata and content-key rows into duplicate-aware counts."
+    },
+    {
+      "type": "READS",
+      "from": "fn:readSortVisibilityContext_",
+      "to": "resource:sheet:_FilterState:filter-visibility",
+      "file": "sorting/sortVisibility.gs",
+      "line": 306,
+      "confidence": "explicit-data-contract",
+      "evidence": "Reads FilterState metadata and the per-row visibility snapshot before constructing the sort context."
+    },
+    {
+      "type": "READS",
+      "from": "fn:readSortVisibilityContext_",
+      "to": "resource:sheet:_FilterState:manual-state",
+      "file": "sorting/sortVisibility.gs",
+      "line": 306,
+      "confidence": "explicit-data-contract",
+      "evidence": "Reads ManualState metadata and content keys before constructing the sort context."
     },
     {
       "type": "READS",

@@ -5,9 +5,9 @@
 **Rendering strategy:** the complete graph is preserved in analysis/graph.json. Mermaid diagrams below are split into small chunks to stay within conservative renderer limits. Each distinct relationship appears in exactly one chunk; only fully identical records with the same source-site identity are coalesced and marked with an occurrence count. Long node labels are shortened for display only.
 
 - Nodes in JSON: 1321
-- Edges in JSON: 2914
-- Edge types: CALL 662, CALLBACK 20, CONFIG 218, DYNAMIC 297, MEMBER_CALL 1699, READS 9, WRITES 9
-- Distinct relationships: 2914; source occurrences: 2914
+- Edges in JSON: 2916
+- Edge types: CALL 662, CALLBACK 20, CONFIG 218, DYNAMIC 297, MEMBER_CALL 1699, READS 11, WRITES 9
+- Distinct relationships: 2916; source occurrences: 2916
 - Coalesced exact edge groups: 0 (0 extra occurrences)
 - Mermaid limits: 16 edges, 28 nodes, 2400 characters per diagram
 
@@ -23,7 +23,7 @@
 |performance|24|228|
 |rankscroller|21|203|
 |scenarios|11|112|
-|sorting|67|648|
+|sorting|67|650|
 
 ## Graphs by subsystem
 
@@ -5859,7 +5859,7 @@ flowchart LR
 
 ### sorting
 
-Edges: 648; diagrams: 67.
+Edges: 650; diagrams: 67.
 
 #### sorting — part 1/67 (12 edges)
 
@@ -7498,12 +7498,16 @@ flowchart LR
   n_scope_sorting_visibleSortTransfer_gs_656b1b188306996a20151798ba887b45 -->|MEMBER_CALL| n_member_Object_assign_7abdb43977bfa3c30cc205489947b0fe
 ```
 
-#### sorting — part 67/67 (1 edges)
+#### sorting — part 67/67 (3 edges)
 
 ```mermaid
 flowchart LR
   n_fn_readSortVisibilityContext_366d1d7baa6f7a7584b6e856ed7e49a2["readSortVisibilityContext_"]
+  n_resource_sheet__FilterState_filter_v_7bba8cde47bde73125e6bbeedff364da["_FilterState · FilterState visibility (A:H)"]
+  n_resource_sheet__FilterState_manual_s_e06f1667c0c564968babc6b8f88164f3["_FilterState · ManualState exclusions (J:Q)"]
   n_resource_spreadsheet_physical_row_vi_c53d59d8bfe0f5a8927aca7c57a4d239["Spreadsheet · physical row visibility"]
+  n_fn_readSortVisibilityContext_366d1d7baa6f7a7584b6e856ed7e49a2 -->|READS| n_resource_sheet__FilterState_filter_v_7bba8cde47bde73125e6bbeedff364da
+  n_fn_readSortVisibilityContext_366d1d7baa6f7a7584b6e856ed7e49a2 -->|READS| n_resource_sheet__FilterState_manual_s_e06f1667c0c564968babc6b8f88164f3
   n_fn_readSortVisibilityContext_366d1d7baa6f7a7584b6e856ed7e49a2 -->|READS| n_resource_spreadsheet_physical_row_vi_c53d59d8bfe0f5a8927aca7c57a4d239
 ```
 
@@ -7518,7 +7522,7 @@ Markdown hosts without Mermaid support cannot render Mermaid code fences as diag
 |CONFIG|218|
 |DYNAMIC|297|
 |MEMBER_CALL|1699|
-|READS|9|
+|READS|11|
 |WRITES|9|
 
 The JSON contains all node metadata, source locations, confidence values, and edges. Use a Mermaid-enabled Markdown host for the diagrams above.
