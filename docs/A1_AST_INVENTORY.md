@@ -1,0 +1,63 @@
+# A1 — AST Inventory
+
+**Статус:** начальная реализация; диагностический результат, не полный доказательный call graph.  
+**Инструмент:** `tools/ast-inventory.cjs`  
+**Parser:** Acorn 8.15.0 (devDependency)  
+**Runtime:** Apps Script source files are parsed only; no project code is executed.
+
+## Запуск
+
+```bash
+npm ci
+npm run inventory:ast
+npm run inventory:ast:write
+```
+
+`inventory:ast:write` сохраняет полный снимок в `analysis/ast-inventory.json`. Обычный запуск печатает краткую диагностику. CI выполняет `npm ci`, существующий Node test suite и AST parse/inventory.
+
+## Первичный результат
+
+Первый успешный прогон CI #297, commit `b0a23b58e6114da0a58983aae4ca7fd8bb1a3c30`:
+
+| Метрика | Значение |
+|---|---:|
+| Parsed `.gs` files | 35 |
+| Global definitions (records) | 261 |
+| Unique global names | 260 |
+| Direct identifier calls | 1,091 |
+| Calls matched to a project global name | 662 |
+| Unresolved identifier calls | 429 |
+| Dynamic calls | 1 |
+| String callbacks (`addItem` / `newTrigger`) | 19 |
+| Strongly connected components (direct call graph) | 0 |
+
+### Подтверждённые наблюдения
+
+1. **Duplicate global:** `auditRichTextMatrix_` объявлена дважды в `performance/jsonAudit.gs`, строки 227 и 287. Это соответствует ранее зарегистрированной AUD-002.
+2. **Missing menu callback — AUD-015:** `core/githubUpdater.gs` регистрирует `showGitHubBootstrapGuide` для пункта `First Install / Bootstrap Guide`, но среди всех 35 `.gs`-файлов глобального определения нет. Standalone `bootstrap/VT_RANK_BOOTSTRAP.gs` также не содержит эту функцию. Выбор этого пункта меню не имеет реализованного обработчика.
+3. **No direct-call cycles detected:** результат относится только к графу, построенному по прямым вызовам Identifier, и не исключает циклы через callbacks, свойства объектов, строки или динамическую диспетчеризацию.
+
+## Ограничения текущей версии
+
+- 429 unresolved identifier calls **не являются списком дефектов**. Текущий алгоритм не разрешает лексические области видимости, локальные функции, параметры, shadowing и встроенные/Apps Script globals. Поэтому возможны ложные unresolved и ложные edges.
+- Вызовы через MemberExpression не связываются с глобальными функциями; Apps Script services и object methods требуют отдельной классификации.
+- Dynamic call detection фиксирует вычисляемые callee, но не восстанавливает их фактические цели.
+- Callback registry пока распознаёт только строковые аргументы `addItem()` и `newTrigger()`. Требуется расширить его на другие menu APIs, trigger constructors и прочие callback registration patterns.
+- Сопоставление entrypoints с тестами — простое упоминание имени в текстах тестов, а не доказательство выполнения или покрытия.
+- Поиск custom functions ограничен файлами fixtures; реальные формулы пользовательской книги недоступны.
+- Глобальные переменные сейчас учитываются как определения, но read/write references и точные scope-aware symbol bindings ещё не построены.
+
+## Следующие задачи A1
+
+1. Добавить scope-aware анализ Identifier references и отличать local bindings, built-ins, Apps Script services и project globals.
+2. Расширить callback registry и проверять разрешение каждого статического callback на глобальный символ.
+3. Добавить отдельные registry для trigger strings, custom function references и внешних entrypoints.
+4. Улучшить function ownership для вложенных/анонимных функций, чтобы рёбра не сливались в условный узел `<top-level>`.
+5. Вывести частотный список unresolved имён и классифицировать их; только после этого формировать actionable diagnostics.
+6. Добавить unit tests самого анализатора на duplicate declarations, local shadowing, direct calls, callbacks, dynamic calls и SCC.
+
+## CI
+
+Workflow `.github/workflows/node-tests.yml` устанавливает зависимости через `npm ci`, запускает `npm test` и `npm run inventory:ast`. Run #297 завершился Success: 254/254 теста прошли, AST inventory завершился успешно.
+
+Это проверка Node/Acorn и статического анализа исходников. Она не является live acceptance в Google Apps Script и не проверяет поведение меню в реальной таблице.
