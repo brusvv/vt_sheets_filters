@@ -11,7 +11,7 @@ Expected label text:
 - Braces: `{}`
 - Ampersand: `&`
 - Angle brackets: `< >`
-- Double quotes are represented by the generator-safe full-width form: `＂quoted＂`
+- Double quotes are preserved as the original ASCII characters: `"quoted"`
 - Pipe is preserved as the original ASCII character: `left|right`
 - Backslash: `a\\b`
 
@@ -22,7 +22,7 @@ flowchart TB
   C["Braces: {}"]
   D["Ampersand: &"]
   E["Angle brackets: < >"]
-  F["Quote substitution: ＂quoted＂"]
+  F["Quote preservation: \"quoted\""]
   G["Pipe preservation: left|right"]
   H["Backslash: a\\b"]
   A --> B
