@@ -130,3 +130,14 @@ test('graph keeps same-line call sites separate by column and AST offsets', () =
   assert.equal(new Set(sameLine.map(edge => edge.start)).size, 2);
   assert.ok(sameLine.every(edge => Number.isInteger(edge.column) && edge.occurrences === undefined));
 });
+
+
+test('graph generator reports conflicting source metadata for a reused node ID', () => {
+  const inventory = buildInventory();
+  inventory.callbacks = inventory.callbacks.concat({
+    kind: 'SIMPLE_TRIGGER', target: 'onOpen', from: '<platform-event>',
+    file: 'another/trigger.gs', line: 1, column: 0, start: 0, end: 10
+  });
+  const graph = buildGraph(inventory);
+  assert.equal(graph.diagnostics.duplicateNodeIds, 1);
+});
