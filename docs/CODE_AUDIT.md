@@ -209,3 +209,15 @@
 - **Что сделать:** не удалять unresolved-записи при compaction. Разделить ledger на bounded history для завершённых/безопасно прерванных операций и отдельный набор unresolved операций, либо блокировать новые операции, если лимит достигнут и есть unresolved entries.
 - **Нужные тесты:** заполнить ledger более чем 40 операциями после `WRITE_UNKNOWN` и после `VERIFY_FAILED`; подтвердить, что unresolved operation ID остаётся заблокированным; проверить очистку `COMPLETE` и `ABORTED_BEFORE_WRITE` без удаления unresolved entries.
 - **Доказательство:** source inspection двух функций; в `tests/visibleSort.transfer.test.cjs` есть тест повторного запуска после `COMPLETE`, но не проверка сохранности unresolved-записей при превышении лимита.
+
+
+### AUD-015 — GitHub Updater menu points to an undefined bootstrap guide handler
+
+- **Приоритет:** Medium
+- **Статус:** OPEN
+- **Файл:** `core/githubUpdater.gs`, `onOpenGitHubUpdater_()`, menu item `First Install / Bootstrap Guide`.
+- **Суть:** меню регистрирует строковый callback `showGitHubBootstrapGuide`, но AST inventory по всем 35 `.gs`-файлам не находит глобального определения с таким именем. Поиск по репозиторию также не обнаружил реализацию. Отдельный `bootstrap/VT_RANK_BOOTSTRAP.gs` содержит самостоятельный bootstrap для нового Apps Script-проекта и не определяет этот callback.
+- **Последствие:** выбор пункта меню `First Install / Bootstrap Guide` вызывает отсутствующую функцию; пользователь не может открыть заявленную инструкцию из меню.
+- **Рекомендация:** либо реализовать глобальный handler `showGitHubBootstrapGuide()` в managed source set, либо заменить пункт меню на существующий и проверенный handler/удалить пункт с соответствующим обновлением документации. Не использовать функцию из standalone bootstrap как неявную зависимость основного проекта.
+- **Нужные тесты:** callback registry test должен проверять, что каждый статический callback `addItem()` разрешается в глобальную функцию; отдельный тест меню проверяет наличие и вызов обработчика Bootstrap Guide.
+- **Доказательство:** source inspection `core/githubUpdater.gs` (menu registration), AST inventory всех `.gs`-файлов и repository search; live Sheets click test не выполнялся.
