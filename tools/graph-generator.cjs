@@ -286,7 +286,7 @@ function mermaidLabel(node) {
   // Use single-angle quotation marks for this synthetic label; source data remains unchanged.
   // Preserve other punctuation except ASCII quotes, which break Mermaid quoted node-label syntax.
   return shortened
-    .replace(/^<anonymous:(.*)>$/, '‹anonymous:$1›')
+    .replace(/^<([^<>]+)>$/, '‹$1›')
     .replace(/[\u0000-\u001f\u007f]/g, ' ')
     .replace(/\"/g, '＂');
 }
