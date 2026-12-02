@@ -282,10 +282,11 @@ function mermaidLabel(node) {
   const raw = String(node.label ?? node.id).replace(/\s+/g, ' ').trim();
   const shortened = raw.length > MAX_LABEL_CHARS ? raw.slice(0, MAX_LABEL_CHARS - 1) + '…' : raw;
 
-  // Mermaid uses double quotes to delimit node labels and pipes to delimit edge labels.
-  // Preserve source punctuation except ASCII quotes, which break Mermaid quoted node-label syntax.
-  // ASCII pipes are accepted inside quoted node labels and remain unchanged.
+  // Mermaid treats angle-bracketed anonymous-scope labels as HTML and renders them blank.
+  // Use single-angle quotation marks for this synthetic label; source data remains unchanged.
+  // Preserve other punctuation except ASCII quotes, which break Mermaid quoted node-label syntax.
   return shortened
+    .replace(/^<anonymous:(.*)>$/, '‹anonymous:$1›')
     .replace(/[\u0000-\u001f\u007f]/g, ' ')
     .replace(/\"/g, '＂');
 }
