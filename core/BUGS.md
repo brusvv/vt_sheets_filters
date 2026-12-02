@@ -60,3 +60,14 @@
 - **Последствие:** лишние Spreadsheet service calls и увеличение времени обработки одного edit event; дополнительная последовательность операций усложняет диагностику трассировки. По исходнику не доказано повреждение данных.
 - **Рекомендация:** агрегировать изменения Options в один план действий: один проход фильтрации по всем листам, AutoSort включать/пропускать по текущему значению A6, Rank Scroller запускать при необходимости.
 - **Тест:** эмулировать edit range `A6:A7`; ожидать один вызов all-sheet filter pipeline и один Rank Scroller run, без повторного `applyFilters` для тех же листов.
+
+
+### AUD-015 — GitHub Updater menu callback не определён
+
+- **Приоритет:** Medium
+- **Статус:** OPEN
+- **Файл:** `core/githubUpdater.gs`, `onOpenGitHubUpdater_()`.
+- Пункт меню `First Install / Bootstrap Guide` зарегистрирован со строковым callback `showGitHubBootstrapGuide`, но такой глобальной функции нет среди 35 Apps Script `.gs`-файлов репозитория. Standalone `bootstrap/VT_RANK_BOOTSTRAP.gs` не содержит этой функции и не является частью обычного managed source set.
+- При выборе пункта меню обработчик не будет найден.
+- Исправить: добавить handler в managed source либо убрать/заменить пункт меню.
+- Нужен тест, разрешающий каждый строковый callback меню в глобальную функцию.
