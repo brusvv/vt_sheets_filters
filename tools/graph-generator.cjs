@@ -186,7 +186,7 @@ const MAX_DIAGRAM_NODES = 70;
 const MAX_LABEL_CHARS = 96;
 
 function mermaidLabel(node) {
-  const raw = String(node.label ?? node.id).replace(/\\s+/g, ' ').trim();
+  const raw = String(node.label ?? node.id).replace(/\s+/g, ' ').trim();
   return raw.length > MAX_LABEL_CHARS ? raw.slice(0, MAX_LABEL_CHARS - 1) + '…' : raw;
 }
 
@@ -202,7 +202,7 @@ function renderDiagram(edges, nodeById) {
     const label = edge.type === 'CALLBACK' ? 'CALLBACK:' + edge.callbackKind : edge.type;
     lines.push('  ' + safeId(edge.from) + ' -->|' + label + '| ' + safeId(edge.to));
   }
-  return lines.join('\\n');
+  return lines.join('\n');
 }
 
 function splitIntoDiagramChunks(edges, nodeById) {
@@ -288,7 +288,7 @@ function buildMarkdown(graph) {
     '- Workbook formulas outside checked-in fixtures are not a complete part of this graph.',
     '- READS and WRITES are intentionally absent until state/data-flow evidence is modeled; do not infer them from naming.',
     '');
-  return lines.join('\\n');
+  return lines.join('\n');
 }
 
 function outputs() {
