@@ -225,6 +225,7 @@ function buildInventory() {
   const knownBuiltinCalls = [];
   const dynamicCalls = [];
   const callbacks = [];
+  const memberCalls = [];
   const configAccesses = [];
   const globals = [];
 
@@ -264,7 +265,22 @@ function buildInventory() {
           else calls.push(record);
         } else if (node.callee.type === 'MemberExpression') {
           const method = propertyName(node.callee.property);
-          if (node.callee.computed && method === null) dynamicCalls.push({caller, file, line: node.loc.start.line, expression: source.slice(node.callee.start, node.callee.end)});
+          const calleePath = memberPath(node.callee);
+          if (calleePath) {
+            const lastDot = calleePath.lastIndexOf('.');
+            memberCalls.push({
+              from: caller,
+              calleePath,
+              receiverPath: lastDot > 0 ? calleePath.slice(0, lastDot) : null,
+              method: method || null,
+              file,
+              line: node.loc.start.line,
+              expression: source.slice(node.callee.start, node.callee.end),
+              computed: Boolean(node.callee.computed)
+            });
+          } else {
+            dynamicCalls.push({caller, file, line: node.loc.start.line, expression: source.slice(node.callee.start, node.callee.end)});
+          }
           const callbackSpec = CALLBACK_ARGUMENTS.get(method);
           if (callbackSpec) {
             const callbackArg = node.arguments[callbackSpec.index];
@@ -335,6 +351,7 @@ function buildInventory() {
     knownBuiltinCalls,
     dynamicCalls,
     callbacks,
+    memberCalls,
     callbackTargetsUnresolved: callbacks.filter(item => item.target && !unique.has(item.target) && !['SIMPLE_TRIGGER', 'WEB_APP_ENTRYPOINT'].includes(item.kind)),
     configAccesses,
     cycles,
@@ -344,7 +361,7 @@ function buildInventory() {
     customFunctionReferencesInFixtures: formulas,
     limitations: [
       'Direct Identifier calls shadowed by local lexical bindings are excluded from the project-global call graph; cross-file global resolution remains name-based.',
-      'Member-expression calls are not resolved to Apps Script APIs or project functions.',
+      'Member-expression calls are inventoried as static paths only; targets are not asserted to be Apps Script APIs or project functions.',
       'Callback registry covers Menu.addItem(), ScriptApp.newTrigger(), google.script.run success/failure handlers, simple trigger declarations, and web-app entrypoints; other callback APIs may remain unclassified.',
       'Formula discovery is limited to checked-in test fixtures; live spreadsheet formulas are unavailable.',
       'Test-name matching is a coverage hint, not proof that the entrypoint is executed by a test.'
