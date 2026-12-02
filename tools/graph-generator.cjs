@@ -196,7 +196,7 @@ function buildGraph(inventory) {
 
   for (const dynamic of inventory.dynamicCalls) {
     const from = callerNode(dynamic.caller, dynamic.file);
-    const to = addNode('dynamic:' + dynamic.file + ':' + dynamic.line + ':' + dynamic.column + ':' + dynamic.start, {
+    const to = addNode('dynamic:' + dynamic.file + ':' + dynamic.line + ':' + dynamic.column + ':' + dynamic.start + ':' + dynamic.end, {
       type: 'DYNAMIC_CALL_SITE',
       label: dynamic.expression,
       subsystem: subsystem(dynamic.file),
@@ -261,11 +261,6 @@ function buildGraph(inventory) {
     },
     diagnostics: {
       duplicateNodeIds: nodeIdCollisions.length,
-      duplicateNodeIdExamples: nodeIdCollisions.slice(0, 12).map(item => ({
-        id: item.id,
-        existing: {type: item.existing.type, label: item.existing.label, subsystem: item.existing.subsystem, file: item.existing.file},
-        incoming: {type: item.incoming.type, label: item.incoming.label, subsystem: item.incoming.subsystem, file: item.incoming.file}
-      })),
       duplicateEdges: 0,
       coalescedEdgeGroups,
       coalescedEdgeOccurrences: edgeOccurrences - sortedEdges.length,
