@@ -27,7 +27,7 @@ The full node/edge metadata, source locations and confidence fields are in [anal
 
 ## Mermaid label rendering
 
-Mermaid node labels preserve source punctuation, including ASCII pipes (`|`), parentheses, square and curly brackets, ampersands, and angle brackets. ASCII double quotes are replaced with the visually similar full-width form (`＂`) because raw quotes break Mermaid's quoted node-label syntax. Control characters are replaced with spaces and long labels are truncated for readability. These transformations affect diagram labels only; source files and `analysis/graph.json` retain the original text. Use the source file and its line/column/offset metadata for exact source text.
+Mermaid node labels preserve source punctuation, including ASCII pipes (`|`), parentheses, square and curly brackets, ampersands, and angle brackets. ASCII double quotes are replaced with the visually similar full-width form (`＂`) because raw quotes break Mermaid quoted node-label syntax. Control characters are replaced with spaces and long labels are truncated for readability. These transformations affect diagram labels only; source files and `analysis/graph.json` retain the original text. Use the source file and its line/column/offset metadata for exact source text.
 
 ## Portable summary
 
