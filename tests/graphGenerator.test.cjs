@@ -3,12 +3,13 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {buildInventory} = require('../tools/ast-inventory.cjs');
+const {DATA_RESOURCES, DATA_CONTRACTS} = require('../tools/data-contracts.cjs');
 const {buildGraph, buildMarkdown, safeId, MAX_DIAGRAM_CHARS, MAX_DIAGRAM_EDGES, MAX_DIAGRAM_NODES} = require('../tools/graph-generator.cjs');
 
 test('graph generator emits typed direct-call, callback, config, and member-call edges', () => {
   const graph = buildGraph(buildInventory());
   const types = new Set(graph.edges.map(edge => edge.type));
-  for (const type of ['CALL', 'CALLBACK', 'CONFIG', 'MEMBER_CALL']) assert.ok(types.has(type));
+  for (const type of ['CALL', 'CALLBACK', 'CONFIG', 'MEMBER_CALL', 'READS', 'WRITES']) assert.ok(types.has(type));
   assert.ok(graph.nodes.some(node => node.type === 'UNRESOLVED_CALLBACK' && node.label === 'showGitHubBootstrapGuide'));
   assert.ok(graph.edges.some(edge => edge.type === 'CALLBACK' && edge.callbackKind === 'INSTALLABLE_TRIGGER' && edge.resolved));
 });
@@ -21,6 +22,37 @@ test('member-expression inventory preserves static paths without claiming API re
   const memberNodes = graph.nodes.filter(node => node.type === 'MEMBER_EXPRESSION_TARGET');
   assert.ok(memberNodes.length > 0);
   assert.ok(memberNodes.every(node => node.id.startsWith('member:')));
+});
+
+test('READS and WRITES edges come only from explicit source-inspected data contracts', () => {
+  const inventory = buildInventory();
+  const graph = buildGraph(inventory);
+  const resources = graph.nodes.filter(node => node.type === 'DATA_RESOURCE');
+  assert.equal(resources.length, DATA_RESOURCES.length);
+
+  for (const contract of DATA_CONTRACTS) {
+    const edge = graph.edges.find(item =>
+      item.type === contract.type &&
+      item.from === 'fn:' + contract.function &&
+      item.to === contract.resource &&
+      item.file === contract.file &&
+      item.line === contract.line
+    );
+    assert.ok(edge, 'missing explicit data contract: ' + contract.function + ' ' + contract.type);
+    assert.equal(edge.confidence, 'explicit-data-contract');
+    assert.equal(edge.evidence, contract.evidence);
+  }
+
+  assert.ok(graph.edges.some(edge =>
+    edge.type === 'READS' &&
+    edge.from === 'fn:saveManualHiddenRows' &&
+    edge.to === 'resource:sheet:_FilterState:filter-visibility'
+  ));
+  assert.ok(graph.edges.some(edge =>
+    edge.type === 'WRITES' &&
+    edge.from === 'fn:showRowsInGroups' &&
+    edge.to === 'resource:spreadsheet:physical-row-visibility'
+  ));
 });
 
 test('graph generator keeps test-name evidence explicitly low confidence', () => {
