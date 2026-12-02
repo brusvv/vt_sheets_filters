@@ -1,0 +1,227 @@
+#!/usr/bin/env node
+'use strict';
+
+/**
+ * Deterministic dependency graph generator.
+ * Reads the static AST inventory; never executes Apps Script project sources.
+ */
+const fs = require('node:fs');
+const path = require('node:path');
+const {buildInventory} = require('./ast-inventory.cjs');
+
+const ROOT = path.resolve(__dirname, '..');
+const JSON_OUT = path.join(ROOT, 'analysis', 'graph.json');
+const MD_OUT = path.join(ROOT, 'docs', 'GENERATED_DEPENDENCY_GRAPH.md');
+
+function subsystem(file) {
+  return file.split('/')[0] || 'root';
+}
+
+function safeId(value) {
+  return 'n_' + value.replace(/[^a-zA-Z0-9_]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 70);
+}
+
+function buildGraph(inventory) {
+  const definitionsByName = new Map();
+  for (const definition of inventory.globals) {
+    if (!definitionsByName.has(definition.name)) definitionsByName.set(definition.name, []);
+    definitionsByName.get(definition.name).push(definition);
+  }
+
+  const nodes = new Map();
+  const edges = [];
+  function addNode(id, node) {
+    if (!nodes.has(id)) nodes.set(id, {id, ...node});
+    return id;
+  }
+  function globalNode(name) {
+    const defs = definitionsByName.get(name) || [];
+    const primary = defs[0];
+    return addNode('fn:' + name, {
+      type: 'GLOBAL_SYMBOL',
+      label: name,
+      subsystem: primary ? subsystem(primary.file) : 'unresolved',
+      file: primary?.file || null,
+      definitions: defs,
+      duplicate: defs.length > 1
+    });
+  }
+  function callerNode(name, file) {
+    if (definitionsByName.has(name)) return globalNode(name);
+    return addNode('scope:' + file + ':' + name, {
+      type: name === '<top-level>' ? 'FILE_SCOPE' : 'FUNCTION_SCOPE',
+      label: name,
+      subsystem: subsystem(file),
+      file
+    });
+  }
+
+  for (const name of [...definitionsByName.keys()].sort()) globalNode(name);
+
+  for (const call of inventory.calls) {
+    const from = callerNode(call.from, call.file);
+    const to = globalNode(call.to);
+    edges.push({type: 'CALL', from, to, file: call.file, line: call.line, confidence: 'static-identifier'});
+  }
+
+  for (const callback of inventory.callbacks) {
+    const from = addNode('entry:' + callback.kind + ':' + callback.from, {
+      type: 'EXTERNAL_ENTRYPOINT',
+      label: callback.from,
+      subsystem: subsystem(callback.file),
+      file: callback.file
+    });
+    let to;
+    if (callback.target && definitionsByName.has(callback.target)) to = globalNode(callback.target);
+    else to = addNode('unresolved:' + callback.kind + ':' + (callback.target || callback.file + ':' + callback.line), {
+      type: 'UNRESOLVED_CALLBACK',
+      label: callback.target || '<dynamic callback>',
+      subsystem: subsystem(callback.file),
+      file: callback.file
+    });
+    edges.push({
+      type: 'CALLBACK',
+      from,
+      to,
+      callbackKind: callback.kind,
+      file: callback.file,
+      line: callback.line,
+      confidence: callback.dynamic ? 'dynamic-target' : 'static-registration',
+      resolved: Boolean(callback.target && definitionsByName.has(callback.target))
+    });
+  }
+
+  for (const access of inventory.configAccesses) {
+    const from = addNode('file:' + access.file, {
+      type: 'SOURCE_FILE',
+      label: access.file,
+      subsystem: subsystem(access.file),
+      file: access.file
+    });
+    const to = addNode('config:' + access.path, {
+      type: 'CONFIG_KEY',
+      label: access.path,
+      subsystem: 'config'
+    });
+    edges.push({type: 'CONFIG', from, to, file: access.file, line: access.line, confidence: 'static-member-path'});
+  }
+
+  for (const dynamic of inventory.dynamicCalls) {
+    const from = callerNode(dynamic.caller, dynamic.file);
+    const to = addNode('dynamic:' + dynamic.file + ':' + dynamic.line, {
+      type: 'DYNAMIC_CALL_SITE',
+      label: dynamic.expression,
+      subsystem: subsystem(dynamic.file),
+      file: dynamic.file
+    });
+    edges.push({type: 'DYNAMIC', from, to, file: dynamic.file, line: dynamic.line, confidence: 'unresolved-callee'});
+  }
+
+  for (const entry of inventory.entrypointsMentionedInTests) {
+    const from = addNode('tests:node', {type: 'TEST_SUITE', label: 'Node tests', subsystem: 'tests'});
+    const to = globalNode(entry.name);
+    edges.push({type: 'TESTS', from, to, confidence: 'name-mention-only', evidence: 'test source contains entrypoint name; not proof of execution'});
+  }
+
+  const sortedNodes = [...nodes.values()].sort((a, b) => a.id.localeCompare(b.id));
+  const sortedEdges = edges.sort((a, b) =>
+    a.type.localeCompare(b.type) || a.from.localeCompare(b.from) || a.to.localeCompare(b.to) ||
+    String(a.file || '').localeCompare(String(b.file || '')) || (a.line || 0) - (b.line || 0)
+  );
+  return {
+    schemaVersion: 1,
+    generatedBy: 'tools/graph-generator.cjs',
+    sourceInventory: {
+      parser: inventory.parser,
+      sourceFiles: inventory.counts.sourceFiles,
+      globalDefinitions: inventory.counts.globalDefinitions,
+      directCalls: inventory.counts.directCalls
+    },
+    counts: {
+      nodes: sortedNodes.length,
+      edges: sortedEdges.length,
+      byType: Object.fromEntries([...new Set(sortedEdges.map(edge => edge.type))].sort().map(type => [type, sortedEdges.filter(edge => edge.type === type).length]))
+    },
+    nodes: sortedNodes,
+    edges: sortedEdges
+  };
+}
+
+function buildMarkdown(graph) {
+  const groups = [...new Set(graph.nodes.map(node => node.subsystem))].sort();
+  const nodeById = new Map(graph.nodes.map(node => [node.id, node]));
+  const lines = [
+    '# Generated Dependency Graph',
+    '',
+    '> Generated by `npm run graph:build`. Do not edit manually. This is a static graph; see A1 limitations and A0 for conceptual/data-contract relationships.',
+    '',
+    `- Nodes: ${graph.counts.nodes}`,
+    `- Edges: ${graph.counts.edges}`,
+    `- Edge types: ${Object.entries(graph.counts.byType).map(([type, count]) => type + ' ' + count).join(', ')}`,
+    '',
+    '## Graphs by subsystem',
+    ''
+  ];
+  for (const group of groups) {
+    const groupNodes = graph.nodes.filter(node => node.subsystem === group);
+    const groupIds = new Set(groupNodes.map(node => node.id));
+    const groupEdges = graph.edges.filter(edge => groupIds.has(edge.from));
+    lines.push('### ' + group, '', '```mermaid', 'flowchart LR');
+    for (const node of groupNodes) {
+      lines.push('  ' + safeId(node.id) + '[' + JSON.stringify(node.label) + ']');
+    }
+    for (const edge of groupEdges) {
+      const from = safeId(edge.from);
+      const toNode = nodeById.get(edge.to);
+      const to = safeId(edge.to);
+      if (!groupIds.has(edge.to) && toNode) lines.push('  ' + to + '[' + JSON.stringify(toNode.label) + ']');
+      const label = edge.type === 'CALLBACK' ? 'CALLBACK:' + edge.callbackKind : edge.type;
+      lines.push('  ' + from + ' -->|' + label + '| ' + to);
+    }
+    lines.push('```', '');
+  }
+  lines.push('## Interpretation notes', '',
+    '- `CALL` represents resolved direct Identifier calls only.',
+    '- `CALLBACK` represents statically recognized registration/declaration sites; unresolved targets remain explicit nodes.',
+    '- `CONFIG` records static CONFIG member-path accesses; it does not infer read/write direction.',
+    '- `TESTS` uses name-mention heuristics only and is not proof of test execution.',
+    '- `DYNAMIC` records computed or otherwise non-Identifier call targets.',
+    '- MemberExpression method calls and workbook formulas outside checked-in fixtures are not a complete part of this graph.',
+    '- `READS` and `WRITES` are intentionally absent until state/data-flow evidence is modeled; do not infer them from naming.',
+    '');
+  return lines.join('\n');
+}
+
+function outputs() {
+  const inventory = buildInventory();
+  const graph = buildGraph(inventory);
+  return new Map([
+    [JSON_OUT, JSON.stringify(graph, null, 2) + '\n'],
+    [MD_OUT, buildMarkdown(graph)]
+  ]);
+}
+
+function main() {
+  const expected = outputs();
+  if (process.argv.includes('--check')) {
+    const stale = [];
+    for (const [file, content] of expected) {
+      if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== content) stale.push(path.relative(ROOT, file));
+    }
+    if (stale.length) {
+      process.stderr.write('Generated graph artifacts are stale: ' + stale.join(', ') + '\n');
+      process.exitCode = 1;
+    } else process.stdout.write('Generated graph artifacts are up to date.\n');
+    return;
+  }
+  for (const [file, content] of expected) {
+    fs.mkdirSync(path.dirname(file), {recursive: true});
+    fs.writeFileSync(file, content);
+    process.stdout.write('Wrote ' + path.relative(ROOT, file) + '\n');
+  }
+  const graph = JSON.parse(fs.readFileSync(JSON_OUT, 'utf8'));
+  process.stdout.write(JSON.stringify({counts: graph.counts}, null, 2) + '\n');
+}
+
+if (require.main === module) main();
+module.exports = {buildGraph, buildMarkdown};
