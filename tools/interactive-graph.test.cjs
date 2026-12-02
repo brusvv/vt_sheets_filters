@@ -87,6 +87,15 @@ test('interactive graph contains no external runtime dependencies', () => {
   assert.match(html, /fetch\('\.\.\/analysis\/graph\.json'\)/);
 });
 
+test('pan and cursor-centered zoom update the SVG transform without rebuilding the graph', () => {
+  assert.ok(html.includes('function applyTransform()'));
+  assert.ok(html.includes('state.scene.setAttribute'));
+  assert.ok(html.includes('state.tx=px-wx*next'));
+  assert.ok(html.includes('state.ty=py-wy*next'));
+  assert.ok(html.includes('state.tx=state.drag.tx+e.clientX-state.drag.x'));
+  assert.ok(html.includes('applyTransform()}}));'));
+});
+
 test('interactive graph renders an accessible SVG and dependency details panel', () => {
   assert.match(html, /role="img"/);
   assert.match(html, /aria-label="Interactive dependency graph"/);
