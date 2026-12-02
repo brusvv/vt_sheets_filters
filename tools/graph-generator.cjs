@@ -397,7 +397,7 @@ function buildMarkdown(graph, groups = graphGroups(graph)) {
     '',
     '## Mermaid label rendering',
     '',
-    'Node labels preserve source punctuation except Mermaid syntax delimiters: pipes are preserved as ASCII characters; double quotes are tested separately because they may interact with Mermaid's quoted-label syntax. Parentheses, square/curly brackets, ampersands and other punctuation remain unchanged. Control characters are replaced with spaces and long labels are truncated for readability. Exact source text remains available in the referenced source file and `analysis/graph.json`.',
+    'Node labels preserve source punctuation except Mermaid syntax delimiters: pipes are preserved as ASCII characters; double quotes are tested separately because they may interact with Mermaid quoted-label syntax. Parentheses, square/curly brackets, ampersands and other punctuation remain unchanged. Control characters are replaced with spaces and long labels are truncated for readability. Exact source text remains available in the referenced source file and `analysis/graph.json`.',
     '',
     '## Portable summary',
     '',
