@@ -196,3 +196,16 @@
 - **Последствие:** лишние Spreadsheet service calls и увеличение времени обработки одного edit event; дополнительная последовательность операций усложняет диагностику трассировки. По исходнику не доказано повреждение данных.
 - **Рекомендация:** агрегировать изменения Options в один план действий: один проход фильтрации по всем листам, AutoSort включать/пропускать по текущему значению A6, Rank Scroller запускать при необходимости.
 - **Тест:** эмулировать edit range `A6:A7`; ожидать один вызов all-sheet filter pipeline и один Rank Scroller run, без повторного `applyFilters` для тех же листов.
+
+
+### AUD-014 — Ограниченный transfer ledger может забыть незавершённую операцию
+
+- **Приоритет:** Medium
+- **Статус:** OPEN — защитный риск при будущем включении transfer
+- **Файл:** `sorting/visibleSortTransfer.gs`, `writeVisibleSortTransferLedger_()`, `cleanupPreviousVisibleSortStages_()`
+- **Суть:** ledger ограничен последними 40 записями через `next.slice(-VISIBLE_SORT_TRANSFER_LEDGER_LIMIT_)`. При этом `cleanupPreviousVisibleSortStages_()` намеренно сохраняет операции со статусами `WRITE_ATTEMPTED`, `WRITE_UNKNOWN` и `VERIFY_FAILED`, поскольку их staging нужен для ручного восстановления. Но последующие записи ledger также обрезают массив до последних 40 без приоритета для unresolved-операций.
+- **Сценарий:** операция завершилась с неизвестным результатом записи или ошибкой post-write verification; затем в книге произошло более 40 других операций сортировки. Старый unresolved entry может выпасть из ledger. Если пользователь позже снова получит идентичный входной snapshot и тот же deterministic operation ID, проверка `DUPLICATE_TRANSFER_OPERATION_BLOCKED` уже не найдёт прежнюю запись и не сработает.
+- **Риск:** replay guard имеет ограниченный срок жизни и не гарантирует блокировку повторного запуска всех операций, которые ранее завершились в неопределённом состоянии. Сейчас риск не активен в пользовательском потоке, поскольку `CONFIG.visibleSortTransferEnabled = false`; он становится значимым только после включения transfer.
+- **Что сделать:** не удалять unresolved-записи при compaction. Разделить ledger на bounded history для завершённых/безопасно прерванных операций и отдельный набор unresolved операций, либо блокировать новые операции, если лимит достигнут и есть unresolved entries.
+- **Нужные тесты:** заполнить ledger более чем 40 операциями после `WRITE_UNKNOWN` и после `VERIFY_FAILED`; подтвердить, что unresolved operation ID остаётся заблокированным; проверить очистку `COMPLETE` и `ABORTED_BEFORE_WRITE` без удаления unresolved entries.
+- **Доказательство:** source inspection двух функций; в `tests/visibleSort.transfer.test.cjs` есть тест повторного запуска после `COMPLETE`, но не проверка сохранности unresolved-записей при превышении лимита.
