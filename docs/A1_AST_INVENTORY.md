@@ -71,9 +71,25 @@ CI #309 для PR #17 завершился **Success** на merge-коммите
 
 Добавлены unit tests для parameter shadowing, локального function binding и изоляции block-scoped `let`. Результаты CI для этого изменения будут добавлены после завершения workflow.
 
+## Результат scope-aware этапа
+
+CI #333 завершился **Success** на PR merge ref, содержащем branch commit `6f43ca62b1fea8016c2b366206d4d070d7ee28f6`.
+
+- **260/260 тестов прошли**, включая два новых теста scope resolver.
+- `npm run inventory:ast` завершился успешно.
+- 35 Apps Script файлов; 261 definition record; 260 уникальных глобальных имён.
+- Прямые Identifier calls сократились с 1,091 до **1,010**.
+- **81 вызов** классифицирован как затенённый локальным binding и перенесён в `localShadowedCalls`.
+- Проектные глобальные вызовы: 662 resolved.
+- Осталось **348 unresolved Identifier calls**; они всё ещё не являются списком дефектов.
+- 1 dynamic call; 19 string callbacks; 0 direct-call SCC.
+- Run: https://github.com/brusvv/vt_sheets_filters/actions/runs/46805324560
+
+Снижение unresolved с 429 до 348 объясняется исключением 81 локально затенённого вызова из межфайлового сопоставления. Это устраняет конкретный класс ложных unresolved/graph edges, но не классифицирует оставшиеся 348 имён.
+
 ## Следующие задачи A1
 
-1. Расширить scope resolver на дополнительные binding forms и edge cases (class scopes, named expressions, loop/catch semantics, destructuring).
+1. Расширить scope resolver на дополнительные binding forms и edge cases (class scopes, named expressions, loop/catch semantics, destructuring); добавить проверки для `var` hoisting и block function declarations.
 2. Разделить unresolved identifiers на local shadowed, known JS built-ins, Apps Script globals/services и действительно unknown project references.
 3. Расширить callback registry и проверять разрешение каждого статического callback на глобальный символ.
 3. Добавить отдельные registry для trigger strings, custom function references и внешних entrypoints.
