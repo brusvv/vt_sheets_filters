@@ -71,3 +71,23 @@ test('zoom is cursor-centered and pan updates the existing SVG scene', async ({p
   await page.mouse.up();
   await expect.poll(() => scene.getAttribute('transform')).not.toBe(zoomed);
 });
+
+test('full graph renders the complete generated dependency set within a practical smoke-test budget', async ({page}) => {
+  await page.goto('/tools/interactive-graph.html');
+  await expect(page.locator('#status')).toContainText('nodes');
+  const start = Date.now();
+  await page.locator('#view').selectOption('full');
+  await expect(page.locator('#status')).toContainText('1,367 nodes');
+  await expect(page.locator('#status')).toContainText('2,916 visible edges');
+  await expect(page.locator('#graph .node')).toHaveCount(1367);
+  await expect(page.locator('#graph .edge')).toHaveCount(2916);
+  expect(Date.now() - start).toBeLessThan(10000);
+});
+
+test('graph nodes can be activated with the keyboard', async ({page}) => {
+  await page.goto('/tools/interactive-graph.html');
+  const subsystem = page.locator('#graph .node.subsystem').filter({hasText: 'filtering'});
+  await subsystem.focus();
+  await subsystem.press('Enter');
+  await expect(page.locator('#details')).toContainText('Source files');
+});
