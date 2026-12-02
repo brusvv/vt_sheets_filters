@@ -26,6 +26,11 @@ jobs:
         run: npm run inventory:ast
       - name: Verify committed dependency graph artifacts
         run: npm run graph:check
+      - name: Validate Mermaid syntax
+        run: |
+          npx --yes @mermaid-js/mermaid-cli@11.4.2 --version
+          node tools/validate-mermaid.cjs
+
       - name: Enforce graph regression baseline
         run: npm run graph:regression
       - name: Report graph diagnostics
