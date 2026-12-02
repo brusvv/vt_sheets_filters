@@ -25,6 +25,20 @@ The full node/edge metadata, source locations and confidence fields are in [anal
 |scenarios|[11 diagrams](./scenarios.md)|112|
 |sorting|[67 diagrams](./sorting.md)|650|
 
+## Mermaid label rendering
+
+Mermaid node labels are display-safe, not byte-for-byte source excerpts. The generator sanitizes source-derived labels in `mermaidLabel()` to avoid Mermaid/HTML parsing conflicts. ASCII structural characters are replaced with visually similar Unicode forms, for example:
+
+| Source character | Diagram label |
+|---|---|
+| `(` / `)` | `（` / `）` |
+| `[` / `]` | `［` / `］` |
+| `"` | `＂` |
+| `|` | `¦` |
+| `&` | `＆` |
+
+This is a presentation-only transformation. It does not modify source files or `analysis/graph.json`. Do not copy JavaScript expressions from Mermaid labels as executable source. For exact code, open the referenced source file; use the graph JSON's file, line, column, and source-offset metadata to locate the expression.
+
 ## Portable summary
 
 Markdown hosts without Mermaid support can still use the table and the complete JSON graph. Each subsystem file contains bounded Mermaid blocks.

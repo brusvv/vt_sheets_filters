@@ -385,3 +385,10 @@ The graph has 0 duplicate node IDs, 0 duplicate edges, 0 coalesced occurrences, 
 5. The unresolved menu target `showGitHubBootstrapGuide` remains AUD-015. The other statically discovered menu and trigger targets resolve to global definitions. This does not establish that triggers are installed in the deployed spreadsheet.
 
 **A0 ↔ A2 result:** the major execution paths, entrypoint registrations and first set of shared-state contracts in A0 are reconciled against the current AST graph. Remaining gaps are explicitly limited to additional resource contracts not yet listed, live workbook formula callers, runtime event delivery, and branch-condition semantics. No runtime Apps Script source was changed.
+
+
+## 8. Generated Mermaid label fidelity
+
+The generated dependency diagrams use sanitized display labels. In `tools/graph-generator.cjs`, `mermaidLabel()` replaces potentially structural ASCII characters in source-derived labels with visually similar Unicode characters so that Mermaid and GitHub's HTML-entity handling do not reinterpret label content. Examples include `(` → `（`, `[` → `［`, `"` → `＂`, `|` → `¦`, and `&` → `＆`.
+
+These substitutions are intentional and presentation-only. A Mermaid label is not an exact source-code excerpt and must not be copied back into Apps Script. The source code and `analysis/graph.json` remain unchanged; use the edge's source file and line/column/offset metadata to inspect the exact expression. This distinction applies to generated Mermaid diagrams, not to the manually authored system-context diagram above.

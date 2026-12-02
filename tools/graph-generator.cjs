@@ -405,6 +405,10 @@ function buildMarkdown(graph, groups = graphGroups(graph)) {
 
   lines.push(
     '',
+    '## Mermaid label rendering',
+    '',
+    'Mermaid node labels are display-safe, not byte-for-byte source excerpts. The generator sanitizes source-derived labels in `mermaidLabel()` to avoid Mermaid/HTML parsing conflicts: ASCII structural characters are replaced with visually similar Unicode forms (for example `(` → `（`, `[` → `［`, `"` → `＂`, `|` → `¦`, and `&` → `＆`). This affects diagram labels only; it does not rewrite source files or `analysis/graph.json`. Treat labels as readable identifiers, not copy-pasteable JavaScript. For exact source text, use the referenced source file and line/column/offset metadata in `analysis/graph.json`.',
+    '',
     '## Portable summary',
     '',
     'Markdown hosts without Mermaid support can still use the table and the complete JSON graph. Each subsystem file contains bounded Mermaid blocks.',
