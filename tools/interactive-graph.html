@@ -143,10 +143,11 @@ function render(){
  svg.replaceChildren();
  const defs=el('defs');const marker=el('marker',{id:'arrow',viewBox:'0 0 10 10',refX:'9',refY:'5',markerWidth:'6',markerHeight:'6',orient:'auto-start-reverse'},defs);el('path',{d:'M 0 0 L 10 5 L 0 10 z',fill:'context-stroke'},marker);
  const scene=el('g',{transform:'translate('+state.tx+' '+state.ty+') scale('+state.scale+')'});
+ state.scene=scene;
+ applyTransform();
  const edgeLayer=el('g',{},scene),nodeLayer=el('g',{},scene);
  for(const e of visibleEdges){const a=state.positions.get(e.from),b=state.positions.get(e.to);if(!a||!b)continue;const sa=sizeFor(nodeById.get(e.from)),sb=sizeFor(nodeById.get(e.to));const dx=b.x-a.x,dy=b.y-a.y;const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;const p=el('path',{d:'M '+(a.x+Math.sign(dx||1)*sa.w/2)+' '+a.y+' Q '+mx+' '+(my-18)+' '+(b.x-Math.sign(dx||1)*sb.w/2)+' '+b.y,class:'edge','marker-end':'url(#arrow)',stroke:COLORS[e.type]||'#888','stroke-width':e.count?1+Math.min(4,Math.log2(e.count)):1.15},edgeLayer);if(e.count)el('title',{},p).textContent=e.count+' cross-subsystem dependencies';if(selected&&!neighbors.has(e.from)&&!neighbors.has(e.to))p.classList.add('dim');if(selected&&(e.from===selected||e.to===selected))p.classList.add('active');p.dataset.from=e.from;p.dataset.to=e.to}
  for(const n of nodes){const p=state.positions.get(n.id)||{x:80,y:80},s=sizeFor(n),g=el('g',{class:'node',transform:'translate('+p.x+' '+p.y+')'},nodeLayer);g.dataset.id=n.id;const r=el('rect',{x:-s.w/2,y:-s.h/2,width:s.w,height:s.h},g);const label=el('text',{x:0,y:4,'text-anchor':'middle'},g);label.textContent=short(n.label,36);if(selected&&!neighbors.has(n.id))g.classList.add('dim');if(selected&&n.id===selected)g.classList.add('selected');else if(selected&&neighbors.has(n.id))g.classList.add('neighbor');if(n.type==='SUBSYSTEM'||n.type==='FILE_GROUP')g.classList.add('subsystem');if(q&&!matches.has(n.id))g.classList.add('dim');g.addEventListener('click',ev=>{ev.stopPropagation();if(n.type==='SUBSYSTEM'){state.drillSubsystem=n.subsystem;state.drillFile=null;state.view='subsystem';$('#view').value='project';state.selected=null;state.positions.clear();render();showHierarchyDetails(n);return}if(n.type==='FILE_GROUP'){state.drillFile=n.file;state.selected=null;state.positions.clear();render();showHierarchyDetails(n);return}state.selected=n.id;showDetails(n,data);render()});g.addEventListener('pointerenter',ev=>showTip(ev,n));g.addEventListener('pointerleave',()=>$('#tooltip').style.display='none')}
- svg.addEventListener('click',()=>{state.selected=null;$('#details').innerHTML='<div class="empty">Select a node to inspect its dependencies.</div>';render()},{once:true});
  $('#status').textContent=nodes.length.toLocaleString()+' nodes · '+visibleEdges.length.toLocaleString()+' visible edges';
  $('#back').hidden=state.view==='overview';
 
@@ -199,11 +200,13 @@ function controls(){
  $('#back').addEventListener('click',()=>{if(state.drillFile){state.drillFile=null}else{state.drillSubsystem=null;state.view='overview';$('#view').value='overview'}state.selected=null;state.positions.clear();render();$('#details').innerHTML='<div class="empty">Select a subsystem, file, or function.</div>'});
  $('#reset').addEventListener('click',()=>{state.scale=1;state.tx=0;state.ty=0;state.selected=null;state.drillSubsystem=null;state.drillFile=null;state.view='overview';$('#view').value='overview';state.query='';$('#search').value='';state.positions.clear();render()});
 }
+function applyTransform(){if(state.scene)state.scene.setAttribute('transform','translate('+state.tx+' '+state.ty+') scale('+state.scale+')')}
 function pointerEvents(){
+ svg.addEventListener('click',e=>{if(e.target!==svg)return;state.selected=null;$('#details').innerHTML='<div class="empty">Select a node to inspect its dependencies.</div>';render()});
  svg.addEventListener('pointerdown',e=>{if(e.target.closest('.node'))return;state.drag={x:e.clientX,y:e.clientY,tx:state.tx,ty:state.ty};svg.classList.add('dragging');svg.setPointerCapture(e.pointerId)});
- svg.addEventListener('pointermove',e=>{if(state.drag){state.tx=state.drag.tx+e.clientX-state.drag.x;state.ty=state.drag.ty+e.clientY-state.drag.y;render()}});
+ svg.addEventListener('pointermove',e=>{if(state.drag){state.tx=state.drag.tx+e.clientX-state.drag.x;state.ty=state.drag.ty+e.clientY-state.drag.y;applyTransform()}});
  svg.addEventListener('pointerup',()=>{state.drag=null;svg.classList.remove('dragging')});
- svg.addEventListener('wheel',e=>{e.preventDefault();const factor=e.deltaY<0?1.12:.89;state.scale=Math.max(.2,Math.min(3,state.scale*factor));render()},{passive:false});
+ svg.addEventListener('wheel',e=>{e.preventDefault();const rect=svg.getBoundingClientRect();const px=e.clientX-rect.left,py=e.clientY-rect.top;const next=Math.max(.2,Math.min(3,state.scale*(e.deltaY<0?1.12:.89)));const wx=(px-state.tx)/state.scale,wy=(py-state.ty)/state.scale;state.scale=next;state.tx=px-wx*next;state.ty=py-wy*next;applyTransform()},{passive:false});
 }
 async function load(){
  try{const response=await fetch('../analysis/graph.json');if(!response.ok)throw new Error('HTTP '+response.status);state.graph=await response.json();state.nodes=new Map(state.graph.nodes.map(n=>[n.id,n]));controls();pointerEvents();render()}
