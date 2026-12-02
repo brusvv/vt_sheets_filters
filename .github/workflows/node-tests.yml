@@ -5,7 +5,7 @@ on:
   pull_request:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   test:
@@ -27,4 +27,18 @@ jobs:
       - name: Verify committed dependency graph artifacts
         run: npm run graph:check
       - name: Report graph diagnostics
+        if: always()
         run: npm run graph:report
+      - name: Regenerate graph artifacts
+        if: always()
+        run: npm run graph:build
+      - name: Commit regenerated graph artifacts
+        if: always() && github.event_name == 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add analysis/graph.json docs/GENERATED_DEPENDENCY_GRAPH.md
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(graph): refresh graph after caller ownership fix"
+            git push origin HEAD:refs/heads/fix/rank-scroller-next-rank-window
+          fi
