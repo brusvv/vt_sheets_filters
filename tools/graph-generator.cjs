@@ -18,7 +18,8 @@ function subsystem(file) {
 }
 
 function safeId(value) {
-  return 'n_' + value.replace(/[^a-zA-Z0-9_]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 70);
+  // Full-path encoding avoids collisions caused by truncation or punctuation normalization.
+  return 'n_' + Array.from(value).map(char => char.codePointAt(0).toString(16)).join('_');
 }
 
 function buildGraph(inventory) {
@@ -185,24 +186,29 @@ function buildMarkdown(graph) {
     '## Graphs by subsystem',
     ''
   ];
+
   for (const group of groups) {
     const groupNodes = graph.nodes.filter(node => node.subsystem === group);
     const groupIds = new Set(groupNodes.map(node => node.id));
     const groupEdges = graph.edges.filter(edge => groupIds.has(edge.from));
+    const externalTargets = [...new Set(groupEdges.map(edge => edge.to).filter(id => !groupIds.has(id)))];
+
     lines.push('### ' + group, '', '```mermaid', 'flowchart LR');
+    // Declare every node once. External targets are included as stubs so edges stay valid.
     for (const node of groupNodes) {
       lines.push('  ' + safeId(node.id) + '[' + JSON.stringify(node.label) + ']');
     }
+    for (const id of externalTargets) {
+      const node = nodeById.get(id);
+      if (node) lines.push('  ' + safeId(id) + '[' + JSON.stringify(node.label) + ']');
+    }
     for (const edge of groupEdges) {
-      const from = safeId(edge.from);
-      const toNode = nodeById.get(edge.to);
-      const to = safeId(edge.to);
-      if (!groupIds.has(edge.to) && toNode) lines.push('  ' + to + '[' + JSON.stringify(toNode.label) + ']');
       const label = edge.type === 'CALLBACK' ? 'CALLBACK:' + edge.callbackKind : edge.type;
-      lines.push('  ' + from + ' -->|' + label + '| ' + to);
+      lines.push('  ' + safeId(edge.from) + ' -->|' + label + '| ' + safeId(edge.to));
     }
     lines.push('```', '');
   }
+
   lines.push('## Interpretation notes', '',
     '- `CALL` represents resolved direct Identifier calls only.',
     '- `CALLBACK` represents statically recognized registration/declaration sites; unresolved targets remain explicit nodes.',
