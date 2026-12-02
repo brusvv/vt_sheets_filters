@@ -132,12 +132,18 @@ test('graph keeps same-line call sites separate by column and AST offsets', () =
 });
 
 
-test('graph generator reports conflicting source metadata for a reused node ID', () => {
+test('callback entrypoint nodes are scoped to their registration source file', () => {
   const inventory = buildInventory();
   inventory.callbacks = inventory.callbacks.concat({
-    kind: 'SIMPLE_TRIGGER', target: 'onOpen', from: '<platform-event>',
-    file: 'another/trigger.gs', line: 1, column: 0, start: 0, end: 10
+    kind: 'MENU', target: 'onOpen', from: 'onOpen',
+    file: 'another/menu.gs', line: 1, column: 0, start: 0, end: 10
   });
   const graph = buildGraph(inventory);
-  assert.equal(graph.diagnostics.duplicateNodeIds, 1);
+  assert.equal(graph.diagnostics.duplicateNodeIds, 0);
+  const owners = graph.nodes.filter(node =>
+    node.type === 'EXTERNAL_ENTRYPOINT' && node.label === 'onOpen'
+  );
+  assert.equal(owners.length, 2);
+  assert.ok(owners.some(node => node.file === 'core/triggers.gs'));
+  assert.ok(owners.some(node => node.file === 'another/menu.gs'));
 });
