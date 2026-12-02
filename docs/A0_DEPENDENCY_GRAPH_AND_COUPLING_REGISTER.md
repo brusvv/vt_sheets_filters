@@ -98,7 +98,7 @@ flowchart TD
     CFG -. configures .-> RANK
 
     LEGEND["Solid arrows: execution / delegation<br/>Dashed arrows: shared data, configuration or cross-cutting dependency"]
-
+```
 
 Solid arrows show execution or delegation paths. Dashed arrows show shared data, configuration, locking or instrumentation dependencies; they are not necessarily direct function calls. The diagram groups source files by responsibility and does not imply a separate runtime namespace or class boundary.
 
