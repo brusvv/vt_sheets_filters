@@ -1,0 +1,28 @@
+name: Interactive graph prototype
+
+on:
+  push:
+    branches:
+      - feat/interactive-project-graph
+  pull_request:
+    branches:
+      - main
+      - fix/rank-scroller-next-rank-window
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Validate interactive graph script syntax
+        run: node tools/validate-interactive-graph.cjs
+      - name: Run interactive graph tests
+        run: node --test tools/interactive-graph.test.cjs
