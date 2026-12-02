@@ -182,3 +182,19 @@ test('AST inventory preserves distinct same-line direct call sites with source o
   assert.equal(new Set(sameLine.map(call => call.start)).size, 2);
   assert.ok(sameLine.every(call => Number.isInteger(call.end) && call.end > call.start));
 });
+
+
+test('AST call ownership stays with inline lock callbacks, not result variables', () => {
+  const inventory = buildInventory();
+  const filterCall = inventory.calls.find(call => call.file === 'filtering/filterOperations.gs' && call.to === 'applyFilters' && call.line === 215);
+  assert.ok(filterCall);
+  assert.equal(filterCall.from, 'callback:withProjectLock@172');
+
+  const visibilityCall = inventory.calls.find(call => call.file === 'sorting/sortOperations.gs' && call.to === 'readSortVisibilityContext_' && call.line === 265);
+  assert.ok(visibilityCall);
+  assert.equal(visibilityCall.from, 'callback:withProjectLock@197');
+
+  const planCall = inventory.calls.find(call => call.file === 'sorting/sortOperations.gs' && call.to === 'sortScenarioBlocksDetailed_' && call.line === 278);
+  assert.ok(planCall);
+  assert.equal(planCall.from, 'callback:withProjectLock@197');
+});
