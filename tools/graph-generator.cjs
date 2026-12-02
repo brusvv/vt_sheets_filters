@@ -166,6 +166,11 @@ function buildGraph(inventory) {
       edges: sortedEdges.length,
       byType: Object.fromEntries([...new Set(sortedEdges.map(edge => edge.type))].sort().map(type => [type, sortedEdges.filter(edge => edge.type === type).length]))
     },
+    diagnostics: {
+      duplicateNodeIds: nodes.size - new Set(nodes.keys()).size,
+      duplicateEdges: sortedEdges.length - new Set(sortedEdges.map(edge => JSON.stringify(edge))).size,
+      unresolvedCallbackNodes: sortedNodes.filter(node => node.type === 'UNRESOLVED_CALLBACK').length
+    },
     nodes: sortedNodes,
     edges: sortedEdges
   };
