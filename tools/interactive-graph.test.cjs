@@ -31,6 +31,15 @@ test('interactive graph exposes overview, project-only, and full graph modes', (
   assert.match(html, /MEMBER_EXPRESSION_TARGET/);
 });
 
+test('subsystem overview supports hierarchical subsystem and file drilldown', () => {
+  assert.match(html, /function makeSubsystemFiles\\(/);
+  assert.match(html, /function showHierarchyDetails\\(/);
+  assert.match(html, /state\\.drillSubsystem/);
+  assert.match(html, /state\\.drillFile/);
+  assert.match(html, /id="back"/);
+  assert.match(html, /n\\.type==='FILE_GROUP'/);
+});
+
 test('interactive graph supports all edge type filters and node search', () => {
   for (const type of Object.keys(graph.counts.byType)) {
     assert.ok(html.includes(type), 'missing edge type control: ' + type);
