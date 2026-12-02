@@ -149,7 +149,7 @@ flowchart LR
   n_scope_core_githubUpdater_gs_anonymou_ba7c2c63e4efc12468935853f6c22d6f["‹anonymous:core/githubUpdater.gs:626›"]
   n_scope_core_githubUpdater_gs_anonymou_faa8cb75b3ce922aebd85d00760ee3f5["‹anonymous:core/githubUpdater.gs:893›"]
   n_scope_core_githubUpdater_gs_anonymou_968fe27c54614e61849fd5f7aefdb226["‹anonymous:core/githubUpdater.gs:906›"]
-  n_scope_core_githubUpdater_gs_top_leve_b0bf6363f285671534d656653e869146["<top-level>"]
+  n_scope_core_githubUpdater_gs_top_leve_b0bf6363f285671534d656653e869146["‹top-level›"]
   n_scope_core_githubUpdater_gs_callback_e72ec5199ca84cc325eac5d44a9dca3e["callback:backups.forEach@790"]
   n_scope_core_githubUpdater_gs_callback_713f211e01a6d24704763323127ef2b0["callback:backups.sort@772"]
   n_scope_core_githubUpdater_gs_anonymou_ba7c2c63e4efc12468935853f6c22d6f -->|MEMBER_CALL| n_member_file_filename_split_75eaca03b8f50d96ce9fb63337c66903

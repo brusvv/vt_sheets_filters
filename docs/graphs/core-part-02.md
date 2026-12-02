@@ -140,7 +140,7 @@ flowchart LR
 ```mermaid
 flowchart LR
   n_entry_MENU_core_triggers_gs_onOpen_554068a0ada5b4b8d750aee874f724bd["onOpen"]
-  n_entry_SIMPLE_TRIGGER_core_triggers_g_43b4c4628a5d4edbf82ade4e3fc8a7da["<platform-event>"]
+  n_entry_SIMPLE_TRIGGER_core_triggers_g_43b4c4628a5d4edbf82ade4e3fc8a7da["‹platform-event›"]
   n_fn_duplicateScenario_9d804734039170b445315326429df145["duplicateScenario"]
   n_fn_forceRankScroller_05e5a048cb474c88c7fd425d95e85f39["forceRankScroller"]
   n_fn_manualSortByDots_cec098df003bd832d64dd2148f708ead["manualSortByDots"]
