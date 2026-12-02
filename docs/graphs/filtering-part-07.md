@@ -9,12 +9,12 @@ Diagrams 37–42 of 73.
 
 ```mermaid
 flowchart LR
-  n_dynamic_filtering_manualState_gs_414_ac8d46baba9c6656abcfd154c9a493d3["filterStateSheet .getRange（ 1, columns.keyCol, 2, 2 ） .setValues"]
-  n_dynamic_filtering_manualState_gs_466_5a3d6778807b33e8994ff248f397c8e7["［ ＂Saved ＂ + hiddenKeys.length + ＂ manual exclusions.＂, ＂Energy mask was not re…"]
+  n_dynamic_filtering_manualState_gs_414_ac8d46baba9c6656abcfd154c9a493d3["filterStateSheet .getRange( 1, columns.keyCol, 2, 2 ) .setValues"]
+  n_dynamic_filtering_manualState_gs_466_5a3d6778807b33e8994ff248f397c8e7["[ 'Saved ' + hiddenKeys.length + ' manual exclusions.', 'Energy mask was not re…"]
   n_fn_applyFilters_3cb7bf9b9f8dd57a0f6bdddf5fa34e71["applyFilters"]
   n_member_Date_now_0b571625e6456b7d00c4fd3b58c37f0a["Date.now"]
   n_member_console_log_abe9c1b2346e7d00876599d252bfb8f5["console.log"]
-  n_scope_filtering_manualState_gs_callb_24b5b45ac5327e350141b94a2c89c2c6["callback：withProjectLock@153"]
+  n_scope_filtering_manualState_gs_callb_24b5b45ac5327e350141b94a2c89c2c6["callback:withProjectLock@153"]
   n_scope_filtering_manualState_gs_callb_24b5b45ac5327e350141b94a2c89c2c6 -->|DYNAMIC| n_dynamic_filtering_manualState_gs_414_ac8d46baba9c6656abcfd154c9a493d3
   n_scope_filtering_manualState_gs_callb_24b5b45ac5327e350141b94a2c89c2c6 -->|DYNAMIC| n_dynamic_filtering_manualState_gs_466_5a3d6778807b33e8994ff248f397c8e7
   n_fn_applyFilters_3cb7bf9b9f8dd57a0f6bdddf5fa34e71 -->|MEMBER_CALL| n_member_console_log_abe9c1b2346e7d00876599d252bfb8f5

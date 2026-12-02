@@ -56,16 +56,16 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__871b29cf813ff5cd2c0aadf9880f33f8["［ ＂config/config.gs＂, ＂core/triggers.gs＂, ＂core/githubUpdater.gs＂, ＂filtering/f…"]
-  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__1cd54d5760f5c613bff418cfb40d2194["new Date（）.toISOString"]
-  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__41f65640e6d40faf2bbc1da65edbb360["file.getBlob（）.getDataAsString"]
+  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__871b29cf813ff5cd2c0aadf9880f33f8["[ ＂config/config.gs＂, ＂core/triggers.gs＂, ＂core/githubUpdater.gs＂, ＂filtering/f…"]
+  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__1cd54d5760f5c613bff418cfb40d2194["new Date().toISOString"]
+  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__41f65640e6d40faf2bbc1da65edbb360["file.getBlob().getDataAsString"]
   n_fn_vtRankBootstrapAssertRequiredFile_7ce1d9ff22524e6e7d73da4925d33fef["vtRankBootstrapAssertRequiredFiles_"]
   n_fn_vtRankBootstrapCreateAndVerifyBac_092fdb8ba07f2aba999aa5bcbb3daf47["vtRankBootstrapCreateAndVerifyBackup_"]
   n_fn_vtRankBootstrapGitBlobSha_a7e29cef270fc063dc9ee0d7e4780d74["vtRankBootstrapGitBlobSha_"]
   n_fn_vtRankBootstrapSha256_329532064b6d807b2a87aa301d1bd700["vtRankBootstrapSha256_"]
-  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_7529b55f9a3103cd30fc3a0a798b8982["‹anonymous：bootstrap/VT_RANK_BOOTSTRAP.gs：522›"]
-  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_01770a1e0f4fbc3915531d6d60ad22f2["callback：entries.map@370"]
-  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_f85d83f89629e11251fe33cbd65bbabb["callback：expected.forEach@539"]
+  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_7529b55f9a3103cd30fc3a0a798b8982["<anonymous:bootstrap/VT_RANK_BOOTSTRAP.gs:522>"]
+  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_01770a1e0f4fbc3915531d6d60ad22f2["callback:entries.map@370"]
+  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_f85d83f89629e11251fe33cbd65bbabb["callback:expected.forEach@539"]
   n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_7529b55f9a3103cd30fc3a0a798b8982 -->|CALL| n_fn_vtRankBootstrapSha256_329532064b6d807b2a87aa301d1bd700
   n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_01770a1e0f4fbc3915531d6d60ad22f2 -->|CALL| n_fn_vtRankBootstrapGitBlobSha_a7e29cef270fc063dc9ee0d7e4780d74
   n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_01770a1e0f4fbc3915531d6d60ad22f2 -->|CALL| n_fn_vtRankBootstrapSha256_329532064b6d807b2a87aa301d1bd700
@@ -79,12 +79,12 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__301ee82624649512eff31cba0d4ac13d["entries.filter（function （entry） ｛ return entry ＆＆ entry.type === ＂blob＂ ＆＆ pref…"]
-  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__943497952afb954687ea9ffb2d616491["（files ¦¦ ［］）.map"]
-  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__944fa0952b126c4987cf96fb2d4a8d8e["（files ¦¦ ［］）.map（function （file） ｛ return ｛ name： String（file.name ¦¦ ＂＂）, typ…"]
-  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__48b0997aadebb772b8c58886493abad1["Utilities.newBlob（source）.getBytes"]
-  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__c6b56a918b1164518ca0895724130a02["Utilities.newBlob（＂blob ＂ + bytes.length + ＂／0＂）.getBytes"]
-  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__ad86d24da79dc25e77c96ca3c099c5bb["digest.map（function （byte） ｛ var value = byte ‹ 0 ? byte + 256 ： byte¦ return （…"]
+  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__301ee82624649512eff31cba0d4ac13d["entries.filter(function (entry) { return entry && entry.type === ＂blob＂ && pref…"]
+  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__943497952afb954687ea9ffb2d616491["(files || []).map"]
+  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__944fa0952b126c4987cf96fb2d4a8d8e["(files || []).map(function (file) { return { name: String(file.name || ＂＂), typ…"]
+  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__48b0997aadebb772b8c58886493abad1["Utilities.newBlob(source).getBytes"]
+  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__c6b56a918b1164518ca0895724130a02["Utilities.newBlob(＂blob ＂ + bytes.length + ＂\\0＂).getBytes"]
+  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__ad86d24da79dc25e77c96ca3c099c5bb["digest.map(function (byte) { var value = byte < 0 ? byte + 256 : byte; return (…"]
   n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__3c9417252f4cf3eded4ca2cdcca077fa["/rate limit exceeded/i.test"]
   n_fn_vtRankBootstrapFetchJson_0f9774de5f9c90e6e2d696253472ffd7["vtRankBootstrapFetchJson_"]
   n_fn_vtRankBootstrapFingerprint_2fe6915552583570f5e7ecb9c248b619["vtRankBootstrapFingerprint_"]
@@ -103,13 +103,13 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__5e94357b867ac1851336ec825915c7d8["/^［a-f0-9］｛40｝$/i.test"]
-  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__4ee1a587be61aeef43edcb4a7b6dae40["/［／s~^：?*／［／］／／］/.test"]
-  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__f7e3a8bdcc21856d11309a5dc5ca5086["String（response.getContentText（） ¦¦ ＂＂）.slice"]
-  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__dae6f51b05bb8340ddcd15f416a6a2ed["（files ¦¦ ［］）.forEach"]
-  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__41e69fec61d52fb31555a037bcce63d6["（files ¦¦ ［］）.some"]
-  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__98724c6305ed2eb16dc644f7d187cf88["（files ¦¦ ［］）.some"]
-  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__a32521d5e273334b3dff2864dd03d01a["digest.map（function （byte） ｛ var value = byte ‹ 0 ? byte + 256 ： byte¦ return （…"]
+  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__5e94357b867ac1851336ec825915c7d8["/^[a-f0-9]{40}$/i.test"]
+  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__4ee1a587be61aeef43edcb4a7b6dae40["/[\\s~^:?*\\[\\]\\\\]/.test"]
+  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__f7e3a8bdcc21856d11309a5dc5ca5086["String(response.getContentText() || ＂＂).slice"]
+  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__dae6f51b05bb8340ddcd15f416a6a2ed["(files || []).forEach"]
+  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__41e69fec61d52fb31555a037bcce63d6["(files || []).some"]
+  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__98724c6305ed2eb16dc644f7d187cf88["(files || []).some"]
+  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__a32521d5e273334b3dff2864dd03d01a["digest.map(function (byte) { var value = byte < 0 ? byte + 256 : byte; return (…"]
   n_fn_vtRankBootstrapSha256_329532064b6d807b2a87aa301d1bd700["vtRankBootstrapSha256_"]
   n_fn_vtRankBootstrapUpdateProjectConte_aa54f7f30e61866793988c61e3a118fc["vtRankBootstrapUpdateProjectContent_"]
   n_fn_vtRankBootstrapValidateBranch_bda41835c72925402d7b8137aa6f0273["vtRankBootstrapValidateBranch_"]
@@ -128,16 +128,16 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__47cd1cd27213f908eee2327d93063f79["（originalContent.files ¦¦ ［］）.forEach"]
-  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__88589e39fe5919995fc645780c36a014["PropertiesService.getScriptProperties（）.setProperty"]
-  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__aa6e89a34200e08630b0dc66f0afb6f1["new Date（）.toISOString"]
-  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__35e8ffa22828607e920a9da1638e0657["PropertiesService.getScriptProperties（）.setProperty"]
-  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__27586b726240f0873efb72de44ecff08["new Date（）.getTime"]
-  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__a62a8fc3b1d455f018a972f1649047c9["String（file.source ¦¦ ＂＂）.indexOf"]
-  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__298700568be8cd8c6089a53ab1398121["String（branchAnswer.getResponseText（） ¦¦ ＂＂）.trim"]
-  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__66b1dc5fc1848d7e500f923c0d52b033["existingProjectFiles.slice（0, 20）.map"]
+  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__47cd1cd27213f908eee2327d93063f79["(originalContent.files || []).forEach"]
+  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__88589e39fe5919995fc645780c36a014["PropertiesService.getScriptProperties().setProperty"]
+  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__aa6e89a34200e08630b0dc66f0afb6f1["new Date().toISOString"]
+  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__35e8ffa22828607e920a9da1638e0657["PropertiesService.getScriptProperties().setProperty"]
+  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__27586b726240f0873efb72de44ecff08["new Date().getTime"]
+  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__a62a8fc3b1d455f018a972f1649047c9["String(file.source || ＂＂).indexOf"]
+  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__298700568be8cd8c6089a53ab1398121["String(branchAnswer.getResponseText() || ＂＂).trim"]
+  n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__66b1dc5fc1848d7e500f923c0d52b033["existingProjectFiles.slice(0, 20).map"]
   n_fn_vtRankTrackerBootstrap_ff9354ce68706bbfd7469c933dd64030["vtRankTrackerBootstrap"]
-  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_7c8fde5f9e05ea5905a96d0a6100ad02["‹anonymous：bootstrap/VT_RANK_BOOTSTRAP.gs：553›"]
+  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_7c8fde5f9e05ea5905a96d0a6100ad02["<anonymous:bootstrap/VT_RANK_BOOTSTRAP.gs:553>"]
   n_fn_vtRankTrackerBootstrap_ff9354ce68706bbfd7469c933dd64030 -->|DYNAMIC| n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__47cd1cd27213f908eee2327d93063f79
   n_fn_vtRankTrackerBootstrap_ff9354ce68706bbfd7469c933dd64030 -->|DYNAMIC| n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__88589e39fe5919995fc645780c36a014
   n_fn_vtRankTrackerBootstrap_ff9354ce68706bbfd7469c933dd64030 -->|DYNAMIC| n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__aa6e89a34200e08630b0dc66f0afb6f1

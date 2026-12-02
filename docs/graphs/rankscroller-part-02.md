@@ -18,7 +18,7 @@ flowchart LR
   n_file_rankscroller_rankScrollerEngine_7824f0bf1a6776eae204268a91f6bcf9["rankscroller/rankScrollerEngine.gs"]
   n_file_rankscroller_rankScrollerState__60a97362f1c051070096fc6e422dc972["rankscroller/rankScrollerState.gs"]
   n_fn_markRankSheetDirtyLocked_1cc0f741bd4804a2ad398a1a74a32873["markRankSheetDirtyLocked_"]
-  n_scope_rankscroller_rankScrollerState_4c1cf3f22d289353f00622c39b8bc730["callback：withProjectLock@96"]
+  n_scope_rankscroller_rankScrollerState_4c1cf3f22d289353f00622c39b8bc730["callback:withProjectLock@96"]
   n_scope_rankscroller_rankScrollerState_4c1cf3f22d289353f00622c39b8bc730 -->|CALL| n_fn_markRankSheetDirtyLocked_1cc0f741bd4804a2ad398a1a74a32873
   n_file_rankscroller_rankScroller_gs_f89fa61c626c2310685077947a5532db -->|CONFIG| n_config_CONFIG_rankScroller_441e56774ea50c35e613a4bc44395a3c
   n_file_rankscroller_rankScroller_gs_f89fa61c626c2310685077947a5532db -->|CONFIG| n_config_CONFIG_rankScroller_sheets_772481d3f77acc158bf618b0326449d6
@@ -36,9 +36,9 @@ flowchart LR
 flowchart LR
   n_config_CONFIG_rankScroller_441e56774ea50c35e613a4bc44395a3c["CONFIG.rankScroller"]
   n_config_CONFIG_rankScroller_sheets_772481d3f77acc158bf618b0326449d6["CONFIG.rankScroller.sheets"]
-  n_dynamic_rankscroller_rankScrollerCal_2918d266a2334b022f099b3d1004483f["energyValues .slice（0, totalColumns） .map"]
-  n_dynamic_rankscroller_rankScrollerSta_ad77df25c7d83b887c550b569c9ed567["getRankScrollerSheetNames_（）.forEach"]
-  n_dynamic_rankscroller_rankScrollerSta_2d2cf28ab1ca0e8e3ea5d1af6b1eea4b["PropertiesService .getScriptProperties（） .getProperties"]
+  n_dynamic_rankscroller_rankScrollerCal_2918d266a2334b022f099b3d1004483f["energyValues .slice(0, totalColumns) .map"]
+  n_dynamic_rankscroller_rankScrollerSta_ad77df25c7d83b887c550b569c9ed567["getRankScrollerSheetNames_().forEach"]
+  n_dynamic_rankscroller_rankScrollerSta_2d2cf28ab1ca0e8e3ea5d1af6b1eea4b["PropertiesService .getScriptProperties() .getProperties"]
   n_file_rankscroller_rankScrollerState__60a97362f1c051070096fc6e422dc972["rankscroller/rankScrollerState.gs"]
   n_fn_calculateRankScrollerTargetColumn_4163196bf6a0fa61174a864c5e49c2d2["calculateRankScrollerTargetColumn_"]
   n_fn_getRankScrollerProperties_d3234984612a877f2af8cb4f2b6047ec["getRankScrollerProperties_"]
@@ -57,11 +57,11 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  n_dynamic_rankscroller_rankScrollerEng_56f4a677a7242eb1d4878a6293e26442["sheet.getRange（ config.energyRow, config.energyColumn, 1, config.thresholdColum…"]
-  n_dynamic_rankscroller_rankScrollerSta_743980d3a71e5cd12a5442f865ffa1c2["PropertiesService .getScriptProperties（） .setProperty"]
-  n_dynamic_rankscroller_rankScrollerSta_90dc15c3393b7243692248feb0c56958["PropertiesService .getScriptProperties（） .setProperties"]
-  n_dynamic_rankscroller_rankScrollerSta_6e60ec8c0333067a349c6bf0f579cd8b["PropertiesService .getScriptProperties（） .setProperties"]
-  n_dynamic_rankscroller_rankScrollerVis_7bd048fa0a326335053dcc15861c57c6["energyValues .slice（0, totalColumns） .map"]
+  n_dynamic_rankscroller_rankScrollerEng_56f4a677a7242eb1d4878a6293e26442["sheet.getRange( config.energyRow, config.energyColumn, 1, config.thresholdColum…"]
+  n_dynamic_rankscroller_rankScrollerSta_743980d3a71e5cd12a5442f865ffa1c2["PropertiesService .getScriptProperties() .setProperty"]
+  n_dynamic_rankscroller_rankScrollerSta_90dc15c3393b7243692248feb0c56958["PropertiesService .getScriptProperties() .setProperties"]
+  n_dynamic_rankscroller_rankScrollerSta_6e60ec8c0333067a349c6bf0f579cd8b["PropertiesService .getScriptProperties() .setProperties"]
+  n_dynamic_rankscroller_rankScrollerVis_7bd048fa0a326335053dcc15861c57c6["energyValues .slice(0, totalColumns) .map"]
   n_fn_calculateRankScrollerTargetColumn_4163196bf6a0fa61174a864c5e49c2d2["calculateRankScrollerTargetColumn_"]
   n_fn_markAllRankSheetsDirtyLocked_d57cc3994e8ff75ec358c608e077a58f["markAllRankSheetsDirtyLocked_"]
   n_fn_markRankSheetDirtyLocked_1cc0f741bd4804a2ad398a1a74a32873["markRankSheetDirtyLocked_"]

@@ -10,7 +10,7 @@ Diagrams 7–11 of 11.
 ```mermaid
 flowchart LR
   n_member_Date_now_0b571625e6456b7d00c4fd3b58c37f0a["Date.now"]
-  n_scope_scenarios_scenarioOperations_g_83fc08c6da522d5c610188176b2baba7["callback：withProjectLock@42"]
+  n_scope_scenarios_scenarioOperations_g_83fc08c6da522d5c610188176b2baba7["callback:withProjectLock@42"]
   n_scope_scenarios_scenarioOperations_g_83fc08c6da522d5c610188176b2baba7 -->|MEMBER_CALL| n_member_Date_now_0b571625e6456b7d00c4fd3b58c37f0a
   n_scope_scenarios_scenarioOperations_g_83fc08c6da522d5c610188176b2baba7 -->|MEMBER_CALL| n_member_Date_now_0b571625e6456b7d00c4fd3b58c37f0a
   n_scope_scenarios_scenarioOperations_g_83fc08c6da522d5c610188176b2baba7 -->|MEMBER_CALL| n_member_Date_now_0b571625e6456b7d00c4fd3b58c37f0a
@@ -34,7 +34,7 @@ flowchart LR
   n_member_sheet_getActiveRange_9c3097b7a72b04abddb03e22752a6254["sheet.getActiveRange"]
   n_member_sheet_getName_624ff5152097d2c7d0d44741a37bc1b6["sheet.getName"]
   n_member_sheet_getRange_68d8088c4d450b51e376a1390383e462["sheet.getRange"]
-  n_scope_scenarios_scenarioOperations_g_83fc08c6da522d5c610188176b2baba7["callback：withProjectLock@42"]
+  n_scope_scenarios_scenarioOperations_g_83fc08c6da522d5c610188176b2baba7["callback:withProjectLock@42"]
   n_scope_scenarios_scenarioOperations_g_83fc08c6da522d5c610188176b2baba7 -->|MEMBER_CALL| n_member_sheet_getActiveRange_9c3097b7a72b04abddb03e22752a6254
   n_scope_scenarios_scenarioOperations_g_83fc08c6da522d5c610188176b2baba7 -->|MEMBER_CALL| n_member_sheet_getName_624ff5152097d2c7d0d44741a37bc1b6
   n_scope_scenarios_scenarioOperations_g_83fc08c6da522d5c610188176b2baba7 -->|MEMBER_CALL| n_member_sheet_getRange_68d8088c4d450b51e376a1390383e462
@@ -62,7 +62,7 @@ flowchart LR
   n_member_sheet_setActiveRange_29acba74b1375c37e09442557b97b720["sheet.setActiveRange"]
   n_member_sheet_setRowHeight_2616ccbb30f47717c7048d0a84204d98["sheet.setRowHeight"]
   n_member_sourceDotsRange_copyTo_db2916435d6ce11fc721a641a285d3c0["sourceDotsRange.copyTo"]
-  n_scope_scenarios_scenarioOperations_g_83fc08c6da522d5c610188176b2baba7["callback：withProjectLock@42"]
+  n_scope_scenarios_scenarioOperations_g_83fc08c6da522d5c610188176b2baba7["callback:withProjectLock@42"]
   n_scope_scenarios_scenarioOperations_g_83fc08c6da522d5c610188176b2baba7 -->|MEMBER_CALL| n_member_sheet_getRange_68d8088c4d450b51e376a1390383e462
   n_scope_scenarios_scenarioOperations_g_83fc08c6da522d5c610188176b2baba7 -->|MEMBER_CALL| n_member_sheet_getRowHeight_6a0f64c27ad6b6d3d3bf2debade9da64
   n_scope_scenarios_scenarioOperations_g_83fc08c6da522d5c610188176b2baba7 -->|MEMBER_CALL| n_member_sheet_insertRowAfter_2b737447e81079c3c1e2d1eb758395dc
@@ -84,10 +84,10 @@ flowchart LR
   n_member_mergedRanges_push_86d482ba165ac45957c0d962adb09c24["mergedRanges.push"]
   n_member_range_getMergedRanges_6ffe3f3ecb54c0a027eafa6796a6a309["range.getMergedRanges"]
   n_member_sheet_getRange_68d8088c4d450b51e376a1390383e462["sheet.getRange"]
-  n_scope_scenarios_scenarioOperations_g_83fc08c6da522d5c610188176b2baba7["callback：withProjectLock@42"]
-  n_scope_scenarios_scenarios_gs_anonymo_bb242b2ca12fdea03b827a975346dfb5["‹anonymous：scenarios/scenarios.gs：44›"]
-  n_scope_scenarios_scenarios_gs_callbac_4bfd74d100819ca78372420c8ea59bd2["callback：columns.forEach@36"]
-  n_scope_scenarios_scenarios_gs_callbac_bbc5470951ba100c8f64dfcd12f3aefb["callback：mergedRanges.forEach@89"]
+  n_scope_scenarios_scenarioOperations_g_83fc08c6da522d5c610188176b2baba7["callback:withProjectLock@42"]
+  n_scope_scenarios_scenarios_gs_anonymo_bb242b2ca12fdea03b827a975346dfb5["<anonymous:scenarios/scenarios.gs:44>"]
+  n_scope_scenarios_scenarios_gs_callbac_4bfd74d100819ca78372420c8ea59bd2["callback:columns.forEach@36"]
+  n_scope_scenarios_scenarios_gs_callbac_bbc5470951ba100c8f64dfcd12f3aefb["callback:mergedRanges.forEach@89"]
   n_scope_scenarios_scenarioOperations_g_83fc08c6da522d5c610188176b2baba7 -->|MEMBER_CALL| n_member_SpreadsheetApp_getUi_0fa882116498aafa39f4c423a3e9cd59
   n_scope_scenarios_scenarioOperations_g_83fc08c6da522d5c610188176b2baba7 -->|MEMBER_CALL| n_member_SpreadsheetApp_getUi_0fa882116498aafa39f4c423a3e9cd59
   n_scope_scenarios_scenarioOperations_g_83fc08c6da522d5c610188176b2baba7 -->|MEMBER_CALL| n_member_SpreadsheetApp_getUi_0fa882116498aafa39f4c423a3e9cd59
@@ -106,7 +106,7 @@ flowchart LR
   n_member_mergedRange_getNumRows_b5d984394c3d907ffd86951c96bfdf78["mergedRange.getNumRows"]
   n_member_mergedRange_getRow_99010fa640aafc2ed62bb895bfd44525["mergedRange.getRow"]
   n_member_sheet_getRange_68d8088c4d450b51e376a1390383e462["sheet.getRange"]
-  n_scope_scenarios_scenarios_gs_callbac_bbc5470951ba100c8f64dfcd12f3aefb["callback：mergedRanges.forEach@89"]
+  n_scope_scenarios_scenarios_gs_callbac_bbc5470951ba100c8f64dfcd12f3aefb["callback:mergedRanges.forEach@89"]
   n_scope_scenarios_scenarios_gs_callbac_bbc5470951ba100c8f64dfcd12f3aefb -->|MEMBER_CALL| n_member_mergedRange_getNumColumns_300e833b0ad784f1b554e5d9e52e93dc
   n_scope_scenarios_scenarios_gs_callbac_bbc5470951ba100c8f64dfcd12f3aefb -->|MEMBER_CALL| n_member_mergedRange_getNumRows_b5d984394c3d907ffd86951c96bfdf78
   n_scope_scenarios_scenarios_gs_callbac_bbc5470951ba100c8f64dfcd12f3aefb -->|MEMBER_CALL| n_member_mergedRange_getNumRows_b5d984394c3d907ffd86951c96bfdf78

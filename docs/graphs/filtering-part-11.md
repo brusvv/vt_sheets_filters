@@ -42,10 +42,10 @@ flowchart LR
   n_member_manualRows_has_b7223e346fa5a0126c5999817bd9bc21["manualRows.has"]
   n_member_statusRange_setValue_47f3e0e8f013b4ad2adff04a8b67695a["statusRange.setValue"]
   n_member_value_trim_a46e4da97504fbe272e27be5e87ce38d["value.trim"]
-  n_scope_filtering_energyMask_gs_callba_4647dc20419119187782676b8b16cbd5["callback：filterVisibility.map@87"]
-  n_scope_filtering_filterData_gs_anonym_9f50f1d9fcb761c928c59b7ea077847e["‹anonymous：filtering/filterData.gs：214›"]
-  n_scope_filtering_filterEngine_gs_call_222090524f339c59a6165c05beb0a1d2["callback：Array.from@168"]
-  n_scope_filtering_filterEngine_gs_call_e5e24559c8e2b14bd89259320bccb7a2["callback：data.forEach@44"]
+  n_scope_filtering_energyMask_gs_callba_4647dc20419119187782676b8b16cbd5["callback:filterVisibility.map@87"]
+  n_scope_filtering_filterData_gs_anonym_9f50f1d9fcb761c928c59b7ea077847e["<anonymous:filtering/filterData.gs:214>"]
+  n_scope_filtering_filterEngine_gs_call_222090524f339c59a6165c05beb0a1d2["callback:Array.from@168"]
+  n_scope_filtering_filterEngine_gs_call_e5e24559c8e2b14bd89259320bccb7a2["callback:data.forEach@44"]
   n_fn_writeEnergyMask_a93c660e07789f5ded1b3be5a44030a6 -->|MEMBER_CALL| n_member_statusRange_setValue_47f3e0e8f013b4ad2adff04a8b67695a
   n_fn_writeEnergyMask_a93c660e07789f5ded1b3be5a44030a6 -->|MEMBER_CALL| n_member_statusRange_setValue_47f3e0e8f013b4ad2adff04a8b67695a
   n_scope_filtering_energyMask_gs_callba_4647dc20419119187782676b8b16cbd5 -->|MEMBER_CALL| n_member_manualRows_has_b7223e346fa5a0126c5999817bd9bc21
@@ -70,8 +70,8 @@ flowchart LR
   n_member_results_forEach_b8d692cc2b8e83ff6ed8fd33fa251982["results.forEach"]
   n_member_results_sort_835cee415e2f9d2f4b4edb05b1a8e838["results.sort"]
   n_member_selectedDots_has_7e16471435c08d20719d8effa1075ebb["selectedDots.has"]
-  n_scope_filtering_filterEngine_gs_call_e5e24559c8e2b14bd89259320bccb7a2["callback：data.forEach@44"]
-  n_scope_filtering_filterEngine_gs_call_3e95eb60ef38ff9594068076dee1d952["callback：groups.forEach@130"]
+  n_scope_filtering_filterEngine_gs_call_e5e24559c8e2b14bd89259320bccb7a2["callback:data.forEach@44"]
+  n_scope_filtering_filterEngine_gs_call_3e95eb60ef38ff9594068076dee1d952["callback:groups.forEach@130"]
   n_scope_filtering_filterEngine_gs_call_e5e24559c8e2b14bd89259320bccb7a2 -->|MEMBER_CALL| n_member_groups_has_26a542cd758840a5035d6f1d08e640e6
   n_scope_filtering_filterEngine_gs_call_e5e24559c8e2b14bd89259320bccb7a2 -->|MEMBER_CALL| n_member_groups_set_51ee1ecd8e0ae21d40c5a31d2be6ec9e
   n_scope_filtering_filterEngine_gs_call_e5e24559c8e2b14bd89259320bccb7a2 -->|MEMBER_CALL| n_member_manuallyHiddenRows_add_042446deef0da4ca927b861e007d4d01
@@ -91,10 +91,10 @@ flowchart LR
   n_member_filterResults_push_0351a35d1d8fb011afbef13d08d4eca6["filterResults.push"]
   n_member_filterRowsToHide_add_03cff0d7f8386e14617075086c62688b["filterRowsToHide.add"]
   n_member_spreadsheet_getSheetByName_4a9db3e176bae6de4aee4b5fb7a8ade9["spreadsheet.getSheetByName"]
-  n_scope_filtering_filterEngine_gs_call_9fa67cc98120458fc0fc188413fd0102["callback：results.forEach@143"]
-  n_scope_filtering_filterOperations_gs__92a11efad0f14f1a4555883dc8c1388f["callback：RANK_TRACKED_SHEETS.forEach@331"]
-  n_scope_filtering_filterOperations_gs__ac3089fadf4c6f092bd3153dba709564["callback：RANK_TRACKED_SHEETS.forEach@419"]
-  n_scope_filtering_filterOperations_gs__25adaae24ab779b7d20f53f797753e42["callback：withProjectLock@172"]
+  n_scope_filtering_filterEngine_gs_call_9fa67cc98120458fc0fc188413fd0102["callback:results.forEach@143"]
+  n_scope_filtering_filterOperations_gs__92a11efad0f14f1a4555883dc8c1388f["callback:RANK_TRACKED_SHEETS.forEach@331"]
+  n_scope_filtering_filterOperations_gs__ac3089fadf4c6f092bd3153dba709564["callback:RANK_TRACKED_SHEETS.forEach@419"]
+  n_scope_filtering_filterOperations_gs__25adaae24ab779b7d20f53f797753e42["callback:withProjectLock@172"]
   n_scope_filtering_filterEngine_gs_call_9fa67cc98120458fc0fc188413fd0102 -->|MEMBER_CALL| n_member_filterRowsToHide_add_03cff0d7f8386e14617075086c62688b
   n_scope_filtering_filterOperations_gs__92a11efad0f14f1a4555883dc8c1388f -->|MEMBER_CALL| n_member_Date_now_0b571625e6456b7d00c4fd3b58c37f0a
   n_scope_filtering_filterOperations_gs__92a11efad0f14f1a4555883dc8c1388f -->|MEMBER_CALL| n_member_filterResults_push_0351a35d1d8fb011afbef13d08d4eca6
@@ -116,7 +116,7 @@ flowchart LR
   n_member_SpreadsheetApp_flush_d4072296343a51c2255e6a9745b90821["SpreadsheetApp.flush"]
   n_member_sheet_getName_624ff5152097d2c7d0d44741a37bc1b6["sheet.getName"]
   n_member_spreadsheet_getActiveSheet_052527f2303966aab6402039b697b0f1["spreadsheet.getActiveSheet"]
-  n_scope_filtering_filterOperations_gs__25adaae24ab779b7d20f53f797753e42["callback：withProjectLock@172"]
+  n_scope_filtering_filterOperations_gs__25adaae24ab779b7d20f53f797753e42["callback:withProjectLock@172"]
   n_scope_filtering_filterOperations_gs__25adaae24ab779b7d20f53f797753e42 -->|MEMBER_CALL| n_member_Date_now_0b571625e6456b7d00c4fd3b58c37f0a
   n_scope_filtering_filterOperations_gs__25adaae24ab779b7d20f53f797753e42 -->|MEMBER_CALL| n_member_RANK_TRACKED_SHEETS_includes_dfb36fff30e6672c8eed89172ebd963b
   n_scope_filtering_filterOperations_gs__25adaae24ab779b7d20f53f797753e42 -->|MEMBER_CALL| n_member_sheet_getName_624ff5152097d2c7d0d44741a37bc1b6
@@ -137,8 +137,8 @@ flowchart LR
   n_member_Date_now_0b571625e6456b7d00c4fd3b58c37f0a["Date.now"]
   n_member_SpreadsheetApp_getActiveSprea_2c11b085f98e5a9cf2b287b8bacb2489["SpreadsheetApp.getActiveSpreadsheet"]
   n_member_sheet_getName_624ff5152097d2c7d0d44741a37bc1b6["sheet.getName"]
-  n_scope_filtering_filterOperations_gs__25adaae24ab779b7d20f53f797753e42["callback：withProjectLock@172"]
-  n_scope_filtering_filterOperations_gs__630b9beabed908117ca9e1c3f3fd4286["callback：withProjectLock@19"]
+  n_scope_filtering_filterOperations_gs__25adaae24ab779b7d20f53f797753e42["callback:withProjectLock@172"]
+  n_scope_filtering_filterOperations_gs__630b9beabed908117ca9e1c3f3fd4286["callback:withProjectLock@19"]
   n_scope_filtering_filterOperations_gs__25adaae24ab779b7d20f53f797753e42 -->|MEMBER_CALL| n_member_SpreadsheetApp_getActiveSprea_2c11b085f98e5a9cf2b287b8bacb2489
   n_scope_filtering_filterOperations_gs__630b9beabed908117ca9e1c3f3fd4286 -->|MEMBER_CALL| n_member_Date_now_0b571625e6456b7d00c4fd3b58c37f0a
   n_scope_filtering_filterOperations_gs__630b9beabed908117ca9e1c3f3fd4286 -->|MEMBER_CALL| n_member_Date_now_0b571625e6456b7d00c4fd3b58c37f0a

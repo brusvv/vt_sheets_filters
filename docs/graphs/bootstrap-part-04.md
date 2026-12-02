@@ -15,11 +15,11 @@ flowchart LR
   n_member_entry_path_lastIndexOf_7b5044a9f0191f89fe99c0dfaaddb81a["entry.path.lastIndexOf"]
   n_member_entry_path_substring_27359d02081b960ff4477f4261949080["entry.path.substring"]
   n_member_value_toString_664a70de4726aca214d384a5b85b1221["value.toString"]
-  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_65c3ca68aeb9e4191c3f0101501e4a52["‹anonymous：bootstrap/VT_RANK_BOOTSTRAP.gs：298›"]
-  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_5447c8988d2a567c61fd82dd316c3195["‹top-level›"]
-  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_81a3c8dd79e2b1a9bc8ba7d916aae676["callback：batch.map@363"]
-  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_f0a0065280f5f5acadb5967ffd88345d["callback：digest.map@568"]
-  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_f0b4935281078e4dad93917ffd6b4578["callback：digest.map@581"]
+  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_65c3ca68aeb9e4191c3f0101501e4a52["<anonymous:bootstrap/VT_RANK_BOOTSTRAP.gs:298>"]
+  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_5447c8988d2a567c61fd82dd316c3195["<top-level>"]
+  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_81a3c8dd79e2b1a9bc8ba7d916aae676["callback:batch.map@363"]
+  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_f0a0065280f5f5acadb5967ffd88345d["callback:digest.map@568"]
+  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_f0b4935281078e4dad93917ffd6b4578["callback:digest.map@581"]
   n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_65c3ca68aeb9e4191c3f0101501e4a52 -->|MEMBER_CALL| n_member_basename_replace_e0f44d49424338cf9f64de9c28cb57e4
   n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_65c3ca68aeb9e4191c3f0101501e4a52 -->|MEMBER_CALL| n_member_entry_path_lastIndexOf_7b5044a9f0191f89fe99c0dfaaddb81a
   n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_65c3ca68aeb9e4191c3f0101501e4a52 -->|MEMBER_CALL| n_member_entry_path_substring_27359d02081b960ff4477f4261949080
@@ -39,9 +39,9 @@ flowchart LR
   n_member_response_getContentText_2cd8cd037d24c16817414465b0e2aff5["response.getContentText"]
   n_member_response_getResponseCode_4c71d8cb78d267e8bf47a99525f70847["response.getResponseCode"]
   n_member_responseBody_slice_40f783b7157e9f3c3295b1ccfaeb781f["responseBody.slice"]
-  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_a99a81189d0b628ba98ff3ce73375d56["callback：entries.filter@293"]
-  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_01849a1e0f5b3b4515611d6d60b9604e["callback：entries.map@338"]
-  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_01770a1e0f4fbc3915531d6d60ad22f2["callback：entries.map@370"]
+  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_a99a81189d0b628ba98ff3ce73375d56["callback:entries.filter@293"]
+  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_01849a1e0f5b3b4515611d6d60b9604e["callback:entries.map@338"]
+  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_01770a1e0f4fbc3915531d6d60ad22f2["callback:entries.map@370"]
   n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_a99a81189d0b628ba98ff3ce73375d56 -->|MEMBER_CALL| n_member_prefixes_some_3bc7df4066f1d6d7417b20fd5b70e04e
   n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_01849a1e0f5b3b4515611d6d60b9604e -->|MEMBER_CALL| n_member_entry_path_split_c915d4f9b15a9ff4490811ca8201873b
   n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_01770a1e0f4fbc3915531d6d60ad22f2 -->|MEMBER_CALL| n_member_response_getContentText_2cd8cd037d24c16817414465b0e2aff5
@@ -59,8 +59,8 @@ flowchart LR
 flowchart LR
   n_member_entry_path_indexOf_92e992e60a445fd923818a5261193276["entry.path.indexOf"]
   n_member_errors_push_9143f813616daeca5da8aa10e438de93["errors.push"]
-  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_f85d83f89629e11251fe33cbd65bbabb["callback：expected.forEach@539"]
-  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_e3af252db18e80b18d6e896542636b5e["callback：prefixes.some@295"]
+  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_f85d83f89629e11251fe33cbd65bbabb["callback:expected.forEach@539"]
+  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_e3af252db18e80b18d6e896542636b5e["callback:prefixes.some@295"]
   n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_f85d83f89629e11251fe33cbd65bbabb -->|MEMBER_CALL| n_member_errors_push_9143f813616daeca5da8aa10e438de93
   n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_f85d83f89629e11251fe33cbd65bbabb -->|MEMBER_CALL| n_member_errors_push_9143f813616daeca5da8aa10e438de93
   n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_e3af252db18e80b18d6e896542636b5e -->|MEMBER_CALL| n_member_entry_path_indexOf_92e992e60a445fd923818a5261193276
