@@ -34,3 +34,6 @@
 - **Performance Tracer metrics:** нет unit-тестов `perfMergeIntervals_()`, `perfGetRootIntervals_()` и `perfCalculateStepMetrics_()` на вложенные/пересекающиеся/одинаковые/нулевые/out-of-trace интервалы и временные инварианты.
 
 - **AUD-013:** нет теста multi-cell edit в Options, пересекающего A6 и A7. Проверить, что `handleEdit(e)` агрегирует оба изменения и не запускает два полных прохода фильтрации по Novice/Intermediate/Advanced.
+
+
+- **AUD-014:** нет теста на compaction transfer ledger при более чем 40 записях. Нужно подтвердить, что `WRITE_UNKNOWN` и `VERIFY_FAILED` записи не вытесняются завершёнными операциями и соответствующий operation ID продолжает блокировать replay.
