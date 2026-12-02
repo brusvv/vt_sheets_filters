@@ -24,13 +24,14 @@ jobs:
         run: npm test
       - name: Validate Apps Script AST inventory
         run: npm run inventory:ast
-      - name: Verify committed dependency graph artifacts
-        run: npm run graph:check
+      - name: Regenerate dependency graph artifacts
+        run: npm run graph:build
       - name: Validate Mermaid syntax
         run: |
-          npx --yes @mermaid-js/mermaid-cli@11.4.2 --version
-          node tools/validate-mermaid.cjs
-
+          npm exec --yes --package=@mermaid-js/mermaid-cli@11.4.2 -- mmdc --version
+          npm exec --yes --package=@mermaid-js/mermaid-cli@11.4.2 -- node tools/validate-mermaid.cjs
+      - name: Verify generated graph artifacts are deterministic
+        run: npm run graph:check
       - name: Enforce graph regression baseline
         run: npm run graph:regression
       - name: Report graph diagnostics
