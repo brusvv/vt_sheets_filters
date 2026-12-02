@@ -1,0 +1,14 @@
+{
+  "name": "vt-sheets-filters",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Development tooling for static analysis of Google Apps Script sources",
+  "scripts": {
+    "test": "node --test tests/*.test.cjs",
+    "inventory:ast": "node tools/ast-inventory.cjs",
+    "inventory:ast:write": "node tools/ast-inventory.cjs --write"
+  },
+  "devDependencies": {
+    "acorn": "8.15.0"
+  }
+}
