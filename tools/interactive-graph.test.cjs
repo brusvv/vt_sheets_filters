@@ -54,6 +54,13 @@ test('interactive graph supports all edge type filters and node search', () => {
   assert.match(html, /state\.types\.has\(e\.type\)/);
 });
 
+test('file drilldown includes direct cross-subsystem dependencies and secondary definitions', () => {
+  assert.ok(html.includes('if(state.view===\'subsystem\'&&state.drillSubsystem&&state.drillFile)'));
+  assert.ok(html.includes('(n.definitions||[]).some(d=>d.file===state.drillFile)'));
+  assert.ok(html.includes('if(ids.has(e.from)||ids.has(e.to))'));
+  assert.ok(html.includes('(n.definitions||[]).map(d=>d.file)'));
+});
+
 test('file drilldown uses layered node placement and source links', () => {
   assert.ok(html.includes('if(state.drillFile){'));
   assert.ok(html.includes("new Set(['GLOBAL_SYMBOL'])"));
