@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const {spawnSync} = require('node:child_process');
 const path = require('node:path');
 const acorn = require('acorn');
-const {resolveLocalCallBindings} = require('../tools/ast-inventory.cjs');
+const {resolveLocalCallBindings, functionOwnerName} = require('../tools/ast-inventory.cjs');
 
 const root = path.resolve(__dirname, '..');
 const script = path.join(root, 'tools', 'ast-inventory.cjs');
@@ -149,4 +149,26 @@ test('AST inventory distinguishes menu, installable trigger, and simple trigger 
   assert.ok(report.counts.callbackKinds.MENU > 0);
   assert.ok(report.counts.callbackKinds.INSTALLABLE_TRIGGER > 0);
   assert.ok(report.counts.callbackKinds.SIMPLE_TRIGGER > 0);
+});
+
+test('function ownership resolves assigned arrows, object callbacks, and inline callbacks', () => {
+  const ast = acorn.parse(`
+    const refreshRanks = () => recalculate();
+    const handlers = {onSuccess: function () { finish(); }};
+    function install() { api.withSuccessHandler(() => done()); }
+  `, {ecmaVersion: 'latest', sourceType: 'script', locations: true});
+  const owners = [];
+  function visit(node, ancestors = []) {
+    if (!node || typeof node !== 'object' || typeof node.type !== 'string') return;
+    if (['FunctionExpression', 'ArrowFunctionExpression'].includes(node.type)) {
+      owners.push(functionOwnerName(node, ancestors, 'fixture.gs'));
+    }
+    const next = ancestors.concat(node);
+    for (const value of Object.values(node)) {
+      if (Array.isArray(value)) value.forEach(child => visit(child, next));
+      else if (value && typeof value === 'object') visit(value, next);
+    }
+  }
+  visit(ast);
+  assert.deepEqual(owners, ['refreshRanks', 'onSuccess', 'callback:api.withSuccessHandler@4']);
 });
