@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {buildInventory} = require('../tools/ast-inventory.cjs');
 const {DATA_RESOURCES, DATA_CONTRACTS} = require('../tools/data-contracts.cjs');
-const {buildGraph, buildMarkdown, safeId, MAX_DIAGRAM_CHARS, MAX_DIAGRAM_EDGES, MAX_DIAGRAM_NODES} = require('../tools/graph-generator.cjs');
+const {buildGraph, buildMarkdown, buildGraphDocuments, mermaidLabel, safeId, MAX_DIAGRAM_CHARS, MAX_DIAGRAM_EDGES, MAX_DIAGRAM_NODES} = require('../tools/graph-generator.cjs');
 
 test('graph generator emits typed direct-call, callback, config, and member-call edges', () => {
   const graph = buildGraph(buildInventory());
@@ -66,7 +66,7 @@ test('graph Markdown is deterministic and documents omitted data-flow edges', ()
   const graph = buildGraph(buildInventory());
   const first = buildMarkdown(graph);
   assert.equal(first, buildMarkdown(graph));
-  assert.match(first, /## Graphs by subsystem/);
+  assert.match(first, /## Subsystem diagrams/);
   assert.match(first, /Portable summary/);
   assert.match(first, /READS.*WRITES/);
 });
@@ -86,7 +86,8 @@ test('Mermaid diagrams are renderer-safe, collision-safe, and preserve every edg
   assert.notEqual(safeId('a/b'), safeId('a_b'));
   assert.notEqual(safeId('x'.repeat(80) + 'A'), safeId('x'.repeat(80) + 'B'));
   const graph = buildGraph(buildInventory());
-  const markdown = buildMarkdown(graph);
+  const documents = buildGraphDocuments(graph);
+  const markdown = [...documents.values()].join('\n');
   const blocks = markdown.split('\n```mermaid\n').slice(1).map(block => block.split('\n```')[0]);
   assert.ok(blocks.length > 10, 'large subsystem graphs should be split into bounded chunks');
   let edgeCount = 0;
@@ -94,8 +95,15 @@ test('Mermaid diagrams are renderer-safe, collision-safe, and preserve every edg
     assert.ok(body.length <= MAX_DIAGRAM_CHARS, 'diagram exceeds text-size limit');
     assert.ok(body.startsWith('flowchart LR'));
     assert.doesNotMatch(body, /(?<!&amp;)\\\\"/, 'labels must not use backslash-escaped quotes');
-    const declarations = [...body.matchAll(/^  (n_[a-f0-9_]+)\[/gm)].map(match => match[1]);
+    const declarations = [...body.matchAll(/^  (n_[A-Za-z0-9_]+)\[/gm)].map(match => match[1]);
+    assert.ok(declarations.length > 0, 'diagram must declare at least one node');
     assert.equal(new Set(declarations).size, declarations.length, 'duplicate node declaration');
+
+    for (const line of body.split('\n').slice(1)) {
+      assert.match(line,
+        /^  n_[A-Za-z0-9_]+\["[^"]*"\]$|^  n_[A-Za-z0-9_]+ -->\|[A-Z_]+(?::[A-Z_]+)?(?: ×\d+)?\| n_[A-Za-z0-9_]+$/,
+        'diagram contains a line outside the generated Mermaid grammar subset');
+    }
     const edges = body.split('\n').filter(line => line.includes(' -->|'));
     assert.ok(edges.length > 0);
     assert.ok(edges.length <= MAX_DIAGRAM_EDGES);
@@ -111,12 +119,42 @@ test('Mermaid diagrams are renderer-safe, collision-safe, and preserve every edg
 });
 
 
-test('Mermaid labels encode parser-sensitive characters without JSON backslash escapes', () => {
+test('Mermaid labels normalize parser-sensitive characters without HTML entities or syntax quotes', () => {
+  const label = mermaidLabel({
+    label: 'files.map({ name: "blob", path: "a\\\\b" }) & value < limit > floor [x]'
+  });
+  assert.match(label, /”/);
+  assert.match(label, /＆/);
+  assert.match(label, /‹/);
+  assert.match(label, /›/);
+  assert.match(label, /／/);
+  assert.match(label, /［/);
+  assert.match(label, /］/);
+  assert.doesNotMatch(label, /["\\\\<>\[\]&]/);
+
   const graph = buildGraph(buildInventory());
-  const markdown = buildMarkdown(graph);
-  assert.match(markdown, /&quot;/);
-  assert.match(markdown, /&#92;/);
+  const documents = buildGraphDocuments(graph);
+  const markdown = [...documents.values()].join('\n');
+  assert.doesNotMatch(markdown, /&quot;|&amp;|&lt;|&gt;|&#92;/);
   assert.doesNotMatch(markdown, /\\\\"/);
+});
+
+test('graph documentation is split into one index and one file per subsystem', () => {
+  const graph = buildGraph(buildInventory());
+  const documents = buildGraphDocuments(graph);
+  const subsystemCount = new Set(graph.edges.map(edge => {
+    const node = graph.nodes.find(item => item.id === edge.from);
+    return node ? node.subsystem : 'unknown';
+  })).size;
+  assert.equal(documents.size, subsystemCount + 2);
+  const path = require('node:path');
+  const root = path.resolve(__dirname, '..');
+  assert.ok(documents.has(path.join(root, 'docs', 'GENERATED_DEPENDENCY_GRAPH.md')));
+  assert.ok(documents.has(path.join(root, 'docs', 'graphs', 'README.md')));
+  const allDocs = [...documents.values()].join('\n');
+  assert.match(allDocs, /# Dependency Graphs/);
+  assert.match(allDocs, /# Dependency Graph — bootstrap/);
+  assert.match(allDocs, /\[← Graph index\]/);
 });
 
 
