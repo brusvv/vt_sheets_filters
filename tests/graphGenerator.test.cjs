@@ -12,8 +12,30 @@ test('graph generator emits typed direct-call, callback, and config edges', () =
   assert.ok(types.has('CALL'));
   assert.ok(types.has('CALLBACK'));
   assert.ok(types.has('CONFIG'));
+  assert.ok(types.has('MEMBER_CALL'));
+  assert.ok(graph.edges.some(edge =>
+    edge.type === 'MEMBER_CALL' &&
+    edge.confidence === 'static-member-path' &&
+    edge.resolution === 'unresolved-target-kind'
+  ));
   assert.ok(graph.nodes.some(node => node.type === 'UNRESOLVED_CALLBACK' && node.label === 'showGitHubBootstrapGuide'));
   assert.ok(graph.edges.some(edge => edge.type === 'CALLBACK' && edge.callbackKind === 'INSTALLABLE_TRIGGER' && edge.resolved));
+});
+
+test('member-expression inventory preserves static paths without claiming API resolution', () => {
+  const inventory = buildInventory();
+  assert.ok(inventory.memberCalls.length > 0);
+  assert.ok(inventory.memberCalls.every(call =>
+    typeof call.calleePath === 'string' &&
+    call.calleePath.includes('.') &&
+    typeof call.file === 'string' &&
+    Number.isInteger(call.line)
+  ));
+  assert.ok(inventory.memberCalls.some(call => call.calleePath.startsWith('SpreadsheetApp.')));
+  const graph = buildGraph(inventory);
+  const memberNodes = graph.nodes.filter(node => node.type === 'MEMBER_EXPRESSION_TARGET');
+  assert.ok(memberNodes.length > 0);
+  assert.ok(memberNodes.every(node => node.id.startsWith('member:')));
 });
 
 test('graph generator keeps test-name evidence explicitly low confidence', () => {
