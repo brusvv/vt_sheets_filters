@@ -283,23 +283,19 @@ function mermaidLabel(node) {
   const shortened = raw.length > MAX_LABEL_CHARS ? raw.slice(0, MAX_LABEL_CHARS - 1) + '…' : raw;
 
   // GitHub decodes HTML entities inside Mermaid blocks before parsing them.
-  // Never rely on entity-encoded quotes or punctuation for syntax safety.
-  // Mermaid's double-quoted label form is used, but source quotes are replaced
-  // with typographic glyphs before serialization.
+  // Emit labels with no quote, entity, or structural delimiter from source text.
   return shortened
     .replace(/[\u0000-\u001f\u007f]/g, ' ')
     .replace(/&/g, '＆')
-    .replace(/"/g, '＂')
-    .replace(/'/g, '＇')
+    .replace(/["']/g, '＂')
     .replace(/</g, '‹')
     .replace(/>/g, '›')
     .replace(/\\/g, '／')
-    .replace(/\|/g, '¦')
+    .replace(/[|;]/g, '¦')
     .replace(/[\[\]{}()]/g, character => ({
       '[': '［', ']': '］', '{': '｛', '}': '｝', '(': '（', ')': '）'
     })[character])
     .replace(/#/g, '＃')
-    .replace(/;/g, '；')
     .replace(/:/g, '：');
 }
 
