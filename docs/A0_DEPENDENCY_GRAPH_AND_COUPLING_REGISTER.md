@@ -346,16 +346,18 @@ This is a static source cross-check, not live proof that the Sheets menus or ins
 
 ### 10.6 A2 graph reconciliation (2026-12-02)
 
-**Reconciliation snapshot:** branch `fix/rank-scroller-next-rank-window`, source commit `7a0cb6988909a3939dcbbb10678a826e512aec82` (AST caller-ownership correction and regenerated graph).
+**Reconciliation snapshot:** branch `fix/rank-scroller-next-rank-window`, source snapshot `703bf264164bbd67f708b088c92d75284873a413` (AST caller-ownership correction, explicit data contracts and regenerated graph).
 
-The current generated graph contains 1,316 nodes and 2,896 source-site-distinct edges:
+The current generated graph contains 1,321 nodes and 2,916 source-site-distinct edges:
 - `CALL`: 662 direct Identifier calls resolved to project globals;
 - `CALLBACK`: 20 registered callback / platform-entrypoint relationships;
 - `CONFIG`: 218 static CONFIG member accesses;
 - `DYNAMIC`: 297 non-static/dynamic callee sites;
-- `MEMBER_CALL`: 1,699 statically represented MemberExpression call paths, without asserting that a target is a project function or a particular Apps Script API.
+- `MEMBER_CALL`: 1,699 statically represented MemberExpression call paths, without asserting that a target is a project function or a particular Apps Script API;
+- `READS`: 11 explicit resource-read relationships;
+- `WRITES`: 9 explicit resource-write relationships.
 
-The graph has 0 duplicate node IDs, 0 duplicate edges, 0 coalesced occurrences, and 1 unresolved callback node. The Mermaid document contains 294 bounded diagrams across the 9 source-file subsystems; maximum diagram size is 2,400 characters. Directory names are graph labels only; they do not imply Apps Script module isolation.
+The graph has 0 duplicate node IDs, 0 duplicate edges, 0 coalesced occurrences, and 1 unresolved callback node. Five explicit data resources are represented: FilterState, ManualState, physical row visibility, physical column visibility, and Script Properties. The Mermaid document contains 297 bounded diagrams across the 9 source-file subsystems; maximum diagram size is 2,400 characters. Directory names are graph labels only; they do not imply Apps Script module isolation.
 
 #### A0 execution-path crosswalk
 
@@ -368,18 +370,18 @@ The graph has 0 duplicate node IDs, 0 duplicate edges, 0 coalesced occurrences, 
 | `resetFilters` → filter → flush → Rank Scroller | Its `withProjectLock` callback contains `applyFilters`, `SpreadsheetApp.flush` and `rankScroller` calls | Confirmed. The callback is represented as `callback:withProjectLock@19`. |
 | Manual sort menu → resolver → planner → transfer gate | Menu callbacks point to the three public sort commands; each command calls `runManualSortOperation_`; its lock callback calls `readSortVisibilityContext_` and `sortScenarioBlocksDetailed_` | Confirmed. The transfer gate is a CONFIG/runtime contract, not inferred from call edges. Current `visibleSortTransferEnabled` is `false`. |
 | AutoSort inside `applyFilters` | Direct calls from `applyFilters` to `readSortVisibilityContext_` and `sortScenarioBlocksDetailed_` | Confirmed as a second sorting front door, distinct from the manual menu path. |
-| FilterState + ManualState + physical row visibility | `saveManualHiddenRows` reads FilterState metadata/visibility and physical user-hidden state, then writes ManualState content keys; sort visibility resolver reads FilterState, ManualState and physical visibility | Confirmed by source inspection. A2 does not yet emit semantic `READS`/`WRITES` edges for these resources. |
+| FilterState + ManualState + physical row visibility | `saveManualHiddenRows` and `readSortVisibilityContext_` read FilterState/ManualState; manual save and resolver also inspect physical row visibility | Confirmed by source inspection and explicit `READS`/`WRITES` edges for the named accessors. The model is curated and intentionally not a complete inferred data-flow graph. |
 | Shared ScriptLock | Ten direct call sites invoke `withProjectLock`, including filter operations, ManualState save, manual sort, Rank Scroller and dirty-state helpers; `withProjectLock` itself uses the Apps Script lock service | Confirmed by source inspection and call edges. A2 does not yet model a typed shared-lock resource edge. |
 | Performance Tracer | Orchestration modules call shared `triggerPerf*` / `operationPerf*` helpers | Confirmed by direct call edges. Timing ownership and whether instrumentation affects outcomes remain runtime/test concerns. |
-| Rank Scroller state plane | Orchestrator calls state helpers for Script Properties and dirty markers; the underlying implementation uses PropertiesService | Confirmed by source inspection. A2 represents static calls/member paths but not semantic property read/write edges. |
+| Rank Scroller state plane | Orchestrator calls state helpers for Script Properties and dirty markers; the underlying implementation uses PropertiesService | Confirmed by source inspection and explicit `READS`/`WRITES` edges for the Rank Scroller property accessors. The resource is project-wide; Rank Scroller uses Energy/options snapshots and `rankDirty_*` keys. |
 | Custom formula entrypoints | Global definitions include `energy`, `getRank`, `matchColor`, and `showNextRank` | Definitions are confirmed; formula invocations in the live workbook are unavailable and cannot be inferred from this repository snapshot. |
 
 #### Discrepancies and scope boundaries
 
 1. **Nested callback ownership was inaccurate before this reconciliation.** The AST visitor passed the call expression's ancestor list to `functionOwnerName()`. For a call inside an inline callback, the final ancestor could be the VariableDeclarator of the call result, so `applyFilters()` appeared to belong to `filterResult`, and `readSortVisibilityContext_()` to `visibilityContext`. The visitor now passes the actual ancestors of the nearest enclosing function. The regenerated graph uses callback nodes such as `callback:withProjectLock@172`; the A0 execution paths now have matching source-derived edges. Regression tests cover the filter and manual-sort lock callbacks.
 2. **The earlier A1 figure of one dynamic call was a narrower historical inventory snapshot.** The current expanded A2 inventory distinguishes 297 dynamic callee sites and 1,699 static MemberExpression paths. These categories are not interchangeable with the 662 resolved direct Identifier calls.
-3. **A0 includes conceptual and shared-state relationships that are not direct calls.** The generated graph must not be expected to reproduce FilterState/ManualState data contracts, physical visibility invariants, lock sharing or feature-gate semantics until those are modeled explicitly. These remain source-inspected A0 relationships; no `READS`/`WRITES` edges are fabricated.
+3. **A0 includes conceptual and shared-state relationships that are not direct calls.** A2 now emits 11 `READS` and 9 `WRITES` edges for five explicitly reviewed resources. These edges come from `tools/data-contracts.cjs`, which names the accessor function, resource, source location and evidence. This is a conservative, curated first slice—not a claim that all state flow has been discovered. Shared-lock and feature-gate semantics remain separate from `READS`/`WRITES`; no inferred edges are fabricated.
 4. **A2 covers the complete checked-in `.gs` tree**, including bootstrap, updater, performance, experiments and scenario helpers. A0 intentionally emphasizes production execution paths and coupling risks. Extra graph subsystems are scope expansion, not contradictions.
 5. The unresolved menu target `showGitHubBootstrapGuide` remains AUD-015. The other statically discovered menu and trigger targets resolve to global definitions. This does not establish that triggers are installed in the deployed spreadsheet.
 
-**A0 ↔ A2 result:** the major execution paths and entrypoint registrations in A0 are reconciled against the current AST graph. Remaining gaps are explicitly limited to semantic state/data-flow edges, live workbook formula callers, runtime event delivery, and branch-condition semantics. No runtime Apps Script source was changed.
+**A0 ↔ A2 result:** the major execution paths, entrypoint registrations and first set of shared-state contracts in A0 are reconciled against the current AST graph. Remaining gaps are explicitly limited to additional resource contracts not yet listed, live workbook formula callers, runtime event delivery, and branch-condition semantics. No runtime Apps Script source was changed.
