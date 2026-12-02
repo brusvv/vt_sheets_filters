@@ -97,3 +97,12 @@ test('identical source-line relationships are coalesced without losing occurrenc
   assert.match(markdown, /×[2-9]/);
   assert.match(markdown, /source occurrences:/);
 });
+
+
+test('graph keeps same-line call sites separate by column and AST offsets', () => {
+  const graph = buildGraph(buildInventory());
+  const sameLine = graph.edges.filter(edge => edge.type === 'CALL' && edge.file === 'filtering/energyMask.gs' && edge.line === 204 && edge.to === 'fn:isEmptyCellValue_');
+  assert.equal(sameLine.length, 2);
+  assert.equal(new Set(sameLine.map(edge => edge.start)).size, 2);
+  assert.ok(sameLine.every(edge => Number.isInteger(edge.column) && edge.occurrences === undefined));
+});
