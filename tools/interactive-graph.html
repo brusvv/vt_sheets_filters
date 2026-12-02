@@ -116,7 +116,7 @@ function render(){
 }
 function showTip(ev,n){const t=$('#tooltip');t.textContent=n.label+(n.file?' · '+n.file:'');const rect=$('#stage').getBoundingClientRect();t.style.left=(ev.clientX-rect.left+12)+'px';t.style.top=(ev.clientY-rect.top+12)+'px';t.style.display='block'}
 function showDetails(n,data){
- const incoming=data.edges.filter(e=>e.to===n.id),outgoing=data.edges.filter(e=>e.from===n.id);
+ const incoming=state.graph.edges.filter(e=>e.to===n.id),outgoing=state.graph.edges.filter(e=>e.from===n.id);
  const ref=state.graph.nodes.find(x=>x.id===n.id)||n;
  const title=short(n.label,90);
  let html='<h2>'+esc(title)+'</h2><div class="muted">'+esc(n.type||'SUBSYSTEM')+'</div>';
@@ -129,7 +129,7 @@ function showDetails(n,data){
  $('#details').innerHTML=html;
  $('#details').querySelectorAll('[data-node]').forEach(b=>b.addEventListener('click',()=>{state.selected=b.dataset.node;render();const item=data.nodes.find(x=>x.id===state.selected)||state.graph.nodes.find(x=>x.id===state.selected);if(item)showDetails(item,data)}));
 }
-function connectionList(list,key,nodes){if(!list.length)return'<div class="muted">None</div>';const byId=new Map(nodes.map(n=>[n.id,n]));return list.slice(0,80).map(e=>{const id=e[key],n=byId.get(id)||state.nodes.get(id);return'<div class="item"><span class="pill">'+esc(e.type)+'</span><button data-node="'+esc(id)+'">'+esc(n?n.label:id)+'</button>'+(e.file?'<div class="file muted">'+esc(e.file+':'+e.line)+'</div>':'')+'</div>'}).join('')+(list.length>80?'<div class="muted">Showing first 80 of '+list.length+'</div>':'')}
+function connectionList(list,key,nodes){if(!list.length)return'<div class="muted">None</div>';const byId=state.nodes;return list.slice(0,80).map(e=>{const id=e[key],n=byId.get(id);return'<div class="item"><span class="pill">'+esc(e.type)+'</span><button data-node="'+esc(id)+'">'+esc(n?n.label:id)+'</button>'+(e.file?'<div class="file muted">'+esc(e.file+':'+e.line)+'</div>':'')+'</div>'}).join('')+(list.length>80?'<div class="muted">Showing first 80 of '+list.length+'</div>':'')}
 function esc(s){return text(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function controls(){
  const all=Object.keys(state.graph.counts.byType);$('#types').innerHTML=all.map(t=>'<label title="'+t+'"><input type="checkbox" value="'+t+'" '+(state.types.has(t)?'checked':'')+'>'+t+'</label>').join('');
