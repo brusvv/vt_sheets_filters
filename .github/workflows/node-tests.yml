@@ -49,5 +49,5 @@ jobs:
           git add analysis/graph.json docs/GENERATED_DEPENDENCY_GRAPH.md
           if ! git diff --cached --quiet; then
             git commit -m "chore(graph): regenerate graph artifacts from source"
-            git push origin HEAD:${GITHUB_REF_NAME}
+            git push origin HEAD:refs/heads/fix/rank-scroller-next-rank-window
           fi
