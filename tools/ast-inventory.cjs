@@ -224,7 +224,6 @@ function buildInventory() {
 
   return {
     schemaVersion: 1,
-    generatedAt: new Date().toISOString(),
     parser: {name: 'acorn', version: require('acorn/package.json').version, ecmaVersion: 'latest', sourceType: 'script'},
     scope: 'Apps Script .gs files share a global project namespace; directory paths are labels only.',
     counts: {sourceFiles: files.length, globalDefinitions: globals.length, uniqueGlobalNames: unique.size, directCalls: calls.length, resolvedCalls: resolvedCalls.length, unresolvedIdentifierCalls: unresolved.length, dynamicCalls: dynamicCalls.length, callbacks: callbacks.length},
