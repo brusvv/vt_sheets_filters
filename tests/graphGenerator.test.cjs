@@ -147,3 +147,16 @@ test('callback entrypoint nodes are scoped to their registration source file', (
   assert.ok(owners.some(node => node.file === 'core/triggers.gs'));
   assert.ok(owners.some(node => node.file === 'another/menu.gs'));
 });
+
+
+test('nested dynamic call sites sharing a start offset retain distinct end offsets', () => {
+  const graph = buildGraph(buildInventory());
+  const nested = graph.nodes.filter(node =>
+    node.type === 'DYNAMIC_CALL_SITE' &&
+    node.file === 'core/githubUpdater.gs' &&
+    node.line === 68 && node.column === 2 && node.start === 2070
+  );
+  assert.ok(nested.length > 1);
+  assert.equal(new Set(nested.map(node => node.end)).size, nested.length);
+  assert.equal(graph.diagnostics.duplicateNodeIds, 0);
+});
