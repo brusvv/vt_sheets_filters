@@ -24,55 +24,55 @@ The graph is not a refactoring manifest. It must not be used alone to move files
 
 ```mermaid
 flowchart TD
-    UI[Google Sheets UI / Menus]
-    EVT[Installable onEdit: handleEdit(e)]
-    CFG[CONFIG / RANK_TRACKED_SHEETS]
+    UI["Google Sheets UI and menus"]
+    EVT["Installable onEdit trigger<br/>handleEdit(e)"]
+    CFG["CONFIG and tracked-sheet constants"]
 
-    OPS[Filter Operations\nreset / refresh one / refresh all]
-    FILT[Filter Pipeline\napplyFilters]
-    DATA[Filter Data + Engine\nread inputs / build visibility]
-    FV[Filter Visibility\nshow/hide rows + save FilterState]
-    FS[(Hidden sheet: _FilterState\nA:B / D:E / G:H)]
-    MS[(Hidden sheet: _FilterState\nJ:K / M:N / P:Q)]
-    MAN[ManualState\nsave/load content keys]
-    
-    SORTCMD[Manual Sort Menu Commands]
-    SORTOP[runManualSortOperation_]
-    RES[Sort Visibility Resolver\nFilterState + ManualState + physical state]
-    PLAN[Visible Sort Planner]
-    TRANS[Staging Transfer\nC:L snapshot / verification]
-    
-    RANK[Rank Scroller Orchestrator]
-    RSTATE[(Script Properties\nEnergy cache + dirty flags)]
-    RENGINE[Rank Scroller Engine]
-    RCALC[Rank Scroller Calculator]
-    RVIS[Rank Scroller Visibility\nhide/show threshold columns]
-    
-    LOCK[Shared ScriptLock\nwithProjectLock]
-    PERF[Performance Tracer]
-    SHEETS[(Google Spreadsheet\nNovice / Intermediate / Advanced\nOptions / RankReqs)]
-    
+    OPS["Filter operations<br/>reset / refresh one / refresh all"]
+    FILT["Filter pipeline<br/>applyFilters"]
+    DATA["Filter data and engine<br/>read inputs / calculate visibility"]
+    FV["Filter visibility<br/>show or hide rows"]
+    FS[("_FilterState<br/>FilterState: A:B / D:E / G:H")]
+    MS[("_FilterState<br/>ManualState: J:K / M:N / P:Q")]
+    SAVE["Menu command<br/>saveManualHiddenRows"]
+    MAN["ManualState save/load<br/>content keys and counts"]
+
+    SORTCMD["Sorting menu commands"]
+    SORTOP["runManualSortOperation_"]
+    RES["Sort visibility resolver<br/>FilterState + ManualState + physical state"]
+    PLAN["Visible-row sort planner"]
+    TRANS["Staging transfer<br/>C:L snapshot and verification"]
+
+    RANK["Rank Scroller orchestrator"]
+    RSTATE[("Script Properties<br/>Energy cache and dirty flags")]
+    RENGINE["Rank Scroller engine"]
+    RCALC["Rank Scroller calculator"]
+    RVIS["Rank Scroller visibility<br/>threshold columns"]
+
+    LOCK["Shared ScriptLock<br/>withProjectLock"]
+    PERF["Performance Tracer"]
+    SHEETS[("Google Spreadsheet<br/>Novice / Intermediate / Advanced<br/>Options / RankReqs")]
+
     UI --> EVT
+    UI --> SAVE
     UI --> SORTCMD
-    UI --> MAN
+    SAVE --> MAN
     EVT --> OPS
     EVT --> RANK
-    EVT --> CFG
+    EVT -. reads .-> CFG
     OPS --> FILT
     FILT --> DATA
-    FILT --> FS
-    FILT --> MS
     FILT --> FV
-    DATA --> SHEETS
+    FILT -. reads/writes .-> FS
     FV --> SHEETS
-    FV --> FS
-    MAN --> FS
-    MAN --> MS
+    FV -. persists visibility .-> FS
+    MAN -. reads/writes .-> MS
+    MAN -. reads visibility metadata .-> FS
     SORTCMD --> SORTOP
     SORTOP --> RES
-    RES --> FS
-    RES --> MS
-    RES --> SHEETS
+    RES -. reads .-> FS
+    RES -. reads .-> MS
+    RES -. reads physical visibility .-> SHEETS
     SORTOP --> PLAN
     PLAN --> TRANS
     TRANS --> SHEETS
@@ -82,24 +82,25 @@ flowchart TD
     RENGINE --> RCALC
     RENGINE --> RVIS
     RENGINE --> SHEETS
-    RSTATE --> RSTATE
-    OPS -. shared lock .-> LOCK
-    SORTOP -. shared lock .-> LOCK
-    MAN -. shared lock .-> LOCK
-    RANK -. shared lock in state operations .-> LOCK
+    OPS -. lock .-> LOCK
+    SORTOP -. lock .-> LOCK
+    MAN -. lock .-> LOCK
+    RANK -. state-operation lock .-> LOCK
     LOCK -. instrumentation .-> PERF
     EVT -. instrumentation .-> PERF
     OPS -. instrumentation .-> PERF
     FILT -. instrumentation .-> PERF
     SORTOP -. instrumentation .-> PERF
     RANK -. instrumentation .-> PERF
-    CFG --> OPS
-    CFG --> FILT
-    CFG --> SORTOP
-    CFG --> RANK
-```
+    CFG -. configures .-> OPS
+    CFG -. configures .-> FILT
+    CFG -. configures .-> SORTOP
+    CFG -. configures .-> RANK
 
-Arrows from `handleEdit` and menu items are entrypoint routing. Dashed lock/performance edges represent shared cross-cutting infrastructure. The diagram groups several source files by responsibility; it does not imply a separate runtime namespace or class boundary.
+    LEGEND["Solid arrows: execution / delegation<br/>Dashed arrows: shared data, configuration or cross-cutting dependency"]
+
+
+Solid arrows show execution or delegation paths. Dashed arrows show shared data, configuration, locking or instrumentation dependencies; they are not necessarily direct function calls. The diagram groups source files by responsibility and does not imply a separate runtime namespace or class boundary.
 
 ## 3. Confirmed execution paths
 
