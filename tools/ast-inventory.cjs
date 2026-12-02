@@ -315,11 +315,22 @@ if (process.argv.includes('--write')) {
   fs.writeFileSync(OUTPUT, JSON.stringify(inventory, null, 2) + '\n');
   process.stdout.write('Wrote ' + path.relative(ROOT, OUTPUT) + '\n');
 }
+const unresolvedFrequency = new Map();
+for (const call of inventory.unresolvedCalls) {
+  const current = unresolvedFrequency.get(call.to) || {name: call.to, count: 0, examples: []};
+  current.count++;
+  if (current.examples.length < 3) current.examples.push({file: call.file, line: call.line});
+  unresolvedFrequency.set(call.to, current);
+}
+const topUnresolvedNames = [...unresolvedFrequency.values()]
+  .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+  .slice(0, 40);
 process.stdout.write(JSON.stringify({
   counts: inventory.counts,
   duplicateGlobals: inventory.duplicateGlobals,
   unresolvedCount: inventory.unresolvedCalls.length,
   localShadowedCallCount: inventory.localShadowedCalls.length,
+  topUnresolvedNames,
   cycles: inventory.cycles,
   unresolvedCallbacks: inventory.callbackTargetsUnresolved,
   entrypointsNotMentionedInTests: inventory.entrypointsNotMentionedInTests.map(item => item.name)
