@@ -85,14 +85,18 @@ function makeSubsystemFiles(subsystem){
 function visibleGraph(){
  if(state.view==='overview')return makeOverview();
  if(state.view==='subsystem'&&state.drillSubsystem&&!state.drillFile)return makeSubsystemFiles(state.drillSubsystem);
- const allowed=n=>{
-   if(state.view==='subsystem'&&state.drillSubsystem){
-     if(n.subsystem!==state.drillSubsystem)return false;
-     if(state.drillFile)return n.file===state.drillFile||n.type==='SOURCE_FILE'&&n.label===state.drillFile;
-   }
-   return state.view==='full'||n.type!=='MEMBER_EXPRESSION_TARGET';
- };
- const allNodes=state.graph.nodes.filter(allowed);
+ let allNodes;
+ if(state.view==='subsystem'&&state.drillSubsystem&&state.drillFile){
+   const core=state.graph.nodes.filter(n=>n.file===state.drillFile||(n.type==='SOURCE_FILE'&&n.label===state.drillFile));
+   const ids=new Set(core.map(n=>n.id));
+   for(const e of state.graph.edges){if(ids.has(e.from)||ids.has(e.to)){ids.add(e.from);ids.add(e.to)}}
+   allNodes=state.graph.nodes.filter(n=>ids.has(n.id));
+ }else{
+   const allowed=n=>state.view==='subsystem'&&state.drillSubsystem
+     ? n.subsystem===state.drillSubsystem
+     : state.view==='full'||n.type!=='MEMBER_EXPRESSION_TARGET';
+   allNodes=state.graph.nodes.filter(allowed);
+ }
  const ids=new Set(allNodes.map(n=>n.id));
  const edges=state.graph.edges.filter(e=>ids.has(e.from)&&ids.has(e.to)&&state.types.has(e.type));
  const connected=new Set();
