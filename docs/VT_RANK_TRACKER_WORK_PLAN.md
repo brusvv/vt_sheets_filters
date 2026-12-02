@@ -350,7 +350,7 @@ The generator now:
 - emits a compact portable Markdown summary for hosts that do not render Mermaid fences;
 - uses a deterministic 128-bit suffix for Mermaid node IDs.
 
-Current graph snapshot: 1,367 JSON nodes and 2,916 source-site-distinct edges (including 11 READS and 9 WRITES edges), rendered as 300 bounded Mermaid diagrams across 9 source subsystems. The `core` subsystem is split into 54 parts. The largest diagram is 2,400 characters. The graph reports 0 duplicate edges and 0 coalesced occurrences. The member-expression target nodes remain visible in their callers' diagrams.
+Current graph snapshot: 1,367 JSON nodes and 2,916 source-site-distinct edges (including 11 READS and 9 WRITES edges), rendered as 300 bounded Mermaid diagrams across 9 source subsystems. The `core` subsystem is split into 54 parts. The largest diagram is 2,399 characters. The graph reports 0 duplicate edges and 0 coalesced occurrences. The member-expression target nodes remain visible in their callers' diagrams.
 
 **Renderer compatibility note:** Markdown itself does not standardize Mermaid rendering. GitHub and Confluence installations with Mermaid support can render the diagrams; hosts without Mermaid support will show code fences and should use the portable summary or `analysis/graph.json`. Mermaid implementations also differ in parser limits and label escaping; the reduced chunk size and entity-escaped labels address the observed failures, but a host without Mermaid support still cannot render diagrams.
 
