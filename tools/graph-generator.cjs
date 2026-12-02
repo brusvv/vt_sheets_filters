@@ -52,8 +52,12 @@ function buildGraph(inventory) {
     const candidate = {id, ...node};
     if (!nodes.has(id)) {
       nodes.set(id, candidate);
-    } else if (JSON.stringify(nodes.get(id)) !== JSON.stringify(candidate)) {
-      nodeIdCollisions.push({id, existing: nodes.get(id), incoming: candidate});
+    } else {
+      const identityFields = ['type', 'label', 'subsystem', 'resourceKind', 'receiverPath', 'method'];
+      const identityOf = value => JSON.stringify(identityFields.map(field => value[field] ?? null));
+      if (identityOf(nodes.get(id)) !== identityOf(candidate)) {
+        nodeIdCollisions.push({id, existing: nodes.get(id), incoming: candidate});
+      }
     }
     return id;
   }
