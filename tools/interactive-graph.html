@@ -109,7 +109,7 @@ function seedLayout(nodes,edges){
 function render(){
  const data=visibleGraph(),nodes=data.nodes,edges=data.edges,nodeById=new Map(nodes.map(n=>[n.id,n]));
  if(!nodes.length){svg.replaceChildren();$('#status').textContent='No nodes match current filters';return}
- const layoutKey=state.view+':'+nodes.length+':'+edges.length;
+ const layoutKey=state.view+':'+nodes.map(n=>n.id).join('|');
  if(state.view==='overview'||state.layoutKey!==layoutKey){state.positions.clear();seedLayout(nodes,edges);state.layoutKey=layoutKey;}
  const ns=new Set(nodes.map(n=>n.id));
  const q=state.query.toLowerCase();
