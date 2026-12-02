@@ -109,7 +109,7 @@ flowchart LR
   n_fn_sortScenarioBlocksDetailed_2ad2d9526ae9e81eabbff8dfaffd9257["sortScenarioBlocksDetailed_"]
   n_fn_triggerPerfEvent_585d8dcb428c5e79b7fc7a2b5ba322dc["triggerPerfEvent_"]
   n_scope_sorting_sortOperations_gs_call_dcc5a04eddd9e9523767703e9d01d5c3["callback:withProjectLock@197"]
-  n_scope_sorting_visibleSortPlan_gs_ano_ad3d33c5052ade4dbcb1b2ec967f6c3a["<anonymous:sorting/visibleSortPlan.gs:166>"]
+  n_scope_sorting_visibleSortPlan_gs_ano_ad3d33c5052ade4dbcb1b2ec967f6c3a["‹anonymous:sorting/visibleSortPlan.gs:166›"]
   n_scope_sorting_sortOperations_gs_call_dcc5a04eddd9e9523767703e9d01d5c3 -->|CALL| n_fn_operationPerfStep_3f74a3c268ded0cc7e6830eb56830abb
   n_scope_sorting_sortOperations_gs_call_dcc5a04eddd9e9523767703e9d01d5c3 -->|CALL| n_fn_operationPerfStep_3f74a3c268ded0cc7e6830eb56830abb
   n_scope_sorting_sortOperations_gs_call_dcc5a04eddd9e9523767703e9d01d5c3 -->|CALL| n_fn_operationPerfStep_3f74a3c268ded0cc7e6830eb56830abb
@@ -135,7 +135,7 @@ flowchart LR
   n_fn_visibleSortTransferErrorMessage_2b6b7b066889b7d8ffae8fc2bbebaf3b["visibleSortTransferErrorMessage_"]
   n_scope_sorting_visibleSortPlan_gs_cal_9ddbbf1e9da1f13aa5d83380d7a59c29["callback:visibleRows.map@155"]
   n_scope_sorting_visibleSortPlan_gs_flu_b9548924512cc52216a17675727c7c91["flushBlock"]
-  n_scope_sorting_visibleSortTransfer_gs_340af6e917c5e17078de8487be9956db["<anonymous:sorting/visibleSortTransfer.gs:611>"]
+  n_scope_sorting_visibleSortTransfer_gs_340af6e917c5e17078de8487be9956db["‹anonymous:sorting/visibleSortTransfer.gs:611›"]
   n_scope_sorting_visibleSortTransfer_gs_c22460f9c9e17836048b96e0f503cdb5["callback:row.map@910"]
   n_scope_sorting_visibleSortTransfer_gs_c22465f9c9e180b5048b91e0f503c536["callback:row.map@915"]
   n_scope_sorting_visibleSortPlan_gs_cal_9ddbbf1e9da1f13aa5d83380d7a59c29 -->|CALL| n_fn_makeVisibleSortRecord_1ec7b9c8f9ec61677dc5d991b62ff8bc

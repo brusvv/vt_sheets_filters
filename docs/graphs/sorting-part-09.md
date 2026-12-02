@@ -116,7 +116,7 @@ flowchart LR
   n_member_next_push_660a85fa5d8d407084ce1c5c06aabe09["next.push"]
   n_member_next_slice_d044268c0b7d85cef65625be5fe77dcd["next.slice"]
   n_member_properties_setProperty_0a3b8dd47e26c20d1f8447ceaa456b6a["properties.setProperty"]
-  n_scope_sorting_sorting_gs_anonymous_s_2441ea93692c6cbbb6f6b612a3a3c5f4["<anonymous:sorting/sorting.gs:227>"]
+  n_scope_sorting_sorting_gs_anonymous_s_2441ea93692c6cbbb6f6b612a3a3c5f4["‹anonymous:sorting/sorting.gs:227›"]
   n_scope_sorting_sorting_gs_callback_kn_43dbef444e21d8039e143e648bb859b4["callback:knownSortData.every@202"]
   n_fn_writeVisibleSortTransferLedger_220d8ced3953f0b1431df1c3b04035ac -->|MEMBER_CALL| n_member_Date_now_0b571625e6456b7d00c4fd3b58c37f0a
   n_fn_writeVisibleSortTransferLedger_220d8ced3953f0b1431df1c3b04035ac -->|MEMBER_CALL| n_member_JSON_stringify_8fdbef96c77fdfe250038efea8b8f4c9
@@ -140,7 +140,7 @@ flowchart LR
   n_member_rowsToHide_push_d84a97379184b8eb34f8ab6c9d23d662["rowsToHide.push"]
   n_member_rowsToShow_push_c852d49c487efe34d58e6ae561e68e75["rowsToShow.push"]
   n_member_value_getTime_b43595062893424740a0c4e07117e7e2["value.getTime"]
-  n_scope_sorting_sortOperations_gs_anon_c9952c9d31ad538eaf8228ebb3de64ed["<anonymous:sorting/sortOperations.gs:257>"]
+  n_scope_sorting_sortOperations_gs_anon_c9952c9d31ad538eaf8228ebb3de64ed["‹anonymous:sorting/sortOperations.gs:257›"]
   n_scope_sorting_sortOperations_gs_call_e53292c9d8cbc9509d0eba0636ef3869["callback:data.forEach@78"]
   n_scope_sorting_sortOperations_gs_call_48827a770822e81645bccff10ae0f09b["callback:newVisibility.forEach@135"]
   n_scope_sorting_sortOperations_gs_call_b7c91aa617203bb7daab94e3f7093bd0["callback:row.map@55"]

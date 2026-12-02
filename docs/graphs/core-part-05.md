@@ -81,9 +81,9 @@ flowchart LR
   n_dynamic_core_githubUpdater_gs_630_8__0cb51dccb9ae78abd5a68426d054d7a4["file.filename.split('.').pop().toLowerCase"]
   n_dynamic_core_githubUpdater_gs_895_13_a36aa194445dcee90cb7813c3ee64c88["('0' + unsigned.toString(16)).slice"]
   n_dynamic_core_githubUpdater_gs_908_11_c13d03b9b56b9cb3ee90d5b39f58d60a["('0' + unsigned.toString(16)).slice"]
-  n_scope_core_githubUpdater_gs_anonymou_ba7c2c63e4efc12468935853f6c22d6f["<anonymous:core/githubUpdater.gs:626>"]
-  n_scope_core_githubUpdater_gs_anonymou_faa8cb75b3ce922aebd85d00760ee3f5["<anonymous:core/githubUpdater.gs:893>"]
-  n_scope_core_githubUpdater_gs_anonymou_968fe27c54614e61849fd5f7aefdb226["<anonymous:core/githubUpdater.gs:906>"]
+  n_scope_core_githubUpdater_gs_anonymou_ba7c2c63e4efc12468935853f6c22d6f["‹anonymous:core/githubUpdater.gs:626›"]
+  n_scope_core_githubUpdater_gs_anonymou_faa8cb75b3ce922aebd85d00760ee3f5["‹anonymous:core/githubUpdater.gs:893›"]
+  n_scope_core_githubUpdater_gs_anonymou_968fe27c54614e61849fd5f7aefdb226["‹anonymous:core/githubUpdater.gs:906›"]
   n_scope_core_githubUpdater_gs_callback_20fa7d29a7c7af0f58378c9ad172a0e0["callback:entries.filter@610"]
   n_scope_core_githubUpdater_gs_anonymou_ba7c2c63e4efc12468935853f6c22d6f -->|DYNAMIC| n_dynamic_core_githubUpdater_gs_630_8__0cb19fccb9ab6cbad5aa0a26d057f12d
   n_scope_core_githubUpdater_gs_anonymou_ba7c2c63e4efc12468935853f6c22d6f -->|DYNAMIC| n_dynamic_core_githubUpdater_gs_630_8__0cb51dccb9ae78abd5a68426d054d7a4

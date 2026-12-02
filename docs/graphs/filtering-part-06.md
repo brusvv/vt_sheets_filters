@@ -86,7 +86,7 @@ flowchart LR
   n_dynamic_filtering_filterOperations_g_f8b3663f5066edf768f1d64c0b1c11e0["sheet.getRange('I1:J1').clearContent"]
   n_fn_writeEnergyMask_a93c660e07789f5ded1b3be5a44030a6["writeEnergyMask_"]
   n_scope_filtering_filterEngine_gs_call_e5e24559c8e2b14bd89259320bccb7a2["callback:data.forEach@44"]
-  n_scope_filtering_filterOperations_gs__235e7c229c0e7509e3e43484340b205a["<anonymous:filtering/filterOperations.gs:517>"]
+  n_scope_filtering_filterOperations_gs__235e7c229c0e7509e3e43484340b205a["‹anonymous:filtering/filterOperations.gs:517›"]
   n_scope_filtering_filterOperations_gs__630b9beabed908117ca9e1c3f3fd4286["callback:withProjectLock@19"]
   n_fn_writeEnergyMask_a93c660e07789f5ded1b3be5a44030a6 -->|DYNAMIC| n_dynamic_filtering_energyMask_gs_377__5389c5df5b13cbbef261a9352b6cc1d5
   n_fn_writeEnergyMask_a93c660e07789f5ded1b3be5a44030a6 -->|DYNAMIC| n_dynamic_filtering_energyMask_gs_391__76f9b52b66bfdb9a89a9998527b32b9d

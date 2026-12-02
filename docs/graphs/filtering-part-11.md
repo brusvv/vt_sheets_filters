@@ -43,7 +43,7 @@ flowchart LR
   n_member_statusRange_setValue_47f3e0e8f013b4ad2adff04a8b67695a["statusRange.setValue"]
   n_member_value_trim_a46e4da97504fbe272e27be5e87ce38d["value.trim"]
   n_scope_filtering_energyMask_gs_callba_4647dc20419119187782676b8b16cbd5["callback:filterVisibility.map@87"]
-  n_scope_filtering_filterData_gs_anonym_9f50f1d9fcb761c928c59b7ea077847e["<anonymous:filtering/filterData.gs:214>"]
+  n_scope_filtering_filterData_gs_anonym_9f50f1d9fcb761c928c59b7ea077847e["‹anonymous:filtering/filterData.gs:214›"]
   n_scope_filtering_filterEngine_gs_call_222090524f339c59a6165c05beb0a1d2["callback:Array.from@168"]
   n_scope_filtering_filterEngine_gs_call_e5e24559c8e2b14bd89259320bccb7a2["callback:data.forEach@44"]
   n_fn_writeEnergyMask_a93c660e07789f5ded1b3be5a44030a6 -->|MEMBER_CALL| n_member_statusRange_setValue_47f3e0e8f013b4ad2adff04a8b67695a

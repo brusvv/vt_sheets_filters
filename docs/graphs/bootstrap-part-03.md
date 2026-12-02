@@ -140,7 +140,7 @@ flowchart LR
   n_member_ui_alert_3d9302dd774d6829a9092174309eff0e["ui.alert"]
   n_member_ui_prompt_9f92e04ab7a6c2cb0f443a7fe46b1e86["ui.prompt"]
   n_member_verification_errors_join_c38cd1cbab8fe24178769e11ada9d0ee["verification.errors.join"]
-  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_d197e780deb14866d43c07e934c53ac1["<anonymous:bootstrap/VT_RANK_BOOTSTRAP.gs:165>"]
+  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_d197e780deb14866d43c07e934c53ac1["‹anonymous:bootstrap/VT_RANK_BOOTSTRAP.gs:165›"]
   n_fn_vtRankTrackerBootstrap_ff9354ce68706bbfd7469c933dd64030 -->|MEMBER_CALL| n_member_SpreadsheetApp_getUi_0fa882116498aafa39f4c423a3e9cd59
   n_fn_vtRankTrackerBootstrap_ff9354ce68706bbfd7469c933dd64030 -->|MEMBER_CALL| n_member_startedAt_getTime_a96b0bad5e565b8a6e7e3ea01e856acb
   n_fn_vtRankTrackerBootstrap_ff9354ce68706bbfd7469c933dd64030 -->|MEMBER_CALL| n_member_ui_alert_3d9302dd774d6829a9092174309eff0e

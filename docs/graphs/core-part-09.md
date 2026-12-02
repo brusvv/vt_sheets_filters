@@ -125,7 +125,7 @@ flowchart LR
   n_scope_core_customFunctions_gs_callba_e730682ed8c19a979fbe3abb8a1acf8e["callback:row.every@158"]
   n_scope_core_customFunctions_gs_callba_4ac87ea3fa90369b748d2f88c60f16ca["callback:scoreThresholds.map@115"]
   n_scope_core_customFunctions_gs_toFlat_b005d317deb3c6e4e6639fe527455ffb["toFlatArray"]
-  n_scope_core_githubUpdater_gs_anonymou_36a4fb431b1fac5d172a99334912c2ee["<anonymous:core/githubUpdater.gs:278>"]
+  n_scope_core_githubUpdater_gs_anonymou_36a4fb431b1fac5d172a99334912c2ee["‹anonymous:core/githubUpdater.gs:278›"]
   n_scope_core_customFunctions_gs_callba_90850dab171854809a0d3b8422bc56ad -->|MEMBER_CALL| n_member_row_every_3c39dcf591bbb4fc2f825180bed3a789
   n_scope_core_customFunctions_gs_callba_e730682ed8c19a979fbe3abb8a1acf8e -->|MEMBER_CALL| n_member_Number_isFinite_d7bb343036ffee6b3e0a8ba67f1e2ad2
   n_scope_core_customFunctions_gs_callba_4ac87ea3fa90369b748d2f88c60f16ca -->|MEMBER_CALL| n_member_Array_isArray_3d66fa713adfe9b7361d04a4d6e0d466
@@ -146,9 +146,9 @@ flowchart LR
   n_member_backup_file_setTrashed_05a6ee3fc573d66409ae8648b0a5ab7f["backup.file.setTrashed"]
   n_member_file_filename_split_75eaca03b8f50d96ce9fb63337c66903["file.filename.split"]
   n_member_unsigned_toString_a816fbcaf5dc0cf61049daed6cb8b37b["unsigned.toString"]
-  n_scope_core_githubUpdater_gs_anonymou_ba7c2c63e4efc12468935853f6c22d6f["<anonymous:core/githubUpdater.gs:626>"]
-  n_scope_core_githubUpdater_gs_anonymou_faa8cb75b3ce922aebd85d00760ee3f5["<anonymous:core/githubUpdater.gs:893>"]
-  n_scope_core_githubUpdater_gs_anonymou_968fe27c54614e61849fd5f7aefdb226["<anonymous:core/githubUpdater.gs:906>"]
+  n_scope_core_githubUpdater_gs_anonymou_ba7c2c63e4efc12468935853f6c22d6f["‹anonymous:core/githubUpdater.gs:626›"]
+  n_scope_core_githubUpdater_gs_anonymou_faa8cb75b3ce922aebd85d00760ee3f5["‹anonymous:core/githubUpdater.gs:893›"]
+  n_scope_core_githubUpdater_gs_anonymou_968fe27c54614e61849fd5f7aefdb226["‹anonymous:core/githubUpdater.gs:906›"]
   n_scope_core_githubUpdater_gs_top_leve_b0bf6363f285671534d656653e869146["<top-level>"]
   n_scope_core_githubUpdater_gs_callback_e72ec5199ca84cc325eac5d44a9dca3e["callback:backups.forEach@790"]
   n_scope_core_githubUpdater_gs_callback_713f211e01a6d24704763323127ef2b0["callback:backups.sort@772"]

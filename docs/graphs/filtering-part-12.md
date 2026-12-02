@@ -43,7 +43,7 @@ flowchart LR
   n_scope_filtering_filterState_gs_callb_152a934794bb73ad177fc3e3b99b4f60["callback:metadataValues.map@118"]
   n_scope_filtering_filterVisibility_gs__591ed31f2453573cee64b7c36ed8bcaf["callback:manuallyHiddenRows.forEach@157"]
   n_scope_filtering_filterVisibility_gs__50cb54e108cb3b66ceee421d0db1b365["callback:previousFilterVisibility.map@147"]
-  n_scope_filtering_filters_gs_anonymous_6e52e6bb409d39ee58a0699fcc594349["<anonymous:filtering/filters.gs:169>"]
+  n_scope_filtering_filters_gs_anonymous_6e52e6bb409d39ee58a0699fcc594349["‹anonymous:filtering/filters.gs:169›"]
   n_scope_filtering_filters_gs_callback__2652735a9dc565bf9dc89fa3a7c684b0["callback:newFilterVisibility.map@562"]
   n_scope_filtering_filterOperations_gs__0acda1e23b3e3629eb2ed4f7a5717bdc -->|MEMBER_CALL| n_member_SpreadsheetApp_flush_d4072296343a51c2255e6a9745b90821
   n_scope_filtering_filterOperations_gs__0acda1e23b3e3629eb2ed4f7a5717bdc -->|MEMBER_CALL| n_member_SpreadsheetApp_getActiveSprea_2c11b085f98e5a9cf2b287b8bacb2489

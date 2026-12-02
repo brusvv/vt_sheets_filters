@@ -63,7 +63,7 @@ flowchart LR
   n_fn_vtRankBootstrapCreateAndVerifyBac_092fdb8ba07f2aba999aa5bcbb3daf47["vtRankBootstrapCreateAndVerifyBackup_"]
   n_fn_vtRankBootstrapGitBlobSha_a7e29cef270fc063dc9ee0d7e4780d74["vtRankBootstrapGitBlobSha_"]
   n_fn_vtRankBootstrapSha256_329532064b6d807b2a87aa301d1bd700["vtRankBootstrapSha256_"]
-  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_7529b55f9a3103cd30fc3a0a798b8982["<anonymous:bootstrap/VT_RANK_BOOTSTRAP.gs:522>"]
+  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_7529b55f9a3103cd30fc3a0a798b8982["‹anonymous:bootstrap/VT_RANK_BOOTSTRAP.gs:522›"]
   n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_01770a1e0f4fbc3915531d6d60ad22f2["callback:entries.map@370"]
   n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_f85d83f89629e11251fe33cbd65bbabb["callback:expected.forEach@539"]
   n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_7529b55f9a3103cd30fc3a0a798b8982 -->|CALL| n_fn_vtRankBootstrapSha256_329532064b6d807b2a87aa301d1bd700
@@ -137,7 +137,7 @@ flowchart LR
   n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__298700568be8cd8c6089a53ab1398121["String(branchAnswer.getResponseText() || ＂＂).trim"]
   n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__66b1dc5fc1848d7e500f923c0d52b033["existingProjectFiles.slice(0, 20).map"]
   n_fn_vtRankTrackerBootstrap_ff9354ce68706bbfd7469c933dd64030["vtRankTrackerBootstrap"]
-  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_7c8fde5f9e05ea5905a96d0a6100ad02["<anonymous:bootstrap/VT_RANK_BOOTSTRAP.gs:553>"]
+  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_7c8fde5f9e05ea5905a96d0a6100ad02["‹anonymous:bootstrap/VT_RANK_BOOTSTRAP.gs:553›"]
   n_fn_vtRankTrackerBootstrap_ff9354ce68706bbfd7469c933dd64030 -->|DYNAMIC| n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__47cd1cd27213f908eee2327d93063f79
   n_fn_vtRankTrackerBootstrap_ff9354ce68706bbfd7469c933dd64030 -->|DYNAMIC| n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__88589e39fe5919995fc645780c36a014
   n_fn_vtRankTrackerBootstrap_ff9354ce68706bbfd7469c933dd64030 -->|DYNAMIC| n_dynamic_bootstrap_VT_RANK_BOOTSTRAP__aa6e89a34200e08630b0dc66f0afb6f1

@@ -158,7 +158,7 @@ flowchart LR
   n_fn_perfMergeIntervals_690ef2e8e1b394d5e9559ace0d80d32c["perfMergeIntervals_"]
   n_fn_perfStart_fa9afda3e33ee0a32d71b5b640b5f57c["perfStart_"]
   n_fn_setPerformanceMode_a85ac402027537709c88d4e0d93537ab["setPerformanceMode"]
-  n_scope_performance_jsonAudit_gs_anony_01d1dd73aec7d9b9e0ba06f41e26af08["<anonymous:performance/jsonAudit.gs:27>"]
+  n_scope_performance_jsonAudit_gs_anony_01d1dd73aec7d9b9e0ba06f41e26af08["‹anonymous:performance/jsonAudit.gs:27›"]
   n_fn_perfGetMode_aab8c3557e91cd2a52b1b3e8b1b02b11 -->|DYNAMIC| n_dynamic_performance_perf_gs_60_8_136_d60b529244aa96baaa02f89d8f6cb337
   n_fn_perfLog_b37f605cf6e46851e3b7620f03626c7e -->|DYNAMIC| n_dynamic_performance_perf_gs_573_15_1_d5a8c2fe82c0e2c3fc3cc6516a4220ae
   n_fn_perfMergeIntervals_690ef2e8e1b394d5e9559ace0d80d32c -->|DYNAMIC| n_dynamic_performance_perf_gs_213_17_3_1a95548032e5660287ced1ca31c821b7

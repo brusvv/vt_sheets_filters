@@ -63,8 +63,8 @@ flowchart LR
   n_member_row_slice_f519a076729b6959bb4a7d9fa8ade930["row.slice"]
   n_member_spreadsheet_toast_a848f74a38caaf1ab2a2238fd6567437["spreadsheet.toast"]
   n_scope_sorting_sortOperations_gs_call_dcc5a04eddd9e9523767703e9d01d5c3["callback:withProjectLock@197"]
-  n_scope_sorting_sortVisibility_gs_anon_fbd686c656dcd462f3a6812e80c5818d["<anonymous:sorting/sortVisibility.gs:266>"]
-  n_scope_sorting_sortVisibility_gs_anon_e457cdab8193820c7dd3f64630cdb967["<anonymous:sorting/sortVisibility.gs:718>"]
+  n_scope_sorting_sortVisibility_gs_anon_fbd686c656dcd462f3a6812e80c5818d["‹anonymous:sorting/sortVisibility.gs:266›"]
+  n_scope_sorting_sortVisibility_gs_anon_e457cdab8193820c7dd3f64630cdb967["‹anonymous:sorting/sortVisibility.gs:718›"]
   n_scope_sorting_sortVisibility_gs_call_eb9e2b67fcc57228182d683c34e9473b["callback:candidates.forEach@133"]
   n_scope_sorting_sortVisibility_gs_call_34a81f5aba046c6e46fc5e7c7bdc18db["callback:data.every@53"]
   n_scope_sorting_sortOperations_gs_call_dcc5a04eddd9e9523767703e9d01d5c3 -->|MEMBER_CALL| n_member_spreadsheet_toast_a848f74a38caaf1ab2a2238fd6567437

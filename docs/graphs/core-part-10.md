@@ -38,7 +38,7 @@ flowchart LR
   n_member_path_indexOf_631bb045b3413fbb06185384e88baa00["path.indexOf"]
   n_member_trigger_getHandlerFunction_6e288befd240b5792922e69f9aee12e2["trigger.getHandlerFunction"]
   n_scope_core_githubUpdater_gs_callback_100c4d79317e773187e4b48725ae63a4["callback:GITHUB_UPDATER.managedPrefixes.some@663"]
-  n_scope_core_triggers_gs_anonymous_cor_cb18f0e254514b1d2437174a195f7416["<anonymous:core/triggers.gs:481>"]
+  n_scope_core_triggers_gs_anonymous_cor_cb18f0e254514b1d2437174a195f7416["‹anonymous:core/triggers.gs:481›"]
   n_scope_core_triggers_gs_columnToNumbe_88ef0424c181b071de5c2c9cdbd67ce4["columnToNumber_"]
   n_scope_core_githubUpdater_gs_callback_100c4d79317e773187e4b48725ae63a4 -->|MEMBER_CALL| n_member_path_indexOf_631bb045b3413fbb06185384e88baa00
   n_scope_core_triggers_gs_anonymous_cor_cb18f0e254514b1d2437174a195f7416 -->|MEMBER_CALL| n_member_managedHandlers_includes_0e3084103e06883013b10639d7c41133

@@ -15,7 +15,7 @@ flowchart LR
   n_member_entry_path_lastIndexOf_7b5044a9f0191f89fe99c0dfaaddb81a["entry.path.lastIndexOf"]
   n_member_entry_path_substring_27359d02081b960ff4477f4261949080["entry.path.substring"]
   n_member_value_toString_664a70de4726aca214d384a5b85b1221["value.toString"]
-  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_65c3ca68aeb9e4191c3f0101501e4a52["<anonymous:bootstrap/VT_RANK_BOOTSTRAP.gs:298>"]
+  n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_65c3ca68aeb9e4191c3f0101501e4a52["‹anonymous:bootstrap/VT_RANK_BOOTSTRAP.gs:298›"]
   n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_5447c8988d2a567c61fd82dd316c3195["<top-level>"]
   n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_81a3c8dd79e2b1a9bc8ba7d916aae676["callback:batch.map@363"]
   n_scope_bootstrap_VT_RANK_BOOTSTRAP_gs_f0a0065280f5f5acadb5967ffd88345d["callback:digest.map@568"]
