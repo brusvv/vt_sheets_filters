@@ -287,7 +287,7 @@ function mermaidLabel(node) {
   return shortened
     .replace(/[\u0000-\u001f\u007f]/g, ' ')
     .replace(/"/g, '＂')
-    .replace(/\|/g, '¦');
+    ;
 }
 
 function renderDiagram(edges, nodeById) {
