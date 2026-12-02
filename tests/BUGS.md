@@ -32,3 +32,5 @@
 
 - **AUD-012:** нет проверки количества `getRowHeight()`/`getColumnWidth()` вызовов в read-only JSON export и live acceptance для больших листов; проверить timeout/явный лимит и вариант без геометрии.
 - **Performance Tracer metrics:** нет unit-тестов `perfMergeIntervals_()`, `perfGetRootIntervals_()` и `perfCalculateStepMetrics_()` на вложенные/пересекающиеся/одинаковые/нулевые/out-of-trace интервалы и временные инварианты.
+
+- **AUD-013:** нет теста multi-cell edit в Options, пересекающего A6 и A7. Проверить, что `handleEdit(e)` агрегирует оба изменения и не запускает два полных прохода фильтрации по Novice/Intermediate/Advanced.
