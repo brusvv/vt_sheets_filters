@@ -1,9 +1,6 @@
 name: Interactive graph prototype
 
 on:
-  push:
-    branches:
-      - feat/interactive-project-graph
   pull_request:
     branches:
       - main
