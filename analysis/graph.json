@@ -35,9 +35,9 @@
   "diagnostics": {
     "duplicateNodeIds": 0,
     "duplicateEdges": 0,
-    "unresolvedCallbackNodes": 1,
     "coalescedEdgeGroups": 37,
-    "coalescedEdgeOccurrences": 53
+    "coalescedEdgeOccurrences": 53,
+    "unresolvedCallbackNodes": 1
   },
   "nodes": [
     {

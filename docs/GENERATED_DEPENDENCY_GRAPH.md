@@ -7506,7 +7506,7 @@ flowchart LR
 Markdown hosts without Mermaid support cannot render Mermaid code fences as diagrams. The complete portable representation is analysis/graph.json; the summary below remains readable in any Markdown renderer.
 
 | Edge type | Count |
-|---|---:|---:|
+|---|---:|
 |CALL|661|
 |CALLBACK|20|
 |CONFIG|217|
