@@ -253,9 +253,9 @@ function buildInventory() {
       if (statement.type === 'FunctionDeclaration' && statement.id) {
         addDefinition(definitions, statement.id.name, {name: statement.id.name, kind: 'function', file, line: statement.loc.start.line});
         if (SIMPLE_TRIGGER_NAMES.has(statement.id.name)) {
-          callbacks.push({kind: 'SIMPLE_TRIGGER', target: statement.id.name, from: '<platform-event>', file, line: statement.loc.start.line});
+          callbacks.push({kind: 'SIMPLE_TRIGGER', target: statement.id.name, from: '<platform-event>', file, line: statement.loc.start.line, column: statement.loc.start.column, start: statement.start, end: statement.end});
         } else if (WEB_APP_ENTRYPOINT_NAMES.has(statement.id.name)) {
-          callbacks.push({kind: 'WEB_APP_ENTRYPOINT', target: statement.id.name, from: '<web-app-request>', file, line: statement.loc.start.line});
+          callbacks.push({kind: 'WEB_APP_ENTRYPOINT', target: statement.id.name, from: '<web-app-request>', file, line: statement.loc.start.line, column: statement.loc.start.column, start: statement.start, end: statement.end});
         }
       }
       if (statement.type === 'VariableDeclaration') {
@@ -277,7 +277,7 @@ function buildInventory() {
           item.type === 'FunctionDeclaration' || item.type === 'FunctionExpression' || item.type === 'ArrowFunctionExpression');
         const caller = callerNode ? functionOwnerName(callerNode, ancestors, file) : '<top-level>';
         if (node.callee.type === 'Identifier') {
-          const record = {from: caller, to: node.callee.name, file, line: node.loc.start.line, kind: node.type === 'NewExpression' ? 'NEW' : 'CALL'};
+          const record = {from: caller, to: node.callee.name, file, line: node.loc.start.line, column: node.loc.start.column, start: node.start, end: node.end, kind: node.type === 'NewExpression' ? 'NEW' : 'CALL'};
           if (localShadowed.has(node)) localShadowedCalls.push(record);
           else calls.push(record);
         } else if (node.callee.type === 'MemberExpression') {
@@ -294,11 +294,14 @@ function buildInventory() {
               method: method || null,
               file,
               line: node.loc.start.line,
+              column: node.loc.start.column,
+              start: node.start,
+              end: node.end,
               expression: source.slice(node.callee.start, node.callee.end),
               computed: Boolean(node.callee.computed)
             });
           } else {
-            dynamicCalls.push({caller, file, line: node.loc.start.line, expression: source.slice(node.callee.start, node.callee.end)});
+            dynamicCalls.push({caller, file, line: node.loc.start.line, column: node.loc.start.column, start: node.start, end: node.end, expression: source.slice(node.callee.start, node.callee.end)});
           }
           const callbackSpec = CALLBACK_ARGUMENTS.get(method);
           if (callbackSpec) {
@@ -308,15 +311,15 @@ function buildInventory() {
             if (callbackArg?.type === 'Literal' && typeof callbackArg.value === 'string') target = callbackArg.value;
             else if (callbackArg?.type === 'Identifier') target = callbackArg.name;
             else dynamic = true;
-            callbacks.push({kind: callbackSpec.kind, target, from: caller, file, line: node.loc.start.line, ...(dynamic ? {dynamic: true} : {})});
+            callbacks.push({kind: callbackSpec.kind, target, from: caller, file, line: node.loc.start.line, column: node.loc.start.column, start: node.start, end: node.end, ...(dynamic ? {dynamic: true} : {})});
           }
         } else {
-          dynamicCalls.push({caller, file, line: node.loc.start.line, expression: source.slice(node.callee.start, node.callee.end)});
+          dynamicCalls.push({caller, file, line: node.loc.start.line, column: node.loc.start.column, start: node.start, end: node.end, expression: source.slice(node.callee.start, node.callee.end)});
         }
       }
       if (node.type === 'MemberExpression') {
         const access = memberPath(node);
-        if (access && access.startsWith('CONFIG.')) configAccesses.push({path: access, file, line: node.loc.start.line});
+        if (access && access.startsWith('CONFIG.')) configAccesses.push({path: access, file, line: node.loc.start.line, column: node.loc.start.column, start: node.start, end: node.end});
       }
     });
   }
