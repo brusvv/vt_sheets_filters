@@ -88,8 +88,11 @@ function visibleGraph(){
  let allNodes;
  if(state.view==='subsystem'&&state.drillSubsystem&&state.drillFile){
    const core=state.graph.nodes.filter(n=>n.file===state.drillFile||(n.definitions||[]).some(d=>d.file===state.drillFile)||(n.type==='SOURCE_FILE'&&n.label===state.drillFile));
-   const ids=new Set(core.map(n=>n.id));
-   for(const e of state.graph.edges){if(ids.has(e.from)||ids.has(e.to)){ids.add(e.from);ids.add(e.to)}}
+   const coreIds=new Set(core.map(n=>n.id));
+   const ids=new Set(coreIds);
+   // Expand exactly one hop from the selected file's own nodes. Do not let
+   // newly added neighbors recursively pull in the rest of the project.
+   for(const e of state.graph.edges){if(coreIds.has(e.from)||coreIds.has(e.to)){ids.add(e.from);ids.add(e.to)}}
    allNodes=state.graph.nodes.filter(n=>ids.has(n.id));
  }else{
    const allowed=n=>state.view==='subsystem'&&state.drillSubsystem
