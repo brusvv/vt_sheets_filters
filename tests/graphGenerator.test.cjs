@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {buildInventory} = require('../tools/ast-inventory.cjs');
-const {buildGraph, buildMarkdown, safeId, MAX_DIAGRAM_CHARS, MAX_DIAGRAM_EDGES} = require('../tools/graph-generator.cjs');
+const {buildGraph, buildMarkdown, safeId, MAX_DIAGRAM_CHARS, MAX_DIAGRAM_EDGES, MAX_DIAGRAM_NODES} = require('../tools/graph-generator.cjs');
 
 test('graph generator emits typed direct-call, callback, config, and member-call edges', () => {
   const graph = buildGraph(buildInventory());
@@ -60,14 +60,26 @@ test('Mermaid diagrams are renderer-safe, collision-safe, and preserve every edg
   let edgeCount = 0;
   for (const body of blocks) {
     assert.ok(body.length <= MAX_DIAGRAM_CHARS, 'diagram exceeds text-size limit');
+    assert.ok(body.startsWith('flowchart LR'));
+    assert.doesNotMatch(body, /(?<!&amp;)\\\\"/, 'labels must not use backslash-escaped quotes');
     const declarations = [...body.matchAll(/^  (n_[a-f0-9_]+)\[/gm)].map(match => match[1]);
     assert.equal(new Set(declarations).size, declarations.length, 'duplicate node declaration');
     const edges = body.split('\n').filter(line => line.includes(' -->|'));
     assert.ok(edges.length > 0);
     assert.ok(edges.length <= MAX_DIAGRAM_EDGES);
+    assert.ok(declarations.length <= MAX_DIAGRAM_NODES);
     edgeCount += edges.length;
   }
   assert.equal(edgeCount, graph.edges.length, 'every edge must be rendered exactly once');
   assert.match(markdown, /MEMBER_CALL/);
   assert.match(markdown, /SpreadsheetApp/);
+});
+
+
+test('Mermaid labels encode parser-sensitive characters without JSON backslash escapes', () => {
+  const graph = buildGraph(buildInventory());
+  const markdown = buildMarkdown(graph);
+  assert.match(markdown, /&quot;/);
+  assert.match(markdown, /&#92;/);
+  assert.doesNotMatch(markdown, /\\\\"/);
 });
