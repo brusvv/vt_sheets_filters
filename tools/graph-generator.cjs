@@ -279,22 +279,23 @@ const MAX_DIAGRAM_NODES = 28;
 const MAX_LABEL_CHARS = 80;
 
 function mermaidLabel(node) {
-  const raw = String(node.label ?? node.id).replace(/\\s+/g, ' ').trim();
+  const raw = String(node.label ?? node.id).replace(/\s+/g, ' ').trim();
   const shortened = raw.length > MAX_LABEL_CHARS ? raw.slice(0, MAX_LABEL_CHARS - 1) + '…' : raw;
 
   // GitHub decodes HTML entities inside Mermaid blocks before parsing them.
   // Never rely on entity-encoded quotes or punctuation for syntax safety.
-  // Mermaid's double-quoted label form is escaped explicitly at the source level.
+  // Mermaid's double-quoted label form is used, but source quotes are replaced
+  // with typographic glyphs before serialization.
   return shortened
-    .replace(/[\\u0000-\\u001f\\u007f]/g, ' ')
+    .replace(/[\u0000-\u001f\u007f]/g, ' ')
     .replace(/&/g, '＆')
     .replace(/"/g, '＂')
     .replace(/'/g, '＇')
     .replace(/</g, '‹')
     .replace(/>/g, '›')
-    .replace(/\\\\/g, '／')
-    .replace(/\\|/g, '¦')
-    .replace(/[\\[\\]{}()]/g, character => ({
+    .replace(/\\/g, '／')
+    .replace(/\|/g, '¦')
+    .replace(/[\[\]{}()]/g, character => ({
       '[': '［', ']': '］', '{': '｛', '}': '｝', '(': '（', ')': '）'
     })[character])
     .replace(/#/g, '＃')
@@ -315,7 +316,7 @@ function renderDiagram(edges, nodeById) {
     const label = edge.occurrences > 1 ? baseLabel + ' ×' + edge.occurrences : baseLabel;
     lines.push('  ' + safeId(edge.from) + ' -->|' + label + '| ' + safeId(edge.to));
   }
-  return lines.join('\\n');
+  return lines.join('\n');
 }
 
 function splitIntoDiagramChunks(edges, nodeById) {
