@@ -120,11 +120,31 @@ CI #343 добавил allowlist известных JavaScript global constructo
 
 Это классификация по явному allowlist, а не универсальная проверка всех сред Apps Script. Если в проекте появится новый встроенный global, он снова попадёт в unclassified до добавления в соответствующий registry. Вызовы через MemberExpression, динамическая диспетчеризация и callbacks остаются отдельными зонами анализа.
 
+## Callback / trigger registry
+
+В CI #356 расширен реестр точек регистрации callbacks. Теперь inventory отдельно собирает:
+
+- `MENU` — второй аргумент `Menu.addItem(title, functionName)`;
+- `INSTALLABLE_TRIGGER` — первый аргумент `ScriptApp.newTrigger(functionName)`;
+- `SIMPLE_TRIGGER` — глобальные объявления `onOpen`, `onEdit`, `onChange`, `onFormSubmit`, `onSelectionChange`, `onInstall`;
+- `WEB_APP_ENTRYPOINT` — глобальные `doGet` и `doPost`;
+- `ASYNC_SUCCESS` / `ASYNC_FAILURE` — callbacks `google.script.run.withSuccessHandler()` и `withFailureHandler()`.
+
+Фактический результат текущего дерева:
+- `MENU`: 18 registrations;
+- `INSTALLABLE_TRIGGER`: 1 registration (`handleEdit`);
+- `SIMPLE_TRIGGER`: 1 declaration (`onOpen`).
+- `showGitHubBootstrapGuide` продолжает корректно отображаться как unresolved menu target (AUD-015).
+- CI #356: **264/264 тестов**, AST inventory — PASS.
+- Run: https://github.com/brusvv/vt_sheets_filters/actions/runs/46806067715
+
+Важно: `addSubMenu()` не регистрирует функцию-обработчик, а только вкладывает объект Menu, поэтому он не трактуется как callback. Реестр ограничен явно перечисленными API и пока не является универсальным обнаружением всех возможных callback conventions в Apps Script.
+
 ## Следующие задачи A1
 
 1. Продолжить проверку редких binding edge cases (class scopes, loop/catch semantics, destructuring assignment, block function declarations); var hoisting и named function-expression self-binding покрыты тестами CI #349.
 2. Добавить реестр Apps Script globals/services и проверять его отдельно; текущие 348 Identifier calls классифицированы как JavaScript globals, unclassified calls — 0.
-3. Расширить callback registry и проверять разрешение каждого статического callback на глобальный символ.
+3. Расширить callback registry на другие APIs и добавить обнаружение регистрации обработчиков, передаваемых как function expressions/arrow callbacks. и проверять разрешение каждого статического callback на глобальный символ.
 3. Добавить отдельные registry для trigger strings, custom function references и внешних entrypoints.
 4. Улучшить function ownership для вложенных/анонимных функций, чтобы рёбра не сливались в условный узел `<top-level>`.
 5. Вывести частотный список unresolved имён и классифицировать их; только после этого формировать actionable diagnostics.
