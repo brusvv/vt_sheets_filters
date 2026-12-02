@@ -314,7 +314,7 @@ function buildInventory() {
             callbacks.push({kind: callbackSpec.kind, target, from: caller, file, line: node.loc.start.line, column: node.loc.start.column, start: node.start, end: node.end, ...(dynamic ? {dynamic: true} : {})});
           }
         } else {
-          dynamicCalls.push({caller, file, line: node.loc.start.line, expression: source.slice(node.callee.start, node.callee.end)});
+          dynamicCalls.push({caller, file, line: node.loc.start.line, column: node.loc.start.column, start: node.start, end: node.end, expression: source.slice(node.callee.start, node.callee.end)});
         }
       }
       if (node.type === 'MemberExpression') {
