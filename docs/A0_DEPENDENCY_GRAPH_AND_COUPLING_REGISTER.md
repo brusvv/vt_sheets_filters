@@ -24,8 +24,9 @@ The graph is not a refactoring manifest. It must not be used alone to move files
 
 ```mermaid
 flowchart TD
-    UI["Google Sheets UI and menus"]
-    EVT["Installable onEdit trigger<br/>handleEdit(e)"]
+    EDIT["Spreadsheet edit event"]
+    TRIG["Installable onEdit trigger<br/>handleEdit(e)"]
+    MENU["Custom menus in Sheets UI"]
     CFG["CONFIG and tracked-sheet constants"]
 
     OPS["Filter operations<br/>reset / refresh one / refresh all"]
@@ -53,13 +54,13 @@ flowchart TD
     PERF["Performance Tracer"]
     SHEETS[("Google Spreadsheet<br/>Novice / Intermediate / Advanced<br/>Options / RankReqs")]
 
-    UI --> EVT
-    UI --> SAVE
-    UI --> SORTCMD
+    EDIT --> TRIG
+    MENU --> SAVE
+    MENU --> SORTCMD
     SAVE --> MAN
-    EVT --> OPS
-    EVT --> RANK
-    EVT -. reads .-> CFG
+    TRIG --> OPS
+    TRIG --> RANK
+    TRIG -. reads .-> CFG
     OPS --> FILT
     FILT --> DATA
     FILT --> FV
@@ -87,7 +88,7 @@ flowchart TD
     MAN -. lock .-> LOCK
     RANK -. state-operation lock .-> LOCK
     LOCK -. instrumentation .-> PERF
-    EVT -. instrumentation .-> PERF
+    TRIG -. instrumentation .-> PERF
     OPS -. instrumentation .-> PERF
     FILT -. instrumentation .-> PERF
     SORTOP -. instrumentation .-> PERF
@@ -101,6 +102,12 @@ flowchart TD
 ```
 
 Solid arrows show execution or delegation paths. Dashed arrows show shared data, configuration, locking or instrumentation dependencies; they are not necessarily direct function calls. The diagram groups source files by responsibility and does not imply a separate runtime namespace or class boundary.
+
+
+
+### 2.1 Event and menu boundary correction
+
+The spreadsheet edit event and custom menu invocation are separate entry mechanisms. The installable edit trigger invokes `handleEdit(e)`; menu callbacks invoke the selected public menu function directly. The graph therefore models `EDIT → TRIG` and `MENU → SAVE/SORTCMD` rather than treating the entire Sheets UI as a direct caller of the edit handler. This is an execution-boundary distinction, not a runtime-code change.
 
 ## 3. Confirmed execution paths
 
