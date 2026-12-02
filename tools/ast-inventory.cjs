@@ -13,6 +13,14 @@ const ROOT = path.resolve(__dirname, '..');
 const OUTPUT = path.join(ROOT, 'analysis', 'ast-inventory.json');
 const SKIP_DIRS = new Set(['.git', 'node_modules']);
 const KNOWN_JS_GLOBAL_CALLS = new Set(['Array', 'Boolean', 'Date', 'Error', 'Map', 'Number', 'Set', 'String', 'TypeError', 'encodeURIComponent', 'parseFloat']);
+const CALLBACK_ARGUMENTS = new Map([
+  ['addItem', {kind: 'MENU', index: 1}],
+  ['newTrigger', {kind: 'INSTALLABLE_TRIGGER', index: 0}],
+  ['withSuccessHandler', {kind: 'ASYNC_SUCCESS', index: 0}],
+  ['withFailureHandler', {kind: 'ASYNC_FAILURE', index: 0}]
+]);
+const SIMPLE_TRIGGER_NAMES = new Set(['onOpen', 'onEdit', 'onChange', 'onFormSubmit', 'onSelectionChange', 'onInstall']);
+const WEB_APP_ENTRYPOINT_NAMES = new Set(['doGet', 'doPost']);
 
 function walkFiles(dir, result = []) {
   for (const entry of fs.readdirSync(dir, {withFileTypes: true}).sort((a, b) => a.name.localeCompare(b.name))) {
@@ -204,6 +212,11 @@ function buildInventory() {
     for (const statement of ast.body) {
       if (statement.type === 'FunctionDeclaration' && statement.id) {
         addDefinition(definitions, statement.id.name, {name: statement.id.name, kind: 'function', file, line: statement.loc.start.line});
+        if (SIMPLE_TRIGGER_NAMES.has(statement.id.name)) {
+          callbacks.push({kind: 'SIMPLE_TRIGGER', target: statement.id.name, file, line: statement.loc.start.line});
+        } else if (WEB_APP_ENTRYPOINT_NAMES.has(statement.id.name)) {
+          callbacks.push({kind: 'WEB_APP_ENTRYPOINT', target: statement.id.name, file, line: statement.loc.start.line});
+        }
       }
       if (statement.type === 'VariableDeclaration') {
         for (const declaration of statement.declarations) {
@@ -231,11 +244,15 @@ function buildInventory() {
         } else if (node.callee.type === 'MemberExpression') {
           const method = propertyName(node.callee.property);
           if (node.callee.computed && method === null) dynamicCalls.push({caller, file, line: node.loc.start.line, expression: source.slice(node.callee.start, node.callee.end)});
-          if (['addItem', 'newTrigger'].includes(method)) {
-            const callbackArg = node.arguments[method === 'addItem' ? 1 : 0];
-            if (callbackArg?.type === 'Literal' && typeof callbackArg.value === 'string') {
-              callbacks.push({kind: method === 'addItem' ? 'MENU' : 'TRIGGER', target: callbackArg.value, file, line: node.loc.start.line});
-            } else callbacks.push({kind: method === 'addItem' ? 'MENU' : 'TRIGGER', target: null, file, line: node.loc.start.line, dynamic: true});
+          const callbackSpec = CALLBACK_ARGUMENTS.get(method);
+          if (callbackSpec) {
+            const callbackArg = node.arguments[callbackSpec.index];
+            let target = null;
+            let dynamic = false;
+            if (callbackArg?.type === 'Literal' && typeof callbackArg.value === 'string') target = callbackArg.value;
+            else if (callbackArg?.type === 'Identifier') target = callbackArg.name;
+            else dynamic = true;
+            callbacks.push({kind: callbackSpec.kind, target, file, line: node.loc.start.line, ...(dynamic ? {dynamic: true} : {})});
           }
         } else {
           dynamicCalls.push({caller, file, line: node.loc.start.line, expression: source.slice(node.callee.start, node.callee.end)});
@@ -287,7 +304,7 @@ function buildInventory() {
     schemaVersion: 1,
     parser: {name: 'acorn', version: require('acorn/package.json').version, ecmaVersion: 'latest', sourceType: 'script'},
     scope: 'Apps Script .gs files share a global project namespace; directory paths are labels only.',
-    counts: {sourceFiles: files.length, globalDefinitions: globals.length, uniqueGlobalNames: unique.size, directCalls: calls.length, resolvedCalls: resolvedCalls.length, unresolvedIdentifierCalls: unresolved.length, dynamicCalls: dynamicCalls.length, callbacks: callbacks.length},
+    counts: {sourceFiles: files.length, globalDefinitions: globals.length, uniqueGlobalNames: unique.size, directCalls: calls.length, resolvedCalls: resolvedCalls.length, unresolvedIdentifierCalls: unresolved.length, dynamicCalls: dynamicCalls.length, callbacks: callbacks.length, callbackKinds: Object.fromEntries([...new Set(callbacks.map(item => item.kind))].sort().map(kind => [kind, callbacks.filter(item => item.kind === kind).length]))},
     files,
     globals,
     duplicateGlobals,
@@ -297,7 +314,7 @@ function buildInventory() {
     knownBuiltinCalls,
     dynamicCalls,
     callbacks,
-    callbackTargetsUnresolved: callbacks.filter(item => item.target && !unique.has(item.target)),
+    callbackTargetsUnresolved: callbacks.filter(item => item.target && !unique.has(item.target) && !['SIMPLE_TRIGGER', 'WEB_APP_ENTRYPOINT'].includes(item.kind)),
     configAccesses,
     cycles,
     entrypoints: entrypointCandidates,
@@ -307,7 +324,7 @@ function buildInventory() {
     limitations: [
       'Direct Identifier calls shadowed by local lexical bindings are excluded from the project-global call graph; cross-file global resolution remains name-based.',
       'Member-expression calls are not resolved to Apps Script APIs or project functions.',
-      'String callbacks are collected only for addItem() and newTrigger().',
+      'Callback registry covers Menu.addItem(), ScriptApp.newTrigger(), google.script.run success/failure handlers, simple trigger declarations, and web-app entrypoints; other callback APIs may remain unclassified.',
       'Formula discovery is limited to checked-in test fixtures; live spreadsheet formulas are unavailable.',
       'Test-name matching is a coverage hint, not proof that the entrypoint is executed by a test.'
     ]
