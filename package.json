@@ -6,7 +6,10 @@
   "scripts": {
     "test": "node --test tests/*.test.cjs",
     "inventory:ast": "node tools/ast-inventory.cjs",
-    "inventory:ast:write": "node tools/ast-inventory.cjs --write"
+    "inventory:ast:write": "node tools/ast-inventory.cjs --write",
+    "graph:build": "node tools/graph-generator.cjs",
+    "graph:check": "node tools/graph-generator.cjs --check",
+    "graph:report": "node tools/graph-generator.cjs --report"
   },
   "devDependencies": {
     "acorn": "8.15.0"
