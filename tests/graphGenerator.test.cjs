@@ -80,7 +80,7 @@ test('Mermaid graph declares nodes once and uses collision-safe IDs', () => {
     const body = section.split('```mermaid')[1]?.split('```')[0] || '';
     const declarations = [...body.matchAll(/^  (n_[a-f0-9_]+)\[/gm)].map(match => match[1]);
     assert.equal(new Set(declarations).size, declarations.length, 'duplicate Mermaid node declaration');
-    assert.match(body, /-->\|/);
+    assert.ok(body.split('\n').some(line => line.includes(' -->|')), 'graph edges should be emitted');
   }
   assert.match(markdown, /MEMBER_CALL/);
 });
