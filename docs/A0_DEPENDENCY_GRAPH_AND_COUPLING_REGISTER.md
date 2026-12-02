@@ -63,6 +63,7 @@ flowchart TD
     TRIG -. reads .-> CFG
     OPS --> FILT
     FILT --> DATA
+    FILT -. AutoSort when enabled .-> RES
     FILT --> FV
     FILT -. reads/writes .-> FS
     FV --> SHEETS
@@ -108,6 +109,12 @@ Solid arrows show execution or delegation paths. Dashed arrows show shared data,
 ### 2.1 Event and menu boundary correction
 
 The spreadsheet edit event and custom menu invocation are separate entry mechanisms. The installable edit trigger invokes `handleEdit(e)`; menu callbacks invoke the selected public menu function directly. The graph therefore models `EDIT → TRIG` and `MENU → SAVE/SORTCMD` rather than treating the entire Sheets UI as a direct caller of the edit handler. This is an execution-boundary distinction, not a runtime-code change.
+
+
+
+### 2.2 AutoSort is embedded in the filter pipeline
+
+The manual sort menu is not the only caller of the visibility resolver and planner. When AutoSort is enabled, `applyFilters()` reads C:L, resolves FilterState + ManualState + physical visibility, and invokes `sortScenarioBlocksDetailed_()` before preparing and applying the new filter visibility. The graph now includes this second entry path: `FILT → RES → PLAN → TRANS`. The transfer feature flag is shared by ManualSort and AutoSort. With the flag disabled, a changed plan returns `TRANSFER_NOT_VERIFIED`; `applyFilters()` records `sortChanged = false` and continues its filtering pipeline, unless visibility resolution itself fails and requires a fail-closed abort. This is intentional current behavior, but it means “AutoSort enabled” does not mean row order will actually change while the transfer gate is closed.
 
 ## 3. Confirmed execution paths
 
