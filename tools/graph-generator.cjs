@@ -283,10 +283,11 @@ function mermaidLabel(node) {
   const shortened = raw.length > MAX_LABEL_CHARS ? raw.slice(0, MAX_LABEL_CHARS - 1) + '…' : raw;
 
   // Mermaid uses double quotes to delimit node labels and pipes to delimit edge labels.
-  // Preserve source punctuation; control characters are normalized.
+  // Preserve source punctuation except ASCII quotes, which break Mermaid's quoted node-label syntax.
+  // ASCII pipes are accepted inside quoted node labels and remain unchanged.
   return shortened
     .replace(/[\u0000-\u001f\u007f]/g, ' ')
-    ;
+    .replace(/\"/g, '＂');
 }
 
 function renderDiagram(edges, nodeById) {
