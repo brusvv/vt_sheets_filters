@@ -350,7 +350,7 @@ The generator now:
 - emits a compact portable Markdown summary for hosts that do not render Mermaid fences;
 - uses a deterministic 128-bit suffix for Mermaid node IDs.
 
-Current graph snapshot: 1,321 JSON nodes and 2,916 source-site-distinct edges (including 11 READS and 9 WRITES edges), rendered as 297 bounded Mermaid diagrams across 9 source subsystems. The `core` subsystem is split into 54 parts. The largest diagram is 2,400 characters. The graph reports 0 duplicate edges and 0 coalesced occurrences. The member-expression target nodes remain visible in their callers' diagrams.
+Current graph snapshot: 1,367 JSON nodes and 2,916 source-site-distinct edges (including 11 READS and 9 WRITES edges), rendered as 300 bounded Mermaid diagrams across 9 source subsystems. The `core` subsystem is split into 54 parts. The largest diagram is 2,400 characters. The graph reports 0 duplicate edges and 0 coalesced occurrences. The member-expression target nodes remain visible in their callers' diagrams.
 
 **Renderer compatibility note:** Markdown itself does not standardize Mermaid rendering. GitHub and Confluence installations with Mermaid support can render the diagrams; hosts without Mermaid support will show code fences and should use the portable summary or `analysis/graph.json`. Mermaid implementations also differ in parser limits and label escaping; the reduced chunk size and entity-escaped labels address the observed failures, but a host without Mermaid support still cannot render diagrams.
 
@@ -358,7 +358,7 @@ Current graph snapshot: 1,321 JSON nodes and 2,916 source-site-distinct edges (i
 
 **Implementation status: completed and CI-verified on 2026-12-02.**
 
-The AST inventory now records zero-based source column plus Acorn `start` / `end` offsets for direct calls, member calls, dynamic calls, callback registrations, and CONFIG member accesses. Graph edges retain these coordinates; dynamic-call node IDs include file, line, column, and start offset so distinct calls on one line cannot collapse into one node.
+The AST inventory now records zero-based source column plus Acorn `start` / `end` offsets for direct calls, member calls, dynamic calls, callback registrations, and CONFIG member accesses. Graph edges retain these coordinates; dynamic-call node IDs include file, line, column, start and end offsets so nested calls sharing a start position cannot collapse into one node.
 
 Regression fixture: `filtering/energyMask.gs:204` contains two calls to `isEmptyCellValue_`. They are now represented as separate edges:
 - column 6, offsets 5718–5749;
@@ -377,7 +377,7 @@ Ongoing maintenance:
 
 ### A3.1 — CI regression gates (2026-12-02)
 
-**Implementation status: completed and CI-verified on HEAD `576ea77f792b2bf9ace928bebfc6f03329715f26` (run `46820772948`).**
+**Implementation status: completed; latest graph generator and regression tests are being re-verified on the current branch head.**
 
 The PR workflow now runs:
 - `npm test`;
@@ -396,6 +396,6 @@ The regression baseline allows:
 
 A new unresolved callback not on the allowlist fails CI. The checker also has unit tests proving that a newly introduced direct-call cycle, unresolved callback, duplicate edge or coalesced edge group is rejected. Resolving AUD-015 does not fail CI; the allowlist is a ceiling for known debt, not a requirement to preserve the defect.
 
-Current A2 graph: 1,321 nodes and 2,916 edges (CALL 662, CALLBACK 20, CONFIG 218, DYNAMIC 297, MEMBER_CALL 1,699, READS 11, WRITES 9). Five explicit data resources are modeled in `tools/data-contracts.cjs`. Current diagnostics remain within baseline: 0 duplicate node IDs, 0 duplicate edges, 0 coalesced groups, 0 direct-call cycles, 0 unresolved Identifier calls and 1 allowlisted unresolved callback. Mermaid output contains 297 bounded diagrams with a maximum size of 2,400 characters.
+Current A2 graph: 1,367 nodes and 2,916 edges (CALL 662, CALLBACK 20, CONFIG 218, DYNAMIC 297, MEMBER_CALL 1,699, READS 11, WRITES 9). Five explicit data resources are modeled in `tools/data-contracts.cjs`. Current diagnostics remain within baseline: 0 duplicate node IDs, 0 duplicate edges, 0 coalesced groups, 0 direct-call cycles, 0 unresolved Identifier calls and 1 allowlisted unresolved callback. Mermaid output contains 300 bounded diagrams with a maximum size of 2,399 characters.
 
 **Runtime Apps Script source remains unchanged.**
