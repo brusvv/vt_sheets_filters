@@ -87,10 +87,42 @@ CI #333 завершился **Success** на PR merge ref, содержащем
 
 Снижение unresolved с 429 до 348 объясняется исключением 81 локально затенённого вызова из межфайлового сопоставления. Это устраняет конкретный класс ложных unresolved/graph edges, но не классифицирует оставшиеся 348 имён.
 
+## Классификация unresolved Identifier calls
+
+Следующий прогон CI #343 добавил allowlist известных JavaScript global constructors/helpers и подтвердил **0 unclassified Identifier calls** в текущем дереве.
+
+- CI #343: **261/261 тестов прошли**, AST inventory успешно завершился.
+- Всего прямых Identifier calls: 1,010.
+- Локально затенённые вызовы: 81.
+- Ссылки на project globals: 662.
+- Вызовы известных JavaScript globals: **348**.
+- Не классифицированных Identifier calls: **0**.
+- 35 файлов; 261 definition record; 260 уникальных глобальных имён; 1 dynamic call; 19 string callbacks; 0 direct-call SCC.
+- Run: https://github.com/brusvv/vt_sheets_filters/actions/runs/46805546268
+
+Все 348 вызовов в текущем снимке распределились по 11 известным именам:
+
+| JavaScript global | Вызовов |
+|---|---:|
+| `Error` | 139 |
+| `String` | 76 |
+| `Number` | 50 |
+| `Set` | 18 |
+| `Date` | 15 |
+| `Boolean` | 14 |
+| `encodeURIComponent` | 14 |
+| `parseFloat` | 8 |
+| `Map` | 7 |
+| `TypeError` | 4 |
+| `Array` | 3 |
+| **Всего** | **348** |
+
+Это классификация по явному allowlist, а не универсальная проверка всех сред Apps Script. Если в проекте появится новый встроенный global, он снова попадёт в unclassified до добавления в соответствующий registry. Вызовы через MemberExpression, динамическая диспетчеризация и callbacks остаются отдельными зонами анализа.
+
 ## Следующие задачи A1
 
 1. Расширить scope resolver на дополнительные binding forms и edge cases (class scopes, named expressions, loop/catch semantics, destructuring); добавить проверки для `var` hoisting и block function declarations.
-2. Разделить unresolved identifiers на local shadowed, known JS built-ins, Apps Script globals/services и действительно unknown project references.
+2. Добавить реестр Apps Script globals/services и проверять его отдельно; текущие 348 Identifier calls классифицированы как JavaScript globals, unclassified calls — 0.
 3. Расширить callback registry и проверять разрешение каждого статического callback на глобальный символ.
 3. Добавить отдельные registry для trigger strings, custom function references и внешних entrypoints.
 4. Улучшить function ownership для вложенных/анонимных функций, чтобы рёбра не сливались в условный узел `<top-level>`.
