@@ -284,11 +284,12 @@ function mermaidLabel(node) {
 
   // GitHub decodes HTML entities inside Mermaid blocks before parsing them.
   // Never rely on entity-encoded quotes or punctuation for syntax safety.
-  // Mermaid's single-quoted label form avoids the fragile JSON/double-quote form.
+  // Mermaid's double-quoted label form is escaped explicitly at the source level.
   return shortened
     .replace(/[\\u0000-\\u001f\\u007f]/g, ' ')
     .replace(/&/g, '＆')
-    .replace(/["']/g, '＂')
+    .replace(/"/g, '＂')
+    .replace(/'/g, '＇')
     .replace(/</g, '‹')
     .replace(/>/g, '›')
     .replace(/\\\\/g, '／')
@@ -307,7 +308,7 @@ function renderDiagram(edges, nodeById) {
   const lines = ['flowchart LR'];
   for (const id of [...ids].sort()) {
     const node = nodeById.get(id);
-    if (node) lines.push('  ' + safeId(id) + "['" + mermaidLabel(node) + "']");
+    if (node) lines.push('  ' + safeId(id) + '[' + JSON.stringify(mermaidLabel(node)) + ']');
   }
   for (const edge of edges) {
     const baseLabel = edge.type === 'CALLBACK' ? 'CALLBACK:' + edge.callbackKind : edge.type;
