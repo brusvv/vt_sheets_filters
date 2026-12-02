@@ -79,7 +79,7 @@ function makeOverview(){
  return{nodes:ns,edges:es};
 }
 function makeSubsystemFiles(subsystem){
- const files=[...new Set(state.graph.nodes.filter(n=>n.subsystem===subsystem&&n.file).map(n=>n.file))].sort();
+ const files=[...new Set(state.graph.nodes.filter(n=>n.subsystem===subsystem).flatMap(n=>[n.file,...(n.definitions||[]).map(d=>d.file)]).filter(Boolean))].sort();
  return {nodes:files.map(file=>({id:'file:'+subsystem+':'+file,type:'FILE_GROUP',label:file.split('/').pop(),file,subsystem})),edges:[]};
 }
 function visibleGraph(){
@@ -87,7 +87,7 @@ function visibleGraph(){
  if(state.view==='subsystem'&&state.drillSubsystem&&!state.drillFile)return makeSubsystemFiles(state.drillSubsystem);
  let allNodes;
  if(state.view==='subsystem'&&state.drillSubsystem&&state.drillFile){
-   const core=state.graph.nodes.filter(n=>n.file===state.drillFile||(n.type==='SOURCE_FILE'&&n.label===state.drillFile));
+   const core=state.graph.nodes.filter(n=>n.file===state.drillFile||(n.definitions||[]).some(d=>d.file===state.drillFile)||(n.type==='SOURCE_FILE'&&n.label===state.drillFile));
    const ids=new Set(core.map(n=>n.id));
    for(const e of state.graph.edges){if(ids.has(e.from)||ids.has(e.to)){ids.add(e.from);ids.add(e.to)}}
    allNodes=state.graph.nodes.filter(n=>ids.has(n.id));
