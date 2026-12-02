@@ -172,3 +172,13 @@ test('function ownership resolves assigned arrows, object callbacks, and inline 
   visit(ast);
   assert.deepEqual(owners, ['refreshRanks', 'onSuccess', 'callback:api.withSuccessHandler@4']);
 });
+
+
+test('AST inventory preserves distinct same-line direct call sites with source offsets', () => {
+  const report = runInventory();
+  const sameLine = report.calls.filter(call => call.file === 'filtering/energyMask.gs' && call.line === 204 && call.to === 'isEmptyCellValue_');
+  assert.equal(sameLine.length, 2);
+  assert.equal(new Set(sameLine.map(call => call.column)).size, 2);
+  assert.equal(new Set(sameLine.map(call => call.start)).size, 2);
+  assert.ok(sameLine.every(call => Number.isInteger(call.end) && call.end > call.start));
+});
