@@ -123,14 +123,14 @@ test('Mermaid labels normalize parser-sensitive characters without HTML entities
   const label = mermaidLabel({
     label: 'files.map({ name: "blob", path: "a\\\\b" }) & value < limit > floor [x]'
   });
-  assert.match(label, /”/);
+  assert.match(label, /＂/);
   assert.match(label, /＆/);
   assert.match(label, /‹/);
   assert.match(label, /›/);
   assert.match(label, /／/);
   assert.match(label, /［/);
   assert.match(label, /］/);
-  assert.doesNotMatch(label, /["\\\\<>\[\]&]/);
+  assert.doesNotMatch(label, /["'\\\\<>\[\]&]/);
 
   const graph = buildGraph(buildInventory());
   const documents = buildGraphDocuments(graph);
