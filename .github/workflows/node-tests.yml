@@ -30,3 +30,18 @@ jobs:
         run: npm run graph:check
       - name: Report graph diagnostics
         run: npm run graph:report
+      - name: Export generated graph sources for review
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          for (const file of ['analysis/graph.json', 'docs/GENERATED_DEPENDENCY_GRAPH.md']) {
+            const encoded = fs.readFileSync(file).toString('base64');
+            const chunkSize = 8000;
+            const count = Math.ceil(encoded.length / chunkSize);
+            console.log('GRAPH_ARTIFACT_BEGIN:' + file + ':' + count);
+            for (let i = 0; i < count; i++) {
+              console.log('GRAPH_ARTIFACT_CHUNK:' + i + ':' + encoded.slice(i * chunkSize, (i + 1) * chunkSize));
+            }
+            console.log('GRAPH_ARTIFACT_END:' + file);
+          }
+          NODE
