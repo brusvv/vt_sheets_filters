@@ -150,7 +150,7 @@ function buildGraph(inventory) {
   }
 
   for (const callback of inventory.callbacks) {
-    const from = addNode('entry:' + callback.kind + ':' + callback.from, {
+    const from = addNode('entry:' + callback.kind + ':' + callback.file + ':' + callback.from, {
       type: 'EXTERNAL_ENTRYPOINT',
       label: callback.from,
       subsystem: subsystem(callback.file),
@@ -158,7 +158,7 @@ function buildGraph(inventory) {
     });
     let to;
     if (callback.target && definitionsByName.has(callback.target)) to = globalNode(callback.target);
-    else to = addNode('unresolved:' + callback.kind + ':' + (callback.target || callback.file + ':' + callback.line), {
+    else to = addNode('unresolved:' + callback.kind + ':' + callback.file + ':' + (callback.target || callback.line), {
       type: 'UNRESOLVED_CALLBACK',
       label: callback.target || '<dynamic callback>',
       subsystem: subsystem(callback.file),
