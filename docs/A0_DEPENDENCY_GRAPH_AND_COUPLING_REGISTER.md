@@ -346,9 +346,9 @@ This is a static source cross-check, not live proof that the Sheets menus or ins
 
 ### 10.6 A2 graph reconciliation (2026-12-02)
 
-**Reconciliation snapshot:** branch `fix/rank-scroller-next-rank-window`, source snapshot `703bf264164bbd67f708b088c92d75284873a413` (AST caller-ownership correction, explicit data contracts and regenerated graph).
+**Reconciliation snapshot:** branch `fix/rank-scroller-next-rank-window`, source snapshot `009c895d32167848d002e3edfda21d9ce45f47a3` (AST caller-ownership correction, explicit data contracts, and exact dynamic-call site identity).
 
-The current generated graph contains 1,321 nodes and 2,916 source-site-distinct edges:
+The current generated graph contains 1,367 nodes and 2,916 source-site-distinct edges:
 - `CALL`: 662 direct Identifier calls resolved to project globals;
 - `CALLBACK`: 20 registered callback / platform-entrypoint relationships;
 - `CONFIG`: 218 static CONFIG member accesses;
@@ -357,7 +357,7 @@ The current generated graph contains 1,321 nodes and 2,916 source-site-distinct 
 - `READS`: 11 explicit resource-read relationships;
 - `WRITES`: 9 explicit resource-write relationships.
 
-The graph has 0 duplicate node IDs, 0 duplicate edges, 0 coalesced occurrences, and 1 unresolved callback node. Five explicit data resources are represented: FilterState, ManualState, physical row visibility, physical column visibility, and Script Properties. The Mermaid document contains 297 bounded diagrams across the 9 source-file subsystems; maximum diagram size is 2,400 characters. Directory names are graph labels only; they do not imply Apps Script module isolation.
+The graph has 0 duplicate node IDs, 0 duplicate edges, 0 coalesced occurrences, and 1 unresolved callback node. Five explicit data resources are represented: FilterState, ManualState, physical row visibility, physical column visibility, and Script Properties. The Mermaid document contains 300 bounded diagrams across the 9 source-file subsystems; maximum diagram size is 2,399 characters. Directory names are graph labels only; they do not imply Apps Script module isolation.
 
 #### A0 execution-path crosswalk
 
