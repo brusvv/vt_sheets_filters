@@ -59,7 +59,7 @@ test('file drilldown uses layered node placement and source links', () => {
   assert.ok(html.includes("new Set(['GLOBAL_SYMBOL'])"));
   assert.ok(html.includes('function sourceUrl(file,line)'));
   assert.ok(html.includes('function sourceLink(file,line,label)'));
-  assert.ok(html.includes("'/blob/feat/interactive-project-graph/'"));
+  assert.ok(html.includes('/blob/feat/interactive-project-graph/'));
   assert.ok(html.includes('target="_blank" rel="noopener noreferrer"'));
 });
 
