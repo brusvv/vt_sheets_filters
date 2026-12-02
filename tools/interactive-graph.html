@@ -29,6 +29,9 @@
     .pill{display:inline-block;border:1px solid color-mix(in srgb,CanvasText 22%,transparent);border-radius:99px;padding:2px 7px;margin:2px;font-size:11px}
     .item{padding:7px 0;border-bottom:1px solid color-mix(in srgb,CanvasText 14%,transparent);overflow-wrap:anywhere}
     .item button{padding:3px 6px;text-align:left;width:100%;border:0;background:transparent}
+    .source-link{color:LinkText;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+    .direction-controls{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}
+    .direction-controls button{font-size:11px;padding:4px 7px}
     .toolbar-note{font-size:11px;opacity:.65}.status{margin-left:auto;font-size:12px;opacity:.72}
     #tooltip{position:absolute;display:none;pointer-events:none;z-index:3;padding:6px 8px;border-radius:6px;background:CanvasText;color:Canvas;max-width:320px;font-size:11px}
     .empty{padding:30px;text-align:center;opacity:.7}.file{font-family:ui-monospace,monospace;font-size:11px}
@@ -60,7 +63,7 @@
 'use strict';
 const $=s=>document.querySelector(s),svg=$('#graph'),NS='http://www.w3.org/2000/svg';
 const COLORS={CALL:'#3b82f6',CALLBACK:'#8b5cf6',CONFIG:'#d69e36',DYNAMIC:'#e8794f',MEMBER_CALL:'#16a085',READS:'#c084fc',WRITES:'#e879a5'};
-const state={graph:null,nodes:new Map(),edges:[],positions:new Map(),selected:null,scale:1,tx:0,ty:0,drag:null,view:'overview',drillSubsystem:null,drillFile:null,query:'',types:new Set(['CALL','CALLBACK','CONFIG','DYNAMIC','MEMBER_CALL','READS','WRITES']),neighborDepth:1};
+const state={graph:null,nodes:new Map(),edges:[],positions:new Map(),selected:null,scale:1,tx:0,ty:0,drag:null,view:'overview',drillSubsystem:null,drillFile:null,query:'',types:new Set(['CALL','CALLBACK','CONFIG','DYNAMIC','MEMBER_CALL','READS','WRITES']),neighborDepth:1,direction:'both'};
 function el(tag,attrs={},parent=svg){const n=document.createElementNS(NS,tag);for(const[k,v]of Object.entries(attrs))n.setAttribute(k,v);parent.appendChild(n);return n}
 function text(v){return String(v??'')}
 function short(v,n=32){v=text(v);return v.length>n?v.slice(0,n-1)+'…':v}
@@ -98,14 +101,25 @@ function visibleGraph(){
  return{nodes,edges};
 }
 function seedLayout(nodes,edges){
- const byId=new Map(nodes.map(n=>[n.id,n]));
- const groups=[...new Set(nodes.map(groupKey))].sort();
- const groupPos=new Map(groups.map((g,i)=>[g,{x:180+(i%3)*390,y:150+Math.floor(i/3)*280}]));
  const degree=new Map(nodes.map(n=>[n.id,0]));
  for(const e of edges){degree.set(e.from,(degree.get(e.from)||0)+1);degree.set(e.to,(degree.get(e.to)||0)+1)}
+ const ordered=list=>list.sort((a,b)=>(degree.get(b.id)||0)-(degree.get(a.id)||0)||a.label.localeCompare(b.label)||a.id.localeCompare(b.id));
+ if(state.drillFile){
+   const layers=[
+     new Set(['SOURCE_FILE','FILE_SCOPE','FUNCTION_SCOPE','EXTERNAL_ENTRYPOINT','UNRESOLVED_CALLBACK']),
+     new Set(['GLOBAL_SYMBOL']),
+     new Set(['DATA_RESOURCE','CONFIG_KEY','DYNAMIC_CALL_SITE','MEMBER_EXPRESSION_TARGET'])
+   ];
+   const buckets=[[],[],[],[]];
+   for(const n of nodes){const i=layers.findIndex(layer=>layer.has(n.type));buckets[i<0?3:i].push(n)}
+   buckets.forEach((list,layer)=>ordered(list).forEach((n,i)=>state.positions.set(n.id,{x:150+layer*360,y:95+i*66})));
+   return;
+ }
+ const groups=[...new Set(nodes.map(groupKey))].sort();
+ const groupPos=new Map(groups.map((g,i)=>[g,{x:180+(i%3)*390,y:150+Math.floor(i/3)*280}]));
  const members=new Map();
  for(const n of nodes){const g=groupKey(n);if(!members.has(g))members.set(g,[]);members.get(g).push(n)}
- for(const[g,list]of members){list.sort((a,b)=>(degree.get(b.id)||0)-(degree.get(a.id)||0)||a.id.localeCompare(b.id));const c=groupPos.get(g);const cols=Math.max(1,Math.ceil(Math.sqrt(list.length)));list.forEach((n,i)=>{const x=c.x+(i%cols)*165-cols*82;const y=c.y+Math.floor(i/cols)*75;state.positions.set(n.id,{x,y})})}
+ for(const[g,list]of members){ordered(list);const c=groupPos.get(g);const cols=Math.max(1,Math.ceil(Math.sqrt(list.length)));list.forEach((n,i)=>{const x=c.x+(i%cols)*165-cols*82;const y=c.y+Math.floor(i/cols)*75;state.positions.set(n.id,{x,y})})}
 }
 function render(){
  const data=visibleGraph(),nodes=data.nodes,edges=data.edges,nodeById=new Map(nodes.map(n=>[n.id,n]));
@@ -116,25 +130,35 @@ function render(){
  const q=state.query.toLowerCase();
  const matches=new Set(nodes.filter(n=>(n.label+' '+n.id+' '+(n.file||'')).toLowerCase().includes(q)).map(n=>n.id));
  const selected=state.selected&&ns.has(state.selected)?state.selected:null;
+ const visibleEdges=selected&&state.direction==='outgoing'?edges.filter(e=>e.from===selected):selected&&state.direction==='incoming'?edges.filter(e=>e.to===selected):edges;
  const neighbors=new Set();
- if(selected){neighbors.add(selected);for(const e of edges)if(e.from===selected)neighbors.add(e.to);else if(e.to===selected)neighbors.add(e.from)}
+ if(selected){neighbors.add(selected);for(const e of visibleEdges)if(e.from===selected)neighbors.add(e.to);else if(e.to===selected)neighbors.add(e.from)}
  svg.replaceChildren();
  const defs=el('defs');const marker=el('marker',{id:'arrow',viewBox:'0 0 10 10',refX:'9',refY:'5',markerWidth:'6',markerHeight:'6',orient:'auto-start-reverse'},defs);el('path',{d:'M 0 0 L 10 5 L 0 10 z',fill:'context-stroke'},marker);
  const scene=el('g',{transform:'translate('+state.tx+' '+state.ty+') scale('+state.scale+')'});
  const edgeLayer=el('g',{},scene),nodeLayer=el('g',{},scene);
- for(const e of edges){const a=state.positions.get(e.from),b=state.positions.get(e.to);if(!a||!b)continue;const sa=sizeFor(nodeById.get(e.from)),sb=sizeFor(nodeById.get(e.to));const dx=b.x-a.x,dy=b.y-a.y;const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;const p=el('path',{d:'M '+(a.x+Math.sign(dx||1)*sa.w/2)+' '+a.y+' Q '+mx+' '+(my-18)+' '+(b.x-Math.sign(dx||1)*sb.w/2)+' '+b.y,class:'edge','marker-end':'url(#arrow)',stroke:COLORS[e.type]||'#888','stroke-width':e.count?1+Math.min(4,Math.log2(e.count)):1.15},edgeLayer);if(e.count)el('title',{},p).textContent=e.count+' cross-subsystem dependencies';if(selected&&!neighbors.has(e.from)&&!neighbors.has(e.to))p.classList.add('dim');if(selected&&(e.from===selected||e.to===selected))p.classList.add('active');p.dataset.from=e.from;p.dataset.to=e.to}
+ for(const e of visibleEdges){const a=state.positions.get(e.from),b=state.positions.get(e.to);if(!a||!b)continue;const sa=sizeFor(nodeById.get(e.from)),sb=sizeFor(nodeById.get(e.to));const dx=b.x-a.x,dy=b.y-a.y;const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;const p=el('path',{d:'M '+(a.x+Math.sign(dx||1)*sa.w/2)+' '+a.y+' Q '+mx+' '+(my-18)+' '+(b.x-Math.sign(dx||1)*sb.w/2)+' '+b.y,class:'edge','marker-end':'url(#arrow)',stroke:COLORS[e.type]||'#888','stroke-width':e.count?1+Math.min(4,Math.log2(e.count)):1.15},edgeLayer);if(e.count)el('title',{},p).textContent=e.count+' cross-subsystem dependencies';if(selected&&!neighbors.has(e.from)&&!neighbors.has(e.to))p.classList.add('dim');if(selected&&(e.from===selected||e.to===selected))p.classList.add('active');p.dataset.from=e.from;p.dataset.to=e.to}
  for(const n of nodes){const p=state.positions.get(n.id)||{x:80,y:80},s=sizeFor(n),g=el('g',{class:'node',transform:'translate('+p.x+' '+p.y+')'},nodeLayer);g.dataset.id=n.id;const r=el('rect',{x:-s.w/2,y:-s.h/2,width:s.w,height:s.h},g);const label=el('text',{x:0,y:4,'text-anchor':'middle'},g);label.textContent=short(n.label,36);if(selected&&!neighbors.has(n.id))g.classList.add('dim');if(selected&&n.id===selected)g.classList.add('selected');else if(selected&&neighbors.has(n.id))g.classList.add('neighbor');if(n.type==='SUBSYSTEM'||n.type==='FILE_GROUP')g.classList.add('subsystem');if(q&&!matches.has(n.id))g.classList.add('dim');g.addEventListener('click',ev=>{ev.stopPropagation();if(n.type==='SUBSYSTEM'){state.drillSubsystem=n.subsystem;state.drillFile=null;state.view='subsystem';$('#view').value='project';state.selected=null;state.positions.clear();render();showHierarchyDetails(n);return}if(n.type==='FILE_GROUP'){state.drillFile=n.file;state.selected=null;state.positions.clear();render();showHierarchyDetails(n);return}state.selected=n.id;showDetails(n,data);render()});g.addEventListener('pointerenter',ev=>showTip(ev,n));g.addEventListener('pointerleave',()=>$('#tooltip').style.display='none')}
  svg.addEventListener('click',()=>{state.selected=null;$('#details').innerHTML='<div class="empty">Select a node to inspect its dependencies.</div>';render()},{once:true});
- $('#status').textContent=nodes.length.toLocaleString()+' nodes · '+edges.length.toLocaleString()+' edges';
+ $('#status').textContent=nodes.length.toLocaleString()+' nodes · '+visibleEdges.length.toLocaleString()+' visible edges';
  $('#back').hidden=state.view==='overview';
 
+}
+function sourceUrl(file,line){
+ if(!file)return null;
+ const base='https://github.com/brusvv/vt_sheets_filters/blob/feat/interactive-project-graph/';
+ return base+encodeURI(file)+(Number.isInteger(line)?'#L'+line:'');
+}
+function sourceLink(file,line,label){
+ const url=sourceUrl(file,line);if(!url)return '';
+ return '<a class="source-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label||file+(line?':'+line:''))+'</a>';
 }
 function showHierarchyDetails(n){
  let html='<h2>'+esc(n.label)+'</h2><div class="muted">'+(n.type==='SUBSYSTEM'?'Subsystem':'Source file')+'</div>';
  if(n.type==='SUBSYSTEM'){
    const files=makeSubsystemFiles(n.subsystem).nodes;
    const functions=state.graph.nodes.filter(x=>x.subsystem===n.subsystem&&x.type==='GLOBAL_SYMBOL').length;
-   html+='<div class="statgrid"><div class="stat"><b>'+files.length+'</b><span>Files</span></div><div class="stat"><b>'+functions+'</b><span>Global symbols</span></div></div><p class="muted">Choose a file on the graph to inspect its functions and dependencies.</p>';
+   html+='<div class="statgrid"><div class="stat"><b>'+files.length+'</b><span>Files</span></div><div class="stat"><b>'+functions+'</b><span>Global symbols</span></div></div><h3>Source files</h3>'+files.map(f=>'<div class="item file">'+sourceLink(f,null,f)+'</div>').join('')+'<p class="muted">Choose a file on the graph to inspect its functions and dependencies.</p>';
  }else{
    const items=state.graph.nodes.filter(x=>x.subsystem===n.subsystem&&x.file===n.file);
    html+='<div class="statgrid"><div class="stat"><b>'+items.length+'</b><span>Graph nodes</span></div><div class="stat"><b>'+items.filter(x=>x.type==='GLOBAL_SYMBOL').length+'</b><span>Global symbols</span></div></div><p class="muted">The graph now shows this file’s connected symbols and dependency nodes.</p>';
@@ -147,16 +171,18 @@ function showDetails(n,data){
  const ref=state.graph.nodes.find(x=>x.id===n.id)||n;
  const title=short(n.label,90);
  let html='<h2>'+esc(title)+'</h2><div class="muted">'+esc(n.type||'SUBSYSTEM')+'</div>';
- if(n.file||ref.file)html+='<div class="item file">'+esc(n.file||ref.file)+'</div>';
+ if(n.file||ref.file)html+='<div class="item file">'+sourceLink(n.file||ref.file,ref.line,n.file||ref.file+(ref.line?':'+ref.line:''))+'</div>';
  if(ref.line)html+='<div class="muted">Line '+ref.line+(ref.column!=null?', column '+ref.column:'')+'</div>';
+ if(ref.definitions&&ref.definitions.length)html+='<h3>Definitions</h3>'+ref.definitions.map(d=>'<div class="item file">'+sourceLink(d.file,d.line,d.file+':'+d.line)+'</div>').join('');
+ html+='<div class="direction-controls"><button data-direction="both" aria-pressed="'+(state.direction==='both')+'">Both</button><button data-direction="outgoing" aria-pressed="'+(state.direction==='outgoing')+'">Outgoing</button><button data-direction="incoming" aria-pressed="'+(state.direction==='incoming')+'">Incoming</button></div>';
  html+='<h3>Connections</h3><div class="statgrid"><div class="stat"><b>'+incoming.length+'</b><span>Incoming</span></div><div class="stat"><b>'+outgoing.length+'</b><span>Outgoing</span></div></div>';
  html+='<h3>Outgoing</h3>'+connectionList(outgoing,'to',data.nodes);
  html+='<h3>Incoming</h3>'+connectionList(incoming,'from',data.nodes);
- if(ref.definitions&&ref.definitions.length)html+='<h3>Definitions</h3>'+ref.definitions.map(d=>'<div class="item file">'+esc(d.file+':'+d.line)+'</div>').join('');
  $('#details').innerHTML=html;
+ $('#details').querySelectorAll('[data-direction]').forEach(b=>b.addEventListener('click',()=>{state.direction=b.dataset.direction;render();showDetails(n,data)}));
  $('#details').querySelectorAll('[data-node]').forEach(b=>b.addEventListener('click',()=>{state.selected=b.dataset.node;render();const item=data.nodes.find(x=>x.id===state.selected)||state.graph.nodes.find(x=>x.id===state.selected);if(item)showDetails(item,data)}));
 }
-function connectionList(list,key,nodes){if(!list.length)return'<div class="muted">None</div>';const byId=state.nodes;return list.slice(0,80).map(e=>{const id=e[key],n=byId.get(id);return'<div class="item"><span class="pill">'+esc(e.type)+'</span><button data-node="'+esc(id)+'">'+esc(n?n.label:id)+'</button>'+(e.file?'<div class="file muted">'+esc(e.file+':'+e.line)+'</div>':'')+'</div>'}).join('')+(list.length>80?'<div class="muted">Showing first 80 of '+list.length+'</div>':'')}
+function connectionList(list,key,nodes){if(!list.length)return'<div class="muted">None</div>';const byId=state.nodes;return list.slice(0,80).map(e=>{const id=e[key],n=byId.get(id);return'<div class="item"><span class="pill">'+esc(e.type)+'</span><button data-node="'+esc(id)+'">'+esc(n?n.label:id)+'</button>'+(e.file?'<div class="file muted">'+sourceLink(e.file,e.line,e.file+':'+e.line)+'</div>':'')+'</div>'}).join('')+(list.length>80?'<div class="muted">Showing first 80 of '+list.length+'</div>':'')}
 function esc(s){return text(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function controls(){
  const all=Object.keys(state.graph.counts.byType);$('#types').innerHTML=all.map(t=>'<label title="'+t+'"><input type="checkbox" value="'+t+'" '+(state.types.has(t)?'checked':'')+'>'+t+'</label>').join('');
