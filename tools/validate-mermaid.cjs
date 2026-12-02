@@ -32,9 +32,14 @@ function fail(message) {
 let totalDiagrams = 0;
 let totalRendered = 0;
 try {
-  const files = fs.readdirSync(DOCS)
-    .filter(name => name.endsWith('.md') && name !== 'README.md')
-    .sort();
+  function markdownFiles(directory, relative = '') {
+    return fs.readdirSync(directory, {withFileTypes: true}).flatMap(entry => {
+      const absolute = path.join(directory, entry.name), name = path.join(relative, entry.name);
+      if (entry.isDirectory()) return markdownFiles(absolute, name);
+      return entry.isFile() && name.endsWith('.md') && name !== 'README.md' ? [name] : [];
+    }).sort();
+  }
+  const files = markdownFiles(DOCS);
 
   if (!files.length) fail('No generated graph Markdown files found in ' + DOCS);
 
@@ -81,7 +86,7 @@ try {
   }
 
   process.stdout.write('Successfully rendered all ' + totalRendered +
-    ' Mermaid diagrams across ' + files.length + ' graph files.\n');
+    ' Mermaid diagrams across ' + files.length + ' Markdown files.\n');
 } finally {
   fs.rmSync(TEMP, {recursive: true, force: true});
 }

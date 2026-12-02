@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {buildInventory} = require('../tools/ast-inventory.cjs');
 const {DATA_RESOURCES, DATA_CONTRACTS} = require('../tools/data-contracts.cjs');
-const {buildGraph, buildMarkdown, buildGraphDocuments, mermaidLabel, safeId, MAX_DIAGRAM_CHARS, MAX_DIAGRAM_EDGES, MAX_DIAGRAM_NODES} = require('../tools/graph-generator.cjs');
+const {buildGraph, buildMarkdown, buildGraphDocuments, mermaidLabel, safeId, MAX_DIAGRAM_CHARS, MAX_DIAGRAM_EDGES, MAX_DIAGRAM_NODES, DIAGRAMS_PER_PAGE} = require('../tools/graph-generator.cjs');
 
 test('graph generator emits typed direct-call, callback, config, and member-call edges', () => {
   const graph = buildGraph(buildInventory());
@@ -138,25 +138,28 @@ test('Mermaid labels normalize parser-sensitive characters without HTML entities
   assert.doesNotMatch(markdown, /\\\\"/);
 });
 
-test('graph documentation is split into one index and one file per subsystem', () => {
-  const graph = buildGraph(buildInventory());
-  const documents = buildGraphDocuments(graph);
-  const subsystemCount = new Set(graph.edges.map(edge => {
-    const node = graph.nodes.find(item => item.id === edge.from);
-    return node ? node.subsystem : 'unknown';
-  })).size;
-  assert.equal(documents.size, subsystemCount + 2);
-  const path = require('node:path');
-  const root = path.resolve(__dirname, '..');
+test('graph documentation uses lightweight subsystem indexes and bounded diagram pages', () => {
+  const graph = buildGraph(buildInventory()), documents = buildGraphDocuments(graph);
+  const subsystemCount = new Set(graph.edges.map(edge => { const node = graph.nodes.find(item => item.id === edge.from); return node ? node.subsystem : 'unknown'; })).size;
+  assert.ok(documents.size > subsystemCount + 2);
+  const path = require('node:path'), root = path.resolve(__dirname, '..');
   assert.ok(documents.has(path.join(root, 'docs', 'GENERATED_DEPENDENCY_GRAPH.md')));
   assert.ok(documents.has(path.join(root, 'docs', 'graphs', 'README.md')));
   const allDocs = [...documents.values()].join('\n');
   assert.match(allDocs, /# Dependency Graphs/);
   assert.match(allDocs, /# Dependency Graph — bootstrap/);
   assert.match(allDocs, /\[← Graph index\]/);
+  for (const [file, content] of documents) {
+    if (!/-part-\d+\.md$/.test(file)) continue;
+    const blocks = (content.match(/^\s*```mermaid\s*$/gm) || []).length;
+    assert.ok(blocks > 0 && blocks <= DIAGRAMS_PER_PAGE, file + ' has ' + blocks + ' Mermaid blocks');
+  }
+  for (const [file, content] of documents) {
+    if (!/\/graphs\/[^/]+\.md$/.test(file) || /-part-\d+\.md$/.test(file) || file.endsWith('/README.md')) continue;
+    assert.doesNotMatch(content, /^\s*```mermaid\s*$/m, 'subsystem landing pages must not embed diagrams');
+    assert.match(content, /-part-01\.md/);
+  }
 });
-
-
 
 
 

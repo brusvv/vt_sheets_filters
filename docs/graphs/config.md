@@ -5,45 +5,10 @@
 
 Edges: 13; diagrams: 2.
 
-Each edge is emitted once. Long or parser-sensitive labels are normalized for display; exact source labels remain in [graph.json](../../analysis/graph.json).
+Диаграммы вынесены на отдельные страницы: каждая содержит не более 6 Mermaid-блоков. Открытие оглавления не запускает рендеринг всех диаграмм.
 
-## config — part 1/2 (10 edges)
+| Страница | Диаграммы | Рёбра |
+|---|---:|---:|
+| [1](./config-part-01.md) | 2 | 13 |
 
-```mermaid
-flowchart LR
-  n_config_CONFIG_firstRow_ea8d30eaa59cb3bb5e28852d1a2217ba["CONFIG.firstRow"]
-  n_dynamic_config_configUtils_gs_53_5_8_fda8ff4c2b8492e25686b95e3303c397["/^［A-Z］+$/i.test"]
-  n_file_config_configUtils_gs_eaf541e459e4d66f2fbf8bbdba6c0a3e["config/configUtils.gs"]
-  n_fn_columnLetterToIndex_6acac3fe83bc7adac7ea732425e269d3["columnLetterToIndex"]
-  n_fn_columnToIndex_d63d1c48a93f17a39dec80f43610ff0c["columnToIndex_"]
-  n_fn_columnToLetter_bdf00a6acadc3a3bd2c36347bea9ea56["columnToLetter_"]
-  n_fn_getA1Range_7bcfb50e17cde253753dd21e0c44b8b6["getA1Range_"]
-  n_fn_getCellAddress_df0705eb6aaae2aa9edadcf247516a9f["getCellAddress_"]
-  n_fn_getColumnDataRange_f2d1962541e641df21289f376648d496["getColumnDataRange_"]
-  n_member_Math_floor_5be002a9445bee098d5d3be9f42ad6a2["Math.floor"]
-  n_member_letters_charCodeAt_cf4eb035f811ea8a6cbda39f6210e47d["letters.charCodeAt"]
-  n_member_letters_toUpperCase_fb0fa339d2d15db1e6a681d768baad78["letters.toUpperCase"]
-  n_fn_columnLetterToIndex_6acac3fe83bc7adac7ea732425e269d3 -->|CALL| n_fn_columnToIndex_d63d1c48a93f17a39dec80f43610ff0c
-  n_fn_getA1Range_7bcfb50e17cde253753dd21e0c44b8b6 -->|CALL| n_fn_getCellAddress_df0705eb6aaae2aa9edadcf247516a9f
-  n_fn_getA1Range_7bcfb50e17cde253753dd21e0c44b8b6 -->|CALL| n_fn_getCellAddress_df0705eb6aaae2aa9edadcf247516a9f
-  n_fn_getCellAddress_df0705eb6aaae2aa9edadcf247516a9f -->|CALL| n_fn_columnToLetter_bdf00a6acadc3a3bd2c36347bea9ea56
-  n_fn_getColumnDataRange_f2d1962541e641df21289f376648d496 -->|CALL| n_fn_columnToLetter_bdf00a6acadc3a3bd2c36347bea9ea56
-  n_file_config_configUtils_gs_eaf541e459e4d66f2fbf8bbdba6c0a3e -->|CONFIG| n_config_CONFIG_firstRow_ea8d30eaa59cb3bb5e28852d1a2217ba
-  n_fn_columnToIndex_d63d1c48a93f17a39dec80f43610ff0c -->|DYNAMIC| n_dynamic_config_configUtils_gs_53_5_8_fda8ff4c2b8492e25686b95e3303c397
-  n_fn_columnToIndex_d63d1c48a93f17a39dec80f43610ff0c -->|MEMBER_CALL| n_member_letters_charCodeAt_cf4eb035f811ea8a6cbda39f6210e47d
-  n_fn_columnToIndex_d63d1c48a93f17a39dec80f43610ff0c -->|MEMBER_CALL| n_member_letters_toUpperCase_fb0fa339d2d15db1e6a681d768baad78
-  n_fn_columnToLetter_bdf00a6acadc3a3bd2c36347bea9ea56 -->|MEMBER_CALL| n_member_Math_floor_5be002a9445bee098d5d3be9f42ad6a2
-```
-
-## config — part 2/2 (3 edges)
-
-```mermaid
-flowchart LR
-  n_fn_columnToLetter_bdf00a6acadc3a3bd2c36347bea9ea56["columnToLetter_"]
-  n_fn_getCellAddress_df0705eb6aaae2aa9edadcf247516a9f["getCellAddress_"]
-  n_member_Number_isInteger_af9f51c0703c257e8b3d2ef897cec181["Number.isInteger"]
-  n_member_String_fromCharCode_39ab3aa34229f3b90d26057e2f73d6b8["String.fromCharCode"]
-  n_fn_columnToLetter_bdf00a6acadc3a3bd2c36347bea9ea56 -->|MEMBER_CALL| n_member_Number_isInteger_af9f51c0703c257e8b3d2ef897cec181
-  n_fn_columnToLetter_bdf00a6acadc3a3bd2c36347bea9ea56 -->|MEMBER_CALL| n_member_String_fromCharCode_39ab3aa34229f3b90d26057e2f73d6b8
-  n_fn_getCellAddress_df0705eb6aaae2aa9edadcf247516a9f -->|MEMBER_CALL| n_member_Number_isInteger_af9f51c0703c257e8b3d2ef897cec181
-```
+Точные исходные подписи и метаданные доступны в [полном графе JSON](../../analysis/graph.json).
