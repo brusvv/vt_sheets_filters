@@ -8,6 +8,7 @@ on:
     branches:
       - main
       - fix/rank-scroller-next-rank-window
+      - fix/graph-rendering-and-docs
 
 permissions:
   contents: read
