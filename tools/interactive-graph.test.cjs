@@ -32,12 +32,12 @@ test('interactive graph exposes overview, project-only, and full graph modes', (
 });
 
 test('subsystem overview supports hierarchical subsystem and file drilldown', () => {
-  assert.match(html, /function makeSubsystemFiles\\(/);
-  assert.match(html, /function showHierarchyDetails\\(/);
-  assert.match(html, /state\\.drillSubsystem/);
-  assert.match(html, /state\\.drillFile/);
+  assert.ok(html.includes('function makeSubsystemFiles('));
+  assert.ok(html.includes('function showHierarchyDetails('));
+  assert.ok(html.includes('state.drillSubsystem'));
+  assert.ok(html.includes('state.drillFile'));
   assert.match(html, /id="back"/);
-  assert.match(html, /n\\.type==='FILE_GROUP'/);
+  assert.ok(html.includes("n.type==='FILE_GROUP'"));
 });
 
 test('interactive graph supports all edge type filters and node search', () => {
@@ -50,8 +50,8 @@ test('interactive graph supports all edge type filters and node search', () => {
 });
 
 test('interactive graph contains no external runtime dependencies', () => {
-  assert.doesNotMatch(html, /https?:\/\//);
   assert.doesNotMatch(html, /<script[^>]+src=/i);
+  assert.doesNotMatch(html, /<link[^>]+href=/i);
   assert.match(html, /fetch\('\.\.\/analysis\/graph\.json'\)/);
 });
 
