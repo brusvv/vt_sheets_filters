@@ -377,7 +377,7 @@ Ongoing maintenance:
 
 ### A3.1 — CI regression gates (2026-12-02)
 
-**Implementation status: completed; latest graph generator and regression tests are being re-verified on the current branch head.**
+**Implementation status: completed and CI-verified on HEAD `e80e867cba58ac6602f6fe654a258d5bc446565c` (run `46821625236`).**
 
 The PR workflow now runs:
 - `npm test`;
