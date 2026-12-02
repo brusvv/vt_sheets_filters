@@ -94,3 +94,46 @@ test('AST inventory classifies known JavaScript global constructors and helpers'
   assert.ok(report.knownBuiltinCallCount >= 300);
   assert.equal(report.unresolvedCount, 0, 'all current unresolved calls should be classified or resolved');
 });
+
+test('scope resolver applies var hoisting across nested blocks', () => {
+  const ast = acorn.parse(`
+    function hoisted() {
+      callTarget();
+      { var callTarget = function() {}; }
+    }
+  `, {ecmaVersion: 'latest', sourceType: 'script'});
+  const local = resolveLocalCallBindings(ast);
+  const calls = [];
+  function visit(node) {
+    if (!node || typeof node !== 'object') return;
+    if (node.type === 'CallExpression' && node.callee.type === 'Identifier') calls.push(node);
+    for (const value of Object.values(node)) {
+      if (Array.isArray(value)) value.forEach(visit);
+      else if (value && typeof value === 'object') visit(value);
+    }
+  }
+  visit(ast);
+  assert.equal(calls.length, 1);
+  assert.equal(local.has(calls[0]), true);
+});
+
+test('scope resolver handles named function-expression self bindings', () => {
+  const ast = acorn.parse(`
+    const outer = function inner() { inner(); };
+    function unrelated() { inner(); }
+  `, {ecmaVersion: 'latest', sourceType: 'script'});
+  const local = resolveLocalCallBindings(ast);
+  const calls = [];
+  function visit(node) {
+    if (!node || typeof node !== 'object') return;
+    if (node.type === 'CallExpression' && node.callee.type === 'Identifier') calls.push(node);
+    for (const value of Object.values(node)) {
+      if (Array.isArray(value)) value.forEach(visit);
+      else if (value && typeof value === 'object') visit(value);
+    }
+  }
+  visit(ast);
+  assert.equal(calls.length, 2);
+  assert.equal(local.has(calls[0]), true);
+  assert.equal(local.has(calls[1]), false);
+});
