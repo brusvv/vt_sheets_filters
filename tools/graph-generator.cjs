@@ -279,23 +279,26 @@ const MAX_DIAGRAM_NODES = 28;
 const MAX_LABEL_CHARS = 80;
 
 function mermaidLabel(node) {
-  const raw = String(node.label ?? node.id).replace(/\s+/g, ' ').trim();
+  const raw = String(node.label ?? node.id).replace(/\\s+/g, ' ').trim();
   const shortened = raw.length > MAX_LABEL_CHARS ? raw.slice(0, MAX_LABEL_CHARS - 1) + '…' : raw;
 
-  // Keep the display label inside Mermaid's conservative quoted-text grammar.
-  // HTML entities are unsafe here: Mermaid decodes &quot; before parsing the label,
-  // turning an encoded quote back into a syntax delimiter. The canonical label is
-  // preserved unchanged in graph.json; only the human-readable Mermaid label is normalized.
+  // GitHub decodes HTML entities inside Mermaid blocks before parsing them.
+  // Never rely on entity-encoded quotes or punctuation for syntax safety.
+  // Mermaid's single-quoted label form avoids the fragile JSON/double-quote form.
   return shortened
-    .replace(/[\u0000-\u001f\u007f]/g, ' ')
+    .replace(/[\\u0000-\\u001f\\u007f]/g, ' ')
     .replace(/&/g, '＆')
-    .replace(/"/g, '”')
+    .replace(/["']/g, '＂')
     .replace(/</g, '‹')
     .replace(/>/g, '›')
-    .replace(/\\/g, '／')
-    .replace(/\|/g, '¦')
-    .replace(/\[/g, '［')
-    .replace(/\]/g, '］');
+    .replace(/\\\\/g, '／')
+    .replace(/\\|/g, '¦')
+    .replace(/[\\[\\]{}()]/g, character => ({
+      '[': '［', ']': '］', '{': '｛', '}': '｝', '(': '（', ')': '）'
+    })[character])
+    .replace(/#/g, '＃')
+    .replace(/;/g, '；')
+    .replace(/:/g, '：');
 }
 
 function renderDiagram(edges, nodeById) {
@@ -304,14 +307,14 @@ function renderDiagram(edges, nodeById) {
   const lines = ['flowchart LR'];
   for (const id of [...ids].sort()) {
     const node = nodeById.get(id);
-    if (node) lines.push('  ' + safeId(id) + '[' + JSON.stringify(mermaidLabel(node)) + ']');
+    if (node) lines.push('  ' + safeId(id) + "['" + mermaidLabel(node) + "']");
   }
   for (const edge of edges) {
     const baseLabel = edge.type === 'CALLBACK' ? 'CALLBACK:' + edge.callbackKind : edge.type;
     const label = edge.occurrences > 1 ? baseLabel + ' ×' + edge.occurrences : baseLabel;
     lines.push('  ' + safeId(edge.from) + ' -->|' + label + '| ' + safeId(edge.to));
   }
-  return lines.join('\n');
+  return lines.join('\\n');
 }
 
 function splitIntoDiagramChunks(edges, nodeById) {
