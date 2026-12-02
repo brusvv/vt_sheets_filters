@@ -152,6 +152,36 @@ CI #343 добавил allowlist известных JavaScript global constructo
 
 Run: https://github.com/brusvv/vt_sheets_filters/actions/runs/46806249826
 
+## A2 — first graph generator milestone
+
+The first deterministic graph generator is implemented in `tools/graph-generator.cjs`. It transforms the AST inventory into:
+- `analysis/graph.json` — typed nodes and edges with source file, line, confidence and resolution metadata;
+- `docs/GENERATED_DEPENDENCY_GRAPH.md` — Mermaid graphs grouped by source subsystem.
+
+The graph currently includes:
+- `CALL`: resolved direct Identifier calls;
+- `CALLBACK`: menu, installable trigger, simple trigger registration/declaration edges;
+- `CONFIG`: source-file to static CONFIG member-path edges;
+- `DYNAMIC`: unresolved/dynamic call-site edges.
+
+CI #364 successfully generated and checked both artifacts in the runner:
+- **423 nodes, 901 edges**;
+- `CALL`: 662;
+- `CALLBACK`: 20 (18 menu, 1 installable trigger, 1 simple trigger);
+- `CONFIG`: 218;
+- `DYNAMIC`: 1;
+- unresolved callback: `showGitHubBootstrapGuide` (AUD-015);
+- duplicate global: `auditRichTextMatrix_` (AUD-002).
+
+CI #364: **267/267 tests**, AST inventory, graph build, graph check and graph report all PASS.
+Run: https://github.com/brusvv/vt_sheets_filters/actions/runs/46806648601
+
+Important scope limits:
+- The graph generator has not yet modeled `READS` / `WRITES`; CONFIG edges deliberately do not guess direction.
+- `TESTS` edges are emitted only when a name-mention heuristic matches. Current report found no such matches, so no TESTS edges are emitted.
+- MemberExpression calls are not yet represented as resolved API/function edges.
+- Generated artifacts were created and checked inside CI but are not yet committed as tracked outputs. Therefore this CI step proves generator execution and deterministic output within the job, not detection of stale committed graph artifacts. A3 must switch to check-only against committed generated files once artifact generation is captured and reviewed.
+
 ## Следующие задачи A1
 
 1. Продолжить проверку редких binding edge cases (class scopes, loop/catch semantics, destructuring assignment, block function declarations); var hoisting и named function-expression self-binding покрыты тестами CI #349.
