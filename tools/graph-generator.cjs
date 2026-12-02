@@ -7,7 +7,6 @@
  */
 const fs = require('node:fs');
 const path = require('node:path');
-const crypto = require('node:crypto');
 const {buildInventory} = require('./ast-inventory.cjs');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -18,11 +17,24 @@ function subsystem(file) {
   return file.split('/')[0] || 'root';
 }
 
+function stableDigest(value) {
+  // Two independent 64-bit FNV-1a passes provide a deterministic 128-bit suffix.
+  const mask = 0xffffffffffffffffn;
+  const seeds = [0xcbf29ce484222325n, 0x84222325cbf29ce4n];
+  return seeds.map(seed => {
+    let hash = seed;
+    for (let i = 0; i < value.length; i++) {
+      hash ^= BigInt(value.charCodeAt(i));
+      hash = (hash * 0x100000001b3n) & mask;
+    }
+    return hash.toString(16).padStart(16, '0');
+  }).join('');
+}
+
 function safeId(value) {
-  // Readable prefix plus a long digest prevents truncation/punctuation collisions.
+  // Readable prefix plus a stable 128-bit digest prevents truncation/punctuation collisions.
   const readable = value.replace(/[^a-zA-Z0-9_]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 36) || 'node';
-  const digest = crypto.createHash('sha256').update(value, 'utf8').digest('hex').slice(0, 24);
-  return 'n_' + readable + '_' + digest;
+  return 'n_' + readable + '_' + stableDigest(value);
 }
 
 function buildGraph(inventory) {
@@ -329,4 +341,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = {buildGraph, buildMarkdown, safeId, mermaidLabel, renderDiagram, splitIntoDiagramChunks, MAX_DIAGRAM_CHARS, MAX_DIAGRAM_EDGES, MAX_DIAGRAM_NODES};
+module.exports = {buildGraph, buildMarkdown, safeId, stableDigest, mermaidLabel, renderDiagram, splitIntoDiagramChunks, MAX_DIAGRAM_CHARS, MAX_DIAGRAM_EDGES, MAX_DIAGRAM_NODES};
