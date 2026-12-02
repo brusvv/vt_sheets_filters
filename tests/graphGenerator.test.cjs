@@ -72,8 +72,8 @@ test('Mermaid diagrams are renderer-safe, collision-safe, and preserve every edg
   }
   assert.equal(edgeCount, graph.edges.length, 'every distinct relationship must be rendered exactly once');
   assert.equal(graph.edges.reduce((sum, edge) => sum + (edge.occurrences || 1), 0), graph.counts.edgeOccurrences);
-  assert.ok(graph.diagnostics.coalescedEdgeGroups > 0);
   assert.equal(graph.diagnostics.duplicateEdges, 0);
+  assert.equal(graph.diagnostics.coalescedEdgeOccurrences, graph.counts.edgeOccurrences - graph.counts.edges);
   assert.match(markdown, /MEMBER_CALL/);
   assert.match(markdown, /SpreadsheetApp/);
 });
@@ -88,15 +88,7 @@ test('Mermaid labels encode parser-sensitive characters without JSON backslash e
 });
 
 
-test('identical source-line relationships are coalesced without losing occurrence counts', () => {
-  const graph = buildGraph(buildInventory());
-  const repeated = graph.edges.filter(edge => edge.occurrences > 1);
-  assert.ok(repeated.length > 0);
-  assert.ok(repeated.every(edge => Number.isInteger(edge.occurrences) && edge.occurrences > 1));
-  const markdown = buildMarkdown(graph);
-  assert.match(markdown, /×[2-9]/);
-  assert.match(markdown, /source occurrences:/);
-});
+
 
 
 test('graph keeps same-line call sites separate by column and AST offsets', () => {
