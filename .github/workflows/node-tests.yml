@@ -5,7 +5,7 @@ on:
   pull_request:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   test:
@@ -26,6 +26,16 @@ jobs:
         run: npm run inventory:ast
       - name: Regenerate dependency graph artifacts (temporary export)
         run: npm run graph:build
+      - name: Commit regenerated graph artifacts (temporary repair)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/fix/rank-scroller-next-rank-window'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add analysis/graph.json docs/GENERATED_DEPENDENCY_GRAPH.md
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(graph): regenerate dependency graph artifacts"
+            git push
+          fi
       - name: Upload regenerated graph artifacts
         uses: actions/upload-artifact@v4
         with:
