@@ -101,7 +101,7 @@ test('Mermaid diagrams are renderer-safe, collision-safe, and preserve every edg
 
     for (const line of body.split('\n').slice(1)) {
       assert.match(line,
-        /^  n_[A-Za-z0-9_]+\["[^"]*"\]$|^  n_[A-Za-z0-9_]+ -->\|[A-Z_]+(?::[A-Z_]+)?(?: ×\d+)?\| n_[A-Za-z0-9_]+$/,
+        /^  n_[A-Za-z0-9_]+\['[^']*'\]$|^  n_[A-Za-z0-9_]+ -->\|[A-Z_]+(?::[A-Z_]+)?(?: ×\d+)?\| n_[A-Za-z0-9_]+$/,
         'diagram contains a line outside the generated Mermaid grammar subset');
     }
     const edges = body.split('\n').filter(line => line.includes(' -->|'));
