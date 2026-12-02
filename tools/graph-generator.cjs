@@ -202,7 +202,6 @@ function buildMarkdown(graph) {
     const externalTargets = [...new Set(groupEdges.map(edge => edge.to).filter(id => !groupIds.has(id)))];
 
     lines.push('### ' + group, '', '```mermaid', 'flowchart LR');
-    // Declare every node once. External targets are included as stubs so edges stay valid.
     for (const node of groupNodes) {
       lines.push('  ' + safeId(node.id) + '[' + JSON.stringify(node.label) + ']');
     }
