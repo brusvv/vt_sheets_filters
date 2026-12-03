@@ -73,6 +73,23 @@ function staticCallMemberPath(node) {
   return null;
 }
 
+function staticMemberCallInfo(node, source) {
+  if (!node || node.type !== 'MemberExpression') return null;
+  if (node.computed && node.property.type !== 'Literal') return null;
+  const method = propertyName(node.property);
+  if (method === null) return null;
+  const receiverExpression = source.slice(node.object.start, node.object.end);
+  const rootedPath = staticCallMemberPath(node);
+  return {
+    method,
+    calleePath: rootedPath || source.slice(node.start, node.end),
+    receiverPath: memberPath(node.object),
+    receiverExpression,
+    expression: source.slice(node.start, node.end),
+    computed: Boolean(node.computed)
+  };
+}
+
 function collectPatternNames(pattern, names = []) {
   if (!pattern) return names;
   if (pattern.type === 'Identifier') names.push(pattern.name);
@@ -286,24 +303,17 @@ function buildInventory() {
           if (localShadowed.has(node)) localShadowedCalls.push(record);
           else calls.push(record);
         } else if (node.callee.type === 'MemberExpression') {
-          const method = node.callee.computed && node.callee.property.type !== 'Literal'
-            ? null
-            : propertyName(node.callee.property);
-          const calleePath = staticCallMemberPath(node.callee);
-          if (calleePath) {
-            const lastDot = calleePath.lastIndexOf('.');
+          const memberInfo = staticMemberCallInfo(node.callee, source);
+          const method = memberInfo?.method || null;
+          if (memberInfo) {
             memberCalls.push({
               from: caller,
-              calleePath,
-              receiverPath: lastDot > 0 ? calleePath.slice(0, lastDot) : null,
-              method: method || null,
+              ...memberInfo,
               file,
               line: node.loc.start.line,
               column: node.loc.start.column,
               start: node.start,
-              end: node.end,
-              expression: source.slice(node.callee.start, node.callee.end),
-              computed: Boolean(node.callee.computed)
+              end: node.end
             });
           } else {
             dynamicCalls.push({caller, file, line: node.loc.start.line, column: node.loc.start.column, start: node.start, end: node.end, expression: source.slice(node.callee.start, node.callee.end)});
