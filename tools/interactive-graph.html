@@ -23,6 +23,8 @@
     .node text{fill:CanvasText;font-size:11px;pointer-events:none}.node{cursor:pointer}
     .node.dim{opacity:.13}.node.selected rect{stroke:Highlight;stroke-width:3}.node.neighbor rect{stroke:#d69e36;stroke-width:2}
     .node.subsystem rect{fill:color-mix(in srgb,Highlight 14%,Canvas);stroke:Highlight;stroke-width:2}
+    .group-box{fill:color-mix(in srgb,Highlight 4%,Canvas);stroke:color-mix(in srgb,Highlight 28%,transparent);stroke-width:1.2;stroke-dasharray:5 5;rx:12}
+    .group-label{fill:CanvasText;font-size:13px;font-weight:650;opacity:.72;pointer-events:none}
     aside{border-left:1px solid color-mix(in srgb,CanvasText 18%,transparent);padding:14px;overflow:auto}
     aside h2{font-size:16px;margin:0 0 6px}aside h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin:18px 0 7px;opacity:.7}
     .statgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.stat{padding:9px;border:1px solid color-mix(in srgb,CanvasText 16%,transparent);border-radius:8px}.stat b{display:block;font-size:20px}
@@ -49,6 +51,11 @@
     <option value="project">Project functions</option>
     <option value="full">Full graph (incl. member APIs)</option>
   </select>
+  <select id="grouping" aria-label="Full graph grouping">
+    <option value="grouped">Grouped by subsystem</option>
+    <option value="unified">Unified network</option>
+  </select>
+  <button id="fit">Fit all</button>
   <div class="checkset" id="types"></div>
   <button id="back" hidden>← Back to overview</button>
   <button id="reset">Reset view</button>
@@ -64,7 +71,7 @@
 'use strict';
 const $=s=>document.querySelector(s),svg=$('#graph'),NS='http://www.w3.org/2000/svg';
 const COLORS={CALL:'#3b82f6',CALLBACK:'#8b5cf6',CONFIG:'#d69e36',DYNAMIC:'#e8794f',MEMBER_CALL:'#16a085',READS:'#c084fc',WRITES:'#e879a5'};
-const state={graph:null,nodes:new Map(),edges:[],positions:new Map(),selected:null,scale:1,tx:0,ty:0,drag:null,view:'overview',drillSubsystem:null,drillFile:null,query:'',types:new Set(['CALL','CALLBACK','CONFIG','DYNAMIC','MEMBER_CALL','READS','WRITES']),neighborDepth:1,direction:'both'};
+const state={graph:null,nodes:new Map(),edges:[],positions:new Map(),groupBoxes:[],selected:null,scale:1,tx:0,ty:0,drag:null,view:'overview',grouping:'grouped',drillSubsystem:null,drillFile:null,query:'',types:new Set(['CALL','CALLBACK','CONFIG','DYNAMIC','MEMBER_CALL','READS','WRITES']),neighborDepth:1,direction:'both'};
 function el(tag,attrs={},parent=svg){const n=document.createElementNS(NS,tag);for(const[k,v]of Object.entries(attrs))n.setAttribute(k,v);parent.appendChild(n);return n}
 function text(v){return String(v??'')}
 function short(v,n=32){v=text(v);return v.length>n?v.slice(0,n-1)+'…':v}
@@ -105,6 +112,9 @@ function visibleGraph(){
  const edges=state.graph.edges.filter(e=>ids.has(e.from)&&ids.has(e.to)&&state.types.has(e.type));
  const connected=new Set();
  for(const e of edges){connected.add(e.from);connected.add(e.to)}
+ // Full graph is a data-completeness mode: edge filters affect only edges,
+ // never the node inventory. Keep isolated and currently disconnected nodes.
+ if(state.view==='full')return{nodes:allNodes,edges};
  const nodes=allNodes.filter(n=>connected.has(n.id)||n.type==='GLOBAL_SYMBOL'||n.type==='SOURCE_FILE'||n.type==='DATA_RESOURCE'||n.type==='EXTERNAL_ENTRYPOINT');
  return{nodes,edges};
 }
@@ -112,6 +122,7 @@ function seedLayout(nodes,edges){
  const degree=new Map(nodes.map(n=>[n.id,0]));
  for(const e of edges){degree.set(e.from,(degree.get(e.from)||0)+1);degree.set(e.to,(degree.get(e.to)||0)+1)}
  const ordered=list=>list.sort((a,b)=>(degree.get(b.id)||0)-(degree.get(a.id)||0)||a.label.localeCompare(b.label)||a.id.localeCompare(b.id));
+ state.groupBoxes=[];
  if(state.drillFile){
    const layers=[
      new Set(['SOURCE_FILE','FILE_SCOPE','FUNCTION_SCOPE','EXTERNAL_ENTRYPOINT','UNRESOLVED_CALLBACK']),
@@ -120,14 +131,33 @@ function seedLayout(nodes,edges){
    ];
    const buckets=[[],[],[],[]];
    for(const n of nodes){const i=layers.findIndex(layer=>layer.has(n.type));buckets[i<0?3:i].push(n)}
-   buckets.forEach((list,layer)=>ordered(list).forEach((n,i)=>state.positions.set(n.id,{x:150+layer*360,y:95+i*66})));
+   buckets.forEach((list,layer)=>ordered(list).forEach((n,i)=>state.positions.set(n.id,{x:170+layer*330,y:100+i*72})));
    return;
  }
- const groups=[...new Set(nodes.map(groupKey))].sort();
- const groupPos=new Map(groups.map((g,i)=>[g,{x:180+(i%3)*390,y:150+Math.floor(i/3)*280}]));
+ // Lay out each subsystem in its own measured rectangle. A fixed-size cell
+ // reserves more than the maximum node width/height, so labels cannot collide.
+ const CELL_W=272,CELL_H=72,PAD_X=34,PAD_TOP=54,PAD_BOTTOM=28,GAP_X=76,GAP_Y=76;
  const members=new Map();
  for(const n of nodes){const g=groupKey(n);if(!members.has(g))members.set(g,[]);members.get(g).push(n)}
- for(const[g,list]of members){ordered(list);const c=groupPos.get(g);const cols=Math.max(1,Math.ceil(Math.sqrt(list.length)));list.forEach((n,i)=>{const x=c.x+(i%cols)*165-cols*82;const y=c.y+Math.floor(i/cols)*75;state.positions.set(n.id,{x,y})})}
+ const blocks=[...members].map(([name,list])=>{
+   ordered(list);
+   const cols=Math.max(1,Math.min(14,Math.ceil(Math.sqrt(list.length*1.35))));
+   const rows=Math.ceil(list.length/cols);
+   return{name,list,cols,rows,w:PAD_X*2+cols*CELL_W,h:PAD_TOP+rows*CELL_H+PAD_BOTTOM};
+ }).sort((a,b)=>b.w*b.h-a.w*a.h||a.name.localeCompare(b.name));
+ const totalArea=blocks.reduce((sum,b)=>sum+b.w*b.h,0);
+ const maxBlockW=Math.max(1,...blocks.map(b=>b.w));
+ const targetW=Math.max(maxBlockW,Math.sqrt(totalArea)*1.65);
+ let x=40,y=40,rowH=0;
+ for(const block of blocks){
+   if(x>40&&x+block.w>targetW){x=40;y+=rowH+GAP_Y;rowH=0}
+   state.groupBoxes.push({name:block.name,x,y,w:block.w,h:block.h});
+   block.list.forEach((n,i)=>{
+     const col=i%block.cols,row=Math.floor(i/block.cols);
+     state.positions.set(n.id,{x:x+PAD_X+col*CELL_W+CELL_W/2,y:y+PAD_TOP+row*CELL_H+CELL_H/2});
+   });
+   x+=block.w+GAP_X;rowH=Math.max(rowH,block.h);
+ }
 }
 function render(){
  const data=visibleGraph(),nodes=data.nodes,edges=data.edges,nodeById=new Map(nodes.map(n=>[n.id,n]));
@@ -146,6 +176,14 @@ function render(){
  const scene=el('g',{transform:'translate('+state.tx+' '+state.ty+') scale('+state.scale+')'});
  state.scene=scene;
  applyTransform();
+ const groupLayer=el('g',{},scene);
+ if(state.view==='full'&&state.grouping==='grouped'){
+   for(const box of state.groupBoxes){
+     el('rect',{x:box.x,y:box.y,width:box.w,height:box.h,class:'group-box'},groupLayer);
+     const label=el('text',{x:box.x+16,y:box.y+27,class:'group-label'},groupLayer);
+     label.textContent=box.name;
+   }
+ }
  const edgeLayer=el('g',{},scene),nodeLayer=el('g',{},scene);
  for(const e of visibleEdges){const a=state.positions.get(e.from),b=state.positions.get(e.to);if(!a||!b)continue;const sa=sizeFor(nodeById.get(e.from)),sb=sizeFor(nodeById.get(e.to));const dx=b.x-a.x,dy=b.y-a.y;const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;const p=el('path',{d:'M '+(a.x+Math.sign(dx||1)*sa.w/2)+' '+a.y+' Q '+mx+' '+(my-18)+' '+(b.x-Math.sign(dx||1)*sb.w/2)+' '+b.y,class:'edge','marker-end':'url(#arrow)',stroke:COLORS[e.type]||'#888','stroke-width':e.count?1+Math.min(4,Math.log2(e.count)):1.15},edgeLayer);if(e.count)el('title',{},p).textContent=e.count+' cross-subsystem dependencies';if(selected&&!neighbors.has(e.from)&&!neighbors.has(e.to))p.classList.add('dim');if(selected&&(e.from===selected||e.to===selected))p.classList.add('active');p.dataset.from=e.from;p.dataset.to=e.to}
  for(const n of nodes){const p=state.positions.get(n.id)||{x:80,y:80},s=sizeFor(n),g=el('g',{class:'node',transform:'translate('+p.x+' '+p.y+')',role:'button',tabindex:'0','aria-label':n.label+' ('+n.type+')'},nodeLayer);g.dataset.id=n.id;const r=el('rect',{x:-s.w/2,y:-s.h/2,width:s.w,height:s.h},g);const label=el('text',{x:0,y:4,'text-anchor':'middle'},g);label.textContent=short(n.label,36);if(selected&&!neighbors.has(n.id))g.classList.add('dim');if(selected&&n.id===selected)g.classList.add('selected');else if(selected&&neighbors.has(n.id))g.classList.add('neighbor');if(n.type==='SUBSYSTEM'||n.type==='FILE_GROUP')g.classList.add('subsystem');if(q&&!matches.has(n.id))g.classList.add('dim');g.addEventListener('click',ev=>{ev.stopPropagation();if(n.type==='SUBSYSTEM'){state.drillSubsystem=n.subsystem;state.drillFile=null;state.view='subsystem';$('#view').value='subsystem';state.selected=null;state.positions.clear();render();showHierarchyDetails(n);return}if(n.type==='FILE_GROUP'){state.drillFile=n.file;state.selected=null;state.positions.clear();render();showHierarchyDetails(n);return}state.selected=n.id;showDetails(n,data);render()});g.addEventListener('pointerenter',ev=>showTip(ev,n));g.addEventListener('pointerleave',()=>$('#tooltip').style.display='none');g.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}})}
@@ -195,10 +233,12 @@ function showDetails(n,data){
 function connectionList(list,key,nodes){if(!list.length)return'<div class="muted">None</div>';const byId=state.nodes;return list.slice(0,80).map(e=>{const id=e[key],n=byId.get(id);return'<div class="item"><span class="pill">'+esc(e.type)+'</span><button data-node="'+esc(id)+'">'+esc(n?n.label:id)+'</button>'+(e.file?'<div class="file muted">'+sourceLink(e.file,e.line,e.file+':'+e.line)+'</div>':'')+'</div>'}).join('')+(list.length>80?'<div class="muted">Showing first 80 of '+list.length+'</div>':'')}
 function esc(s){return text(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function controls(){
- const all=Object.keys(state.graph.counts.byType);$('#types').innerHTML=all.map(t=>'<label title="'+t+'"><input type="checkbox" value="'+t+'" '+(state.types.has(t)?'checked':'')+'>'+t+'</label>').join('');
+ const all=Object.keys(state.graph.counts.byType);$('#types').innerHTML=all.map(t=>'<label title="'+t+'"><input type="checkbox" value="'+t+'" '+(state.types.has(t)?'checked':'')+'>'+t+' ('+state.graph.counts.byType[t]+')</label>').join('');
  $('#types').querySelectorAll('input').forEach(x=>x.addEventListener('change',()=>{x.checked?state.types.add(x.value):state.types.delete(x.value);state.selected=null;render()}));
  $('#search').addEventListener('input',e=>{state.query=e.target.value;render()});
  $('#view').addEventListener('change',e=>{state.view=e.target.value;state.drillSubsystem=null;state.drillFile=null;state.selected=null;state.positions.clear();render()});
+ $('#grouping').addEventListener('change',e=>{state.grouping=e.target.value;render()});
+ $('#fit').addEventListener('click',()=>{fitToView(visibleGraph().nodes);applyTransform()});
  $('#back').addEventListener('click',()=>{if(state.drillFile){state.drillFile=null}else{state.drillSubsystem=null;state.view='overview';$('#view').value='overview'}state.selected=null;state.positions.clear();render();$('#details').innerHTML='<div class="empty">Select a subsystem, file, or function.</div>'});
  $('#reset').addEventListener('click',()=>{state.scale=1;state.tx=0;state.ty=0;state.selected=null;state.drillSubsystem=null;state.drillFile=null;state.view='overview';$('#view').value='overview';state.query='';$('#search').value='';state.layoutKey=null;state.positions.clear();render()});
 }
