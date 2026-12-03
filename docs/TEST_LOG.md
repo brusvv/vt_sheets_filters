@@ -192,3 +192,14 @@ Browser test selects a graph node with incoming and outgoing edges and a connect
 | Deep architecture explorer navigation | PARTIAL |
 
 **CI note:** On HEAD `128b7c8`, Interactive graph push and PR passed. Node workflow was still executing Mermaid validation at the last check, with unit tests, AST inventory, graph regeneration, and deterministic verification already successful. Newer C.4.2 changes are running through CI; no final pass is claimed yet.
+
+
+### C.4.2 search edge cases added (2026-12-04)
+
+New browser tests in commits `aed3176` and `3c724cb`:
+- **C42-SEARCH-03a:** query by source file path and confirm matching results.
+- **C42-SEARCH-03b:** no-result query shows an explicit empty-state message.
+- **C42-SEARCH-03c:** clearing the query restores the default details panel.
+- **C42-SEARCH-03d:** duplicate display labels return all matching node IDs rather than collapsing results.
+
+**Status:** tests added; CI queued on latest branch head. These are NOT PASS until the latest interactive push and PR workflows complete successfully.
