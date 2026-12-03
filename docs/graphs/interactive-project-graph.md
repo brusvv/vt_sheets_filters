@@ -40,7 +40,7 @@ A separate first-class mode exposes the entire generated graph, not a sampled or
 
 - Search by node/function name, ID, file path, or subsystem across the complete graph snapshot, regardless of the current hierarchy level. Results show node type and source file; selecting a result opens Full graph and selects the exact node.
 - Filter edge types with checkboxes and show counts for the loaded graph/current view clearly.
-- Select a node to inspect incoming/outgoing dependencies and highlight immediate neighbors.
+- Select a node to inspect incoming/outgoing dependencies. Both highlights direct neighbors; Incoming and Outgoing restrict the visible incident edges; Related shows the selected node's incident edges plus edges connecting its direct neighbors. Selected-node edges, related-neighbor edges, and unrelated dimmed paths have distinct visual treatments.
 - Pan and zoom; zoom should remain centered on the cursor where applicable.
 - Fit all / fit selection; minimap for navigating the full canvas.
 - Back navigation for hierarchy mode and reset controls with clear, predictable behavior.
@@ -58,4 +58,6 @@ A separate first-class mode exposes the entire generated graph, not a sampled or
 
 Status as of 2026-12-04: Full graph renders the complete 1,310-node / 2,916-edge snapshot. Grouped/unified modes, collision-aware grid layout, pan/zoom, fit-all, edge-type filters, node details, source links, minimap, and semantic zoom are implemented. Search now indexes the complete graph even when the current view is a hierarchy level; selecting a result switches to Full graph and selects the exact node. The new cross-hierarchy browser test is awaiting CI on the current branch head.
 
-Still to verify or implement: richer incoming/outgoing/related highlighting behavior, deterministic edge routing with crossing reduction, dense/long-label fixtures, and full deep navigation/back-state coverage for the architecture explorer. This status is implementation evidence, not acceptance of all C.4.2 requirements.
+Related highlighting is now implemented: it shows the selected node's incident edges and the edges between its direct neighbors, with separate styling for selected and related paths. Browser coverage has been added for Both / Incoming / Outgoing / Related; latest CI is pending.
+
+Still to verify or implement: search edge cases (duplicate labels, path queries, no results, clear-query behavior), connection-list navigation, deterministic edge routing with crossing reduction, dense/long-label fixtures, and full deep navigation/back-state coverage for the architecture explorer. This status is implementation evidence, not acceptance of all C.4.2 requirements.
