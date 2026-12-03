@@ -92,6 +92,7 @@ test('full graph offers grouped and unified layouts without changing graph membe
   assert.match(html, /value="grouped"/);
   assert.match(html, /value="unified"/);
   assert.ok(html.includes("if(state.view==='full'&&state.grouping==='unified')"));
+  assert.ok(html.includes("(state.view==='full'?state.grouping:'')"));
   assert.ok(html.includes("if(state.view==='full'&&state.grouping==='grouped')"));
 });
 
