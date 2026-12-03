@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const {spawnSync} = require('node:child_process');
 const path = require('node:path');
 const acorn = require('acorn');
-const {resolveLocalCallBindings, functionOwnerName, buildInventory} = require('../tools/ast-inventory.cjs');
+const {resolveLocalCallBindings, functionOwnerName, staticMemberCallInfo, buildInventory} = require('../tools/ast-inventory.cjs');
 
 const root = path.resolve(__dirname, '..');
 const script = path.join(root, 'tools', 'ast-inventory.cjs');
@@ -18,6 +18,35 @@ function runInventory() {
   assert.equal(result.status, 0, result.stderr || result.stdout);
   return JSON.parse(result.stdout);
 }
+
+test('AST classifies statically named member calls on expression receivers', () => {
+  const fixtures = [
+    '/^[a-f0-9]{40}$/i.test(value)',
+    'new Date().toISOString()',
+    'PropertiesService.getScriptProperties().getProperty(name)',
+    'previousManifest.files.filter(predicate).map(mapper)',
+    'object["knownMethod"]()'
+  ];
+  for (const source of fixtures) {
+    const ast = acorn.parse(source, {ecmaVersion: 'latest'});
+    const calls = [];
+    function visit(node) {
+      if (!node || typeof node !== 'object') return;
+      if (node.type === 'CallExpression' && node.callee.type === 'MemberExpression') calls.push(node.callee);
+      for (const value of Object.values(node)) {
+        if (Array.isArray(value)) value.forEach(visit);
+        else if (value && typeof value === 'object') visit(value);
+      }
+    }
+    visit(ast);
+    const infos = calls.map(node => staticMemberCallInfo(node, source));
+    assert.ok(infos.every(Boolean), source + ' should have statically named member calls');
+    assert.ok(infos.every(info => info.method && info.expression && info.receiverExpression));
+  }
+
+  const computed = acorn.parse('object[methodName]()', {ecmaVersion: 'latest'});
+  assert.equal(staticMemberCallInfo(computed.body[0].expression.callee, 'object[methodName]()'), null);
+});
 
 test('AST inventory parses the complete Apps Script source tree', () => {
   const report = runInventory();
