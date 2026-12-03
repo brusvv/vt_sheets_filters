@@ -448,6 +448,6 @@ The AST/generator fix is first because incorrect edge types contaminate every do
 
 ### Status
 
-- C.4.1: **OPEN — newly identified; not implemented or CI-verified**.
+- C.4.1: **IN PROGRESS — first implementation committed; focused AST/graph tests and browser suite pass on intermediate/current revisions; full Node CI Mermaid validation still pending on the latest tested SHA. Generated graph artifacts have not yet been reviewed/committed.**
 - C.4.2: **PLANNED — do after C.4.1 acceptance**.
 - Runtime Apps Script changes: **OUT OF SCOPE**.
