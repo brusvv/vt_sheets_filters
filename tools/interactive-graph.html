@@ -215,6 +215,19 @@ function sourceLink(file,line,label){
  const url=sourceUrl(file,line);if(!url)return '';
  return '<a class="source-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label||file+(line?':'+line:''))+'</a>';
 }
+function renderSearchResults(){
+ const q=state.query.trim().toLowerCase();
+ if(!q){if(state.selected){const n=state.graph.nodes.find(x=>x.id===state.selected);if(n)showDetails(n,visibleGraph())}else $('#details').innerHTML='<div class="empty">Select a node to inspect its dependencies.</div>';return}
+ const matches=state.graph.nodes.filter(n=>(n.label+' '+n.id+' '+(n.file||'')+' '+(n.subsystem||'')).toLowerCase().includes(q)).slice(0,100);
+ let html='<h2>Search results</h2><div class="muted">'+matches.length+' matches'+(matches.length===100?' (first 100 shown)':'')+' across the complete graph</div>';
+ html+=matches.map(n=>'<div class="item"><span class="pill">'+esc(n.type)+'</span><button data-search-node="'+esc(n.id)+'">'+esc(n.label)+'</button><div class="muted file">'+esc(n.file||n.subsystem||n.id)+'</div></div>').join('');
+ if(!matches.length)html+='<div class="empty">No matching nodes in the graph snapshot.</div>';
+ $('#details').innerHTML=html;
+ $('#details').querySelectorAll('[data-search-node]').forEach(b=>b.addEventListener('click',()=>{
+   const node=state.graph.nodes.find(n=>n.id===b.dataset.searchNode);if(!node)return;
+   state.view='full';$('#view').value='full';state.drillSubsystem=null;state.drillFile=null;state.selected=node.id;state.positions.clear();state.layoutKey=null;render();showDetails(node,visibleGraph());
+ }));
+}
 function showHierarchyDetails(n){
  let html='<h2>'+esc(n.label)+'</h2><div class="muted">'+(n.type==='SUBSYSTEM'?'Subsystem':'Source file')+'</div>';
  if(n.type==='SUBSYSTEM'){
@@ -249,7 +262,7 @@ function esc(s){return text(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>
 function controls(){
  const all=Object.keys(state.graph.counts.byType);$('#types').innerHTML=all.map(t=>'<label title="'+t+'"><input type="checkbox" value="'+t+'" '+(state.types.has(t)?'checked':'')+'>'+t+' ('+state.graph.counts.byType[t]+')</label>').join('');
  $('#types').querySelectorAll('input').forEach(x=>x.addEventListener('change',()=>{x.checked?state.types.add(x.value):state.types.delete(x.value);state.selected=null;render()}));
- $('#search').addEventListener('input',e=>{state.query=e.target.value;render()});
+ $('#search').addEventListener('input',e=>{state.query=e.target.value;render();renderSearchResults()});
  $('#view').addEventListener('change',e=>{state.view=e.target.value;state.drillSubsystem=null;state.drillFile=null;state.selected=null;state.positions.clear();render()});
  $('#grouping').addEventListener('change',e=>{state.grouping=e.target.value;render()});
  $('#fit').addEventListener('click',()=>{fitToView(visibleGraph().nodes);applyTransform()});
