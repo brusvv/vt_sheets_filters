@@ -260,7 +260,7 @@
 ### AUD-016 — Expression-rooted member calls are misclassified as DYNAMIC in the dependency graph
 
 - **Приоритет:** Medium — точность архитектурного анализа и всех производных графов
-- **Статус:** IN PROGRESS — initial classifier/graph changes and focused tests are committed; full CI and generated-artifact review remain pending
+- **Статус:** IMPLEMENTATION COMPLETE; generated artifact synchronization is BLOCKED pending commit of regenerated JSON/Mermaid outputs. The classifier tests and full source analysis pass; the workflow now detects committed-artifact drift instead of masking it.
 - **Компоненты:** `tools/ast-inventory.cjs`, `tools/graph-generator.cjs`, `analysis/graph.json`, Mermaid и HTML-визуализатор
 - **Суть:** `staticCallMemberPath()` распознаёт member-call цепочки, заканчивающиеся на корневом `Identifier`. Если receiver начинается с выражения (`CallExpression`, `NewExpression`, RegExp literal и т. п.), helper возвращает `null`, после чего вызов записывается в `dynamicCalls`. При этом имя метода может быть известно статически.
 - **Примеры:** `/^[a-f0-9]{40}$/i.test(...)`, `new Date().toISOString()`, `PropertiesService.getScriptProperties().getProperty(...)`, chained `.filter(...).map(...)`.
