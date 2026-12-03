@@ -438,4 +438,4 @@ process.stdout.write(JSON.stringify({
 
 }
 
-module.exports = {buildInventory, resolveLocalCallBindings, functionOwnerName};
+module.exports = {buildInventory, resolveLocalCallBindings, functionOwnerName, staticCallMemberPath, staticMemberCallInfo};
