@@ -255,3 +255,17 @@
 
 - **Нужные тесты:** общий callback registry test для всех статических `addItem()` callbacks; отрицательный тест неизвестного handler; тест `showGitHubBootstrapGuide()` на отображение справки без вызова Bootstrap/Updater mutation; live Sheets click test.
 - **Доказательство:** source inspection `core/githubUpdater.gs`, AST inventory всех `.gs`-файлов и repository search; автор подтвердил причину пропуска и первоначальный замысел; live Sheets click test не выполнялся.
+
+
+### AUD-016 — Expression-rooted member calls are misclassified as DYNAMIC in the dependency graph
+
+- **Приоритет:** Medium — точность архитектурного анализа и всех производных графов
+- **Статус:** OPEN — подтверждено чтением AST-анализатора; исправление ещё не реализовано
+- **Компоненты:** `tools/ast-inventory.cjs`, `tools/graph-generator.cjs`, `analysis/graph.json`, Mermaid и HTML-визуализатор
+- **Суть:** `staticCallMemberPath()` распознаёт member-call цепочки, заканчивающиеся на корневом `Identifier`. Если receiver начинается с выражения (`CallExpression`, `NewExpression`, RegExp literal и т. п.), helper возвращает `null`, после чего вызов записывается в `dynamicCalls`. При этом имя метода может быть известно статически.
+- **Примеры:** `/^[a-f0-9]{40}$/i.test(...)`, `new Date().toISOString()`, `PropertiesService.getScriptProperties().getProperty(...)`, chained `.filter(...).map(...)`.
+- **Последствие:** часть связей получает вводящий в заблуждение тип/label `DYNAMIC`. Это искажает интерпретацию типов связей, фильтры, статистику и визуализации. Это не доказывает ошибку выполнения Apps Script и не означает, что метод является функцией проекта или известным API.
+- **Ожидаемое исправление:** классифицировать вызовы с известным статическим именем метода как `MEMBER_CALL` независимо от формы receiver; сохранять исходное выражение и source coordinates; оставлять `DYNAMIC` для действительно вычисляемых/неизвестных callee. Не угадывать receiver identity и цель динамической диспетчеризации.
+- **Проверки:** positive AST/graph fixtures для RegExp, `new`, call-result receiver и chained calls; negative fixtures для `object[methodName]()`; deterministic graph build, source-site uniqueness, graph freshness/regression, Mermaid validation и browser suite.
+- **Граница:** tooling-only. Не менять Apps Script runtime files в рамках устранения AUD-016.
+- **Связанные документы:** [рабочий план, C.4](./VT_RANK_TRACKER_WORK_PLAN.md#c4--ast-graph-semantics-and-interactive-graph-readability-2026-12-03), [план выполнения A0, §10.7](./A0_DEPENDENCY_GRAPH_AND_COUPLING_REGISTER.md#107-ast-graph-semantics-follow-up-and-execution-order-2026-12-03), [AST inventory](./A1_AST_INVENTORY.md#expression-rooted-member-call-classification-gap-2026-12-03).
