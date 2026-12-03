@@ -24,6 +24,17 @@ test('member-expression inventory preserves static paths without claiming API re
   assert.ok(memberNodes.every(node => node.id.startsWith('member:')));
 });
 
+test('member-call graph nodes retain receiver expressions without resolving target identity', () => {
+  const inventory = buildInventory();
+  assert.ok(inventory.memberCalls.every(call => typeof call.receiverExpression === 'string'));
+  const graph = buildGraph(inventory);
+  const memberNodes = graph.nodes.filter(node => node.type === 'MEMBER_EXPRESSION_TARGET');
+  assert.ok(memberNodes.some(node => node.receiverExpression));
+  const memberEdges = graph.edges.filter(edge => edge.type === 'MEMBER_CALL');
+  assert.ok(memberEdges.every(edge => edge.confidence === 'static-member-name'));
+  assert.ok(memberEdges.every(edge => edge.resolution === 'unresolved-target-kind'));
+});
+
 test('READS and WRITES edges come only from explicit source-inspected data contracts', () => {
   const inventory = buildInventory();
   const graph = buildGraph(inventory);
