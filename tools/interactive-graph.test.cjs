@@ -82,6 +82,33 @@ test('selected node supports incoming and outgoing edge direction filters', () =
   assert.match(html, /data-direction="incoming"/);
 });
 
+test('full graph preserves every source node even when edge filters leave it isolated', () => {
+  assert.ok(html.includes("if(state.view==='full')return{nodes:allNodes,edges}"));
+  assert.ok(html.includes('// Full graph is a data-completeness mode'));
+});
+
+test('full graph offers grouped and unified layouts without changing graph membership', () => {
+  assert.match(html, /id="grouping"/);
+  assert.match(html, /value="grouped"/);
+  assert.match(html, /value="unified"/);
+  assert.ok(html.includes("if(state.view==='full'&&state.grouping==='unified')"));
+  assert.ok(html.includes("if(state.view==='full'&&state.grouping==='grouped')"));
+});
+
+test('subsystem layout reserves measured non-overlapping cells and packs group bounds', () => {
+  assert.ok(html.includes('const CELL_W=272,CELL_H=72'));
+  assert.ok(html.includes('const PAD_X=34,PAD_TOP=54,PAD_BOTTOM=28,GAP_X=76,GAP_Y=76'));
+  assert.ok(html.includes('state.groupBoxes.push({name:block.name,x,y,w:block.w,h:block.h})'));
+  assert.ok(html.includes('x+=block.w+GAP_X;rowH=Math.max(rowH,block.h)'));
+  assert.ok(html.includes('y+=rowH+GAP_Y'));
+});
+
+test('full graph exposes fit-all and edge type counts', () => {
+  assert.match(html, /id="fit"/);
+  assert.ok(html.includes("$('#fit').addEventListener('click'"));
+  assert.ok(html.includes("state.graph.counts.byType[t]"));
+});
+
 test('interactive graph contains no external runtime dependencies', () => {
   assert.doesNotMatch(html, /<script[^>]+src=/i);
   assert.doesNotMatch(html, /<link[^>]+href=/i);
