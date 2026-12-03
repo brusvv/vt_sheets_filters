@@ -399,3 +399,55 @@ A new unresolved callback not on the allowlist fails CI. The checker also has un
 Current A2 graph: 1,367 nodes and 2,916 edges (CALL 662, CALLBACK 20, CONFIG 218, DYNAMIC 297, MEMBER_CALL 1,699, READS 11, WRITES 9). Five explicit data resources are modeled in `tools/data-contracts.cjs`. Current diagnostics remain within baseline: 0 duplicate node IDs, 0 duplicate edges, 0 coalesced groups, 0 direct-call cycles, 0 unresolved Identifier calls and 1 allowlisted unresolved callback. Mermaid output contains 300 bounded diagrams with a maximum size of 2,399 characters.
 
 **Runtime Apps Script source remains unchanged.**
+
+
+---
+
+## C.4 — AST graph semantics and interactive graph readability (2026-12-03)
+
+**Priority decision: analyzer/generator correctness before further full-graph visualization work.**
+
+### Finding
+
+A review of `tools/ast-inventory.cjs` and the generated `analysis/graph.json`, prompted by `core — diagram 26/56`, found that `staticCallMemberPath()` only resolves member-call chains rooted in an `Identifier`. Calls whose callee is rooted in another expression can therefore fall through to `dynamicCalls`, even when the member name is statically known. Examples include:
+
+- `/^[a-f0-9]{40}$/i.test(...)`;
+- `new Date().toISOString()`;
+- `PropertiesService.getScriptProperties().getProperty(...)`;
+- `previousManifest.files.filter(...)` and chained calls such as `.map(...)`.
+
+This makes some current `DYNAMIC` labels semantically misleading. It is an analyzer/generator classification issue, not an Apps Script runtime defect. Preserve the distinction between an unknown/dynamic callee and a statically identifiable member call whose receiver is an expression.
+
+### C.4.1 — Correctness work (do first)
+
+1. Extend AST callee analysis to recognize statically named member calls over expression receivers, including `CallExpression`, `NewExpression`, `Literal/RegExp` and chained member/call expressions.
+2. Keep truly computed/unknown callees in `DYNAMIC`; do not force a target when the method/property cannot be determined.
+3. Preserve the full source expression, method name, receiver expression/path where available, and exact source coordinates (`file`, `line`, `column`, `start`, `end`).
+4. Update `tools/graph-generator.cjs` so graph edge types and labels distinguish `MEMBER_CALL` from genuinely `DYNAMIC` calls.
+5. Add focused AST and graph-generator fixtures for the examples above, plus negative cases such as `object[methodName]()` and unknown computed callees.
+6. Regenerate `analysis/graph.json`, Mermaid artifacts, and the interactive graph data; review metric changes and ensure no source-site collisions or duplicate edges.
+7. Run unit, AST inventory, graph freshness, graph regression, Mermaid validation, and browser tests on the exact commit.
+
+**Acceptance:** known member methods in the fixtures no longer appear as `DYNAMIC`; genuinely dynamic cases remain dynamic; exact source locations are retained; graph artifacts are deterministic; all CI checks pass. No Apps Script runtime source changes.
+
+### C.4.2 — Visualization work (after C.4.1)
+
+Once graph semantics are corrected, continue the interactive graph readability work:
+
+1. Add file-level grouping/containers in full-graph mode, with collapse/expand per file.
+2. Add abstraction levels: subsystem overview → files → functions/call sites → individual member/API targets.
+3. Make edge semantics visually distinct (CALL, MEMBER_CALL, CALLBACK, CONFIG, READS, WRITES, DYNAMIC) with a legend and filter counts.
+4. Keep a useful overview by default; avoid rendering every low-level expression node until the user drills down.
+5. Preserve source navigation and source-site metadata in every level.
+
+**Acceptance:** the full project graph can be explored progressively without requiring all 1,367+ nodes to be simultaneously readable; file/function grouping remains navigable; edge-type filters and counts match the underlying graph.
+
+### C.4.3 — Ordering rationale
+
+The AST/generator fix is first because incorrect edge types contaminate every downstream representation: JSON, Mermaid, HTML, counts, filters, and architectural interpretation. Layout improvements cannot compensate for incorrect semantics. Visualization work follows after the graph data contract is trustworthy.
+
+### Status
+
+- C.4.1: **OPEN — newly identified; not implemented or CI-verified**.
+- C.4.2: **PLANNED — do after C.4.1 acceptance**.
+- Runtime Apps Script changes: **OUT OF SCOPE**.
