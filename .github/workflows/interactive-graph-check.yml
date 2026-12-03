@@ -1,6 +1,9 @@
 name: Interactive graph prototype
 
 on:
+  push:
+    branches:
+      - feat/interactive-project-graph
   pull_request:
     branches:
       - main
@@ -13,6 +16,7 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
