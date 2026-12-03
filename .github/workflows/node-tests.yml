@@ -49,7 +49,7 @@ jobs:
       - name: Report graph diagnostics
         run: npm run graph:report
       - name: Commit regenerated graph artifacts on the feature branch
-        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/interactive-project-graph'
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/feat/interactive-project-graph') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feat/interactive-project-graph')
         run: |
           if ! git diff --quiet -- analysis/graph.json docs/graphs/; then
             git config user.name "github-actions[bot]"
