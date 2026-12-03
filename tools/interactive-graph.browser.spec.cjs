@@ -7,8 +7,12 @@ const graph = JSON.parse(fs.readFileSync(path.join(__dirname, '../analysis/graph
 const subsystemCount = new Set(graph.nodes.filter(node => node.type === 'GLOBAL_SYMBOL').map(node => node.subsystem || 'unknown')).size;
 
 function assertNoNodeCollisions(boxes) {
-  // Spatial hashing keeps the collision audit near-linear for the 1k+ node graph.
-  const cellSize = 320;
+  // Use a cell size based on rendered node dimensions. A fixed 320px cell
+  // collapses the entire zoom-to-fit graph into one bucket and degenerates
+  // the audit into a quadratic scan.
+  const cellSize = Math.max(1, ...boxes.map(box =>
+    Math.max(box.right - box.x, box.bottom - box.y)
+  )) + 1;
   const buckets = new Map();
   for (const box of boxes) {
     const minX = Math.floor(box.x / cellSize);
@@ -24,8 +28,9 @@ function assertNoNodeCollisions(boxes) {
     for (const other of candidates) {
       const overlapX = Math.min(box.right, other.right) - Math.max(box.x, other.x);
       const overlapY = Math.min(box.bottom, other.bottom) - Math.max(box.y, other.y);
-      expect(overlapX > 0.5 && overlapY > 0.5,
-        'node rectangles overlap: ' + JSON.stringify({box, other})).toBe(false);
+      if (overlapX > 0.5 && overlapY > 0.5) {
+        throw new Error('node rectangles overlap: ' + JSON.stringify({box, other}));
+      }
     }
     for (let x = minX; x <= maxX; x++) {
       for (let y = minY; y <= maxY; y++) {
