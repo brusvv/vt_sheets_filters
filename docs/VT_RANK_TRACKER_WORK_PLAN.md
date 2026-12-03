@@ -432,15 +432,47 @@ This makes some current `DYNAMIC` labels semantically misleading. It is an analy
 
 ### C.4.2 — Visualization work (after C.4.1)
 
-Once graph semantics are corrected, continue the interactive graph readability work:
+**Product decision confirmed by the user (2026-12-03): provide two first-class viewing modes. The hierarchical explorer must not replace or silently simplify the full graph.**
 
-1. Add file-level grouping/containers in full-graph mode, with collapse/expand per file.
-2. Add abstraction levels: subsystem overview → files → functions/call sites → individual member/API targets.
-3. Make edge semantics visually distinct (CALL, MEMBER_CALL, CALLBACK, CONFIG, READS, WRITES, DYNAMIC) with a legend and filter counts.
-4. Keep a useful overview by default; avoid rendering every low-level expression node until the user drills down.
-5. Preserve source navigation and source-site metadata in every level.
+#### Mode A — Architecture explorer (default)
 
-**Acceptance:** the full project graph can be explored progressively without requiring all 1,367+ nodes to be simultaneously readable; file/function grouping remains navigable; edge-type filters and counts match the underlying graph.
+Progressive navigation through the project hierarchy:
+
+1. **Subsystem overview:** compact subsystem cards/nodes, aggregate cross-subsystem dependencies, and useful counts.
+2. **Subsystem → files:** show files within the selected subsystem and dependencies between files.
+3. **File → functions/call sites:** expand a file to inspect its functions, call sites, and direct dependencies.
+4. **Function/API detail:** focus a selected function and inspect incoming/outgoing calls, member/API targets, configuration and data references.
+
+Keep surrounding subsystems/files as compact context where practical. Back navigation must preserve the user's place in the hierarchy. Search should locate a node at any depth and navigate to it.
+
+#### Mode B — Full graph
+
+A separate first-class mode exposes the **entire generated graph**, not a sampled or hierarchy-only approximation:
+
+1. Include every node and edge from the selected analysis/graph.json snapshot, including low-level member-expression/API targets and all edge types.
+2. Do not silently omit, merge away, or hide nodes/edges merely to improve readability. Explicit user filters may hide edge types; grouping/collapse may change presentation but must not alter underlying graph membership.
+3. Support two presentation options: a unified network (no visible group containers) and grouped presentation (subsystem/file containers). Grouping must be switchable.
+4. Provide search, pan/zoom, fit-all, minimap, edge-type filters with counts, node details, incoming/outgoing highlighting, and source navigation.
+5. Use semantic zoom: compact labels at overview scale and full labels/details when zoomed in. The full graph may be visually dense at fit-all scale; this is acceptable provided the complete graph remains present and explorable.
+6. Never allow node cards to overlap. If the graph cannot fit legibly, expand the canvas, increase spacing, or rely on zoom/scroll; do not solve density by dropping graph data. Route edges to reduce avoidable crossings and keep them from obscuring labels where feasible.
+
+#### Shared layout and interaction requirements
+
+- Use a measured, collision-aware layout that accounts for actual node dimensions and label lengths, not only center coordinates.
+- Evaluate ELK.js (layered/compound layout) for hierarchical grouping, spacing, and edge routing; select based on browser tests and readability rather than adopting it blindly.
+- Keep edge semantics visually distinct: CALL, MEMBER_CALL, CALLBACK, CONFIG, READS, WRITES, and DYNAMIC. Legend and filter counts must match the loaded graph.
+- Preserve exact source-site metadata and GitHub source links at every level.
+- Keep the two modes independently useful; the architecture explorer is the recommended starting point, while Full graph remains available at all times.
+
+**Acceptance criteria**
+
+- Architecture explorer supports subsystem → file → function/call-site → member/API detail navigation.
+- Full graph renders 100% of nodes and edges in the selected graph snapshot; automated tests compare rendered graph data against the source JSON, not only node totals.
+- Unified and grouped full-graph presentations are both available and switching between them does not change graph membership.
+- Automated layout checks detect node-rectangle collisions at all supported layout levels; browser tests cover dense labels, pan/zoom, fit-all, minimap, search, filters, and source navigation.
+- Edge filters/counts and node/edge totals match the loaded graph.
+- Dense full-graph fit-all may have small labels, but no overlapping node cards; zooming reveals readable labels and details.
+- No Apps Script runtime source changes.
 
 ### C.4.3 — Ordering rationale
 
