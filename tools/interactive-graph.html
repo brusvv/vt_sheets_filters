@@ -137,6 +137,12 @@ function seedLayout(nodes,edges){
  // Lay out each subsystem in its own measured rectangle. A fixed-size cell
  // reserves more than the maximum node width/height, so labels cannot collide.
  const CELL_W=272,CELL_H=72,PAD_X=34,PAD_TOP=54,PAD_BOTTOM=28,GAP_X=76,GAP_Y=76;
+ if(state.view==='full'&&state.grouping==='unified'){
+   ordered(nodes);
+   const cols=Math.max(1,Math.ceil(Math.sqrt(nodes.length*1.35)));
+   nodes.forEach((n,i)=>state.positions.set(n.id,{x:50+(i%cols)*272+136,y:80+Math.floor(i/cols)*72+36}));
+   return;
+ }
  const members=new Map();
  for(const n of nodes){const g=groupKey(n);if(!members.has(g))members.set(g,[]);members.get(g).push(n)}
  const blocks=[...members].map(([name,list])=>{
