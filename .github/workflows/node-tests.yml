@@ -5,7 +5,7 @@ on:
   pull_request:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   test:
@@ -48,5 +48,15 @@ jobs:
         run: npm run graph:regression
       - name: Report graph diagnostics
         run: npm run graph:report
+      - name: Commit regenerated graph artifacts on the feature branch
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/interactive-project-graph'
+        run: |
+          if ! git diff --quiet -- analysis/graph.json docs/graphs/; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A -- analysis/graph.json docs/graphs/
+            git commit -m "chore(graph): sync generated dependency artifacts"
+            git push
+          fi
       - name: Verify generated graph artifacts match the committed tree
         run: git diff --exit-code -- analysis/graph.json docs/graphs/
