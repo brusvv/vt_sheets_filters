@@ -16,6 +16,8 @@
     input[type=search]{width:min(270px,40vw)}.checkset{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
     label{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.layout{min-height:0;display:grid;grid-template-columns: minmax(0,1fr) 300px}
     #stage{position:relative;min-width:0;min-height:0;overflow:hidden;background:color-mix(in srgb,Canvas 94%,CanvasText 6%)}
+    #minimap{position:absolute;right:12px;bottom:12px;width:190px;height:132px;border:1px solid color-mix(in srgb,CanvasText 28%,transparent);border-radius:8px;background:color-mix(in srgb,Canvas 92%,CanvasText 8%);box-shadow:0 2px 12px #0002;z-index:2;touch-action:none;cursor:crosshair}
+    #minimap[hidden]{display:none}.semantic-compact .node text{display:none}.semantic-compact .node rect{rx:2;stroke-width:.8}.semantic-detail .node text{font-size:12px;font-weight:550}
     svg{width:100%;height:100%;display:block;touch-action:none;cursor:grab}svg.dragging{cursor:grabbing}
     .edge{fill:none;stroke:color-mix(in srgb,CanvasText 30%,transparent);stroke-width:1.15;opacity:.48}
     .edge.dim{opacity:.055}.edge.active{opacity:.95;stroke-width:2.5}
@@ -62,7 +64,7 @@
   <span class="status" id="status">Loading graph…</span>
 </header>
 <div class="layout">
-  <main id="stage"><svg id="graph" role="img" aria-label="Interactive dependency graph"></svg><div id="tooltip"></div></main>
+  <main id="stage"><svg id="graph" role="img" aria-label="Interactive dependency graph"></svg><canvas id="minimap" width="380" height="264" aria-label="Graph minimap" role="button" tabindex="0"></canvas><div id="tooltip"></div></main>
   <aside id="details"><div class="empty">Select a node to inspect its dependencies.</div></aside>
 </div>
 </div>
@@ -197,6 +199,8 @@ function render(){
  for(const e of visibleEdges){const a=state.positions.get(e.from),b=state.positions.get(e.to);if(!a||!b)continue;const sa=sizeFor(nodeById.get(e.from)),sb=sizeFor(nodeById.get(e.to));const dx=b.x-a.x,dy=b.y-a.y;const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;const p=el('path',{d:'M '+(a.x+Math.sign(dx||1)*sa.w/2)+' '+a.y+' Q '+mx+' '+(my-18)+' '+(b.x-Math.sign(dx||1)*sb.w/2)+' '+b.y,class:'edge','marker-end':'url(#arrow)',stroke:COLORS[e.type]||'#888','stroke-width':e.count?1+Math.min(4,Math.log2(e.count)):1.15},edgeLayer);if(e.count)el('title',{},p).textContent=e.count+' cross-subsystem dependencies';if(selected&&!neighbors.has(e.from)&&!neighbors.has(e.to))p.classList.add('dim');if(selected&&(e.from===selected||e.to===selected))p.classList.add('active');p.dataset.from=e.from;p.dataset.to=e.to}
  for(const n of nodes){const p=state.positions.get(n.id)||{x:80,y:80},s=sizeFor(n),g=el('g',{class:'node',transform:'translate('+p.x+' '+p.y+')',role:'button',tabindex:'0','aria-label':n.label+' ('+n.type+')'},nodeLayer);g.dataset.id=n.id;const r=el('rect',{x:-s.w/2,y:-s.h/2,width:s.w,height:s.h},g);const label=el('text',{x:0,y:4,'text-anchor':'middle'},g);label.textContent=short(n.label,36);if(selected&&!neighbors.has(n.id))g.classList.add('dim');if(selected&&n.id===selected)g.classList.add('selected');else if(selected&&neighbors.has(n.id))g.classList.add('neighbor');if(n.type==='SUBSYSTEM'||n.type==='FILE_GROUP')g.classList.add('subsystem');if(q&&!matches.has(n.id))g.classList.add('dim');g.addEventListener('click',ev=>{ev.stopPropagation();if(n.type==='SUBSYSTEM'){state.drillSubsystem=n.subsystem;state.drillFile=null;state.view='subsystem';$('#view').value='subsystem';state.selected=null;state.positions.clear();render();showHierarchyDetails(n);return}if(n.type==='FILE_GROUP'){state.drillFile=n.file;state.selected=null;state.positions.clear();render();showHierarchyDetails(n);return}state.selected=n.id;showDetails(n,data);render()});g.addEventListener('pointerenter',ev=>showTip(ev,n));g.addEventListener('pointerleave',()=>$('#tooltip').style.display='none');g.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}})}
  svg.appendChild(fragment);
+ $('#minimap').hidden=state.view==='overview';
+ applyTransform();
  $('#status').textContent=nodes.length.toLocaleString()+' nodes · '+visibleEdges.length.toLocaleString()+' visible edges';
  $('#back').hidden=state.view==='overview';
  $('#back').textContent=state.drillFile?'← Back to files':'← Back to overview';
@@ -249,6 +253,7 @@ function controls(){
  $('#view').addEventListener('change',e=>{state.view=e.target.value;state.drillSubsystem=null;state.drillFile=null;state.selected=null;state.positions.clear();render()});
  $('#grouping').addEventListener('change',e=>{state.grouping=e.target.value;render()});
  $('#fit').addEventListener('click',()=>{fitToView(visibleGraph().nodes);applyTransform()});
+ const mini=$('#minimap');mini.addEventListener('pointerdown',e=>{mini.setPointerCapture(e.pointerId);moveToMinimapPoint(e)});mini.addEventListener('pointermove',e=>{if(mini.hasPointerCapture(e.pointerId))moveToMinimapPoint(e)});mini.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();const stage=$('#stage').getBoundingClientRect();state.tx=stage.width/2;state.ty=stage.height/2;applyTransform()}});
  $('#back').addEventListener('click',()=>{if(state.drillFile){state.drillFile=null}else{state.drillSubsystem=null;state.view='overview';$('#view').value='overview'}state.selected=null;state.positions.clear();render();$('#details').innerHTML='<div class="empty">Select a subsystem, file, or function.</div>'});
  $('#reset').addEventListener('click',()=>{state.scale=1;state.tx=0;state.ty=0;state.selected=null;state.drillSubsystem=null;state.drillFile=null;state.view='overview';$('#view').value='overview';state.query='';$('#search').value='';state.layoutKey=null;state.positions.clear();render()});
 }
@@ -261,7 +266,42 @@ function fitToView(nodes){
  state.tx=(rect.width-width*state.scale)/2-minX*state.scale;
  state.ty=(rect.height-height*state.scale)/2-minY*state.scale;
 }
-function applyTransform(){if(state.scene)state.scene.setAttribute('transform','translate('+state.tx+' '+state.ty+') scale('+state.scale+')')}
+function applyTransform(){
+ if(state.scene){
+   state.scene.setAttribute('transform','translate('+state.tx+' '+state.ty+') scale('+state.scale+')');
+   state.scene.classList.toggle('semantic-compact',state.scale<0.38);
+   state.scene.classList.toggle('semantic-detail',state.scale>0.82);
+ }
+ drawMinimap();
+}
+function graphBounds(nodes){
+ let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+ for(const n of nodes){const p=state.positions.get(n.id);if(!p)continue;const s=sizeFor(n);minX=Math.min(minX,p.x-s.w/2);maxX=Math.max(maxX,p.x+s.w/2);minY=Math.min(minY,p.y-s.h/2);maxY=Math.max(maxY,p.y+s.h/2)}
+ return Number.isFinite(minX)?{minX,minY,maxX,maxY,width:Math.max(1,maxX-minX),height:Math.max(1,maxY-minY)}:null;
+}
+function drawMinimap(){
+ const canvas=$('#minimap');if(!canvas||!state.graph||!state.positions.size)return;
+ const data=visibleGraph(),bounds=graphBounds(data.nodes);if(!bounds)return;
+ const ctx=canvas.getContext('2d');if(!ctx)return;
+ const w=canvas.width,h=canvas.height,pad=18,scale=Math.min((w-pad*2)/bounds.width,(h-pad*2)/bounds.height);
+ const ox=(w-bounds.width*scale)/2-bounds.minX*scale,oy=(h-bounds.height*scale)/2-bounds.minY*scale;
+ ctx.clearRect(0,0,w,h);
+ ctx.fillStyle=getComputedStyle(document.body).color;ctx.globalAlpha=.10;ctx.fillRect(0,0,w,h);ctx.globalAlpha=1;
+ ctx.fillStyle=getComputedStyle(document.body).color;ctx.globalAlpha=.48;
+ for(const n of data.nodes){const p=state.positions.get(n.id);if(!p)continue;ctx.fillRect(ox+p.x*scale-1,oy+p.y*scale-1,Math.max(2,sizeFor(n).w*scale),Math.max(2,sizeFor(n).h*scale))}
+ ctx.globalAlpha=1;
+ const stage=$('#stage').getBoundingClientRect();
+ const left=(-state.tx/state.scale),top=(-state.ty/state.scale),right=((stage.width-state.tx)/state.scale),bottom=((stage.height-state.ty)/state.scale);
+ ctx.strokeStyle='#e8794f';ctx.lineWidth=3;
+ ctx.strokeRect(ox+left*scale,oy+top*scale,(right-left)*scale,(bottom-top)*scale);
+ canvas._map={bounds,scale,ox,oy};
+}
+function moveToMinimapPoint(event){
+ const canvas=$('#minimap'),map=canvas._map;if(!map)return;
+ const rect=canvas.getBoundingClientRect(),x=(event.clientX-rect.left)*canvas.width/rect.width,y=(event.clientY-rect.top)*canvas.height/rect.height;
+ const wx=(x-map.ox)/map.scale,wy=(y-map.oy)/map.scale,stage=$('#stage').getBoundingClientRect();
+ state.tx=stage.width/2-wx*state.scale;state.ty=stage.height/2-wy*state.scale;applyTransform();
+}
 function pointerEvents(){
  window.addEventListener('resize',()=>{state.layoutKey=null;render()});
  svg.addEventListener('click',e=>{if(e.target!==svg)return;state.selected=null;$('#details').innerHTML='<div class="empty">Select a node to inspect its dependencies.</div>';render()});
