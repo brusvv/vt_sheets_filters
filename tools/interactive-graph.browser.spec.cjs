@@ -176,3 +176,32 @@ test('graph nodes can be activated with the keyboard', async ({page}) => {
   await subsystem.press('Enter');
   await expect(page.locator('#details')).toContainText('Source files');
 });
+
+test('full graph minimap tracks the viewport and supports navigation', async ({page}) => {
+  await page.goto('/tools/interactive-graph.html');
+  await expect(page.locator('#minimap')).toBeHidden();
+  await page.locator('#view').selectOption('full');
+  const minimap = page.locator('#minimap');
+  await expect(minimap).toBeVisible();
+  const scene = page.locator('#graph > g').last();
+  const before = await scene.getAttribute('transform');
+  const box = await minimap.boundingBox();
+  await page.mouse.click(box.x + box.width * 0.72, box.y + box.height * 0.68);
+  await expect.poll(() => scene.getAttribute('transform')).not.toBe(before);
+  await expect(minimap).toHaveAttribute('aria-label', 'Graph minimap');
+});
+
+test('semantic zoom suppresses dense labels at fit-all and restores them when zoomed in', async ({page}) => {
+  await page.goto('/tools/interactive-graph.html');
+  await page.locator('#view').selectOption('full');
+  const scene = page.locator('#graph > g').last();
+  await expect(scene).toHaveClass(/semantic-compact/);
+  const stage = await page.locator('#stage').boundingBox();
+  for (let i = 0; i < 12; i++) {
+    await page.mouse.move(stage.x + stage.width / 2, stage.y + stage.height / 2);
+    await page.mouse.wheel(0, -500);
+    if (!(await scene.evaluate(node => node.classList.contains('semantic-compact')))) break;
+  }
+  await expect(scene).not.toHaveClass(/semantic-compact/);
+  await expect(page.locator('#graph .node text').first()).toBeVisible();
+});
