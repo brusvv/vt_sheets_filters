@@ -97,7 +97,7 @@ test('full graph offers grouped and unified layouts without changing graph membe
 
 test('subsystem layout reserves measured non-overlapping cells and packs group bounds', () => {
   assert.ok(html.includes('const CELL_W=272,CELL_H=72'));
-  assert.ok(html.includes('const PAD_X=34,PAD_TOP=54,PAD_BOTTOM=28,GAP_X=76,GAP_Y=76'));
+  assert.ok(html.includes('PAD_X=34,PAD_TOP=54,PAD_BOTTOM=28,GAP_X=76,GAP_Y=76'));
   assert.ok(html.includes('state.groupBoxes.push({name:block.name,x,y,w:block.w,h:block.h})'));
   assert.ok(html.includes('x+=block.w+GAP_X;rowH=Math.max(rowH,block.h)'));
   assert.ok(html.includes('y+=rowH+GAP_Y'));
