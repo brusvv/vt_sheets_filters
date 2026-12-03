@@ -191,6 +191,22 @@ test('full graph minimap tracks the viewport and supports navigation', async ({p
   await expect(minimap).toHaveAttribute('aria-label', 'Graph minimap');
 });
 
+test('search finds a function hidden below the current hierarchy and opens it in full graph', async ({page}) => {
+  await page.goto('/tools/interactive-graph.html');
+  await expect(page.locator('#status')).toContainText('nodes');
+  const target = graph.nodes.find(node => node.type === 'GLOBAL_SYMBOL' && node.label && node.file);
+  expect(target).toBeTruthy();
+  await page.locator('#search').fill(target.label);
+  await expect(page.locator('#details')).toContainText('Search results');
+  const result = page.locator('[data-search-node]').filter({hasText: target.label}).first();
+  await expect(result).toBeVisible();
+  await result.click();
+  await expect(page.locator('#view')).toHaveValue('full');
+  await expect(page.locator('#graph .node')).toHaveCount(graph.nodes.length);
+  await expect(page.locator('#details')).toContainText(target.label);
+  await expect(page.locator('#graph .node.selected')).toHaveAttribute('data-id', target.id);
+});
+
 test('semantic zoom suppresses dense labels at fit-all and restores them when zoomed in', async ({page}) => {
   await page.goto('/tools/interactive-graph.html');
   await page.locator('#view').selectOption('full');
