@@ -3,9 +3,9 @@
 
 [← sorting index](./sorting.md) · [← Graph index](./README.md)
 
-Diagrams 7–12 of 67.
+Diagrams 7–12 of 66.
 
-## sorting — diagram 7/67 (14 edges)
+## sorting — diagram 7/66 (14 edges)
 
 ```mermaid
 flowchart LR
@@ -29,7 +29,7 @@ flowchart LR
   n_fn_transferVisibleSortPlan_959805619320c170291f336863db6837 -->|CALL| n_fn_sortPerfStep_698c87840cd64355f05eec32ce499be4
 ```
 
-## sorting — diagram 8/67 (14 edges)
+## sorting — diagram 8/66 (14 edges)
 
 ```mermaid
 flowchart LR
@@ -53,7 +53,7 @@ flowchart LR
   n_fn_transferVisibleSortPlan_959805619320c170291f336863db6837 -->|CALL| n_fn_visibleSortTransferErrorMessage_2b6b7b066889b7d8ffae8fc2bbebaf3b
 ```
 
-## sorting — diagram 9/67 (12 edges)
+## sorting — diagram 9/66 (12 edges)
 
 ```mermaid
 flowchart LR
@@ -74,7 +74,7 @@ flowchart LR
   n_fn_transferVisibleSortPlan_959805619320c170291f336863db6837 -->|CALL| n_fn_writeVisibleSortTransferLedger_220d8ced3953f0b1431df1c3b04035ac
 ```
 
-## sorting — diagram 10/67 (8 edges)
+## sorting — diagram 10/66 (8 edges)
 
 ```mermaid
 flowchart LR
@@ -99,7 +99,7 @@ flowchart LR
   n_scope_sorting_sortOperations_gs_call_dcc5a04eddd9e9523767703e9d01d5c3 -->|CALL| n_fn_getTargetSheet_2e8770f0efcb383de72fff798c9e3786
 ```
 
-## sorting — diagram 11/67 (11 edges)
+## sorting — diagram 11/66 (11 edges)
 
 ```mermaid
 flowchart LR
@@ -123,7 +123,7 @@ flowchart LR
   n_scope_sorting_visibleSortPlan_gs_ano_ad3d33c5052ade4dbcb1b2ec967f6c3a -->|CALL| n_fn_compareVisibleSortRecords_bbdb911ad474ba25e1484b6bc3304066
 ```
 
-## sorting — diagram 12/67 (8 edges)
+## sorting — diagram 12/66 (8 edges)
 
 ```mermaid
 flowchart LR

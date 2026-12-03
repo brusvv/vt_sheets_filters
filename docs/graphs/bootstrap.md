@@ -3,15 +3,15 @@
 
 [← Graph index](./README.md)
 
-Edges: 177; diagrams: 21.
+Edges: 177; diagrams: 20.
 
 Диаграммы вынесены на отдельные страницы: каждая содержит не более 6 Mermaid-блоков. Открытие оглавления не запускает рендеринг всех диаграмм.
 
 | Страница | Диаграммы | Рёбра |
 |---|---:|---:|
-| [1](./bootstrap-part-01.md) | 6 | 49 |
-| [2](./bootstrap-part-02.md) | 6 | 50 |
-| [3](./bootstrap-part-03.md) | 6 | 59 |
-| [4](./bootstrap-part-04.md) | 3 | 19 |
+| [1](./bootstrap-part-01.md) | 6 | 54 |
+| [2](./bootstrap-part-02.md) | 6 | 56 |
+| [3](./bootstrap-part-03.md) | 6 | 58 |
+| [4](./bootstrap-part-04.md) | 2 | 9 |
 
 Точные исходные подписи и метаданные доступны в [полном графе JSON](../../analysis/graph.json).

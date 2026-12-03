@@ -3,7 +3,7 @@
 
 [← Graph index](./README.md)
 
-Edges: 650; diagrams: 67.
+Edges: 650; diagrams: 66.
 
 Диаграммы вынесены на отдельные страницы: каждая содержит не более 6 Mermaid-блоков. Открытие оглавления не запускает рендеринг всех диаграмм.
 
@@ -12,14 +12,13 @@ Edges: 650; diagrams: 67.
 | [1](./sorting-part-01.md) | 6 | 61 |
 | [2](./sorting-part-02.md) | 6 | 67 |
 | [3](./sorting-part-03.md) | 6 | 67 |
-| [4](./sorting-part-04.md) | 6 | 41 |
-| [5](./sorting-part-05.md) | 6 | 56 |
-| [6](./sorting-part-06.md) | 6 | 61 |
+| [4](./sorting-part-04.md) | 6 | 56 |
+| [5](./sorting-part-05.md) | 6 | 58 |
+| [6](./sorting-part-06.md) | 6 | 62 |
 | [7](./sorting-part-07.md) | 6 | 61 |
-| [8](./sorting-part-08.md) | 6 | 73 |
-| [9](./sorting-part-09.md) | 6 | 54 |
-| [10](./sorting-part-10.md) | 6 | 55 |
-| [11](./sorting-part-11.md) | 6 | 51 |
-| [12](./sorting-part-12.md) | 1 | 3 |
+| [8](./sorting-part-08.md) | 6 | 66 |
+| [9](./sorting-part-09.md) | 6 | 56 |
+| [10](./sorting-part-10.md) | 6 | 50 |
+| [11](./sorting-part-11.md) | 6 | 46 |
 
 Точные исходные подписи и метаданные доступны в [полном графе JSON](../../analysis/graph.json).

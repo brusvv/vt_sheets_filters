@@ -10,9 +10,9 @@ Edges: 228; diagrams: 25.
 | Страница | Диаграммы | Рёбра |
 |---|---:|---:|
 | [1](./experiments-part-01.md) | 6 | 57 |
-| [2](./experiments-part-02.md) | 6 | 47 |
-| [3](./experiments-part-03.md) | 6 | 57 |
-| [4](./experiments-part-04.md) | 6 | 59 |
-| [5](./experiments-part-05.md) | 1 | 8 |
+| [2](./experiments-part-02.md) | 6 | 57 |
+| [3](./experiments-part-03.md) | 6 | 56 |
+| [4](./experiments-part-04.md) | 6 | 55 |
+| [5](./experiments-part-05.md) | 1 | 3 |
 
 Точные исходные подписи и метаданные доступны в [полном графе JSON](../../analysis/graph.json).

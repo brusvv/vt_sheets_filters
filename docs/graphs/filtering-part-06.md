@@ -5,137 +5,154 @@
 
 Diagrams 31–36 of 73.
 
-## filtering — diagram 31/73 (6 edges)
+## filtering — diagram 31/73 (8 edges)
 
 ```mermaid
 flowchart LR
-  n_dynamic_filtering_energyMask_gs_248__13578b23c69e5ba64f5a8beace37a763["stateSheet .getRange(settings.statusRow, getEnergyMaskColumn_(sheet)) .getValue"]
-  n_dynamic_filtering_energyMask_gs_299__04b7740d61b22a96f4e823f8d2c39b6f["stateSheet .getRange(CONFIG.firstRow, getEnergyMaskColumn_(sheet), rowCount, 1)…"]
-  n_dynamic_filtering_energyMask_gs_299__fb82d00d5c5416d1fe0f4ff8d81658f0["stateSheet .getRange(CONFIG.firstRow, getEnergyMaskColumn_(sheet), rowCount, 1)…"]
-  n_dynamic_filtering_energyMask_gs_424__c8a9d8688a3784ecd40766b371e33427["stateSheet .getRange( CONFIG.energyMask.statusRow, getEnergyMaskColumn_(sheet) …"]
-  n_dynamic_filtering_energyMask_gs_782__76745875977b91cad008432c703e7301["SpreadsheetApp.getActiveSpreadsheet().toast"]
-  n_dynamic_filtering_filters_gs_750_30__cd02f3b249e6ea16a782b8ced5eeeac5["filterStateSheet .getRange('A1:Q2') .getValues"]
-  n_fn_markEnergyMaskStale_d1613cd550d2b12268990cb5e0c77aad["markEnergyMaskStale_"]
-  n_fn_notifyEnergyMaskStale_a7e7ca14cc4a9e6692ffa032d1641a61["notifyEnergyMaskStale_"]
-  n_fn_prepareFilterState_159840889b39382c16a3968a914b3165["prepareFilterState_"]
-  n_fn_readEnergyMaskStatus_c1be4e41ce404524599676ddf6b3a5f5["readEnergyMaskStatus_"]
-  n_fn_readEnergyMask_e0341088db1a2b6abb7a1e61edcab75b["readEnergyMask_"]
-  n_fn_markEnergyMaskStale_d1613cd550d2b12268990cb5e0c77aad -->|DYNAMIC| n_dynamic_filtering_energyMask_gs_424__c8a9d8688a3784ecd40766b371e33427
-  n_fn_notifyEnergyMaskStale_a7e7ca14cc4a9e6692ffa032d1641a61 -->|DYNAMIC| n_dynamic_filtering_energyMask_gs_782__76745875977b91cad008432c703e7301
-  n_fn_prepareFilterState_159840889b39382c16a3968a914b3165 -->|DYNAMIC| n_dynamic_filtering_filters_gs_750_30__cd02f3b249e6ea16a782b8ced5eeeac5
-  n_fn_readEnergyMask_e0341088db1a2b6abb7a1e61edcab75b -->|DYNAMIC| n_dynamic_filtering_energyMask_gs_299__04b7740d61b22a96f4e823f8d2c39b6f
-  n_fn_readEnergyMask_e0341088db1a2b6abb7a1e61edcab75b -->|DYNAMIC| n_dynamic_filtering_energyMask_gs_299__fb82d00d5c5416d1fe0f4ff8d81658f0
-  n_fn_readEnergyMaskStatus_c1be4e41ce404524599676ddf6b3a5f5 -->|DYNAMIC| n_dynamic_filtering_energyMask_gs_248__13578b23c69e5ba64f5a8beace37a763
+  n_fn_computeEnergyMask_aa8245e5ec24c057dfa188da0710ab34["computeEnergyMask_"]
+  n_fn_consumeManualHiddenKey_53734fd0fbf0e463f0546b23fb3fe746["consumeManualHiddenKey_"]
+  n_fn_ensureEnergyMaskLayout_9ce03c249916eece35fd0a6f805e88bf["ensureEnergyMaskLayout_"]
+  n_member_Number_isInteger_af9f51c0703c257e8b3d2ef897cec181["Number.isInteger"]
+  n_member_counts_delete_c87d3b59ec5798acc784130d3ef2a85d["counts.delete"]
+  n_member_counts_get_2b50deaa9f6205e9ff753efe6147ab8e["counts.get"]
+  n_member_counts_set_d87312ab016a72d567821afe9c3e8c12["counts.set"]
+  n_member_filterVisibility_map_0cbad5eec034f5ed9e81be733781103e["filterVisibility.map"]
+  n_member_stateSheet_getRange_settings__160d544124cf913e2a3a8cbfa1aa6dcb["stateSheet .getRange(settings.headerRow, maskCol) .setValue"]
+  n_member_stateSheet_getRange_settings__d8d18deafc0ef3b5762a834908f66c6c["stateSheet .getRange(settings.headerRow, settings.versionCol) .setValue"]
+  n_member_stateSheet_getRange_settings__a898c29b5a971365355d97f496cf9f7a["stateSheet .getRange( settings.headerRow, settings.versionCol, 1, lastCol - set…"]
+  n_fn_computeEnergyMask_aa8245e5ec24c057dfa188da0710ab34 -->|MEMBER_CALL| n_member_filterVisibility_map_0cbad5eec034f5ed9e81be733781103e
+  n_fn_computeEnergyMask_aa8245e5ec24c057dfa188da0710ab34 -->|MEMBER_CALL| n_member_Number_isInteger_af9f51c0703c257e8b3d2ef897cec181
+  n_fn_consumeManualHiddenKey_53734fd0fbf0e463f0546b23fb3fe746 -->|MEMBER_CALL| n_member_counts_delete_c87d3b59ec5798acc784130d3ef2a85d
+  n_fn_consumeManualHiddenKey_53734fd0fbf0e463f0546b23fb3fe746 -->|MEMBER_CALL| n_member_counts_get_2b50deaa9f6205e9ff753efe6147ab8e
+  n_fn_consumeManualHiddenKey_53734fd0fbf0e463f0546b23fb3fe746 -->|MEMBER_CALL| n_member_counts_set_d87312ab016a72d567821afe9c3e8c12
+  n_fn_ensureEnergyMaskLayout_9ce03c249916eece35fd0a6f805e88bf -->|MEMBER_CALL| n_member_stateSheet_getRange_settings__160d544124cf913e2a3a8cbfa1aa6dcb
+  n_fn_ensureEnergyMaskLayout_9ce03c249916eece35fd0a6f805e88bf -->|MEMBER_CALL| n_member_stateSheet_getRange_settings__d8d18deafc0ef3b5762a834908f66c6c
+  n_fn_ensureEnergyMaskLayout_9ce03c249916eece35fd0a6f805e88bf -->|MEMBER_CALL| n_member_stateSheet_getRange_settings__a898c29b5a971365355d97f496cf9f7a
 ```
 
-## filtering — diagram 32/73 (7 edges)
+## filtering — diagram 32/73 (13 edges)
 
 ```mermaid
 flowchart LR
-  n_dynamic_filtering_energyMask_gs_266__2b9bafd894b5f2c63f6d8559ad1e0d2f["stateSheet .getRange(settings.statusRow, getEnergyMaskColumn_(sheet)) .getValue"]
-  n_dynamic_filtering_filterData_gs_193__981eebe9890064a143befb2a592e7150["String( filterSettings[ CONFIG.dotsCol - CONFIG.scenarioCol ] || '' ).trim"]
-  n_dynamic_filtering_filterData_gs_199__ace27afc95a14db11b1c2f52c4cea464["String( filterSettings[ CONFIG.dotsCol - CONFIG.scenarioCol + 1 ] || '' ).trim"]
-  n_dynamic_filtering_filterData_gs_212__7cc9eadbbfef6b2aa265fea660f79149["dotsFilter .split(',') .map"]
-  n_dynamic_filtering_filterData_gs_212__7cbfd7dbbfe6f65ca2700da660ffff4b["dotsFilter .split(',') .map(value => value.trim()) .filter"]
-  n_dynamic_filtering_filterVisibility_g_113b01cfb312de20e0084d6df9170fa9["Array(numRows).fill"]
-  n_dynamic_filtering_filterVisibility_g_46ff64d6928734cbcfc8687979f844ac["sheet .getRange( CONFIG.firstRow, CONFIG.scenarioCol, numRows, 1 ) .getValues"]
-  n_fn_readEnergyMaskStatus_c1be4e41ce404524599676ddf6b3a5f5["readEnergyMaskStatus_"]
-  n_fn_readFilterInputData_cd2e51c9ed7bb546308fc816a3c5e5d1["readFilterInputData_"]
-  n_fn_resolvePreviousPhysicalVisibility_1a66727843c9be286d89708e36023e53["resolvePreviousPhysicalVisibility_"]
-  n_fn_showAllDataRows_905671508f555d82464e1bb04ab9b243["showAllDataRows"]
-  n_fn_readEnergyMaskStatus_c1be4e41ce404524599676ddf6b3a5f5 -->|DYNAMIC| n_dynamic_filtering_energyMask_gs_266__2b9bafd894b5f2c63f6d8559ad1e0d2f
-  n_fn_readFilterInputData_cd2e51c9ed7bb546308fc816a3c5e5d1 -->|DYNAMIC| n_dynamic_filtering_filterData_gs_193__981eebe9890064a143befb2a592e7150
-  n_fn_readFilterInputData_cd2e51c9ed7bb546308fc816a3c5e5d1 -->|DYNAMIC| n_dynamic_filtering_filterData_gs_199__ace27afc95a14db11b1c2f52c4cea464
-  n_fn_readFilterInputData_cd2e51c9ed7bb546308fc816a3c5e5d1 -->|DYNAMIC| n_dynamic_filtering_filterData_gs_212__7cc9eadbbfef6b2aa265fea660f79149
-  n_fn_readFilterInputData_cd2e51c9ed7bb546308fc816a3c5e5d1 -->|DYNAMIC| n_dynamic_filtering_filterData_gs_212__7cbfd7dbbfe6f65ca2700da660ffff4b
-  n_fn_resolvePreviousPhysicalVisibility_1a66727843c9be286d89708e36023e53 -->|DYNAMIC| n_dynamic_filtering_filterVisibility_g_113b01cfb312de20e0084d6df9170fa9
-  n_fn_showAllDataRows_905671508f555d82464e1bb04ab9b243 -->|DYNAMIC| n_dynamic_filtering_filterVisibility_g_46ff64d6928734cbcfc8687979f844ac
+  n_fn_ensureEnergyMaskLayout_9ce03c249916eece35fd0a6f805e88bf["ensureEnergyMaskLayout_"]
+  n_fn_ensureFilterStateLayout_072e37c988fc66e457512c295faa08bd["ensureFilterStateLayout"]
+  n_member_console_log_abe9c1b2346e7d00876599d252bfb8f5["console.log"]
+  n_member_stateSheet_getMaxColumns_a7ac960b3124eac8a8efef080204716f["stateSheet.getMaxColumns"]
+  n_member_stateSheet_getRange_d85ae23f3f75688a128ad292b4084b3f["stateSheet.getRange"]
+  n_member_stateSheet_insertColumnsAfter_cb67b49130ed704dc894a6d36a5e7188["stateSheet.insertColumnsAfter"]
+  n_fn_ensureEnergyMaskLayout_9ce03c249916eece35fd0a6f805e88bf -->|MEMBER_CALL| n_member_stateSheet_getMaxColumns_a7ac960b3124eac8a8efef080204716f
+  n_fn_ensureEnergyMaskLayout_9ce03c249916eece35fd0a6f805e88bf -->|MEMBER_CALL| n_member_stateSheet_getMaxColumns_a7ac960b3124eac8a8efef080204716f
+  n_fn_ensureEnergyMaskLayout_9ce03c249916eece35fd0a6f805e88bf -->|MEMBER_CALL| n_member_stateSheet_getMaxColumns_a7ac960b3124eac8a8efef080204716f
+  n_fn_ensureEnergyMaskLayout_9ce03c249916eece35fd0a6f805e88bf -->|MEMBER_CALL| n_member_stateSheet_getRange_d85ae23f3f75688a128ad292b4084b3f
+  n_fn_ensureEnergyMaskLayout_9ce03c249916eece35fd0a6f805e88bf -->|MEMBER_CALL| n_member_stateSheet_getRange_d85ae23f3f75688a128ad292b4084b3f
+  n_fn_ensureEnergyMaskLayout_9ce03c249916eece35fd0a6f805e88bf -->|MEMBER_CALL| n_member_stateSheet_getRange_d85ae23f3f75688a128ad292b4084b3f
+  n_fn_ensureEnergyMaskLayout_9ce03c249916eece35fd0a6f805e88bf -->|MEMBER_CALL| n_member_stateSheet_insertColumnsAfter_cb67b49130ed704dc894a6d36a5e7188
+  n_fn_ensureFilterStateLayout_072e37c988fc66e457512c295faa08bd -->|MEMBER_CALL| n_member_console_log_abe9c1b2346e7d00876599d252bfb8f5
+  n_fn_ensureFilterStateLayout_072e37c988fc66e457512c295faa08bd -->|MEMBER_CALL| n_member_console_log_abe9c1b2346e7d00876599d252bfb8f5
+  n_fn_ensureFilterStateLayout_072e37c988fc66e457512c295faa08bd -->|MEMBER_CALL| n_member_console_log_abe9c1b2346e7d00876599d252bfb8f5
+  n_fn_ensureFilterStateLayout_072e37c988fc66e457512c295faa08bd -->|MEMBER_CALL| n_member_console_log_abe9c1b2346e7d00876599d252bfb8f5
+  n_fn_ensureFilterStateLayout_072e37c988fc66e457512c295faa08bd -->|MEMBER_CALL| n_member_console_log_abe9c1b2346e7d00876599d252bfb8f5
+  n_fn_ensureFilterStateLayout_072e37c988fc66e457512c295faa08bd -->|MEMBER_CALL| n_member_console_log_abe9c1b2346e7d00876599d252bfb8f5
 ```
 
-## filtering — diagram 33/73 (6 edges)
+## filtering — diagram 33/73 (16 edges)
 
 ```mermaid
 flowchart LR
-  n_dynamic_filtering_energyMask_gs_190__11d3f75804f2b06118fbdf41fe4c496c["stateSheet .getRange( settings.headerRow, settings.versionCol, 1, lastCol - set…"]
-  n_dynamic_filtering_filterOperations_g_332f39283f27e3a85e0483fb4e3e6811["(results || []).filter"]
-  n_dynamic_filtering_filterState_gs_580_0601c231149aaa71221bbfe9fad55886["stateSheet .getRange(1, columns.visibleCol, 2, 2) .getValues"]
-  n_dynamic_filtering_filterState_gs_620_2960c42b224760596513a3c577fb60e0["stateSheet .getRange(1, columns.visibleCol, 2, 2) .setValues"]
-  n_dynamic_filtering_filterState_gs_655_0fc1f1e0700f741e8c82de6c66701b8b["stateSheet .getRange( CONFIG.firstRow, columns.visibleCol, visibility.length, 1…"]
-  n_dynamic_filtering_filterState_gs_687_752ec978a0f346ea08129473678e1c47["stateSheet .getRange( lastRow + 1, columns.visibleCol, rowsToClear, 1 ) .clearC…"]
-  n_fn_summarizeFilterOperationResults_b3766d341b42901e9b36de731d5c6b05["summarizeFilterOperationResults_"]
-  n_fn_updateVisibleRowsState_5092f8f23e06e714d76419df64df3403["updateVisibleRowsState"]
-  n_fn_validateEnergyMaskLayout_716fbd8a0ab6683a3f38f85feb283b97["validateEnergyMaskLayout_"]
-  n_fn_summarizeFilterOperationResults_b3766d341b42901e9b36de731d5c6b05 -->|DYNAMIC| n_dynamic_filtering_filterOperations_g_332f39283f27e3a85e0483fb4e3e6811
-  n_fn_updateVisibleRowsState_5092f8f23e06e714d76419df64df3403 -->|DYNAMIC| n_dynamic_filtering_filterState_gs_580_0601c231149aaa71221bbfe9fad55886
-  n_fn_updateVisibleRowsState_5092f8f23e06e714d76419df64df3403 -->|DYNAMIC| n_dynamic_filtering_filterState_gs_620_2960c42b224760596513a3c577fb60e0
-  n_fn_updateVisibleRowsState_5092f8f23e06e714d76419df64df3403 -->|DYNAMIC| n_dynamic_filtering_filterState_gs_655_0fc1f1e0700f741e8c82de6c66701b8b
-  n_fn_updateVisibleRowsState_5092f8f23e06e714d76419df64df3403 -->|DYNAMIC| n_dynamic_filtering_filterState_gs_687_752ec978a0f346ea08129473678e1c47
-  n_fn_validateEnergyMaskLayout_716fbd8a0ab6683a3f38f85feb283b97 -->|DYNAMIC| n_dynamic_filtering_energyMask_gs_190__11d3f75804f2b06118fbdf41fe4c496c
+  n_fn_ensureFilterStateLayout_072e37c988fc66e457512c295faa08bd["ensureFilterStateLayout"]
+  n_member_Date_now_0b571625e6456b7d00c4fd3b58c37f0a["Date.now"]
+  n_member_console_log_abe9c1b2346e7d00876599d252bfb8f5["console.log"]
+  n_fn_ensureFilterStateLayout_072e37c988fc66e457512c295faa08bd -->|MEMBER_CALL| n_member_console_log_abe9c1b2346e7d00876599d252bfb8f5
+  n_fn_ensureFilterStateLayout_072e37c988fc66e457512c295faa08bd -->|MEMBER_CALL| n_member_console_log_abe9c1b2346e7d00876599d252bfb8f5
+  n_fn_ensureFilterStateLayout_072e37c988fc66e457512c295faa08bd -->|MEMBER_CALL| n_member_console_log_abe9c1b2346e7d00876599d252bfb8f5
+  n_fn_ensureFilterStateLayout_072e37c988fc66e457512c295faa08bd -->|MEMBER_CALL| n_member_console_log_abe9c1b2346e7d00876599d252bfb8f5
+  n_fn_ensureFilterStateLayout_072e37c988fc66e457512c295faa08bd -->|MEMBER_CALL| n_member_console_log_abe9c1b2346e7d00876599d252bfb8f5
+  n_fn_ensureFilterStateLayout_072e37c988fc66e457512c295faa08bd -->|MEMBER_CALL| n_member_console_log_abe9c1b2346e7d00876599d252bfb8f5
+  n_fn_ensureFilterStateLayout_072e37c988fc66e457512c295faa08bd -->|MEMBER_CALL| n_member_Date_now_0b571625e6456b7d00c4fd3b58c37f0a
+  n_fn_ensureFilterStateLayout_072e37c988fc66e457512c295faa08bd -->|MEMBER_CALL| n_member_Date_now_0b571625e6456b7d00c4fd3b58c37f0a
+  n_fn_ensureFilterStateLayout_072e37c988fc66e457512c295faa08bd -->|MEMBER_CALL| n_member_Date_now_0b571625e6456b7d00c4fd3b58c37f0a
+  n_fn_ensureFilterStateLayout_072e37c988fc66e457512c295faa08bd -->|MEMBER_CALL| n_member_Date_now_0b571625e6456b7d00c4fd3b58c37f0a
+  n_fn_ensureFilterStateLayout_072e37c988fc66e457512c295faa08bd -->|MEMBER_CALL| n_member_Date_now_0b571625e6456b7d00c4fd3b58c37f0a
+  n_fn_ensureFilterStateLayout_072e37c988fc66e457512c295faa08bd -->|MEMBER_CALL| n_member_Date_now_0b571625e6456b7d00c4fd3b58c37f0a
+  n_fn_ensureFilterStateLayout_072e37c988fc66e457512c295faa08bd -->|MEMBER_CALL| n_member_Date_now_0b571625e6456b7d00c4fd3b58c37f0a
+  n_fn_ensureFilterStateLayout_072e37c988fc66e457512c295faa08bd -->|MEMBER_CALL| n_member_Date_now_0b571625e6456b7d00c4fd3b58c37f0a
+  n_fn_ensureFilterStateLayout_072e37c988fc66e457512c295faa08bd -->|MEMBER_CALL| n_member_Date_now_0b571625e6456b7d00c4fd3b58c37f0a
+  n_fn_ensureFilterStateLayout_072e37c988fc66e457512c295faa08bd -->|MEMBER_CALL| n_member_Date_now_0b571625e6456b7d00c4fd3b58c37f0a
 ```
 
-## filtering — diagram 34/73 (7 edges)
+## filtering — diagram 34/73 (11 edges)
 
 ```mermaid
 flowchart LR
-  n_dynamic_filtering_energyMask_gs_377__5389c5df5b13cbbef261a9352b6cc1d5["stateSheet .getRange(firstRow, maskCol, mask.length, 1) .setValues"]
-  n_dynamic_filtering_energyMask_gs_391__76f9b52b66bfdb9a89a9998527b32b9d["stateSheet .getRange(tailStart, maskCol, rowsCleared, 1) .clearContent"]
-  n_dynamic_filtering_filterEngine_gs_10_89cb94d4f946caf6bea924a5c55599a1["groups.get(scenario).push"]
-  n_dynamic_filtering_filterEngine_gs_47_47faa0a981f5e4ccb1d00d92cf16df43["String(row[0] || '').trim"]
-  n_dynamic_filtering_filterEngine_gs_53_a6df0d5c9d9e1b9c64e20214d2f2f527["String( row[CONFIG.dotsCol - CONFIG.scenarioCol] || '' ).trim"]
-  n_dynamic_filtering_filterOperations_g_5e5e6c0611a0a64b7678facdab3ffc34["['SUCCESS', 'EMPTY_SHEET'].includes"]
-  n_dynamic_filtering_filterOperations_g_f8b3663f5066edf768f1d64c0b1c11e0["sheet.getRange('I1:J1').clearContent"]
-  n_fn_writeEnergyMask_a93c660e07789f5ded1b3be5a44030a6["writeEnergyMask_"]
-  n_scope_filtering_filterEngine_gs_call_e5e24559c8e2b14bd89259320bccb7a2["callback:data.forEach@44"]
-  n_scope_filtering_filterOperations_gs__235e7c229c0e7509e3e43484340b205a["‹anonymous:filtering/filterOperations.gs:517›"]
-  n_scope_filtering_filterOperations_gs__630b9beabed908117ca9e1c3f3fd4286["callback:withProjectLock@19"]
-  n_fn_writeEnergyMask_a93c660e07789f5ded1b3be5a44030a6 -->|DYNAMIC| n_dynamic_filtering_energyMask_gs_377__5389c5df5b13cbbef261a9352b6cc1d5
-  n_fn_writeEnergyMask_a93c660e07789f5ded1b3be5a44030a6 -->|DYNAMIC| n_dynamic_filtering_energyMask_gs_391__76f9b52b66bfdb9a89a9998527b32b9d
-  n_scope_filtering_filterEngine_gs_call_e5e24559c8e2b14bd89259320bccb7a2 -->|DYNAMIC| n_dynamic_filtering_filterEngine_gs_10_89cb94d4f946caf6bea924a5c55599a1
-  n_scope_filtering_filterEngine_gs_call_e5e24559c8e2b14bd89259320bccb7a2 -->|DYNAMIC| n_dynamic_filtering_filterEngine_gs_47_47faa0a981f5e4ccb1d00d92cf16df43
-  n_scope_filtering_filterEngine_gs_call_e5e24559c8e2b14bd89259320bccb7a2 -->|DYNAMIC| n_dynamic_filtering_filterEngine_gs_53_a6df0d5c9d9e1b9c64e20214d2f2f527
-  n_scope_filtering_filterOperations_gs__235e7c229c0e7509e3e43484340b205a -->|DYNAMIC| n_dynamic_filtering_filterOperations_g_5e5e6c0611a0a64b7678facdab3ffc34
-  n_scope_filtering_filterOperations_gs__630b9beabed908117ca9e1c3f3fd4286 -->|DYNAMIC| n_dynamic_filtering_filterOperations_g_f8b3663f5066edf768f1d64c0b1c11e0
+  n_fn_ensureFilterStateLayout_072e37c988fc66e457512c295faa08bd["ensureFilterStateLayout"]
+  n_member_Date_now_0b571625e6456b7d00c4fd3b58c37f0a["Date.now"]
+  n_member_Number_isInteger_af9f51c0703c257e8b3d2ef897cec181["Number.isInteger"]
+  n_member_headers_forEach_7b6b9d10aa2ca08773e50782eab0983e["headers.forEach"]
+  n_member_metadataValues_map_16457c62aaad9fb0074e18ab23a717cb["metadataValues.map"]
+  n_member_stateSheet_getRange_CONFIG_fi_53f47bbb6d1c3cb00b16c2259265341d["stateSheet .getRange( CONFIG.firstRow, 1, numRows, 1 ) .getValues"]
+  n_member_stateSheet_getRange_CONFIG_fi_2ae00f9b1f8ef265a9b3a820d5f2dbb8["stateSheet .getRange( CONFIG.firstRow, 4, numRows, 1 ) .setValues"]
+  n_fn_ensureFilterStateLayout_072e37c988fc66e457512c295faa08bd -->|MEMBER_CALL| n_member_Date_now_0b571625e6456b7d00c4fd3b58c37f0a
+  n_fn_ensureFilterStateLayout_072e37c988fc66e457512c295faa08bd -->|MEMBER_CALL| n_member_Date_now_0b571625e6456b7d00c4fd3b58c37f0a
+  n_fn_ensureFilterStateLayout_072e37c988fc66e457512c295faa08bd -->|MEMBER_CALL| n_member_Date_now_0b571625e6456b7d00c4fd3b58c37f0a
+  n_fn_ensureFilterStateLayout_072e37c988fc66e457512c295faa08bd -->|MEMBER_CALL| n_member_Date_now_0b571625e6456b7d00c4fd3b58c37f0a
+  n_fn_ensureFilterStateLayout_072e37c988fc66e457512c295faa08bd -->|MEMBER_CALL| n_member_Date_now_0b571625e6456b7d00c4fd3b58c37f0a
+  n_fn_ensureFilterStateLayout_072e37c988fc66e457512c295faa08bd -->|MEMBER_CALL| n_member_Date_now_0b571625e6456b7d00c4fd3b58c37f0a
+  n_fn_ensureFilterStateLayout_072e37c988fc66e457512c295faa08bd -->|MEMBER_CALL| n_member_headers_forEach_7b6b9d10aa2ca08773e50782eab0983e
+  n_fn_ensureFilterStateLayout_072e37c988fc66e457512c295faa08bd -->|MEMBER_CALL| n_member_metadataValues_map_16457c62aaad9fb0074e18ab23a717cb
+  n_fn_ensureFilterStateLayout_072e37c988fc66e457512c295faa08bd -->|MEMBER_CALL| n_member_Number_isInteger_af9f51c0703c257e8b3d2ef897cec181
+  n_fn_ensureFilterStateLayout_072e37c988fc66e457512c295faa08bd -->|MEMBER_CALL| n_member_stateSheet_getRange_CONFIG_fi_53f47bbb6d1c3cb00b16c2259265341d
+  n_fn_ensureFilterStateLayout_072e37c988fc66e457512c295faa08bd -->|MEMBER_CALL| n_member_stateSheet_getRange_CONFIG_fi_2ae00f9b1f8ef265a9b3a820d5f2dbb8
 ```
 
-## filtering — diagram 35/73 (7 edges)
+## filtering — diagram 35/73 (10 edges)
 
 ```mermaid
 flowchart LR
-  n_dynamic_filtering_filterVisibility_g_e72cbbbdce94915942d237cceca83486["String(row[0] || '').trim"]
-  n_dynamic_filtering_manualState_gs_173_32d25cc9fc171895789845a261e66fe2["sheet.getRange( CONFIG.firstRow, CONFIG.sortStartCol, sheetLastRow - CONFIG.fir…"]
-  n_dynamic_filtering_manualState_gs_206_22795361ae47e8ba7f3dc7b1f80646fd["filterStateSheet .getRange( 1, filterColumns.visibleCol, 2, 2 ) .getValues"]
-  n_dynamic_filtering_manualState_gs_227_75bf2e397074180635346e62b5570229["filterStateSheet .getRange( CONFIG.firstRow, filterColumns.visibleCol, numRows,…"]
-  n_dynamic_filtering_manualState_gs_227_75ae3c397065bc9d35457862b565865a["filterStateSheet .getRange( CONFIG.firstRow, filterColumns.visibleCol, numRows,…"]
-  n_dynamic_filtering_manualState_gs_257_a2a269f57f5f4cde266290eb0fb37d51["String(row[0] || '').trim"]
-  n_dynamic_filtering_manualState_gs_287_33518e81e8f1e5de90d74d8638a6ab99["[ 'DISABLED', 'MASK_STALE', 'MASK_NOT_INITIALIZED' ].includes"]
-  n_scope_filtering_filterVisibility_gs__7093e23c620a68d55e8b31d59b224692["callback:scenarios.map@45"]
-  n_scope_filtering_manualState_gs_callb_24b5b45ac5327e350141b94a2c89c2c6["callback:withProjectLock@153"]
-  n_scope_filtering_filterVisibility_gs__7093e23c620a68d55e8b31d59b224692 -->|DYNAMIC| n_dynamic_filtering_filterVisibility_g_e72cbbbdce94915942d237cceca83486
-  n_scope_filtering_manualState_gs_callb_24b5b45ac5327e350141b94a2c89c2c6 -->|DYNAMIC| n_dynamic_filtering_manualState_gs_173_32d25cc9fc171895789845a261e66fe2
-  n_scope_filtering_manualState_gs_callb_24b5b45ac5327e350141b94a2c89c2c6 -->|DYNAMIC| n_dynamic_filtering_manualState_gs_206_22795361ae47e8ba7f3dc7b1f80646fd
-  n_scope_filtering_manualState_gs_callb_24b5b45ac5327e350141b94a2c89c2c6 -->|DYNAMIC| n_dynamic_filtering_manualState_gs_227_75bf2e397074180635346e62b5570229
-  n_scope_filtering_manualState_gs_callb_24b5b45ac5327e350141b94a2c89c2c6 -->|DYNAMIC| n_dynamic_filtering_manualState_gs_227_75ae3c397065bc9d35457862b565865a
-  n_scope_filtering_manualState_gs_callb_24b5b45ac5327e350141b94a2c89c2c6 -->|DYNAMIC| n_dynamic_filtering_manualState_gs_257_a2a269f57f5f4cde266290eb0fb37d51
-  n_scope_filtering_manualState_gs_callb_24b5b45ac5327e350141b94a2c89c2c6 -->|DYNAMIC| n_dynamic_filtering_manualState_gs_287_33518e81e8f1e5de90d74d8638a6ab99
+  n_fn_ensureFilterStateLayout_072e37c988fc66e457512c295faa08bd["ensureFilterStateLayout"]
+  n_fn_failEnergyMaskSync_ef76c3f61fea450ba8e89f44fd1ea7b6["failEnergyMaskSync_"]
+  n_fn_filterPerfStep_adddc0a311cd4c0f61a0ab206f93ac2a["filterPerfStep_"]
+  n_member_Date_now_0b571625e6456b7d00c4fd3b58c37f0a["Date.now"]
+  n_member_console_warn_59c11e8d6193b56afd47d23357174de5["console.warn"]
+  n_member_stateSheet_getRange_A1_H1_set_6d33632a053e93286a0d020e1c01fbc3["stateSheet .getRange('A1:H1') .setValues"]
+  n_member_stateSheet_getRange_d85ae23f3f75688a128ad292b4084b3f["stateSheet.getRange"]
+  n_member_stateSheet_getRange_A1_H2_get_b08c0a2bfcc8dc7f5ca07d675c73bdec["stateSheet.getRange('A1:H2').getValues"]
+  n_member_stateSheet_getRange_D1_E2_set_9dcf0e156a1054d52bbc3ad14a18181e["stateSheet.getRange('D1:E2').setValues"]
+  n_fn_ensureFilterStateLayout_072e37c988fc66e457512c295faa08bd -->|MEMBER_CALL| n_member_stateSheet_getRange_A1_H1_set_6d33632a053e93286a0d020e1c01fbc3
+  n_fn_ensureFilterStateLayout_072e37c988fc66e457512c295faa08bd -->|MEMBER_CALL| n_member_stateSheet_getRange_d85ae23f3f75688a128ad292b4084b3f
+  n_fn_ensureFilterStateLayout_072e37c988fc66e457512c295faa08bd -->|MEMBER_CALL| n_member_stateSheet_getRange_d85ae23f3f75688a128ad292b4084b3f
+  n_fn_ensureFilterStateLayout_072e37c988fc66e457512c295faa08bd -->|MEMBER_CALL| n_member_stateSheet_getRange_d85ae23f3f75688a128ad292b4084b3f
+  n_fn_ensureFilterStateLayout_072e37c988fc66e457512c295faa08bd -->|MEMBER_CALL| n_member_stateSheet_getRange_d85ae23f3f75688a128ad292b4084b3f
+  n_fn_ensureFilterStateLayout_072e37c988fc66e457512c295faa08bd -->|MEMBER_CALL| n_member_stateSheet_getRange_d85ae23f3f75688a128ad292b4084b3f
+  n_fn_ensureFilterStateLayout_072e37c988fc66e457512c295faa08bd -->|MEMBER_CALL| n_member_stateSheet_getRange_A1_H2_get_b08c0a2bfcc8dc7f5ca07d675c73bdec
+  n_fn_ensureFilterStateLayout_072e37c988fc66e457512c295faa08bd -->|MEMBER_CALL| n_member_stateSheet_getRange_D1_E2_set_9dcf0e156a1054d52bbc3ad14a18181e
+  n_fn_failEnergyMaskSync_ef76c3f61fea450ba8e89f44fd1ea7b6 -->|MEMBER_CALL| n_member_console_warn_59c11e8d6193b56afd47d23357174de5
+  n_fn_filterPerfStep_adddc0a311cd4c0f61a0ab206f93ac2a -->|MEMBER_CALL| n_member_Date_now_0b571625e6456b7d00c4fd3b58c37f0a
 ```
 
-## filtering — diagram 36/73 (7 edges)
+## filtering — diagram 36/73 (9 edges)
 
 ```mermaid
 flowchart LR
-  n_dynamic_filtering_manualState_gs_303_a9df2bf1f0e286f78d72870a0ab00a7c["filterStateSheet .getRange( 1, columns.keyCol, 2, 2 ) .getValues"]
-  n_dynamic_filtering_manualState_gs_318_85cd30c7ad51904f9cbfffe251ebdbca["filterStateSheet .getRange( CONFIG.firstRow, columns.keyCol, previousCount, 1 )…"]
-  n_dynamic_filtering_manualState_gs_332_eff2b0a7aa2c433500219020b57543f4["filterStateSheet .getRange( 1, columns.keyCol, 2, 2 ) .setValues"]
-  n_dynamic_filtering_manualState_gs_351_8a3025a8611bdfadc88a0d483d69b6dc["filterStateSheet .getRange( CONFIG.firstRow, columns.keyCol, hiddenKeys.length,…"]
-  n_dynamic_filtering_manualState_gs_368_9bc2ce08a3f7b663751f80e95f645c36["filterStateSheet .getRange( CONFIG.firstRow + hiddenKeys.length, columns.keyCol…"]
-  n_dynamic_filtering_manualState_gs_385_5a57e8b97fe6f9307c27bfc8bd9169ab["filterStateSheet .getRange( CONFIG.firstRow, columns.keyCol, previousCount, 1 )…"]
-  n_dynamic_filtering_manualState_gs_400_bb4c56de97efd4b9cd56c0b8d63adc9e["filterStateSheet .getRange( CONFIG.firstRow + previousCount, columns.keyCol, ro…"]
-  n_scope_filtering_manualState_gs_callb_24b5b45ac5327e350141b94a2c89c2c6["callback:withProjectLock@153"]
-  n_scope_filtering_manualState_gs_callb_24b5b45ac5327e350141b94a2c89c2c6 -->|DYNAMIC| n_dynamic_filtering_manualState_gs_303_a9df2bf1f0e286f78d72870a0ab00a7c
-  n_scope_filtering_manualState_gs_callb_24b5b45ac5327e350141b94a2c89c2c6 -->|DYNAMIC| n_dynamic_filtering_manualState_gs_318_85cd30c7ad51904f9cbfffe251ebdbca
-  n_scope_filtering_manualState_gs_callb_24b5b45ac5327e350141b94a2c89c2c6 -->|DYNAMIC| n_dynamic_filtering_manualState_gs_332_eff2b0a7aa2c433500219020b57543f4
-  n_scope_filtering_manualState_gs_callb_24b5b45ac5327e350141b94a2c89c2c6 -->|DYNAMIC| n_dynamic_filtering_manualState_gs_351_8a3025a8611bdfadc88a0d483d69b6dc
-  n_scope_filtering_manualState_gs_callb_24b5b45ac5327e350141b94a2c89c2c6 -->|DYNAMIC| n_dynamic_filtering_manualState_gs_368_9bc2ce08a3f7b663751f80e95f645c36
-  n_scope_filtering_manualState_gs_callb_24b5b45ac5327e350141b94a2c89c2c6 -->|DYNAMIC| n_dynamic_filtering_manualState_gs_385_5a57e8b97fe6f9307c27bfc8bd9169ab
-  n_scope_filtering_manualState_gs_callb_24b5b45ac5327e350141b94a2c89c2c6 -->|DYNAMIC| n_dynamic_filtering_manualState_gs_400_bb4c56de97efd4b9cd56c0b8d63adc9e
+  n_fn_getBottomN_c3b701cc4d573f6ad46f9058c5b95a4d["getBottomN"]
+  n_fn_getEnergyMaskLastColumn_cc9687ead1b2f876a45152e368b3c919["getEnergyMaskLastColumn_"]
+  n_fn_getEnergyMaskSheetName_37ecae2b14ed76026bd4e55406d1ab63["getEnergyMaskSheetName_"]
+  n_fn_getEnergyMaskStateSheet_59013d9ac313bda41a6e24e06f9c299f["getEnergyMaskStateSheet_"]
+  n_member_Math_max_apply_1b90386d16e8954fd88a4fe9bb2afff8["Math.max.apply"]
+  n_member_Number_isInteger_af9f51c0703c257e8b3d2ef897cec181["Number.isInteger"]
+  n_member_Object_keys_7bd64f2f68d00226c7dfb0256c71e2d7["Object.keys"]
+  n_member_Object_keys_columns_map_d81cd43bfaa732bc2b57ebe430de6f7b["Object.keys(columns).map"]
+  n_member_String_mode_trim_e80d5d1b76ee61026847f7ffb4072d4d["String(mode || '') .trim"]
+  n_member_String_mode_trim_toUpperCase_d6832bc425477518fcd71d897c1a11a5["String(mode || '') .trim() .toUpperCase"]
+  n_member_normalizedMode_match_d76b2a581d04f292d444e1417a332501["normalizedMode.match"]
+  n_member_sheet_getName_624ff5152097d2c7d0d44741a37bc1b6["sheet.getName"]
+  n_member_sheet_getParent_c962e27a144123a45182c7209be359ed["sheet.getParent"]
+  n_fn_getBottomN_c3b701cc4d573f6ad46f9058c5b95a4d -->|MEMBER_CALL| n_member_normalizedMode_match_d76b2a581d04f292d444e1417a332501
+  n_fn_getBottomN_c3b701cc4d573f6ad46f9058c5b95a4d -->|MEMBER_CALL| n_member_Number_isInteger_af9f51c0703c257e8b3d2ef897cec181
+  n_fn_getBottomN_c3b701cc4d573f6ad46f9058c5b95a4d -->|MEMBER_CALL| n_member_String_mode_trim_e80d5d1b76ee61026847f7ffb4072d4d
+  n_fn_getBottomN_c3b701cc4d573f6ad46f9058c5b95a4d -->|MEMBER_CALL| n_member_String_mode_trim_toUpperCase_d6832bc425477518fcd71d897c1a11a5
+  n_fn_getEnergyMaskLastColumn_cc9687ead1b2f876a45152e368b3c919 -->|MEMBER_CALL| n_member_Math_max_apply_1b90386d16e8954fd88a4fe9bb2afff8
+  n_fn_getEnergyMaskLastColumn_cc9687ead1b2f876a45152e368b3c919 -->|MEMBER_CALL| n_member_Object_keys_7bd64f2f68d00226c7dfb0256c71e2d7
+  n_fn_getEnergyMaskLastColumn_cc9687ead1b2f876a45152e368b3c919 -->|MEMBER_CALL| n_member_Object_keys_columns_map_d81cd43bfaa732bc2b57ebe430de6f7b
+  n_fn_getEnergyMaskSheetName_37ecae2b14ed76026bd4e55406d1ab63 -->|MEMBER_CALL| n_member_sheet_getName_624ff5152097d2c7d0d44741a37bc1b6
+  n_fn_getEnergyMaskStateSheet_59013d9ac313bda41a6e24e06f9c299f -->|MEMBER_CALL| n_member_sheet_getParent_c962e27a144123a45182c7209be359ed
 ```

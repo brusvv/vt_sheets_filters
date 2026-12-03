@@ -13,14 +13,14 @@ Edges: 794; diagrams: 73.
 | [2](./filtering-part-02.md) | 6 | 63 |
 | [3](./filtering-part-03.md) | 6 | 60 |
 | [4](./filtering-part-04.md) | 6 | 71 |
-| [5](./filtering-part-05.md) | 6 | 59 |
-| [6](./filtering-part-06.md) | 6 | 40 |
-| [7](./filtering-part-07.md) | 6 | 78 |
-| [8](./filtering-part-08.md) | 6 | 72 |
+| [5](./filtering-part-05.md) | 6 | 80 |
+| [6](./filtering-part-06.md) | 6 | 67 |
+| [7](./filtering-part-07.md) | 6 | 75 |
+| [8](./filtering-part-08.md) | 6 | 60 |
 | [9](./filtering-part-09.md) | 6 | 70 |
-| [10](./filtering-part-10.md) | 6 | 75 |
-| [11](./filtering-part-11.md) | 6 | 62 |
-| [12](./filtering-part-12.md) | 6 | 57 |
-| [13](./filtering-part-13.md) | 1 | 10 |
+| [10](./filtering-part-10.md) | 6 | 57 |
+| [11](./filtering-part-11.md) | 6 | 57 |
+| [12](./filtering-part-12.md) | 6 | 55 |
+| [13](./filtering-part-13.md) | 1 | 2 |
 
 Точные исходные подписи и метаданные доступны в [полном графе JSON](../../analysis/graph.json).
