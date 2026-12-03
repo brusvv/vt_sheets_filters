@@ -207,6 +207,22 @@ test('search finds a function hidden below the current hierarchy and opens it in
   await expect(page.locator('#graph .node.selected')).toHaveAttribute('data-id', target.id);
 });
 
+test('global search preserves multiple nodes with the same display label', async ({page}) => {
+  const byLabel = new Map();
+  for (const node of graph.nodes) {
+    if (!node.label) continue;
+    if (!byLabel.has(node.label)) byLabel.set(node.label, []);
+    byLabel.get(node.label).push(node);
+  }
+  const duplicate = [...byLabel].find(([, nodes]) => nodes.length > 1);
+  expect(duplicate, 'graph snapshot should contain at least one duplicate display label').toBeTruthy();
+
+  await page.goto('/tools/interactive-graph.html');
+  await page.locator('#search').fill(duplicate[0]);
+  const resultIds = await page.locator('[data-search-node]').evaluateAll(nodes => nodes.map(node => node.dataset.searchNode));
+  for (const node of duplicate[1]) expect(resultIds).toContain(node.id);
+});
+
 test('global search supports file paths, no-result feedback, and clearing the query', async ({page}) => {
   await page.goto('/tools/interactive-graph.html');
   const target = graph.nodes.find(node => node.file && node.file.includes('/'));
