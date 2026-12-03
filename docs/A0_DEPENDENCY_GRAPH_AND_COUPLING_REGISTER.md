@@ -392,3 +392,22 @@ The graph has 0 duplicate node IDs, 0 duplicate edges, 0 coalesced occurrences, 
 The generated dependency diagrams use sanitized display labels. In `tools/graph-generator.cjs`, `mermaidLabel()` replaces potentially structural ASCII characters in source-derived labels with visually similar Unicode characters so that Mermaid and GitHub's HTML-entity handling do not reinterpret label content. Examples include `(` → `（`, `[` → `［`, `"` → `＂`, `|` → `¦`, and `&` → `＆`.
 
 These substitutions are intentional and presentation-only. A Mermaid label is not an exact source-code excerpt and must not be copied back into Apps Script. The source code and `analysis/graph.json` remain unchanged; use the edge's source file and line/column/offset metadata to inspect the exact expression. This distinction applies to generated Mermaid diagrams, not to the manually authored system-context diagram above.
+
+
+## 10.7 AST graph semantics follow-up and execution order (2026-12-03)
+
+A review of the generated `core` diagram and AST implementation identified a classification gap: `staticCallMemberPath()` handles member-call paths rooted in an Identifier, but expression-rooted chains can be placed in `dynamicCalls` even when the member name is statically known. Examples include regex literal `.test()`, `new Date().toISOString()`, and chained calls such as `PropertiesService.getScriptProperties().getProperty()`.
+
+This is a static-analysis/tooling limitation, not a runtime Apps Script finding. It should be addressed before additional full-graph layout work.
+
+**Execution order**
+
+1. **AST inventory:** recognize static member names on expression receivers; retain truly computed/unknown callees as dynamic.
+2. **Graph generator:** emit `MEMBER_CALL` for statically known methods and `DYNAMIC` only for unresolved/computed callees; retain source expression and source-site coordinates.
+3. **Regression coverage:** add positive fixtures for RegExp, `new`, call-result receivers and chained calls; add negative fixtures for computed unknown methods.
+4. **Artifact regeneration:** update JSON, Mermaid, regression baseline only when metric changes are explained; verify deterministic output and source-site uniqueness.
+5. **Interactive graph:** after semantic acceptance, improve full-graph navigation with file groups, abstraction levels, edge-type styling and progressive disclosure.
+
+**Do not** treat a method call as a project-global function call merely because its method name is static. `MEMBER_CALL` records a statically named member invocation; it does not assert that the target is a project function or a particular Apps Script API. Do not invent receiver identity or dynamic dispatch targets.
+
+**Acceptance gate:** analyzer and generator tests, `graph:check`, `graph:regression`, Mermaid validation and interactive browser tests pass on the same SHA. Apps Script runtime files remain untouched.
