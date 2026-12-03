@@ -243,8 +243,8 @@ test('node selection distinguishes incoming, outgoing, and related dependency pa
   expect(outgoingEdges.every(edge => edge.from === candidate.id && edge.active)).toBeTruthy();
 
   await page.locator('[data-direction="related"]').click();
-  await expect(page.locator('.edge.related')).toHaveCountGreaterThan(0);
-  await expect(page.locator('.node.related-node')).toHaveCountGreaterThan(0);
+  await expect.poll(() => page.locator('.edge.related').count()).toBeGreaterThan(0);
+  await expect.poll(() => page.locator('.node.related-node').count()).toBeGreaterThan(0);
   await expect(page.locator('[data-direction="related"]')).toHaveAttribute('aria-pressed', 'true');
 });
 
