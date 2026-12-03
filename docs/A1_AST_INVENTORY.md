@@ -240,3 +240,26 @@ The new regression tests verify the passing baseline and rejection of a syntheti
 The AST inventory and generated graph JSON preserve source-location metadata. The Mermaid renderer applies a separate display-safety transformation in `tools/graph-generator.cjs` (`mermaidLabel()`): characters that can conflict with Mermaid syntax or GitHub HTML-entity decoding are replaced with visually similar Unicode characters. For example, ordinary parentheses, square brackets, quotes, vertical bars and ampersands may appear as `（ ）`, `［ ］`, `＂`, `¦` and `＆` in diagram labels.
 
 This transformation affects only rendered Mermaid labels. It does not alter parsed source, AST inventory records, or `analysis/graph.json`. Therefore a diagram label is a readable visual hint, not a lossless/copyable JavaScript expression. Follow the source file and source coordinates/offsets for exact code.
+
+
+## Expression-rooted member-call classification gap (2026-12-03)
+
+A review of the generated `core` diagram found that some statically identifiable member calls are currently emitted as `DYNAMIC`. In `tools/ast-inventory.cjs`, `staticCallMemberPath()` only walks a `MemberExpression` chain until it reaches an `Identifier`. If the receiver root is another expression (for example a `CallExpression`, `NewExpression`, or RegExp literal), the helper returns `null` and the call is added to `dynamicCalls`.
+
+Examples requiring regression coverage:
+
+- `/^[a-f0-9]{40}$/i.test(value)` — statically named method `test`;
+- `new Date().toISOString()` — statically named method `toISOString`;
+- `PropertiesService.getScriptProperties().getProperty(name)` — statically named method `getProperty` on a call-result receiver;
+- `previousManifest.files.filter(predicate).map(mapper)` — statically named methods on a member/call-result chain.
+
+Expected semantics:
+
+- Emit a member-call inventory record when the callee's member name is statically known, even if its receiver is an expression.
+- Preserve the exact callee/source expression and source coordinates. Record a receiver path only when one can be represented without guessing.
+- Keep computed/unknown callees such as `object[methodName]()` in the dynamic category unless the property can be statically resolved.
+- Do not infer that a member target is a project function or a particular Apps Script service. This is classification of invocation syntax, not dynamic dispatch resolution.
+
+Implementation scope: update `tools/ast-inventory.cjs`, `tools/graph-generator.cjs`, focused AST/graph tests, generated graph artifacts and regression expectations. This is a tooling-only change; Apps Script runtime source must remain unchanged.
+
+**Status:** OPEN — identified by source inspection on 2026-12-03; not yet implemented or CI-verified.
