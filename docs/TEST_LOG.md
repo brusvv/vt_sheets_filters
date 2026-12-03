@@ -109,3 +109,62 @@ The following short-lived branches correspond to merged PRs and are safe candida
 - `fix/energy-mask-partial-result` (PR #10)
 
 Long-lived branches that should be retained for now are listed in `BRANCHES.md`.
+
+## Interactive dependency graph — C.4.1 / C.4.2 (2026-12-04)
+
+### C.4.1 accepted baseline
+
+Acceptance commit: `b4e17f8945700ea8c77d857c15e35775d4d81cc1`.
+
+| Workflow | Event | Run | Result |
+|---|---|---:|---|
+| Node unit tests | push | 47105530354 | PASS |
+| Node unit tests | pull_request | 47105543389 | PASS |
+| Interactive graph prototype | push | 47105530309 | PASS |
+| Interactive graph prototype | pull_request | 47105542786 | PASS |
+
+Node workflow verified unit tests, AST inventory, deterministic graph regeneration, Mermaid syntax, regression baseline, generated-artifact commit, and equality between regenerated outputs and the committed tree.
+
+Graph snapshot at acceptance: **1,310 nodes / 2,916 edges**:
+- MEMBER_CALL 1,993
+- CALL 662
+- CALLBACK 20
+- CONFIG 218
+- READS 11
+- WRITES 9
+- DYNAMIC 3
+
+Browser suite at this acceptance point: **9/9 passed**. Coverage included full graph node/edge membership, grouped/unified membership parity, node-rectangle collision checks, keyboard activation, minimap navigation, and semantic zoom. Full graph was checked against the source JSON, not just aggregate totals.
+
+### C.4.2 current change — cross-hierarchy search
+
+Implementation commits:
+- `c52359dc70bbbba070e32549c8e5ec9bd6910a2f` — search across the complete graph snapshot and navigate to the selected node in Full graph.
+- `499170a06cf2df2dbcc1c9d59dccaf201d5beee6` — browser test for cross-hierarchy search.
+- Documentation updates follow in the same feature branch.
+
+New browser acceptance:
+1. Start in the subsystem overview.
+2. Search for a global symbol that is not necessarily visible in the current hierarchy.
+3. Confirm results are sourced from the complete graph and include the node.
+4. Select the result.
+5. Confirm the view switches to Full graph, the exact node is selected, and its details are shown.
+
+**Status:** CI for the search implementation/test and subsequent documentation commits is running; mark this test PASS only after both push and pull-request workflows pass on the latest branch HEAD. Additional negative cases (duplicate labels, file-path search, no results, clearing query) remain NOT RUN.
+
+### C.4.2 remaining browser checks
+
+| ID | Check | Status |
+|---|---|---|
+| C42-SEARCH-01 | Search across all graph nodes from overview/hierarchy | CI pending |
+| C42-SEARCH-02 | Navigate to exact node and open details/source metadata | CI pending |
+| C42-SEARCH-03 | Duplicate labels, file path, no-result and clear-query behavior | NOT RUN |
+| C42-EDGE-01 | Both / incoming / outgoing neighborhood and edge emphasis | NOT RUN |
+| C42-EDGE-02 | Connection-list navigation preserves selection and details | NOT RUN |
+| C42-LAYOUT-01 | Long labels and dense clusters: no node-rectangle collisions | NOT RUN |
+| C42-LAYOUT-02 | Edge crossing reduction and label obstruction audit | NOT RUN |
+| C42-HIER-01 | Subsystem → file → function/call-site → member/API deep navigation | PARTIAL |
+| C42-HIER-02 | Back navigation preserves hierarchy context | PARTIAL |
+| C42-REG-01 | Full graph node/edge membership remains identical to graph.json | PASS at C.4.1 baseline; rerun on final C.4.2 SHA |
+
+No live Google Sheets acceptance is implied by these graph tests. No Apps Script runtime source was changed as part of C.4.
