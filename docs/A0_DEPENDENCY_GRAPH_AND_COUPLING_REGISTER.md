@@ -396,6 +396,8 @@ These substitutions are intentional and presentation-only. A Mermaid label is no
 
 ## 10.7 AST graph semantics follow-up and execution order (2026-12-03)
 
+**Implementation update (2026-12-03):** initial classifier and graph metadata changes are committed in the feature branch. `staticMemberCallInfo()` recognizes statically named member calls over expression receivers; the graph retains receiver expression metadata and uses `static-member-name` confidence. Focused AST/graph tests and interactive browser tests have passed on the current implementation revision. Full Node CI is still running Mermaid validation; graph artifact diff/regeneration review remains outstanding.
+
 A review of the generated `core` diagram and AST implementation identified a classification gap: `staticCallMemberPath()` handles member-call paths rooted in an Identifier, but expression-rooted chains can be placed in `dynamicCalls` even when the member name is statically known. Examples include regex literal `.test()`, `new Date().toISOString()`, and chained calls such as `PropertiesService.getScriptProperties().getProperty()`.
 
 This is a static-analysis/tooling limitation, not a runtime Apps Script finding. It should be addressed before additional full-graph layout work.
