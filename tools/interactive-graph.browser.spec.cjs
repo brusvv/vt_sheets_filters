@@ -207,6 +207,47 @@ test('search finds a function hidden below the current hierarchy and opens it in
   await expect(page.locator('#graph .node.selected')).toHaveAttribute('data-id', target.id);
 });
 
+test('node selection distinguishes incoming, outgoing, and related dependency paths', async ({page}) => {
+  const incoming = new Map();
+  const outgoing = new Map();
+  for (const edge of graph.edges) {
+    if (!incoming.has(edge.to)) incoming.set(edge.to, []);
+    if (!outgoing.has(edge.from)) outgoing.set(edge.from, []);
+    incoming.get(edge.to).push(edge.from);
+    outgoing.get(edge.from).push(edge.to);
+  }
+  const edgePairs = new Set(graph.edges.map(edge => edge.from + '|' + edge.to));
+  const candidate = graph.nodes.find(node => {
+    const ins = incoming.get(node.id) || [];
+    const outs = outgoing.get(node.id) || [];
+    if (!ins.length || !outs.length) return false;
+    const neighbors = [...new Set([...ins, ...outs])];
+    return neighbors.some(a => neighbors.some(b => a !== b && edgePairs.has(a + '|' + b)));
+  });
+  expect(candidate, 'fixture should contain a node with incoming, outgoing and neighbor-to-neighbor edges').toBeTruthy();
+
+  await page.goto('/tools/interactive-graph.html');
+  await page.locator('#view').selectOption('full');
+  const node = page.locator('.node[data-id="' + candidate.id + '"]');
+  await node.click();
+  await expect(page.locator('.node.selected')).toHaveAttribute('data-id', candidate.id);
+
+  await page.locator('[data-direction="incoming"]').click();
+  const incomingEdges = await page.locator('.edge').evaluateAll(edges => edges.map(edge => ({from:edge.dataset.from,to:edge.dataset.to,active:edge.classList.contains('active')})));
+  expect(incomingEdges.length).toBeGreaterThan(0);
+  expect(incomingEdges.every(edge => edge.to === candidate.id && edge.active)).toBeTruthy();
+
+  await page.locator('[data-direction="outgoing"]').click();
+  const outgoingEdges = await page.locator('.edge').evaluateAll(edges => edges.map(edge => ({from:edge.dataset.from,to:edge.dataset.to,active:edge.classList.contains('active')})));
+  expect(outgoingEdges.length).toBeGreaterThan(0);
+  expect(outgoingEdges.every(edge => edge.from === candidate.id && edge.active)).toBeTruthy();
+
+  await page.locator('[data-direction="related"]').click();
+  await expect(page.locator('.edge.related')).toHaveCountGreaterThan(0);
+  await expect(page.locator('.node.related-node')).toHaveCountGreaterThan(0);
+  await expect(page.locator('[data-direction="related"]')).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('semantic zoom suppresses dense labels at fit-all and restores them when zoomed in', async ({page}) => {
   await page.goto('/tools/interactive-graph.html');
   await page.locator('#view').selectOption('full');
