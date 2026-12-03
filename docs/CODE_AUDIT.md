@@ -269,3 +269,15 @@
 - **Проверки:** positive AST/graph fixtures для RegExp, `new`, call-result receiver и chained calls; negative fixtures для `object[methodName]()`; deterministic graph build, source-site uniqueness, graph freshness/regression, Mermaid validation и browser suite.
 - **Граница:** tooling-only. Не менять Apps Script runtime files в рамках устранения AUD-016.
 - **Связанные документы:** [рабочий план, C.4](./VT_RANK_TRACKER_WORK_PLAN.md#c4--ast-graph-semantics-and-interactive-graph-readability-2026-12-03), [план выполнения A0, §10.7](./A0_DEPENDENCY_GRAPH_AND_COUPLING_REGISTER.md#107-ast-graph-semantics-follow-up-and-execution-order-2026-12-03), [AST inventory](./A1_AST_INVENTORY.md#expression-rooted-member-call-classification-gap-2026-12-03).
+
+
+### AUD-017 — Graph freshness check was masked by regeneration in CI
+
+- **Приоритет:** High — доверие к проверкам и актуальности архитектурной документации
+- **Статус:** FIXED IN WORKFLOW; regenerated artifact synchronization remains pending
+- **Компонент:** `.github/workflows/node-tests.yml`
+- **Суть:** workflow выполнял `npm run graph:build` до `npm run graph:check`. Поскольку build перезаписывал `analysis/graph.json` и Mermaid-файлы в рабочем каталоге, последующий check сравнивал генерацию с самой собой, а не с committed tree. Поэтому CI мог быть зелёным при устаревших закоммиченных артефактах.
+- **Подтверждение:** на HEAD `dea133d` workflow заново сгенерировал graph с 1,310 узлами / 2,916 рёбрами (1,993 `MEMBER_CALL`, 3 `DYNAMIC`), тогда как committed `analysis/graph.json` содержал 1,367 узлов / 2,916 рёбер (1,699 `MEMBER_CALL`, 297 `DYNAMIC`). `git diff --exit-code -- analysis/graph.json docs/graphs/` завершился с ошибкой после успешного `graph:check`.
+- **Исправление:** workflow теперь загружает regenerated artifacts как Actions artifact и отдельно сравнивает generated working tree с committed files через `git diff --exit-code`. Это превращает drift в явный CI failure и сохраняет ZIP для review.
+- **Оставшаяся работа:** заменить committed `analysis/graph.json` и полный generated set `docs/graphs/` содержимым artifact `dependency-graph-generated`, затем повторно прогнать CI на точном SHA.
+- **Критерий закрытия:** clean checkout проходит генерацию, Mermaid validation, deterministic check и committed-tree diff без изменений.
