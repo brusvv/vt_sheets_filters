@@ -262,4 +262,4 @@ Expected semantics:
 
 Implementation scope: update `tools/ast-inventory.cjs`, `tools/graph-generator.cjs`, focused AST/graph tests, generated graph artifacts and regression expectations. This is a tooling-only change; Apps Script runtime source must remain unchanged.
 
-**Status:** OPEN — identified by source inspection on 2026-12-03; not yet implemented or CI-verified.
+**Status:** IN PROGRESS — initial implementation is committed: `staticMemberCallInfo()` now classifies expression-rooted member calls with statically known property names and preserves receiver expression metadata. Focused AST tests pass. Full CI and regenerated artifact review are still pending.
