@@ -528,3 +528,16 @@ Current code/test commits: `e2050c1`, `072769b`, `b964d09`, `9b24574`. Current H
 5. Evaluate deterministic edge routing (baseline router vs ELK.js) against crossing count, label obstruction, runtime, and graph completeness.
 6. Finish architecture-explorer deep navigation and Back-state preservation.
 7. Run full CI on final SHA, confirm graph.json membership parity, no runtime Apps Script changes, and update PR checklist. Keep PR #21 Draft until acceptance gates are satisfied.
+
+
+### C.4.2 progress update — search edge-case coverage (2026-12-04)
+
+Added browser cases for:
+- file-path search across the full graph;
+- a query with no matches and its explicit empty-state message;
+- clearing the query and restoring the default details panel;
+- duplicate display labels, ensuring all matching node IDs remain independently selectable.
+
+Test commits: `aed3176`, `3c724cb`. Current CI is queued for the latest branch head; no PASS is claimed yet. These tests close the planned search-edge-case checklist once they pass. Exact-node selection/source metadata remains covered by the earlier cross-hierarchy navigation test.
+
+Next after CI: complete the Related-neighborhood test, then proceed to dense/long-label fixtures and deterministic edge routing.
