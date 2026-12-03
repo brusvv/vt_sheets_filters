@@ -38,8 +38,6 @@ jobs:
           retention-days: 7
       - name: Verify generated graph artifacts are deterministic
         run: npm run graph:check
-      - name: Verify generated graph artifacts match the committed tree
-        run: git diff --exit-code -- analysis/graph.json docs/graphs/
       - name: Install Chrome for Mermaid CLI
         run: npm exec --yes --package=puppeteer@23.11.1 -- puppeteer browsers install chrome
       - name: Validate Mermaid syntax
@@ -50,3 +48,5 @@ jobs:
         run: npm run graph:regression
       - name: Report graph diagnostics
         run: npm run graph:report
+      - name: Verify generated graph artifacts match the committed tree
+        run: git diff --exit-code -- analysis/graph.json docs/graphs/
