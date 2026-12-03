@@ -168,3 +168,27 @@ New browser acceptance:
 | C42-REG-01 | Full graph node/edge membership remains identical to graph.json | PASS at C.4.1 baseline; rerun on final C.4.2 SHA |
 
 No live Google Sheets acceptance is implied by these graph tests. No Apps Script runtime source was changed as part of C.4.
+
+
+### C.4.2 implementation update — Related neighborhood highlighting (2026-12-04)
+
+Implementation commits: `e2050c1` (direction/neighborhood logic), `072769b` (related-path styling), `b964d09` / `9b24574` (browser test and assertion correction).
+
+The node detail panel now offers:
+- **Both** — all edges remain visible; selected-node incident edges are emphasized and unrelated edges are dimmed.
+- **Incoming** — only edges entering the selected node are shown and emphasized.
+- **Outgoing** — only edges leaving the selected node are shown and emphasized.
+- **Related** — selected-node incident edges plus edges between direct neighbors are shown. Neighbor-to-neighbor edges use a separate dashed style; unrelated nodes/edges are dimmed.
+
+Browser test selects a graph node with incoming and outgoing edges and a connection between its neighbors, then asserts each direction and related-path styling.
+
+| Check | Status |
+|---|---|
+| Search all hierarchy levels | PASS — interactive workflow on `128b7c8`, push + PR |
+| Search result → exact Full graph node | PASS — interactive workflow on `128b7c8`, push + PR |
+| Both / Incoming / Outgoing / Related highlighting | CI pending on latest HEAD `9b24574` |
+| Search duplicate labels / file path / no results / clear query | NOT RUN |
+| Dense/long-label layout and edge routing | NOT RUN |
+| Deep architecture explorer navigation | PARTIAL |
+
+**CI note:** On HEAD `128b7c8`, Interactive graph push and PR passed. Node workflow was still executing Mermaid validation at the last check, with unit tests, AST inventory, graph regeneration, and deterministic verification already successful. Newer C.4.2 changes are running through CI; no final pass is claimed yet.
