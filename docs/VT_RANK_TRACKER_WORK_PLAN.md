@@ -480,6 +480,30 @@ The AST/generator fix is first because incorrect edge types contaminate every do
 
 ### Status
 
-- C.4.1: **IMPLEMENTATION COMPLETE; artifact sync pending.** Full AST analysis now reports 1,310 nodes / 2,916 edges, with 1,993 `MEMBER_CALL` and 3 `DYNAMIC`. The committed `analysis/graph.json` and Mermaid pages are stale (1,367 / 2,916; 1,699 / 297). CI previously regenerated artifacts before checking them, masking this drift. The workflow now uploads generated outputs and compares them with the committed tree; commit the regenerated artifact set before accepting C.4.1.
-- C.4.2: **PLANNED — do after C.4.1 acceptance**.
+- C.4.1: **ACCEPTED — CI verified on `b4e17f8945700ea8c77d857c15e35775d4d81cc1` (2026-12-04).** The committed graph snapshot is 1,310 nodes / 2,916 edges; edge types: MEMBER_CALL 1,993, CALL 662, CALLBACK 20, CONFIG 218, READS 11, WRITES 9, DYNAMIC 3. Both push and pull-request Node workflows passed, including deterministic regeneration, Mermaid syntax, regression baseline, artifact commit, and committed-tree equality. Both interactive-graph workflows passed; browser suite was 9/9 at this acceptance point.
+- C.4.2: **IN PROGRESS.** Implemented full-graph minimap navigation and semantic zoom (fit-all compact labels, zoomed-in detail); added browser coverage. Next slice adds cross-hierarchy search: the search index spans all nodes in `analysis/graph.json`, results expose node type and source file, and selecting a result switches to Full graph and selects the exact node. The new browser test is pending CI at the current branch head. Remaining: richer incoming/outgoing/related highlighting audit, edge routing/crossing reduction, dense-label and source-navigation coverage, and architecture-explorer deep navigation.
 - Runtime Apps Script changes: **OUT OF SCOPE**.
+
+
+### C.4.2 progress update — 2026-12-04
+
+**Accepted C.4.1 evidence**
+- Branch: `feat/interactive-project-graph`
+- Acceptance SHA: `b4e17f8945700ea8c77d857c15e35775d4d81cc1`
+- CI runs: Node push `47105530354`, Node PR `47105543389`, interactive push `47105530309`, interactive PR `47105542786` — all Success.
+- Node workflow passed unit tests, AST inventory, deterministic graph regeneration, Mermaid validation, regression baseline, artifact commit, and committed-tree verification.
+- Interactive browser suite: 9/9 passed, including full graph completeness (1,310 nodes / 2,916 edges), no node-rectangle collisions, minimap navigation, and semantic zoom.
+
+**C.4.2 implementation in progress**
+- Minimap: implemented for Full graph; shows graph extent and viewport and supports click/drag navigation.
+- Semantic zoom: hides dense labels below scale 0.38 and restores labels above that threshold; detail styling activates above 0.82.
+- Cross-hierarchy search: now searches all graph nodes, not only nodes in the current view. Choosing a result opens Full graph, selects the exact node, and displays its details/source metadata.
+- New browser test covers finding a symbol while in the overview and navigating to its exact full-graph node. CI for commits `c52359d` / `499170a` is running; do not mark this slice accepted until latest push and PR workflows pass.
+
+**C.4.2 remaining work**
+1. Verify the global search behavior on exact latest HEAD, including duplicate labels, file-path queries, no-result queries, and preserving the selected node when clearing the query.
+2. Audit and test incoming/outgoing/related edge highlighting. Direction controls already exist in node details; verify the selected neighborhood, edge dimming, and connection-list navigation remain consistent.
+3. Improve deterministic edge routing to reduce crossings and label obstruction; compare a lightweight router with ELK.js before adding a dependency.
+4. Add dense-region and long-label browser fixtures; assert node rectangles do not overlap and source links point to exact source sites.
+5. Complete architecture-explorer navigation through subsystem → file → function/call-site → member/API detail, including Back-state preservation.
+6. Run full Node and browser CI on final SHA; verify all graph nodes/edges still match the source JSON and no runtime Apps Script files changed.
