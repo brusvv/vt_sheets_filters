@@ -1,42 +1,59 @@
 # Interactive project dependency graph
 
-The experimental visualizer reads the generated `analysis/graph.json` directly. It does not modify the AST inventory or Mermaid generation pipeline.
+The visualizer reads the generated analysis/graph.json. It is a read-only architecture explorer: it does not modify the AST inventory, graph generator, or Mermaid generation pipeline.
 
-## Navigation model: overview + hierarchy
+## Product model: two first-class modes
 
-The intended workflow combines two levels:
+The visualizer must provide two equally intentional ways to inspect the same graph snapshot. The hierarchical explorer is the recommended entry point, but it must never replace or silently simplify the full graph.
 
-1. **Subsystem overview** — a compact map of cross-subsystem dependencies.
-2. **Drill down** — select a subsystem to see its source files, then select a file to inspect its functions and local dependency nodes.
+### 1. Architecture explorer (default)
 
-Use the Back button to return from a file to its subsystem, then to the overview.
+Progressively navigate the project:
 
-## Additional graph modes
+1. **Subsystem overview** — compact subsystem nodes/cards, aggregate cross-subsystem dependencies, and useful counts.
+2. **Subsystem → files** — inspect files in the selected subsystem and dependencies between files.
+3. **File → functions/call sites** — expand a file to see its functions, call sites, and direct dependencies.
+4. **Function/API detail** — focus a function and inspect incoming/outgoing calls, member/API targets, configuration and data references.
 
-- **Project functions** — source-level project graph without the standalone member-expression target nodes.
-- **Full graph** — includes member-expression targets and the complete generated edge set.
+Keep surrounding subsystems/files as compact context where practical. Back navigation preserves the current hierarchy location. Search can locate nodes at any depth and navigate to them.
 
-The mode selector is useful for switching to a broad source graph; the overview is the recommended entry point for architectural exploration.
+### 2. Full graph
+
+A separate first-class mode exposes the entire generated graph, not a sampled or hierarchy-only approximation.
+
+- Include every node and edge from the selected analysis/graph.json snapshot, including member-expression/API targets and every edge type.
+- Never silently omit or merge nodes/edges for readability. Explicit user filters may hide edge types; visual grouping/collapse may change presentation but not the underlying graph membership.
+- Provide both **Unified network** (no visible group containers) and **Grouped** (subsystem/file containers) presentations. Switching grouping must not change graph membership.
+- Include search, pan/zoom, fit-all, minimap, edge-type filters with counts, node details, incoming/outgoing highlighting, and source navigation.
+- Use semantic zoom: compact labels at overview scale, full labels/details when zoomed in. A dense fit-all view is acceptable if the complete graph remains present and explorable.
+- Node cards must never overlap. When space is insufficient, expand the canvas, increase spacing, or rely on zoom/scroll; do not drop graph data to make the view appear cleaner. Route edges to reduce avoidable crossings and avoid obscuring labels where feasible.
+
+## Layout and interaction requirements shared by both modes
+
+- Use a measured, collision-aware layout that accounts for actual node dimensions and label lengths, not only node center coordinates.
+- Evaluate ELK.js (layered/compound layout) for hierarchical grouping, spacing, and edge routing. Choose based on browser tests and readability; do not treat the library choice as a foregone conclusion.
+- Distinguish CALL, MEMBER_CALL, CALLBACK, CONFIG, READS, WRITES, and DYNAMIC visually. Legend and filter counts must match the loaded graph.
+- Preserve exact source-site metadata and GitHub source links at every level.
+- Keep both modes independently useful and accessible from the mode selector.
 
 ## Controls
 
-- Search by node/function name, ID, or file path.
-- Filter edge types with the checkboxes.
-- Select a node to highlight its immediate neighbors and inspect incoming/outgoing dependencies. Toggle the graph between both directions, outgoing-only, and incoming-only links.
-- Open source-file and definition links directly at the relevant GitHub file or line.
-- File drilldown uses a deterministic layered layout: callers/scopes, project functions, then dependency targets. It includes direct one-hop dependencies even when they belong to another subsystem, and accounts for secondary definitions of global symbols.
-- Each hierarchy level is automatically fitted to the visible stage. Resizing the window recalculates the fit.
-- Drag the canvas to pan; use the mouse wheel to zoom around the cursor. These operations update the existing SVG transform instead of rebuilding graph elements.
-- The Back button reflects the current hierarchy level (`Back to files` or `Back to overview`). Reset view returns to the subsystem overview.
+- Search by node/function name, ID, or file path; search results can navigate into hidden/collapsed groups.
+- Filter edge types with checkboxes and show counts for the loaded graph/current view clearly.
+- Select a node to inspect incoming/outgoing dependencies and highlight immediate neighbors.
+- Pan and zoom; zoom should remain centered on the cursor where applicable.
+- Fit all / fit selection; minimap for navigating the full canvas.
+- Back navigation for hierarchy mode and reset controls with clear, predictable behavior.
 
-## Local preview
+## Verification and acceptance
 
-Serve the repository root over HTTP, then open `tools/interactive-graph.html`. The page fetches `analysis/graph.json` using a relative path, so opening the HTML directly via `file://` is not supported.
+- Full graph browser tests compare rendered node/edge IDs against the source JSON, proving 100% graph membership rather than checking only aggregate totals.
+- Layout tests detect intersecting node rectangles, including long labels and dense clusters.
+- Browser tests cover both unified and grouped full-graph presentation, switching without data loss, fit-all, minimap, search, filters, pan/zoom, node details, and source navigation.
+- Counts and edge filters match the loaded graph snapshot.
+- At fit-all scale, labels may be compact, but node cards never overlap; zooming reveals readable labels and details.
+- Serve the repository root over HTTP, then open tools/interactive-graph.html. The page fetches analysis/graph.json using a relative path; opening the HTML directly via file:// is not supported.
 
-## Current limitations
+## Current implementation note
 
-This is a prototype. The overview aggregates cross-subsystem edges; it is not a call-sequence diagram. The initial file/function layout is deterministic and grouped, but a force-directed or layered layout may be evaluated after browser performance and readability are measured on the full graph. Mermaid diagrams remain the stable detailed documentation.
-
-## Verification
-
-The interactive graph workflow runs the static tests and Chromium browser tests. The browser suite verifies that all nine overview nodes fit in the viewport, subsystem-to-file navigation and back navigation work, and pan/zoom update the existing SVG scene. Run locally with the repository's Node dependencies plus `@playwright/test` installed, Chromium available via `npx playwright install chromium`, and `npx playwright test --config=tools/playwright.config.cjs`.
+This document describes the agreed target behavior for C.4.2. It is not a claim that all requirements are already implemented. The current HTML prototype and its browser tests must be audited against this specification as C.4.2 is implemented.
