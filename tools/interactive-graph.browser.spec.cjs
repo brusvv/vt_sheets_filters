@@ -207,6 +207,23 @@ test('search finds a function hidden below the current hierarchy and opens it in
   await expect(page.locator('#graph .node.selected')).toHaveAttribute('data-id', target.id);
 });
 
+test('global search supports file paths, no-result feedback, and clearing the query', async ({page}) => {
+  await page.goto('/tools/interactive-graph.html');
+  const target = graph.nodes.find(node => node.file && node.file.includes('/'));
+  expect(target).toBeTruthy();
+
+  await page.locator('#search').fill(target.file);
+  await expect(page.locator('#details')).toContainText('Search results');
+  await expect(page.locator('#details')).toContainText(target.file);
+  await expect(page.locator('[data-search-node]').first()).toBeVisible();
+
+  await page.locator('#search').fill('no-such-graph-node-' + Date.now());
+  await expect(page.locator('#details')).toContainText('No matching nodes in the graph snapshot.');
+
+  await page.locator('#search').fill('');
+  await expect(page.locator('#details')).toContainText('Select a node to inspect its dependencies.');
+});
+
 test('node selection distinguishes incoming, outgoing, and related dependency paths', async ({page}) => {
   const incoming = new Map();
   const outgoing = new Map();
