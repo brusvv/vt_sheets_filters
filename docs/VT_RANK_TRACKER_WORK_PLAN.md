@@ -481,7 +481,7 @@ The AST/generator fix is first because incorrect edge types contaminate every do
 ### Status
 
 - C.4.1: **ACCEPTED — CI verified on `b4e17f8945700ea8c77d857c15e35775d4d81cc1` (2026-12-04).** The committed graph snapshot is 1,310 nodes / 2,916 edges; edge types: MEMBER_CALL 1,993, CALL 662, CALLBACK 20, CONFIG 218, READS 11, WRITES 9, DYNAMIC 3. Both push and pull-request Node workflows passed, including deterministic regeneration, Mermaid syntax, regression baseline, artifact commit, and committed-tree equality. Both interactive-graph workflows passed; browser suite was 9/9 at this acceptance point.
-- C.4.2: **IN PROGRESS.** Implemented full-graph minimap navigation and semantic zoom (fit-all compact labels, zoomed-in detail); added browser coverage. Next slice adds cross-hierarchy search: the search index spans all nodes in `analysis/graph.json`, results expose node type and source file, and selecting a result switches to Full graph and selects the exact node. The new browser test is pending CI at the current branch head. Remaining: richer incoming/outgoing/related highlighting audit, edge routing/crossing reduction, dense-label and source-navigation coverage, and architecture-explorer deep navigation.
+- C.4.2: **IN PROGRESS.** Full-graph minimap and semantic zoom are implemented. Global search spans all nodes in `analysis/graph.json` and navigates to the exact result in Full graph; its browser test passed in the interactive workflow on `128b7c8` (push and PR). A further slice adds explicit `Related` highlighting: incident edges remain active, edges connecting first-hop neighbors receive a separate style, and unrelated paths are dimmed; browser coverage for incoming/outgoing/related modes is added but pending CI on current HEAD `9b24574`. Remaining: deterministic edge routing/crossing reduction, dense-label/source-navigation fixtures, and architecture-explorer deep navigation.
 - Runtime Apps Script changes: **OUT OF SCOPE**.
 
 
@@ -507,3 +507,24 @@ The AST/generator fix is first because incorrect edge types contaminate every do
 4. Add dense-region and long-label browser fixtures; assert node rectangles do not overlap and source links point to exact source sites.
 5. Complete architecture-explorer navigation through subsystem → file → function/call-site → member/API detail, including Back-state preservation.
 6. Run full Node and browser CI on final SHA; verify all graph nodes/edges still match the source JSON and no runtime Apps Script files changed.
+
+
+### C.4.2 progress update — dependency neighborhood highlighting (2026-12-04)
+
+Implemented after global search:
+- Added a `Related` direction mode alongside Both / Incoming / Outgoing.
+- Related mode retains edges incident to the selected node and also displays edges connecting its direct neighbors (the induced one-hop neighborhood).
+- Selected-node edges are emphasized; neighbor-to-neighbor edges use a distinct dashed style; unrelated edges and nodes are dimmed.
+- Added browser coverage that chooses a graph node with incoming/outgoing edges and at least one neighbor-to-neighbor edge, then verifies all three modes.
+
+Current code/test commits: `e2050c1`, `072769b`, `b964d09`, `9b24574`. Current HEAD at documentation update: pending CI. Do not mark this slice accepted until the latest push and pull-request interactive workflows pass, and Node workflow completes.
+
+### Nearest execution order
+
+1. Get current-head CI green; if Mermaid validation remains stalled, diagnose the step and runner behavior rather than treating it as a pass.
+2. Validate search edge cases: duplicate labels, file paths, no results, clearing query, and exact source-site navigation.
+3. Validate Both / Incoming / Outgoing / Related selection behavior and connection-list navigation.
+4. Build dense/long-label fixtures and assert no node collisions at overview, file, and full-graph levels.
+5. Evaluate deterministic edge routing (baseline router vs ELK.js) against crossing count, label obstruction, runtime, and graph completeness.
+6. Finish architecture-explorer deep navigation and Back-state preservation.
+7. Run full CI on final SHA, confirm graph.json membership parity, no runtime Apps Script changes, and update PR checklist. Keep PR #21 Draft until acceptance gates are satisfied.
