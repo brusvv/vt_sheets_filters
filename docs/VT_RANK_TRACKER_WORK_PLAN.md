@@ -448,6 +448,6 @@ The AST/generator fix is first because incorrect edge types contaminate every do
 
 ### Status
 
-- C.4.1: **IN PROGRESS — first implementation committed; focused AST/graph tests and browser suite pass on intermediate/current revisions; full Node CI Mermaid validation still pending on the latest tested SHA. Generated graph artifacts have not yet been reviewed/committed.**
+- C.4.1: **IMPLEMENTATION COMPLETE; artifact sync pending.** Full AST analysis now reports 1,310 nodes / 2,916 edges, with 1,993 `MEMBER_CALL` and 3 `DYNAMIC`. The committed `analysis/graph.json` and Mermaid pages are stale (1,367 / 2,916; 1,699 / 297). CI previously regenerated artifacts before checking them, masking this drift. The workflow now uploads generated outputs and compares them with the committed tree; commit the regenerated artifact set before accepting C.4.1.
 - C.4.2: **PLANNED — do after C.4.1 acceptance**.
 - Runtime Apps Script changes: **OUT OF SCOPE**.
