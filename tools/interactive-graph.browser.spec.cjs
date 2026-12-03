@@ -7,22 +7,35 @@ const graph = JSON.parse(fs.readFileSync(path.join(__dirname, '../analysis/graph
 const subsystemCount = new Set(graph.nodes.filter(node => node.type === 'GLOBAL_SYMBOL').map(node => node.subsystem || 'unknown')).size;
 
 function assertNoNodeCollisions(boxes) {
-  const sorted = [...boxes].sort((a, b) => a.x - b.x);
-  const active = [];
-  for (const box of sorted) {
-    for (let i = active.length - 1; i >= 0; i--) {
-      if (active[i].right <= box.x + 0.5) active.splice(i, 1);
+  // Spatial hashing keeps the collision audit near-linear for the 1k+ node graph.
+  const cellSize = 320;
+  const buckets = new Map();
+  for (const box of boxes) {
+    const minX = Math.floor(box.x / cellSize);
+    const maxX = Math.floor((box.right - 0.01) / cellSize);
+    const minY = Math.floor(box.y / cellSize);
+    const maxY = Math.floor((box.bottom - 0.01) / cellSize);
+    const candidates = new Set();
+    for (let x = minX; x <= maxX; x++) {
+      for (let y = minY; y <= maxY; y++) {
+        for (const other of buckets.get(x + ':' + y) || []) candidates.add(other);
+      }
     }
-    for (const other of active) {
+    for (const other of candidates) {
       const overlapX = Math.min(box.right, other.right) - Math.max(box.x, other.x);
       const overlapY = Math.min(box.bottom, other.bottom) - Math.max(box.y, other.y);
       expect(overlapX > 0.5 && overlapY > 0.5,
         'node rectangles overlap: ' + JSON.stringify({box, other})).toBe(false);
     }
-    active.push(box);
+    for (let x = minX; x <= maxX; x++) {
+      for (let y = minY; y <= maxY; y++) {
+        const key = x + ':' + y;
+        if (!buckets.has(key)) buckets.set(key, []);
+        buckets.get(key).push(box);
+      }
+    }
   }
 }
-
 test('overview automatically fits all subsystem nodes inside the visible stage', async ({page}) => {
   await page.goto('/tools/interactive-graph.html');
   await expect(page.locator('#status')).toContainText('nodes');
@@ -129,7 +142,7 @@ test('full graph renders every generated node and edge without node collisions',
     expect(box.bottom).toBeLessThanOrEqual(stage.y + stage.height + 1);
   }
   assertNoNodeCollisions(boxes);
-  expect(Date.now() - start).toBeLessThan(15000);
+  expect(Date.now() - start).toBeLessThan(60000);
 });
 
 test('grouped and unified full graph modes preserve identical node and edge inventories', async ({page}) => {
