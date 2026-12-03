@@ -38,7 +38,7 @@ A separate first-class mode exposes the entire generated graph, not a sampled or
 
 ## Controls
 
-- Search by node/function name, ID, or file path; search results can navigate into hidden/collapsed groups.
+- Search by node/function name, ID, file path, or subsystem across the complete graph snapshot, regardless of the current hierarchy level. Results show node type and source file; selecting a result opens Full graph and selects the exact node.
 - Filter edge types with checkboxes and show counts for the loaded graph/current view clearly.
 - Select a node to inspect incoming/outgoing dependencies and highlight immediate neighbors.
 - Pan and zoom; zoom should remain centered on the cursor where applicable.
@@ -56,4 +56,6 @@ A separate first-class mode exposes the entire generated graph, not a sampled or
 
 ## Current implementation note
 
-This document describes the agreed target behavior for C.4.2. It is not a claim that all requirements are already implemented. The current HTML prototype and its browser tests must be audited against this specification as C.4.2 is implemented.
+Status as of 2026-12-04: Full graph renders the complete 1,310-node / 2,916-edge snapshot. Grouped/unified modes, collision-aware grid layout, pan/zoom, fit-all, edge-type filters, node details, source links, minimap, and semantic zoom are implemented. Search now indexes the complete graph even when the current view is a hierarchy level; selecting a result switches to Full graph and selects the exact node. The new cross-hierarchy browser test is awaiting CI on the current branch head.
+
+Still to verify or implement: richer incoming/outgoing/related highlighting behavior, deterministic edge routing with crossing reduction, dense/long-label fixtures, and full deep navigation/back-state coverage for the architecture explorer. This status is implementation evidence, not acceptance of all C.4.2 requirements.
