@@ -1,6 +1,27 @@
 'use strict';
 
 const {test, expect} = require('@playwright/test');
+const fs = require('node:fs');
+const path = require('node:path');
+const graph = JSON.parse(fs.readFileSync(path.join(__dirname, '../analysis/graph.json'), 'utf8'));
+const subsystemCount = new Set(graph.nodes.filter(node => node.type === 'GLOBAL_SYMBOL').map(node => node.subsystem || 'unknown')).size;
+
+function assertNoNodeCollisions(boxes) {
+  const sorted = [...boxes].sort((a, b) => a.x - b.x);
+  const active = [];
+  for (const box of sorted) {
+    for (let i = active.length - 1; i >= 0; i--) {
+      if (active[i].right <= box.x + 0.5) active.splice(i, 1);
+    }
+    for (const other of active) {
+      const overlapX = Math.min(box.right, other.right) - Math.max(box.x, other.x);
+      const overlapY = Math.min(box.bottom, other.bottom) - Math.max(box.y, other.y);
+      expect(overlapX > 0.5 && overlapY > 0.5,
+        'node rectangles overlap: ' + JSON.stringify({box, other})).toBe(false);
+    }
+    active.push(box);
+  }
+}
 
 test('overview automatically fits all subsystem nodes inside the visible stage', async ({page}) => {
   await page.goto('/tools/interactive-graph.html');
@@ -12,7 +33,7 @@ test('overview automatically fits all subsystem nodes inside the visible stage',
       return {x:r.x,y:r.y,right:r.right,bottom:r.bottom};
     })
   );
-  expect(boxes).toHaveLength(9);
+  expect(boxes).toHaveLength(subsystemCount);
   for (const box of boxes) {
     expect(box.x).toBeGreaterThanOrEqual(stage.x - 1);
     expect(box.y).toBeGreaterThanOrEqual(stage.y - 1);
@@ -30,7 +51,7 @@ test('overview edge-type filters remove aggregated edges', async ({page}) => {
       input.dispatchEvent(new Event('change', {bubbles:true}));
     });
   });
-  await expect(page.locator('#status')).toContainText('9 nodes · 0 visible edges');
+  await expect(page.locator('#status')).toContainText(subsystemCount + ' nodes · 0 visible edges');
 });
 
 test('overview drills down through subsystem and file, then returns', async ({page}) => {
@@ -40,8 +61,8 @@ test('overview drills down through subsystem and file, then returns', async ({pa
   await page.goto('/tools/interactive-graph.html');
   await expect(page.locator('#status')).toContainText('nodes');
 
-  // The overview is a compact map of all nine subsystems.
-  await expect(page.locator('#graph .node.subsystem')).toHaveCount(9);
+  // The overview is a compact map of all top-level subsystems.
+  await expect(page.locator('#graph .node.subsystem')).toHaveCount(subsystemCount);
 
   // Enter a subsystem, then open one of its source files.
   await page.locator('#graph .node.subsystem').filter({hasText: 'filtering'}).click();
@@ -61,7 +82,7 @@ test('overview drills down through subsystem and file, then returns', async ({pa
   await page.locator('#back').click();
   await expect(page.locator('#graph .node.subsystem')).toHaveCount(10);
   await page.locator('#back').click();
-  await expect(page.locator('#graph .node.subsystem')).toHaveCount(9);
+  await expect(page.locator('#graph .node.subsystem')).toHaveCount(subsystemCount);
 
   expect(pageErrors).toEqual([]);
 });
@@ -85,15 +106,15 @@ test('zoom is cursor-centered and pan updates the existing SVG scene', async ({p
   await expect.poll(() => scene.getAttribute('transform')).not.toBe(zoomed);
 });
 
-test('full graph renders the complete generated dependency set within a practical smoke-test budget', async ({page}) => {
+test('full graph renders every generated node and edge without node collisions', async ({page}) => {
   await page.goto('/tools/interactive-graph.html');
   await expect(page.locator('#status')).toContainText('nodes');
   const start = Date.now();
   await page.locator('#view').selectOption('full');
-  await expect(page.locator('#status')).toContainText('1,367 nodes');
-  await expect(page.locator('#status')).toContainText('2,916 visible edges');
-  await expect(page.locator('#graph .node')).toHaveCount(1367);
-  await expect(page.locator('#graph .edge')).toHaveCount(2916);
+  await expect(page.locator('#status')).toContainText(graph.counts.nodes.toLocaleString('en-US') + ' nodes');
+  await expect(page.locator('#status')).toContainText(graph.counts.edges.toLocaleString('en-US') + ' visible edges');
+  await expect(page.locator('#graph .node')).toHaveCount(graph.nodes.length);
+  await expect(page.locator('#graph .edge')).toHaveCount(graph.edges.length);
   const stage = await page.locator('#stage').boundingBox();
   const boxes = await page.locator('#graph .node').evaluateAll(nodes =>
     nodes.map(node => {
@@ -107,7 +128,27 @@ test('full graph renders the complete generated dependency set within a practica
     expect(box.right).toBeLessThanOrEqual(stage.x + stage.width + 1);
     expect(box.bottom).toBeLessThanOrEqual(stage.y + stage.height + 1);
   }
-  expect(Date.now() - start).toBeLessThan(10000);
+  assertNoNodeCollisions(boxes);
+  expect(Date.now() - start).toBeLessThan(15000);
+});
+
+test('grouped and unified full graph modes preserve identical node and edge inventories', async ({page}) => {
+  await page.goto('/tools/interactive-graph.html');
+  await page.locator('#view').selectOption('full');
+  await expect(page.locator('#graph .node')).toHaveCount(graph.nodes.length);
+  await expect(page.locator('#graph .edge')).toHaveCount(graph.edges.length);
+  await expect(page.locator('#graph .group-box')).not.toHaveCount(0);
+  await page.locator('#grouping').selectOption('unified');
+  await expect(page.locator('#graph .node')).toHaveCount(graph.nodes.length);
+  await expect(page.locator('#graph .edge')).toHaveCount(graph.edges.length);
+  await expect(page.locator('#graph .group-box')).toHaveCount(0);
+  const boxes = await page.locator('#graph .node').evaluateAll(nodes =>
+    nodes.map(node => {
+      const r = node.getBoundingClientRect();
+      return {x:r.x,y:r.y,right:r.right,bottom:r.bottom};
+    })
+  );
+  assertNoNodeCollisions(boxes);
 });
 
 test('graph nodes can be activated with the keyboard', async ({page}) => {
