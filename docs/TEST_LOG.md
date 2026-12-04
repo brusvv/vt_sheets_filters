@@ -285,3 +285,33 @@ Correction:
 - Commit `e01a489` fixes the assertion to check for the `GRAPH_SOURCE_REVISION` path fragment with a valid string literal.
 - The failure is in test code only; the visualizer's source-link implementation was not implicated by this run.
 - CI for `e01a489` is not yet confirmed. Earlier runs on `05194a5` are failures and must not be counted as acceptance.
+
+
+### C.4.3 exact-head CI acceptance update — 2026-12-04
+
+**Verified exact branch HEAD:** `c0925b13fa558d46c009f843542b62b5f0304a25`.
+
+All four GitHub Actions runs completed successfully; full job logs were inspected:
+
+| Workflow | Event | Run | Result |
+|---|---|---:|---|
+| Interactive graph prototype | push | 47248658213 | PASS |
+| Interactive graph prototype | pull_request | 47248665967 | PASS |
+| Node unit tests | push | 47248658277 | PASS |
+| Node unit tests | pull_request | 47248665913 | PASS |
+
+Evidence from the logs:
+- Interactive browser suite: **16/16 passed** on both push and pull-request runs.
+- Node test suite: **286/286 passed**, 0 failed, 0 cancelled, 0 skipped, on both runs.
+- Mermaid CLI rendered **296 diagrams across 64 Markdown files**.
+- Graph regression baseline: PASS; 0 direct-call cycles, 0 unresolved Identifier calls, 0 unexpected callbacks, 0 duplicate node IDs, 0 duplicate edges, and 0 coalesced edge groups. One known allowlisted unresolved menu callback remains: `showGitHubBootstrapGuide` in `core/githubUpdater.gs` (AUD-015).
+- Generated graph report: **1,310 nodes / 2,916 edges**; CALL 662, MEMBER_CALL 1,993, CALLBACK 20, CONFIG 218, READS 11, WRITES 9, DYNAMIC 3.
+- The Node workflow completed graph regeneration, freshness/regression checks, Mermaid rendering, and committed-tree verification successfully.
+
+The workflow-run summary endpoint temporarily exposed inconsistent in-progress step labels despite completed successful jobs. The downloaded job logs establish that the browser suite and remaining Node steps did finish successfully. Do not treat those stale step labels as failures.
+
+**Graph count correction:** the committed `analysis/graph.json` at this HEAD contains exactly 1,310 nodes and 2,916 edges. A 1,367-node figure in the PR description is stale and is not the current committed snapshot.
+
+**Source snapshot check:** comparing immutable source revision `4071a8f31a2fdf9d5511aa86099a28dae316aed0` with this HEAD shows changes only in documentation and interactive-graph HTML/test files; no `.gs` files changed. The pinned source links therefore still refer to the source snapshot represented by the graph.
+
+**What this CI does not accept:** Incoming connection-list navigation as a separate interaction, deep member/API hierarchy navigation with Back-state restoration, dedicated long-label/dense-cluster collision fixtures, and edge-crossing/label-obstruction evaluation remain open. The current 16 browser tests cover Outgoing connection-list navigation, not the full outstanding UX contract. PR #21 remains Draft.
