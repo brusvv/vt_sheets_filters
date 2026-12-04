@@ -481,7 +481,7 @@ The AST/generator fix is first because incorrect edge types contaminate every do
 ### Status
 
 - C.4.1: **ACCEPTED — CI verified on `b4e17f8945700ea8c77d857c15e35775d4d81cc1` (2026-12-04).** The committed graph snapshot is 1,310 nodes / 2,916 edges; edge types: MEMBER_CALL 1,993, CALL 662, CALLBACK 20, CONFIG 218, READS 11, WRITES 9, DYNAMIC 3. Both push and pull-request Node workflows passed, including deterministic regeneration, Mermaid syntax, regression baseline, artifact commit, and committed-tree equality. Both interactive-graph workflows passed; browser suite was 9/9 at this acceptance point.
-- C.4.2: **IN PROGRESS.** Full-graph minimap and semantic zoom are implemented. Global search spans all nodes in `analysis/graph.json` and navigates to the exact result in Full graph; its browser test passed in the interactive workflow on `128b7c8` (push and PR). A further slice adds explicit `Related` highlighting: incident edges remain active, edges connecting first-hop neighbors receive a separate style, and unrelated paths are dimmed; browser coverage for incoming/outgoing/related modes is added but pending CI on current HEAD `9b24574`. Remaining: deterministic edge routing/crossing reduction, dense-label/source-navigation fixtures, and architecture-explorer deep navigation.
+- C.4.2: **IMPLEMENTED; AUTOMATED CI VERIFIED ON `d34efe2` FOR PR EVENT.** Full-graph minimap, semantic zoom, cross-hierarchy search, duplicate-label/file-path/no-result/clear-query cases, and Both / Incoming / Outgoing / Related neighborhood modes are implemented. The PR workflow passed on `d34efe27b1b8bc8d42acd27b7b4a5d5ef717bc29`; see the C.4.2 final CI section in `docs/TEST_LOG.md`. Push runs for this head were cancelled. Remaining UX acceptance is not closed: connection-list navigation, long-label stress, edge-crossing/label-obstruction review, and full deep architecture navigation remain open or partial.
 - Runtime Apps Script changes: **OUT OF SCOPE**.
 
 
@@ -541,3 +541,29 @@ Added browser cases for:
 Test commits: `aed3176`, `3c724cb`. Current CI is queued for the latest branch head; no PASS is claimed yet. These tests close the planned search-edge-case checklist once they pass. Exact-node selection/source metadata remains covered by the earlier cross-hierarchy navigation test.
 
 Next after CI: complete the Related-neighborhood test, then proceed to dense/long-label fixtures and deterministic edge routing.
+
+
+### C.4.3 progress update — preserve edge semantics in subsystem overview (2026-12-04)
+
+The C.4.3 review identified a semantic aggregation defect in the subsystem overview: cross-subsystem edges were grouped only by source/target subsystem and then all displayed as `CALL`. This obscured the original distinction between call, configuration, callback, and data-flow relationships.
+
+Implemented:
+- `5cd4af7`: include the original edge type in the overview aggregation key and preserve it in the aggregate edge object.
+- `d34efe2`: add a browser regression test that filters each cross-subsystem edge type independently and checks the rendered SVG edge `data-type`.
+
+Verification on exact HEAD `d34efe27b1b8bc8d42acd27b7b4a5d5ef717bc29`:
+- Interactive graph prototype — pull_request run `47242042545`: SUCCESS; browser interaction test step succeeded.
+- Node unit tests — pull_request run `47242042458`: SUCCESS; unit tests, AST inventory, deterministic graph regeneration, Mermaid validation, regression baseline, and committed-tree verification succeeded.
+- Push runs `47242065024` and `47242064878`: CANCELLED; not counted as successful verification.
+
+**C.4.3 status: IN PROGRESS.** The edge-type aggregation correction is verified by PR CI, but final architecture acceptance is not complete. A source-link audit also found that `sourceUrl()` currently hardcodes the feature branch in GitHub URLs. Those links may stop resolving to the intended source after branch cleanup; switch to a stable commit permalink or another verified merge-safe strategy and add coverage.
+
+Open acceptance work:
+1. Replace or explicitly resolve feature-branch-dependent source links; verify generated URLs point to the exact source file and line.
+2. Add/verify connection-list navigation and complete subsystem → file → function/call-site → member/API navigation, including Back-state preservation.
+3. Add long-label/dense-cluster fixtures and assert no rectangle collisions at overview, file, and full-graph levels.
+4. Measure edge crossings and label obstruction; improve deterministic routing where supported by evidence.
+5. Confirm graph inventory parity, edge-type filter/count parity, and no Apps Script runtime source changes on the final accepted head.
+6. Run final CI on the resulting exact head and record PR/push outcomes separately.
+
+PR #21 remains Draft. Do not mark Ready or merge until the remaining C.4.2 UX and C.4.3 architecture gates are accepted.
