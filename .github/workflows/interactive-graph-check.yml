@@ -33,7 +33,7 @@ jobs:
       - name: Run interactive graph tests
         run: node --test tools/interactive-graph.test.cjs
       - name: Install browser test runner
-        run: npm install --no-save --package-lock=false @playwright/test@1.56.1
+        run: npm install --no-save --package-lock=false @playwright/test@1.56.1 elkjs@0.12.2
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Run browser interaction tests
