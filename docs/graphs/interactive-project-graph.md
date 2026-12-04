@@ -219,3 +219,28 @@ The experiment currently reports:
 The result deliberately sets `completeOriginalEdgeRouting: false`. A bundle route is not a substitute for an original dependency path: the 2,404 cross-subsystem edges still need deterministic boundary ports, source/target escape corridors, and individual path reconstruction. This implementation must not be presented as a finished router or integrated into production rendering.
 
 A new Node test file covers the two-level composition contract using a deterministic ELK adapter. The interactive-graph CI also runs the real ELK experiment after installing ELK transiently. Record the exact-head metrics in TEST_LOG only after all workflows finish.
+
+
+### Exact-head two-level placement benchmark — 2026-12-04
+
+Implementation HEAD `d264d30fa4de5f0f64c4ce4d3886d9b642f5b186` passed all four CI workflows. The real ELK experiment measured:
+
+| Metric | Result |
+|---|---:|
+| Original nodes placed | 1,310 / 1,310 |
+| Original edges | 2,916 |
+| Intra-subsystem edges individually routed | 512 / 512 |
+| Cross-subsystem edges represented in bundles | 2,404 / 2,404 |
+| Meta bundles placed | 40 / 40 |
+| Node bounds | 15,734 × 4,387.7 |
+| Meta graph bounds | 15,898 × 4,580.7 |
+| Runtime | 813–819 ms |
+
+The node-bounds rectangle is about 89.5% smaller than the flat ELK rectangle (22,761.6 × 28,998.1). This is a node-placement compactness comparison only. No crossing or obstruction conclusion can be drawn yet because individual cross-subsystem paths are not present. The result explicitly reports `completeOriginalEdgeRouting=false`.
+
+Exact-head CI:
+- Interactive graph push `47324184859` and PR `47324189730`: PASS; browser suite 21 passed, 1 skipped.
+- Node push `47324184814` and PR `47324189727`: PASS; 294/294 tests.
+- Mermaid rendered 296 diagrams across 64 Markdown files; graph regeneration/determinism/regression and committed-tree checks passed.
+
+The next stage is deterministic boundary-port allocation and individual reconstruction of all 2,404 external original-edge paths. Do not promote this placement experiment to production or call it a complete router.
