@@ -281,3 +281,14 @@
 - **Исправление:** workflow теперь загружает regenerated artifacts как Actions artifact и отдельно сравнивает generated working tree с committed files через `git diff --exit-code`. Это превращает drift в явный CI failure и сохраняет ZIP для review.
 - **Проверка закрытия:** на чистом checkout `graph:build`, `graph:check`, Mermaid validation и `git diff --exit-code -- analysis/graph.json docs/graphs/` завершились успешно на обоих событиях (push и pull_request). Generated artifact ZIP также загружен для review. Синхронизация подтверждена; ручная замена из ZIP не требуется.
 - **Критерий закрытия выполнен:** clean checkout проходит генерацию, Mermaid validation, deterministic check и committed-tree diff без изменений.
+
+
+
+### Dependency graph tooling — latest exact-head verification (2026-12-04)
+
+AUD-016 and AUD-017 remain closed as documented above. Their generated-graph/tooling guarantees were re-exercised on PR #21 HEAD `2474e25fbe8d469951f0c819e52feafd088d0728`:
+- Push and pull_request Node workflows both passed (runs `47313856939` and `47313865633`).
+- AST inventory, deterministic graph regeneration, Mermaid rendering, graph regression, and committed-tree equality all passed.
+- The committed graph remains 1,310 nodes / 2,916 edges.
+
+This is a reaffirmation of the existing fixes, not a new source-level audit finding. No Apps Script runtime `.gs` files were changed by the graph prototype work.
