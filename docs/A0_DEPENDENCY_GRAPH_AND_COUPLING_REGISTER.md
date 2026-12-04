@@ -420,7 +420,7 @@ This is a static-analysis/tooling limitation, not a runtime Apps Script finding.
 
 The historical note in §10.7 that the checked-in graph JSON remained stale describes the intermediate state at the time of that entry. It is superseded by the later AUD-017 correction: the generated graph artifacts were synchronized, and the workflow now verifies generated output against the committed tree rather than checking only after overwriting it.
 
-Latest reaffirmation on PR #21 HEAD `2474e25fbe8d469951f0c819e52feafd088d0728`:
+Latest implementation/test verification before the documentation-only follow-up commits: PR #21 HEAD `2474e25fbe8d469951f0c819e52feafd088d0728`. The subsequent commits in this documentation update changed Markdown files only:
 - Graph inventory: 1,310 nodes / 2,916 edges.
 - AST inventory, deterministic regeneration, Mermaid validation, graph regression and committed-tree equality all passed in both push and pull_request Node workflows.
 - Exact CI evidence is recorded in `docs/TEST_LOG.md`; AUD-016 and AUD-017 remain closed.
