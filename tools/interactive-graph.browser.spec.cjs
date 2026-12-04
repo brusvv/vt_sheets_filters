@@ -309,6 +309,30 @@ test('node selection distinguishes incoming, outgoing, and related dependency pa
   await expect(page.locator('[data-direction="related"]')).toHaveAttribute('aria-pressed', 'true');
 });
 
+test('connection-list navigation selects the linked node and refreshes its details', async ({page}) => {
+  const outgoing = new Map();
+  for (const edge of graph.edges) {
+    if (!outgoing.has(edge.from)) outgoing.set(edge.from, []);
+    outgoing.get(edge.from).push(edge.to);
+  }
+  const source = graph.nodes.find(node => (outgoing.get(node.id) || []).length > 0);
+  expect(source, 'fixture should contain a node with an outgoing connection').toBeTruthy();
+  const targetId = outgoing.get(source.id)[0];
+  const target = graph.nodes.find(node => node.id === targetId);
+  expect(target).toBeTruthy();
+
+  await page.goto('/tools/interactive-graph.html');
+  await page.locator('#view').selectOption('full');
+  await page.locator('.node[data-id="' + source.id + '"]').click();
+  await expect(page.locator('#details')).toContainText('Outgoing');
+  const connection = page.locator('#details [data-node="' + targetId + '"]').first();
+  await expect(connection).toBeVisible();
+  await connection.click();
+
+  await expect(page.locator('.node.selected')).toHaveAttribute('data-id', targetId);
+  await expect(page.locator('#details h2')).toContainText(target.label);
+});
+
 test('source links use an immutable revision matching the graph snapshot', async ({page}) => {
   const target = graph.nodes.find(node =>
     node.type === 'GLOBAL_SYMBOL' && node.file && node.definitions && node.definitions.length
