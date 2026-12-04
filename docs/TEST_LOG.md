@@ -315,3 +315,38 @@ The workflow-run summary endpoint temporarily exposed inconsistent in-progress s
 **Source snapshot check:** comparing immutable source revision `4071a8f31a2fdf9d5511aa86099a28dae316aed0` with this HEAD shows changes only in documentation and interactive-graph HTML/test files; no `.gs` files changed. The pinned source links therefore still refer to the source snapshot represented by the graph.
 
 **What this CI does not accept:** Incoming connection-list navigation as a separate interaction, deep member/API hierarchy navigation with Back-state restoration, dedicated long-label/dense-cluster collision fixtures, and edge-crossing/label-obstruction evaluation remain open. The current 16 browser tests cover Outgoing connection-list navigation, not the full outstanding UX contract. PR #21 remains Draft.
+
+### C.4.3 exact-head layout diagnostics and CI acceptance — 2026-12-04
+
+**Verified implementation/test HEAD:** `4154fda018028d3b39c289c60fb14c6c176f21bf`.
+
+All four workflows completed successfully on the exact HEAD:
+
+| Workflow | Event | Run | Result |
+|---|---|---:|---|
+| Interactive graph prototype | push | 47266003291 | PASS |
+| Interactive graph prototype | pull_request | 47266009937 | PASS |
+| Node unit tests | push | 47266003329 | PASS |
+| Node unit tests | pull_request | 47266009934 | PASS |
+
+Evidence:
+- Browser suite: **19/19 passed** on push and pull_request. The new full-graph layout diagnostic test passed in both runs.
+- Node suite: **286/286 passed**, 0 failed, on push and pull_request.
+- Mermaid CLI rendered **296 diagrams across 64 Markdown files**.
+- Graph regression: PASS; 0 direct-call cycles, 0 unresolved Identifier calls, 0 duplicate node IDs, 0 duplicate edges, and no regression failures. The known AUD-015 unresolved callback remains allowlisted.
+- Graph inventory remains **1,310 nodes / 2,916 edges**.
+- Workflow graph generation, deterministic artifact check, and committed-tree verification succeeded.
+
+**Layout diagnostic baseline** (full graph; 1,310 nodes / 2,916 edges; both layouts):
+| Metric | Grouped | Unified |
+|---|---:|---:|
+| Intersecting edge pairs | 870,938 | 839,594 |
+| Edge / unrelated node-card pairs | 54,363 | 34,412 |
+| Edges intersecting at least one unrelated node card | 2,782 | 2,811 |
+
+Method: each quadratic SVG edge path is sampled into 12 line segments; spatial hashing limits candidate comparisons; edge pairs sharing a graph endpoint are excluded. Card obstruction checks the complete unrelated node rectangle. These are deterministic sampled approximations, not exact analytic Bézier intersections or text-glyph overlap counts. Treat them as a comparable baseline for future router experiments, not as an absolute geometric truth.
+
+Unified improves the measured edge-pair crossing count by about 3.6% and edge/card obstruction pairs by about 36.7%, but thousands of edges still intersect unrelated cards and almost all paths are involved in at least one obstruction. Neither current layout is accepted as a readable final full-graph routing solution.
+
+**Next gate:** compare a deterministic alternative router (including ELK.js) against this same graph and metric implementation, while checking graph inventory parity and runtime cost. Do not add ELK.js as a production dependency before a controlled comparison. PR #21 remains Draft; no merge/Ready decision is implied.
+
