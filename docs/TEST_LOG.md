@@ -275,3 +275,13 @@ Correction:
 - Commit `65b8b35` updates the unit assertion to require the immutable `GRAPH_SOURCE_REVISION` permalink.
 - The same head includes the connection-list navigation browser regression from `c49cfb8`.
 - New push and pull-request runs on `65b8b35` are queued/in progress at the time of this update. No pass is claimed until they complete.
+
+
+### CI correction — malformed immutable-link assertion (2026-12-04)
+
+A subsequent run on `05194a5` exposed a syntax error in the updated assertion itself: the expected source-link substring had an unterminated JavaScript string. The workflow stopped while loading `tools/interactive-graph.test.cjs`, before executing the Node test cases.
+
+Correction:
+- Commit `e01a489` fixes the assertion to check for the `GRAPH_SOURCE_REVISION` path fragment with a valid string literal.
+- The failure is in test code only; the visualizer's source-link implementation was not implicated by this run.
+- CI for `e01a489` is not yet confirmed. Earlier runs on `05194a5` are failures and must not be counted as acceptance.
