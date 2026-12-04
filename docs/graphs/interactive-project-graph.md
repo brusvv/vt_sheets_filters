@@ -70,3 +70,26 @@ Still open: a separate Incoming connection-list navigation test; full subsystem 
 ## Exact-head status correction — 2026-12-04
 
 The current committed graph snapshot is **1,310 nodes / 2,916 edges**, not 1,367 nodes. The 1,367 figure in the PR description is stale. Exact HEAD `c0925b13fa558d46c009f843542b62b5f0304a25` passed all four push/PR workflow runs; browser tests 16/16 and Node tests 286/286. Full run evidence is recorded in `docs/TEST_LOG.md`. Remaining UX/layout acceptance is still open; PR #21 stays Draft.
+
+## Layout diagnostic baseline — 2026-12-04
+
+Verified exact HEAD before this documentation update: `4154fda018028d3b39c289c60fb14c6c176f21bf`. The browser suite measures the complete graph in Grouped and Unified modes, preserving the same 1,310-node / 2,916-edge inventory.
+
+| Metric | Grouped | Unified |
+|---|---:|---:|
+| Intersecting edge pairs | 870,938 | 839,594 |
+| Edge / unrelated node-card pairs | 54,363 | 34,412 |
+| Edges touching at least one unrelated node card | 2,782 | 2,811 |
+
+The measurement samples each quadratic SVG path into 12 line segments, uses a spatial hash for candidate filtering, and excludes edge pairs with a shared endpoint. Card obstruction is tested against the full rectangle of unrelated nodes. This is a deterministic sampled approximation; it is not an exact Bézier-curve intersection solver and does not measure text glyphs separately.
+
+Unified reduces sampled crossing pairs by approximately 3.6% and edge/card obstruction pairs by approximately 36.7%, but both layouts remain congested. These measurements establish a baseline, not acceptance of current routing.
+
+Exact-head CI on `4154fda018028d3b39c289c60fb14c6c176f21bf`:
+- Interactive graph prototype: push run `47266003291` PASS; PR run `47266009937` PASS; browser suite **19/19** on both.
+- Node unit tests: push run `47266003329` PASS; PR run `47266009934` PASS; Node suite **286/286** on both.
+- Mermaid: **296 diagrams across 64 Markdown files** rendered successfully.
+- Graph regression: PASS; 0 direct-call cycles, 0 unresolved Identifier calls, 0 duplicate node IDs, 0 duplicate edges, no regression failures. The known AUD-015 unresolved callback remains allowlisted.
+
+Next: compare a deterministic edge router (including ELK.js) against these same diagnostics, verify graph membership parity and runtime cost, and only then decide whether a production dependency is justified. PR #21 remains Draft.
+
