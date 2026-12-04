@@ -656,3 +656,16 @@ MIN_WIDTH had the lowest measured crossings (182,132) but took 22.07 s and produ
 
 Latest test commit 0793c77 tightens node/layer/edge spacing to 8/8/8/6; exact-head CI is pending/in progress. Previous ELK benchmark browser run on a35802b passed 20/20. Next: verify the tighter spacing, then explore subsystem-aware compound layout and preserve graph membership while measuring crossing count, card obstruction, canvas area and runtime. Keep PR #21 Draft.
 
+### C.4.3 progress update — compact ELK spacing verified (2026-12-04)
+
+The current best full-graph ELK configuration is layered + NETWORK_SIMPLEX + BRANDES_KOEPF + LAYER_SWEEP + ORTHOGONAL with spacing 4/4/4/3. Exact browser workflow run 47271715585 passed **20/20**:
+- 1,310 nodes / 2,916 edges; 2,916 routes returned.
+- 2.25 s layout time.
+- 195,035 edge crossing pairs.
+- 0 edge-to-unrelated-card obstruction pairs; 0 node collisions.
+- Node bounds 22,762 × 28,998.
+
+Compared with 8/8/8/6 spacing, this reduces node-bounds area by about 16% for about 0.09% more edge crossing pairs. However, its area is still about 12.6× Grouped and 25.8× Unified, so ELK is not accepted as the final layout.
+
+Exact-head Node/graph workflow run 47271715646 was still in progress at Mermaid validation. Next: evaluate subsystem-aware compound layout, compare compactness and routing metrics, and retain 100% graph membership. Keep PR #21 Draft.
+
