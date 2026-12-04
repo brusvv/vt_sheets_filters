@@ -252,3 +252,16 @@ Both pull-request jobs completed successfully, including the interactive graph b
 | Final graph/architecture acceptance | NOT ACCEPTED |
 
 The PR remains **Draft**. C.4.3 is in progress; do not merge or mark Ready until the remaining architecture, layout, navigation, and source-link criteria are explicitly verified.
+
+
+### C.4.3 progress — immutable source navigation (2026-12-04)
+
+The source-link helper previously targeted the mutable feature branch `feat/interactive-project-graph`. This would make source links dependent on the continued existence and name of that branch.
+
+Implementation:
+- Commit `ed55e29` pins `sourceUrl()` to immutable source snapshot revision `4071a8f31a2fdf9d5511aa86099a28dae316aed0`, the repository revision represented by the currently generated graph snapshot.
+- Commit `c90e3b9` adds a browser regression test that selects a source-backed global symbol and asserts the source link contains the pinned commit SHA, exact file path, and definition line.
+
+The browser suite now contains **15 named tests**. The new source-link test is committed but CI for `c90e3b9` has not yet been observed; do not mark it PASS until both Interactive graph prototype PR CI and the Node unit PR CI complete on the exact head.
+
+The source revision is intentionally immutable. If source modules or `analysis/graph.json` are regenerated from a different source snapshot, update `GRAPH_SOURCE_REVISION` to that exact source commit and update the browser assertion in the same change.
