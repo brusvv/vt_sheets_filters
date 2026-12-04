@@ -351,11 +351,29 @@ module.exports = {
 
 if (require.main === module) {
   const ELK = require('elkjs');
-  const graphPath = process.argv[2] || path.join(__dirname, '../analysis/graph.json');
+  const args = process.argv.slice(2);
+  let graphPath = path.join(__dirname, '../analysis/graph.json');
+  let outputPath = null;
+  const options = {};
+  for (const arg of args) {
+    if (arg.startsWith('--sample=')) {
+      options.maxExternalEdges = Number(arg.slice('--sample='.length));
+    } else if (arg.startsWith('--write=')) {
+      outputPath = path.resolve(arg.slice('--write='.length));
+    } else if (!arg.startsWith('--')) {
+      graphPath = arg;
+    } else {
+      throw new Error('Unknown argument: ' + arg);
+    }
+  }
   const graph = JSON.parse(fs.readFileSync(graphPath, 'utf8'));
   import('@mr_mint/elkjs-libavoid').then(({routeEdges}) =>
-    runTwoLevelLibavoidRouting(graph, new ELK({algorithms: ['layered']}), routeEdges)
+    runTwoLevelLibavoidRouting(graph, new ELK({algorithms: ['layered']}), routeEdges, options)
   ).then(result => {
+    if (outputPath) {
+      fs.mkdirSync(path.dirname(outputPath), {recursive: true});
+      fs.writeFileSync(outputPath, JSON.stringify(result, null, 2) + '\n');
+    }
     const {routes, ...summary} = result;
     console.log(JSON.stringify(summary, null, 2));
   }).catch(error => {
