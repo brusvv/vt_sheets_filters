@@ -66,17 +66,41 @@ function measureRoute(points) {
   return {length, segments: Math.max(0, points.length - 1), bends: Math.max(0, points.length - 2), nonOrthogonalSegments};
 }
 
-function buildExternalRoutingGraph(plan, placement) {
-  return {
-    id: 'two-level-libavoid-routing',
-    children: placement.nodes.map(node => ({
+function buildExternalRoutingGraph(plan, placement, bundle = null, edgeItems = null) {
+  const includedSubsystems = bundle
+    ? new Set([bundle.fromSubsystem, bundle.toSubsystem])
+    : null;
+  const children = placement.nodes
+    .filter(node => !includedSubsystems || includedSubsystems.has(node.subsystem))
+    .map(node => ({
       id: node.id, x: node.x, y: node.y, width: node.width, height: node.height
-    })),
-    edges: plan.bundles.flatMap(bundle => bundle.edges.map(item => ({
+    }));
+
+  // A non-endpoint subsystem is represented by its full container rectangle.
+  // This is a conservative obstacle: routes cannot cut through a third
+  // subsystem, while all individual cards remain obstacles in the two
+  // endpoint subsystems.
+  if (bundle) {
+    for (const box of placement.subsystemContainers) {
+      if (includedSubsystems.has(box.subsystem)) continue;
+      children.push({
+        id: 'obstacle-subsystem:' + encodeURIComponent(box.subsystem),
+        x: box.x, y: box.y, width: box.width, height: box.height
+      });
+    }
+  }
+
+  const items = edgeItems || (bundle
+    ? bundle.edges
+    : plan.bundles.flatMap(item => item.edges));
+  return {
+    id: 'two-level-libavoid-routing' + (bundle ? ':' + bundle.id : ''),
+    children,
+    edges: items.map(item => ({
       id: 'external-edge:' + item.originalIndex,
       source: item.edge.from,
       target: item.edge.to
-    })))
+    }))
   };
 }
 
@@ -106,7 +130,6 @@ async function runTwoLevelLibavoidRouting(graph, elk, routeEdges, options = {}) 
   const started = Date.now();
   const plan = buildTwoLevelRoutingPlan(graph);
   const placement = await layoutTwoLevelSubsystems(graph, elk);
-  const externalGraph = buildExternalRoutingGraph(plan, placement);
   const routingStarted = Date.now();
   // Route one lossless bundle at a time. This bounds the Libavoid routing
   // problem size while retaining every original edge as an independent route.
@@ -129,7 +152,7 @@ async function runTwoLevelLibavoidRouting(graph, elk, routeEdges, options = {}) 
       }));
       routingBatches++;
       maxBatchEdges = Math.max(maxBatchEdges, batchEdges.length);
-      const batchGraph = {...externalGraph, edges: batchEdges};
+      const batchGraph = buildExternalRoutingGraph(plan, placement, bundle, items);
       const batchRoutes = await routeEdges(batchGraph, {
         ...DEFAULT_ROUTING_OPTIONS,
         ...(options.routing || {})
@@ -244,6 +267,7 @@ async function runTwoLevelLibavoidRouting(graph, elk, routeEdges, options = {}) 
     routingBatches,
     maxBatchEdges,
     routingStrategy: 'per-lossless-bundle-chunks',
+    obstacleModel: 'endpoint-subsystem-nodes-plus-other-subsystem-containers',
     maxBatchSize,
     routingMs,
     totalElapsedMs: Date.now() - started

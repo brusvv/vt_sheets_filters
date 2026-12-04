@@ -79,6 +79,37 @@ test('Libavoid graph keeps all placed nodes as obstacles and original external e
   assert.equal(elkGraph.edges[0].target, 'target');
 });
 
+
+test('bundle routing keeps endpoint cards and blocks every other subsystem by its container', () => {
+  const graph = {
+    nodes: [
+      {id: 'source', subsystem: 'alpha'},
+      {id: 'target', subsystem: 'beta'},
+      {id: 'other', subsystem: 'gamma'}
+    ],
+    edges: [{from: 'source', to: 'target', type: 'CALL'}]
+  };
+  const plan = require('../tools/two-level-routing-plan.cjs').buildTwoLevelRoutingPlan(graph);
+  const placement = {
+    nodes: [
+      {id: 'source', subsystem: 'alpha', x: 0, y: 0, width: 100, height: 34},
+      {id: 'target', subsystem: 'beta', x: 300, y: 0, width: 100, height: 34},
+      {id: 'other', subsystem: 'gamma', x: 150, y: 0, width: 100, height: 34}
+    ],
+    subsystemContainers: [
+      {subsystem: 'alpha', x: -20, y: -20, width: 140, height: 80},
+      {subsystem: 'beta', x: 280, y: -20, width: 140, height: 80},
+      {subsystem: 'gamma', x: 130, y: -20, width: 140, height: 80}
+    ]
+  };
+  const bundle = plan.bundles[0];
+  const built = buildExternalRoutingGraph(plan, placement, bundle, bundle.edges);
+  assert.deepEqual(built.children.map(node => node.id).sort(), [
+    'obstacle-subsystem:gamma', 'source', 'target'
+  ]);
+  assert.equal(built.edges.length, 1);
+});
+
 test('endpoint attachment checks require points on the node boundary', () => {
   const rect = {x: 10, y: 20, width: 100, height: 40};
   assert.equal(pointOnBoundary({x: 10, y: 40}, rect), true);
