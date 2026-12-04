@@ -679,3 +679,13 @@ Neither hierarchy mode is accepted. The current best candidate remains flat ELK 
 
 Browser negative-control run 47272691727 passed 21/21 tests; the test explicitly asserts that SEPARATE_CHILDREN remains incomplete, rather than hiding the missing routes. Node/graph CI on that intermediate head was still pending/in progress. Continue only with a two-level routing design that preserves every original edge; do not adopt either naive compound mode.
 
+
+### C.4.3 progress update — compound diagnostics and exact-head CI (2026-12-04)
+
+On implementation/test HEAD `3bc0bbe72570048e9daa760c706d0e912414365b`, all four CI workflows passed (push and pull_request for both Node and interactive graph). Browser suite: 21 passed, 1 skipped; Node suite: 286/286 passed. The single skipped browser test is the full port-bridged compound ELK benchmark, retained for local research but excluded from the 15-minute CI budget.
+
+Verified flat ELK benchmark: 1,310 nodes / 2,916 edges, 2,916/2,916 routed, 195,035 sampled crossing pairs, zero edge/card obstructions, zero node collisions, bounds 22,762 × 28,998. The geometry metrics match the prior exact-head benchmark; runner time varied from 2.18 to 3.38 seconds.
+
+The naive `SEPARATE_CHILDREN` mode remains a negative control, not an accepted router: 512/2,916 routes, 2,404 unrouted edges, 782 edge/card obstruction pairs. The port-bridged experiment has not yet been validated as a successful route reconstruction and is not run in CI. Do not adopt ELK in production based on these results.
+
+**Next:** investigate a genuine two-level routing design: compact subsystem placement plus explicit routing of intra-subsystem edges and inter-subsystem bundles/ports, then reconstruct every original edge path and validate 100% route coverage, edge-to-card obstruction, crossings, node collisions, footprint and runtime. The current tests must continue to fail if any original edge is silently dropped. Also complete the outstanding navigation/Back-state and label-overlap acceptance items. PR #21 remains Draft; Apps Script runtime files remain out of scope.
