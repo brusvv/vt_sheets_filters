@@ -128,7 +128,7 @@ async function layoutTwoLevelSubsystems(graph, elk) {
     localLayouts.set(group.subsystem, {layout, byId, edgeById, width, height});
   }
 
-  const metaChildren = plan.groups.map(group => {
+  let metaChildren = plan.groups.map(group => {
     const local = localLayouts.get(group.subsystem);
     return {
       id: group.id,
