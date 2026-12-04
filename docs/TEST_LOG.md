@@ -408,3 +408,24 @@ The flat ELK configuration with NETWORK_SIMPLEX and spacing 4/4/4/3 remains the 
 
 Exact browser workflow on the separate-children negative-control test head: run `47272691727` PASS, **21/21 tests**. The test explicitly records missing routes rather than treating the compact but incomplete result as accepted. Node/graph CI for this head was still pending/in progress; record exact-head completion after it finishes.
 
+
+### C.4.3 compound-layout diagnostic — exact-head CI verification (2026-12-04)
+
+Implementation/test commit: `3bc0bbe72570048e9daa760c706d0e912414365b`.
+
+Exact-head CI results (both push and pull_request events):
+
+| Workflow | Event | Run | Result |
+|---|---|---:|---|
+| Interactive graph prototype | push | 47298441946 | PASS |
+| Interactive graph prototype | pull_request | 47298450314 | PASS |
+| Node unit tests | push | 47298441986 | PASS |
+| Node unit tests | pull_request | 47298450403 | PASS |
+
+Browser suite on both events: **21 passed, 1 skipped**. The skipped test is the full port-bridged compound ELK benchmark, which remains available for local research but is excluded from the 15-minute CI job. All other browser interaction and diagnostic tests passed. Node suite: **286/286 passed** on both events.
+
+The flat ELK layered benchmark again preserved all **1,310 nodes / 2,916 edges**, routed **2,916/2,916** edges, reported **195,035** sampled crossing pairs, **0** unrelated-card obstructions, **0** node collisions, and node bounds **22,762 × 28,998** (layout time: 2.18 s on PR runner; 3.38 s on push runner). These timings vary by runner; geometry metrics were identical.
+
+The `SEPARATE_CHILDREN` negative-control diagnostic remains intentionally incomplete: **512/2,916** routed, **2,404** unrouted, **4,341** sampled crossing pairs, **782** edge/card obstruction pairs, and **0** node collisions. This mode is not accepted as a routing solution. The port-bridged experiment is not yet evidence of a successful router because it is skipped in CI; no production ELK adoption is proposed.
+
+Node workflow also passed AST inventory, deterministic graph regeneration, Mermaid validation, graph regression, and committed-tree equality. PR #21 remains Draft. No Apps Script runtime source changes were made.
