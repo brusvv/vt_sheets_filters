@@ -150,22 +150,22 @@ New browser acceptance:
 4. Select the result.
 5. Confirm the view switches to Full graph, the exact node is selected, and its details are shown.
 
-**Status:** CI for the search implementation/test and subsequent documentation commits is running; mark this test PASS only after both push and pull-request workflows pass on the latest branch HEAD. Additional negative cases (duplicate labels, file-path search, no results, clearing query) remain NOT RUN.
+**Status:** PASS on final C.4.2 HEAD `ed66fa477ab48dff4b380e297b7db75b74e2b76b`; both push and pull-request Interactive graph prototype workflows succeeded. Negative cases are covered by the browser suite listed below.
 
 ### C.4.2 remaining browser checks
 
 | ID | Check | Status |
 |---|---|---|
-| C42-SEARCH-01 | Search across all graph nodes from overview/hierarchy | CI pending |
-| C42-SEARCH-02 | Navigate to exact node and open details/source metadata | CI pending |
-| C42-SEARCH-03 | Duplicate labels, file path, no-result and clear-query behavior | NOT RUN |
-| C42-EDGE-01 | Both / incoming / outgoing neighborhood and edge emphasis | NOT RUN |
-| C42-EDGE-02 | Connection-list navigation preserves selection and details | NOT RUN |
-| C42-LAYOUT-01 | Long labels and dense clusters: no node-rectangle collisions | NOT RUN |
+| C42-SEARCH-01 | Search across all graph nodes from overview/hierarchy | PASS — final HEAD `ed66fa4`, push + PR |
+| C42-SEARCH-02 | Navigate to exact node and open details/source metadata | PASS — final HEAD `ed66fa4`, push + PR |
+| C42-SEARCH-03 | Duplicate labels, file path, no-result and clear-query behavior | PASS — browser coverage on final HEAD `ed66fa4` |
+| C42-EDGE-01 | Both / incoming / outgoing neighborhood and edge emphasis | PASS — browser coverage on final HEAD `ed66fa4` |
+| C42-EDGE-02 | Connection-list navigation preserves selection and details | NOT VERIFIED — no dedicated browser assertion identified |
+| C42-LAYOUT-01 | Long labels and dense clusters: no node-rectangle collisions | PARTIAL — full-graph node collision assertion passes; dedicated long-label stress case not identified |
 | C42-LAYOUT-02 | Edge crossing reduction and label obstruction audit | NOT RUN |
-| C42-HIER-01 | Subsystem → file → function/call-site → member/API deep navigation | PARTIAL |
-| C42-HIER-02 | Back navigation preserves hierarchy context | PARTIAL |
-| C42-REG-01 | Full graph node/edge membership remains identical to graph.json | PASS at C.4.1 baseline; rerun on final C.4.2 SHA |
+| C42-HIER-01 | Subsystem → file → function/call-site → member/API deep navigation | PARTIAL — hierarchy drilldown tested; full member/API navigation not accepted |
+| C42-HIER-02 | Back navigation preserves hierarchy context | PARTIAL — basic back navigation tested; context restoration not fully accepted |
+| C42-REG-01 | Full graph node/edge membership remains identical to graph.json | PASS — browser full-graph inventory check on final HEAD `ed66fa4` |
 
 No live Google Sheets acceptance is implied by these graph tests. No Apps Script runtime source was changed as part of C.4.
 
@@ -191,7 +191,7 @@ Browser test selects a graph node with incoming and outgoing edges and a connect
 | Dense/long-label layout and edge routing | NOT RUN |
 | Deep architecture explorer navigation | PARTIAL |
 
-**CI note:** On HEAD `128b7c8`, Interactive graph push and PR passed. Node workflow was still executing Mermaid validation at the last check, with unit tests, AST inventory, graph regeneration, and deterministic verification already successful. Newer C.4.2 changes are running through CI; no final pass is claimed yet.
+**Historical CI note:** The earlier intermediate runs above are retained as history. Final C.4.2 acceptance evidence is recorded below.
 
 
 ### C.4.2 search edge cases added (2026-12-04)
@@ -203,3 +203,21 @@ New browser tests in commits `aed3176` and `3c724cb`:
 - **C42-SEARCH-03d:** duplicate display labels return all matching node IDs rather than collapsing results.
 
 **Status:** tests added; CI queued on latest branch head. These are NOT PASS until the latest interactive push and PR workflows complete successfully.
+
+
+### C.4.2 final CI verification — 2026-12-04
+
+Final implementation HEAD: `ed66fa477ab48dff4b380e297b7db75b74e2b76b` (`fix(graph): distinguish related neighbor nodes`).
+
+| Workflow | Event | Run | Result |
+|---|---|---:|---|
+| Interactive graph prototype | push | 47237442101 | PASS |
+| Interactive graph prototype | pull_request | 47237448932 | PASS |
+| Node unit tests | push | 47237442225 | PASS |
+| Node unit tests | pull_request | 47237449002 | PASS |
+
+The browser spec contains 13 named tests. The Interactive graph prototype workflow completed successfully on both events for the final HEAD; the Node unit workflow also completed successfully on both events. The previous Related-mode failure on `90f3657` is superseded by this successful final-HEAD run.
+
+**Scope of acceptance:** automated CI acceptance for the current graph prototype and Node checks only. It does not constitute live Apps Script / Google Sheets acceptance. The remaining items explicitly marked PARTIAL, NOT VERIFIED, or NOT RUN above remain open; in particular, edge-crossing/label-obstruction review and full deep-navigation acceptance are not claimed.
+
+PR #21 remains Draft pending review of the remaining C.4.2 UX criteria and C.4.3 final graph/architecture acceptance.
