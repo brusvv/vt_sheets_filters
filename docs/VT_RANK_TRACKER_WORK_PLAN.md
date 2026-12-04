@@ -769,7 +769,7 @@ Current graph decomposition:
 - Largest bundles are concentrated on `MEMBER_CALL` edges into `member-expression`: filtering 477, sorting 454, core 356, performance 196, bootstrap 152, experiments 149, rankscroller 127.
 - The largest bundle contains 477 original edges. Those edges remain separately addressable by `edgeRef` and `originalIndex`; the bundle is never substituted for its members.
 
-**Scope boundary:** this is the first data-contract stage only. It does not place subsystem containers, allocate geometric ports, generate paths, or claim edge routing coverage. No production visualizer code or Apps Script runtime files were changed. CI for this revision is pending.
+**Scope boundary:** this is the first data-contract stage only. It does not place subsystem containers, allocate geometric ports, generate paths, or claim edge routing coverage. No production visualizer code or Apps Script runtime files were changed. Exact-head CI passed on commit `46dfaa101d20eae7ca0e1fdd34001d111c599ee3`; see the later C.4.5 verification entry for the subsequent placement stage.
 
 **Next implementation slices**
 1. Validate this decomposition on exact-head Node CI.
@@ -802,3 +802,6 @@ The next implementation slice is now present in the development tooling:
 6. Keep the candidate experimental until 2,916/2,916 original routes pass the hard geometry gates.
 
 PR #21 remains Draft. No merge or Ready-for-review transition is authorized.
+
+
+**C.4.5 exact-head CI result:** implementation HEAD `d264d30fa4de5f0f64c4ce4d3886d9b642f5b186` passed all four workflows: interactive graph push `47324184859`, interactive graph PR `47324189730`, Node push `47324184814`, Node PR `47324189727`. Node tests: **294/294**; browser: **21 passed, 1 skipped**; Mermaid: **296 diagrams / 64 Markdown files**. The two-level ELK placement experiment placed 1,310 nodes, routed all 512 internal edges, placed all 40 meta bundles representing 2,404 cross-subsystem edges, and ran in 813–819 ms. Node bounds: **15,734 × 4,387.7**. This is not full routing: 2,404 original cross-subsystem paths are still missing; `completeOriginalEdgeRouting=false`. Full evidence is recorded in `docs/TEST_LOG.md`.
