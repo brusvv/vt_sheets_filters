@@ -265,3 +265,13 @@ Implementation:
 The browser suite now contains **15 named tests**. The new source-link test is committed but CI for `c90e3b9` has not yet been observed; do not mark it PASS until both Interactive graph prototype PR CI and the Node unit PR CI complete on the exact head.
 
 The source revision is intentionally immutable. If source modules or `analysis/graph.json` are regenerated from a different source snapshot, update `GRAPH_SOURCE_REVISION` to that exact source commit and update the browser assertion in the same change.
+
+
+### CI correction — immutable source URL contract (2026-12-04)
+
+The first run after pinning source links exposed a stale assertion in `tools/interactive-graph.test.cjs`: it still required the old mutable `/blob/feat/interactive-project-graph/` URL. On commit `c49cfb8`, the Node test step failed **1/18** (17 passed); the failing assertion was the legacy branch URL expectation, not the source-link implementation.
+
+Correction:
+- Commit `65b8b35` updates the unit assertion to require the immutable `GRAPH_SOURCE_REVISION` permalink.
+- The same head includes the connection-list navigation browser regression from `c49cfb8`.
+- New push and pull-request runs on `65b8b35` are queued/in progress at the time of this update. No pass is claimed until they complete.
