@@ -611,7 +611,7 @@ test('ELK layered routing benchmark preserves the full graph and reports compara
       'elk.edgeRouting':'POLYLINE',
       'elk.spacing.nodeNode':'28',
       'elk.stress.desiredEdgeLength':'80',
-      'elk.stress.iterationLimit':'100',
+      'elk.stress.iterationLimit':'20',
       'elk.layered.unnecessaryBendpoints':'true',
       'elk.padding':'[top=40,left=40,bottom=40,right=40]'
     },
