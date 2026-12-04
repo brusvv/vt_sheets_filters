@@ -581,3 +581,12 @@ Commits: `ed55e29` (implementation), `c90e3b9` (browser regression test). The su
 When source files or the generated graph snapshot change, the pinned revision and test expectation must be advanced together to the source commit used for regeneration.
 
 Remaining C.4.3 gates remain: connection-list navigation, full deep hierarchy/member/API navigation and Back-state restoration, long-label/dense-cluster collision tests, deterministic edge crossing/label-obstruction evaluation, and final exact-head CI. PR #21 remains Draft.
+
+
+### C.4.3 progress update — connection-list navigation and CI correction (2026-12-04)
+
+Added a browser regression test for selecting a node from the selected node's Outgoing connection list. The test verifies that the clicked connection becomes the selected graph node and that the detail panel updates to the target node. Commit: `c49cfb8`.
+
+The first CI attempt on `c49cfb8` found a stale unit assertion that still expected source links to use the feature branch. Node tests failed 1/18 (17 passed). Commit `65b8b35` updates that assertion to the immutable `GRAPH_SOURCE_REVISION` contract. New push and PR CI for `65b8b35` is pending; do not claim acceptance yet.
+
+Browser suite count: 16 named tests. Remaining C.4.3 work: incoming connection-list navigation (outgoing is now covered), deep member/API navigation and Back-state restoration, explicit dense/long-label stress fixtures, deterministic edge crossing/label-obstruction evaluation, and final exact-head CI.
