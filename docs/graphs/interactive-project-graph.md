@@ -261,3 +261,12 @@ Exact interactive CI on HEAD `13816abf45d1c721e939d040d7429093adc5aba2`:
 The larger height is expected: the earlier unreserved 15,734 × 4,388 node rectangle was too short to host dense port sets. The reserved node-bounds area is still about 74.2% smaller than flat ELK (22,761.6 × 28,998.1), but this is not a full router result. Individual source-node escape paths, target-node entry paths, shared corridors, crossings, and obstacle intersections are not yet implemented or measured. `completeOriginalEdgeRouting` remains false.
 
 The next engineering stage reconstructs one complete route per each of the 2,404 cross-subsystem edges and validates endpoints, finite coordinates, collisions, unrelated-card obstruction, crossings, determinism, and total footprint.
+
+
+## Exact-head boundary-port reservation CI — 2026-12-04
+
+HEAD `5babc4b0bf781f0226e6c101c1d1c2a57631309b` passed all four CI runs: interactive push `47327329191` / PR `47327340790`; Node push `47327329389` / PR `47327340814`. Node tests: **302/302** on both runs. Browser tests: **21 passed, 1 skipped** (the expensive port-bridged compound ELK research benchmark). Mermaid validation: **296 diagrams across 64 Markdown files**.
+
+The real two-level experiment placed 1,310 nodes, routed 512/512 internal edges, placed 40/40 bundle routes, and assigned both boundary ports to all 2,404 cross-subsystem edges. Reservation converged in 3 passes; 25 side groups had zero congestion and minimum spacing 6. Node bounds were 15,694 × 10,832.0167; meta bounds 15,858 × 12,068; runtime 866 ms.
+
+This remains a placement and port-capacity result, not a complete router: `completeOriginalEdgeRouting=false`. Individual source-to-target paths, edge crossings and unrelated-card obstruction are not yet measured. The next stage must construct and validate all 2,404 original external routes. No production integration or Apps Script runtime changes; PR #21 remains Draft.

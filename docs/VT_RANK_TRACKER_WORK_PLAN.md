@@ -826,3 +826,16 @@ Measured on full graph (interactive push/PR runs `47326473110` / `47326484382`):
 - The node-bounds area is about 74.2% smaller than flat ELK, but larger than the previous unreserved layout because port lanes consume space.
 
 **Scope boundary:** boundary ports are allocated but edge escape paths and corridor routes are not built. The candidate is still not a complete router and reports `completeOriginalEdgeRouting=false`. The next slice is individual path reconstruction for all 2,404 external edges, with endpoint attachment and obstacle validation. No production visualizer or Apps Script runtime was changed.
+
+
+### C.4.7 — Exact-head boundary-port reservation verification (2026-12-04)
+
+The exact implementation HEAD `5babc4b0bf781f0226e6c101c1d1c2a57631309b` passed all four CI runs: interactive push `47327329191`, interactive PR `47327340790`, Node push `47327329389`, and Node PR `47327340814`.
+
+- Node tests: **302/302** on both Node runs; zero failures or skips.
+- Browser tests: **21 passed, 1 skipped**; the skipped test is the expensive port-bridged compound ELK research benchmark.
+- Mermaid: **296 diagrams / 64 Markdown files**. AST inventory, graph regeneration/determinism, graph regression, and committed-tree equality passed.
+- Full graph experiment: 1,310 nodes, 2,916 edges, 512 internal routes, 2,404 cross-subsystem edges with 2,404 source and 2,404 target ports, 40 bundles placed, 3 reservation passes, 25 side groups, zero congestion, minimum spacing 6.
+- Node bounds 15,694 × 10,832.0167; meta graph 15,858 × 12,068; PR experiment runtime 866 ms.
+
+The candidate still does **not** produce complete original-edge routes (`completeOriginalEdgeRouting=false`). The next slice is path reconstruction for every one of the 2,404 cross-subsystem edges, followed by endpoint, finite-coordinate, node collision, unrelated-card obstruction, crossing, determinism, footprint and runtime checks. Keep the candidate experimental; no production renderer or Apps Script runtime changes. PR #21 remains Draft and unmerged.

@@ -528,3 +528,28 @@ Real ELK results (push / PR):
 Compared with the previous unreserved placement, the node bounds grow vertically to accommodate the ports. Compared with flat ELK node bounds (22,761.6 × 28,998.1), the current node-bounds area is about **25.8%** as large (about **74.2% smaller**). This remains only a placement/port-capacity result: no source-to-port or port-to-target escape paths have yet been constructed, so `completeOriginalEdgeRouting=false`. No crossing or obstruction claim is made.
 
 Node unit-test steps passed on both events; the complete Node workflows were still running Mermaid validation when this entry was prepared. Record full Node workflow conclusions and exact test count after they finish. The earlier commit `0e9753d` had a failed test caused by an immutable `metaChildren` binding; the binding and missing diagnostic metric were fixed in `74b192b` and `13816ab`, respectively. Do not treat the failed intermediate runs as acceptance evidence.
+
+
+### C.4.7 exact-head verification — boundary-port reservation (2026-12-04)
+
+Verified implementation HEAD: `5babc4b0bf781f0226e6c101c1d1c2a57631309b`.
+
+All four GitHub Actions runs completed successfully on this exact HEAD:
+
+| Workflow | Event | Run ID | Result |
+|---|---|---:|---|
+| Interactive graph prototype | push | 47327329191 | PASS |
+| Interactive graph prototype | pull_request | 47327340790 | PASS |
+| Node unit tests | push | 47327329389 | PASS |
+| Node unit tests | pull_request | 47327340814 | PASS |
+
+Evidence:
+- Node suite: **302/302 passed**, 0 failed, 0 skipped on both push and pull_request.
+- Browser suite: **21 passed, 1 skipped**. The skipped case is the expensive port-bridged compound ELK research benchmark.
+- Mermaid validation rendered **296 diagrams across 64 Markdown files**.
+- AST inventory, graph regeneration, deterministic artifact verification, graph regression, committed-tree equality, and the interactive placement/port experiment passed.
+- Full graph experiment: 1,310 nodes / 2,916 edges; 512/512 internal routes; 2,404/2,404 cross-subsystem edges each receive a source and target port; 40/40 meta bundles placed.
+- Port reservation converged in 3 passes. There were 25 side groups, 0 congested groups, and minimum spacing 6.
+- Node bounds: 15,694 × 10,832.0167; meta graph: 15,858 × 12,068; elapsed time 866 ms in the PR run.
+
+**Important limitation remains:** `completeOriginalEdgeRouting=false`. Boundary ports are not complete source-to-target paths. No edge-crossing or edge-to-card-obstruction result is claimed for this two-level candidate. The next stage must reconstruct and validate all 2,404 original cross-subsystem paths. PR #21 remains Draft and unmerged; no Apps Script runtime files changed.
