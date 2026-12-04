@@ -640,3 +640,19 @@ Exact-head verification on 4154fda018028d3b39c289c60fb14c6c176f21bf:
 4. Re-run all workflows on the final documentation/implementation head and record exact-head evidence.
 5. Keep PR #21 Draft until routing, architecture, and final acceptance criteria are closed. No Apps Script runtime changes are intended.
 
+### C.4.3 progress update — ELK routing benchmark and layout trade-off (2026-12-04)
+
+Added a CI-only ELK.js 0.12.2 benchmark. The package is installed transiently for the interactive browser workflow and is not a production dependency.
+
+Full graph: 1,310 nodes / 2,916 edges. The tested ELK layered configurations all route every edge, with zero node collisions and zero unrelated-card obstruction. NETWORK_SIMPLEX + BRANDES_KOEPF + LAYER_SWEEP + ORTHOGONAL is the best overall trade-off so far:
+- 2.65 s layout time;
+- 194,831 sampled crossing pairs versus 839,594 in current Unified and 870,938 in Grouped;
+- zero edge/card obstruction pairs;
+- node bounds 41,486 × 42,317 (16/24 spacing variant: 39,512 × 38,374).
+
+MIN_WIDTH had the lowest measured crossings (182,132) but took 22.07 s and produced a larger 74,456 × 52,071 canvas. LONGEST_PATH, COFFMAN_GRAHAM and STRETCH_WIDTH were also tested; details are in docs/graphs/interactive-project-graph.md and docs/TEST_LOG.md.
+
+**Important trade-off:** the best ELK layout is still roughly 29× the current Grouped node-bounds area and 59× the Unified area. Thus edge readability improves sharply, but the graph becomes much larger. Do not adopt ELK in production yet.
+
+Latest test commit 0793c77 tightens node/layer/edge spacing to 8/8/8/6; exact-head CI is pending/in progress. Previous ELK benchmark browser run on a35802b passed 20/20. Next: verify the tighter spacing, then explore subsystem-aware compound layout and preserve graph membership while measuring crossing count, card obstruction, canvas area and runtime. Keep PR #21 Draft.
+
