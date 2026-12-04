@@ -778,3 +778,27 @@ Current graph decomposition:
 4. Allocate boundary ports and reconstruct each cross-subsystem edge as an individual path. Measure source/target escape paths against every unrelated node rectangle.
 5. Add route completeness, endpoint attachment, finite-coordinate, collision, obstruction, crossing, label overlap, footprint, runtime and deterministic-output tests.
 6. Do not call the candidate a router until every original edge has one complete path and the hard geometry gates pass.
+
+
+### C.4.5 — Two-level subsystem placement experiment (2026-12-04)
+
+The next implementation slice is now present in the development tooling:
+
+- `tools/two-level-subsystem-layout.cjs` performs 11 independent local ELK layouts, then a separate meta-graph layout of the subsystem containers using the 40 lossless bundles.
+- Original node IDs are retained and local node coordinates are translated into global scene coordinates.
+- All 512 intra-subsystem edges are submitted to their local ELK layout and retained as individually addressable internal routes.
+- All 40 cross-subsystem bundles are represented as meta-graph edges. Each meta route carries the complete list of original edge references represented by that bundle.
+- `tests/two-level-subsystem-layout.test.cjs` covers coordinate composition, edge/bundle inventory, deterministic adapter behavior, and fail-closed behavior when a local layout drops a node.
+- The interactive-graph CI installs ELK transiently and now runs the full 1,310-node / 2,916-edge placement experiment.
+
+**Important boundary:** this is a two-level *placement* experiment, not yet a complete router. Meta-graph routes are not expanded into 2,404 individual cross-subsystem paths; therefore `completeOriginalEdgeRouting` remains false by design. No production visualizer code, package runtime dependency, or Apps Script `.gs` file was changed.
+
+**Next steps**
+1. Run exact-head CI and capture actual ELK placement metrics (runtime, node bounds, meta graph dimensions, local route count, bundle route count).
+2. Inspect local layouts and meta routes for disconnected/overlapping subsystem containers; add container and node geometry diagnostics.
+3. Design deterministic boundary-port allocation and source/target escape corridors.
+4. Reconstruct each of the 2,404 cross-subsystem original edges individually from its endpoint nodes through the bundle corridor.
+5. Add full route completeness, endpoint attachment, finite-coordinate, node collision, edge/card obstruction, crossing, label overlap, footprint, runtime, and repeatability checks.
+6. Keep the candidate experimental until 2,916/2,916 original routes pass the hard geometry gates.
+
+PR #21 remains Draft. No merge or Ready-for-review transition is authorized.
