@@ -113,26 +113,35 @@ async function runTwoLevelLibavoidRouting(graph, elk, routeEdges, options = {}) 
   // Cross-bundle intersections are measured separately; batches do not claim
   // global crossing minimization.
   const routedMap = new Map();
+  const maxBatchSize = options.maxBatchSize ?? 64;
+  if (!Number.isInteger(maxBatchSize) || maxBatchSize < 1) {
+    throw new RangeError('maxBatchSize must be a positive integer');
+  }
   let maxBatchEdges = 0;
+  let routingBatches = 0;
   for (const bundle of plan.bundles) {
-    const batchEdges = bundle.edges.map(item => ({
-      id: 'external-edge:' + item.originalIndex,
-      source: item.edge.from,
-      target: item.edge.to
-    }));
-    maxBatchEdges = Math.max(maxBatchEdges, batchEdges.length);
-    const batchGraph = {...externalGraph, edges: batchEdges};
-    const batchRoutes = await routeEdges(batchGraph, {
-      ...DEFAULT_ROUTING_OPTIONS,
-      ...(options.routing || {})
-    });
-    if (!(batchRoutes instanceof Map)) throw new TypeError('routeEdges must return a Map');
-    for (const [edgeId, route] of batchRoutes) {
-      if (routedMap.has(edgeId)) throw new Error('Libavoid returned a duplicate edge route: ' + edgeId);
-      routedMap.set(edgeId, route);
-    }
-    if (batchRoutes.size !== batchEdges.length) {
-      throw new Error('Libavoid bundle route inventory mismatch for ' + bundle.id);
+    for (let offset = 0; offset < bundle.edges.length; offset += maxBatchSize) {
+      const items = bundle.edges.slice(offset, offset + maxBatchSize);
+      const batchEdges = items.map(item => ({
+        id: 'external-edge:' + item.originalIndex,
+        source: item.edge.from,
+        target: item.edge.to
+      }));
+      routingBatches++;
+      maxBatchEdges = Math.max(maxBatchEdges, batchEdges.length);
+      const batchGraph = {...externalGraph, edges: batchEdges};
+      const batchRoutes = await routeEdges(batchGraph, {
+        ...DEFAULT_ROUTING_OPTIONS,
+        ...(options.routing || {})
+      });
+      if (!(batchRoutes instanceof Map)) throw new TypeError('routeEdges must return a Map');
+      for (const [edgeId, route] of batchRoutes) {
+        if (routedMap.has(edgeId)) throw new Error('Libavoid returned a duplicate edge route: ' + edgeId);
+        routedMap.set(edgeId, route);
+      }
+      if (batchRoutes.size !== batchEdges.length) {
+        throw new Error('Libavoid chunk route inventory mismatch for ' + bundle.id);
+      }
     }
   }
   const routingMs = Date.now() - routingStarted;
@@ -232,9 +241,10 @@ async function runTwoLevelLibavoidRouting(graph, elk, routeEdges, options = {}) 
       ? Number((totalLength / externalRoutes.length).toFixed(2)) : 0,
     crossingPairs: null,
     crossingsMeasured: false,
-    routingBatches: plan.bundles.length,
+    routingBatches,
     maxBatchEdges,
-    routingStrategy: 'per-lossless-bundle',
+    routingStrategy: 'per-lossless-bundle-chunks',
+    maxBatchSize,
     routingMs,
     totalElapsedMs: Date.now() - started
   };
