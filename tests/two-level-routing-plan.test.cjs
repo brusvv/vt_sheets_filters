@@ -62,6 +62,6 @@ test('parallel original edges remain separate members of their bundle', () => {
   };
   const plan = buildTwoLevelRoutingPlan(fixture);
   assert.equal(plan.bundles.length, 2);
-  assert.deepEqual(plan.bundles.map(bundle => bundle.edges.length), [1, 2]);
+  assert.deepEqual(plan.bundles.map(bundle => bundle.edges.length).sort((a, b) => a - b), [1, 2]);
   assert.equal(plan.inventory.routedEdgeRefs, 3);
 });
