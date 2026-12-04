@@ -332,7 +332,7 @@ function pointerEvents(){
 }
 async function load(){
  try{const response=await fetch('../analysis/graph.json');if(!response.ok)throw new Error('HTTP '+response.status);state.graph=await response.json();state.nodes=new Map(state.graph.nodes.map(n=>[n.id,n]));controls();pointerEvents();render()}
- catch(err){$('#status').textContent='Could not load graph.json';$('#stage').innerHTML='<div class="empty">Open this page from the repository web server (not file://). Expected data: <code>../analysis/graph.json</code><br>'+esc(err.message)+'</div>'}
+ catch(err){console.error('Dependency graph load failed',err);$('#status').textContent='Could not load graph.json: '+err.message;$('#stage').innerHTML='<div class="empty">Open this page from the repository web server (not file://). Expected data: <code>../analysis/graph.json</code><br>'+esc(err.message)+'</div>'}
 }
 load();
 })();
