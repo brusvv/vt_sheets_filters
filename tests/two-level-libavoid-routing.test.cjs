@@ -135,6 +135,38 @@ test('Libavoid experiment preserves one complete route for every original edge',
   assert.equal(result.metrics.nonFiniteRoutes, 0);
 });
 
+
+test('smoke sample routes a balanced subset without claiming full route coverage', async () => {
+  const graph = {
+    nodes: [
+      {id: 'source-a', subsystem: 'alpha'},
+      {id: 'source-b', subsystem: 'alpha'},
+      {id: 'target-a', subsystem: 'beta'},
+      {id: 'target-b', subsystem: 'beta'}
+    ],
+    edges: [
+      {from: 'source-a', to: 'target-a', type: 'CALL'},
+      {from: 'source-b', to: 'target-b', type: 'CALL'},
+      {from: 'source-a', to: 'target-b', type: 'MEMBER_CALL'}
+    ]
+  };
+  const result = await runTwoLevelLibavoidRouting(graph, fakeElk(), fakeRouteEdges, {
+    maxExternalEdges: 2
+  });
+  assert.equal(result.completeOriginalEdgeRouting, false);
+  assert.equal(result.metrics.sampled, true);
+  assert.equal(result.metrics.crossSubsystemRoutes, 2);
+  assert.equal(result.metrics.routeInventoryComplete, false);
+  assert.equal(result.metrics.sampleRouteInventoryComplete, true);
+});
+
+test('full routing validates concurrency bounds', async () => {
+  await assert.rejects(
+    () => runTwoLevelLibavoidRouting(fixture(), fakeElk(), fakeRouteEdges, {concurrency: 9}),
+    /concurrency must be an integer between 1 and 8/
+  );
+});
+
 test('Libavoid experiment fails closed when an external route is missing', async () => {
   await assert.rejects(
     () => runTwoLevelLibavoidRouting(fixture(), fakeElk(), async () => new Map()),

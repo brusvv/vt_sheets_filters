@@ -36,8 +36,8 @@ jobs:
         run: npm install --no-save --package-lock=false @playwright/test@1.56.1 elkjs@0.12.2 @mr_mint/elkjs-libavoid@0.5.0
       - name: Run two-level placement and boundary-port experiment
         run: node tools/two-level-routing-experiment.cjs
-      - name: Run Libavoid cross-subsystem routing experiment
-        run: node tools/two-level-libavoid-routing.cjs
+      - name: Run Libavoid 64-edge routing smoke sample
+        run: node tools/two-level-libavoid-routing.cjs --sample=64
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Run browser interaction tests

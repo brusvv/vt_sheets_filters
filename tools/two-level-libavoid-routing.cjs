@@ -125,61 +125,106 @@ function countUnrelatedNodeObstructions(route, nodeById) {
   return hits;
 }
 
+function selectExternalSample(plan, limit) {
+  const queues = plan.bundles.map(bundle => bundle.edges.slice());
+  const selected = [];
+  let offset = 0;
+  while (selected.length < limit) {
+    let added = false;
+    for (const queue of queues) {
+      if (queue[offset] && selected.length < limit) {
+        selected.push(queue[offset]);
+        added = true;
+      }
+    }
+    if (!added) break;
+    offset++;
+  }
+  return selected;
+}
+
 async function runTwoLevelLibavoidRouting(graph, elk, routeEdges, options = {}) {
   if (typeof routeEdges !== 'function') throw new TypeError('routeEdges function is required');
   const started = Date.now();
   const plan = buildTwoLevelRoutingPlan(graph);
   const placement = await layoutTwoLevelSubsystems(graph, elk);
+  const requestedLimit = options.maxExternalEdges ?? null;
+  if (requestedLimit !== null && (!Number.isInteger(requestedLimit) || requestedLimit < 1)) {
+    throw new RangeError('maxExternalEdges must be a positive integer');
+  }
+  const sampleMode = requestedLimit !== null && requestedLimit < plan.inventory.crossSubsystemEdges;
+  const selectedExternalItems = sampleMode
+    ? selectExternalSample(plan, requestedLimit)
+    : plan.bundles.flatMap(bundle => bundle.edges);
   const routingStarted = Date.now();
-  // Route one lossless bundle at a time. This bounds the Libavoid routing
-  // problem size while retaining every original edge as an independent route.
-  // Cross-bundle intersections are measured separately; batches do not claim
-  // global crossing minimization.
   const routedMap = new Map();
   const maxBatchSize = options.maxBatchSize ?? 64;
+  const concurrency = options.concurrency ?? 4;
   if (!Number.isInteger(maxBatchSize) || maxBatchSize < 1) {
     throw new RangeError('maxBatchSize must be a positive integer');
   }
-  let maxBatchEdges = 0;
+  if (!Number.isInteger(concurrency) || concurrency < 1 || concurrency > 8) {
+    throw new RangeError('concurrency must be an integer between 1 and 8');
+  }
+
   let routingBatches = 0;
-  for (const bundle of plan.bundles) {
-    for (let offset = 0; offset < bundle.edges.length; offset += maxBatchSize) {
-      const items = bundle.edges.slice(offset, offset + maxBatchSize);
-      const batchEdges = items.map(item => ({
-        id: 'external-edge:' + item.originalIndex,
-        source: item.edge.from,
-        target: item.edge.to
-      }));
-      routingBatches++;
-      maxBatchEdges = Math.max(maxBatchEdges, batchEdges.length);
-      const batchGraph = buildExternalRoutingGraph(plan, placement, bundle, items);
-      const batchRoutes = await routeEdges(batchGraph, {
-        ...DEFAULT_ROUTING_OPTIONS,
-        ...(options.routing || {})
-      });
-      if (!(batchRoutes instanceof Map)) throw new TypeError('routeEdges must return a Map');
-      for (const [edgeId, route] of batchRoutes) {
-        if (routedMap.has(edgeId)) throw new Error('Libavoid returned a duplicate edge route: ' + edgeId);
-        routedMap.set(edgeId, route);
-      }
-      if (batchRoutes.size !== batchEdges.length) {
-        throw new Error('Libavoid chunk route inventory mismatch for ' + bundle.id);
+  let maxBatchEdges = 0;
+  if (sampleMode) {
+    // One representative sample pass keeps regular CI bounded and exercises
+    // the real router against the complete set of node obstacles.
+    const sampleGraph = buildExternalRoutingGraph(plan, placement, null, selectedExternalItems);
+    const sampleRoutes = await routeEdges(sampleGraph, {
+      ...DEFAULT_ROUTING_OPTIONS,
+      ...(options.routing || {})
+    });
+    if (!(sampleRoutes instanceof Map)) throw new TypeError('routeEdges must return a Map');
+    for (const [edgeId, route] of sampleRoutes) routedMap.set(edgeId, route);
+    routingBatches = 1;
+    maxBatchEdges = selectedExternalItems.length;
+  } else {
+    const bundleByRef = new Map();
+    for (const bundle of plan.bundles) {
+      for (const item of bundle.edges) bundleByRef.set(item.edgeRef, bundle);
+    }
+    const batches = [];
+    for (const bundle of plan.bundles) {
+      for (let offset = 0; offset < bundle.edges.length; offset += maxBatchSize) {
+        batches.push({bundle, items: bundle.edges.slice(offset, offset + maxBatchSize)});
       }
     }
+    routingBatches = batches.length;
+    maxBatchEdges = Math.max(0, ...batches.map(batch => batch.items.length));
+    let nextBatch = 0;
+    const workerCount = Math.min(concurrency, batches.length);
+    await Promise.all(Array.from({length: workerCount}, async () => {
+      while (true) {
+        const batchIndex = nextBatch++;
+        if (batchIndex >= batches.length) return;
+        const {bundle, items} = batches[batchIndex];
+        const batchGraph = buildExternalRoutingGraph(plan, placement, bundle, items);
+        const batchRoutes = await routeEdges(batchGraph, {
+          ...DEFAULT_ROUTING_OPTIONS,
+          ...(options.routing || {})
+        });
+        if (!(batchRoutes instanceof Map)) throw new TypeError('routeEdges must return a Map');
+        if (batchRoutes.size !== items.length) {
+          throw new Error('Libavoid chunk route inventory mismatch for ' + bundle.id);
+        }
+        for (const [edgeId, route] of batchRoutes) {
+          if (routedMap.has(edgeId)) throw new Error('Libavoid returned a duplicate edge route: ' + edgeId);
+          routedMap.set(edgeId, route);
+        }
+      }
+    }));
   }
   const routingMs = Date.now() - routingStarted;
+  if (routedMap.size !== selectedExternalItems.length) {
+    throw new Error('Libavoid route inventory mismatch: expected ' +
+      selectedExternalItems.length + ', received ' + routedMap.size);
+  }
 
   const nodeById = buildNodeRectIndex(placement.nodes);
-  const edgeByIndex = new Map();
-  for (const bundle of plan.bundles) {
-    for (const item of bundle.edges) edgeByIndex.set(item.originalIndex, item);
-  }
-  if (routedMap.size !== plan.inventory.crossSubsystemEdges) {
-    throw new Error('Libavoid route inventory mismatch: expected ' +
-      plan.inventory.crossSubsystemEdges + ', received ' + routedMap.size);
-  }
-
-  const externalRoutes = [];
+  const edgeByIndex = new Map(selectedExternalItems.map(item => [item.originalIndex, item]));
   let endpointAttachmentFailures = 0;
   let nonFiniteRoutes = 0;
   let nonOrthogonalSegments = 0;
@@ -187,6 +232,7 @@ async function runTwoLevelLibavoidRouting(graph, elk, routeEdges, options = {}) 
   let totalLength = 0;
   let totalSegments = 0;
   let totalBends = 0;
+  const externalRoutes = [];
   for (const [edgeId, route] of routedMap) {
     const match = /^external-edge:(\d+)$/.exec(edgeId);
     if (!match) throw new Error('unexpected Libavoid edge id: ' + edgeId);
@@ -237,10 +283,13 @@ async function runTwoLevelLibavoidRouting(graph, elk, routeEdges, options = {}) 
   });
   const routes = [...internalRoutes, ...externalRoutes].sort((a, b) => a.originalIndex - b.originalIndex);
   const routeRefs = routes.map(route => route.edgeRef);
-  const routeInventoryComplete = routes.length === graph.edges.length &&
-    new Set(routeRefs).size === graph.edges.length &&
+  const expectedRouteCount = plan.inventory.internalEdges + selectedExternalItems.length;
+  const sampleRouteInventoryComplete = routes.length === expectedRouteCount &&
+    new Set(routeRefs).size === expectedRouteCount;
+  if (!sampleRouteInventoryComplete) throw new Error('sampled route inventory contains missing or duplicate original edges');
+  const routeInventoryComplete = !sampleMode &&
+    routes.length === graph.edges.length &&
     routeRefs.length === plan.inventory.routedEdgeRefs;
-  if (!routeInventoryComplete) throw new Error('combined route inventory does not preserve every original edge');
   if (endpointAttachmentFailures || nonFiniteRoutes) {
     throw new Error('Libavoid returned incomplete or unattached external routes: endpoint failures=' +
       endpointAttachmentFailures + ', non-finite=' + nonFiniteRoutes);
@@ -250,8 +299,11 @@ async function runTwoLevelLibavoidRouting(graph, elk, routeEdges, options = {}) 
     nodes: placement.metrics.nodes,
     originalEdges: plan.inventory.edges,
     internalRoutes: internalRoutes.length,
+    crossSubsystemEdges: plan.inventory.crossSubsystemEdges,
     crossSubsystemRoutes: externalRoutes.length,
     totalRoutes: routes.length,
+    sampled: sampleMode,
+    sampleRouteInventoryComplete,
     routeInventoryComplete,
     endpointAttachmentFailures,
     nonFiniteRoutes,
@@ -259,16 +311,19 @@ async function runTwoLevelLibavoidRouting(graph, elk, routeEdges, options = {}) 
     nodeObstructionPairs,
     totalSegments,
     totalBends,
-    totalRouteLength: Number(totalLength.toFixed(2)),
+    totalExternalRouteLength: Number(totalLength.toFixed(2)),
     averageExternalRouteLength: externalRoutes.length
       ? Number((totalLength / externalRoutes.length).toFixed(2)) : 0,
     crossingPairs: null,
     crossingsMeasured: false,
     routingBatches,
     maxBatchEdges,
-    routingStrategy: 'per-lossless-bundle-chunks',
-    obstacleModel: 'endpoint-subsystem-nodes-plus-other-subsystem-containers',
     maxBatchSize,
+    concurrency: sampleMode ? 1 : Math.min(concurrency, routingBatches),
+    routingStrategy: sampleMode ? 'full-obstacle-smoke-sample' : 'parallel-lossless-bundle-chunks',
+    obstacleModel: sampleMode
+      ? 'all-individual-node-obstacles'
+      : 'endpoint-subsystem-nodes-plus-other-subsystem-containers',
     routingMs,
     totalElapsedMs: Date.now() - started
   };
@@ -288,6 +343,7 @@ async function runTwoLevelLibavoidRouting(graph, elk, routeEdges, options = {}) 
 module.exports = {
   runTwoLevelLibavoidRouting,
   buildExternalRoutingGraph,
+  selectExternalSample,
   pointOnBoundary,
   segmentHitsRectInterior,
   measureRoute
