@@ -497,3 +497,34 @@ Evidence:
 The two-level placement node-bounds rectangle has about **10.5%** of the flat ELK node-bounds area (about **89.5% smaller**). This is not an end-to-end router comparison: cross-subsystem individual paths and their geometry have not been produced or measured. Do not infer crossing/obstruction superiority from the compact node rectangle.
 
 No production visualizer, package runtime dependency, or Apps Script `.gs` runtime files were changed. PR #21 remains Draft and unmerged.
+
+
+### C.4.6 boundary-port reservation — exact interactive benchmark (2026-12-04)
+
+Implementation HEAD: `13816abf45d1c721e939d040d7429093adc5aba2`.
+
+The first deterministic port-allocation pass assigned all 2,404 source and 2,404 target ports, but 10/20 container sides were congested (minimum spacing 1.247 units). The layout was therefore extended to reserve port lanes before finalizing subsystem placement:
+
+- Determine each bundle's facing sides after an initial meta layout.
+- Count every original edge in the bundle as an individual port demand on both endpoint containers.
+- Expand the relevant container dimension to provide 12-unit insets and at least 6 units between adjacent ports.
+- Re-run the meta layout until port reservation converges (maximum 8 passes).
+- Allocate deterministic, individually addressable source/target ports using neighboring-container position, endpoint position, edge type, and stable edge identity.
+
+Exact interactive workflow runs on this implementation head:
+- Push `47326473110`: PASS; browser 21 passed, 1 skipped.
+- Pull request `47326484382`: PASS; browser 21 passed, 1 skipped.
+
+Real ELK results (push / PR):
+- 1,310 nodes; 2,916 original edges.
+- 512/512 internal edges routed.
+- 2,404/2,404 cross-subsystem edges receive a source and target boundary port (4,808 port endpoints).
+- 40/40 meta bundles placed.
+- Port reservation converged in **3 passes**.
+- **25** side groups; **0 congested**; minimum spacing **6**.
+- Node bounds **15,694 × 10,832.0**; meta graph **15,858 × 12,068**.
+- Experiment elapsed **842 ms** on push and **876 ms** on PR.
+
+Compared with the previous unreserved placement, the node bounds grow vertically to accommodate the ports. Compared with flat ELK node bounds (22,761.6 × 28,998.1), the current node-bounds area is about **25.8%** as large (about **74.2% smaller**). This remains only a placement/port-capacity result: no source-to-port or port-to-target escape paths have yet been constructed, so `completeOriginalEdgeRouting=false`. No crossing or obstruction claim is made.
+
+Node unit-test steps passed on both events; the complete Node workflows were still running Mermaid validation when this entry was prepared. Record full Node workflow conclusions and exact test count after they finish. The earlier commit `0e9753d` had a failed test caused by an immutable `metaChildren` binding; the binding and missing diagnostic metric were fixed in `74b192b` and `13816ab`, respectively. Do not treat the failed intermediate runs as acceptance evidence.

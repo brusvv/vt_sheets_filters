@@ -244,3 +244,20 @@ Exact-head CI:
 - Mermaid rendered 296 diagrams across 64 Markdown files; graph regeneration/determinism/regression and committed-tree checks passed.
 
 The next stage is deterministic boundary-port allocation and individual reconstruction of all 2,404 external original-edge paths. Do not promote this placement experiment to production or call it a complete router.
+
+
+## Boundary-port reservation experiment — 2026-12-04
+
+The initial boundary-port allocator exposed a real capacity problem: without reserved lanes, 10 of 20 container sides were congested and the minimum port spacing was only 1.247 scene units. The subsystem layout now performs iterative meta-layout reservation before assigning final ports.
+
+For each original cross-subsystem edge, the allocator assigns an individual source and target port. Bundles remain lossless placement hints; they do not collapse original edge identity. Container dimensions are expanded to provide 12-unit end insets and at least 6 units of port spacing. The meta-layout repeats until the reservation is stable (maximum 8 passes).
+
+Exact interactive CI on HEAD `13816abf45d1c721e939d040d7429093adc5aba2`:
+- Push `47326473110`, PR `47326484382`: both PASS; browser 21 passed, 1 skipped.
+- 1,310 nodes / 2,916 edges; 512 internal routes; all 2,404 cross-subsystem edges receive both boundary ports.
+- 40 bundles; 3 reservation passes; 25 port side groups; zero congested groups; minimum spacing 6.
+- Node bounds 15,694 × 10,832; meta graph 15,858 × 12,068; runtime 842–876 ms.
+
+The larger height is expected: the earlier unreserved 15,734 × 4,388 node rectangle was too short to host dense port sets. The reserved node-bounds area is still about 74.2% smaller than flat ELK (22,761.6 × 28,998.1), but this is not a full router result. Individual source-node escape paths, target-node entry paths, shared corridors, crossings, and obstacle intersections are not yet implemented or measured. `completeOriginalEdgeRouting` remains false.
+
+The next engineering stage reconstructs one complete route per each of the 2,404 cross-subsystem edges and validates endpoints, finite coordinates, collisions, unrelated-card obstruction, crossings, determinism, and total footprint.

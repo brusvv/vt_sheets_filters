@@ -805,3 +805,24 @@ PR #21 remains Draft. No merge or Ready-for-review transition is authorized.
 
 
 **C.4.5 exact-head CI result:** implementation HEAD `d264d30fa4de5f0f64c4ce4d3886d9b642f5b186` passed all four workflows: interactive graph push `47324184859`, interactive graph PR `47324189730`, Node push `47324184814`, Node PR `47324189727`. Node tests: **294/294**; browser: **21 passed, 1 skipped**; Mermaid: **296 diagrams / 64 Markdown files**. The two-level ELK placement experiment placed 1,310 nodes, routed all 512 internal edges, placed all 40 meta bundles representing 2,404 cross-subsystem edges, and ran in 813–819 ms. Node bounds: **15,734 × 4,387.7**. This is not full routing: 2,404 original cross-subsystem paths are still missing; `completeOriginalEdgeRouting=false`. Full evidence is recorded in `docs/TEST_LOG.md`.
+
+
+### C.4.6 — Deterministic boundary ports and container lane reservation (2026-12-04)
+
+Implemented in development tooling:
+- `tools/two-level-boundary-ports.cjs` allocates a stable source and target boundary port for every original cross-subsystem edge. Port records retain `edgeRef`, original index, endpoint node, direction, edge type, side, coordinate, and slot.
+- `tools/two-level-routing-experiment.cjs` runs local subsystem layouts, meta placement, and boundary-port allocation as one CI experiment.
+- `tools/two-level-subsystem-layout.cjs` now iterates the meta layout to reserve port capacity. Each side is sized for 12-unit inset plus at least 6 units per port spacing; the loop fails closed if it does not converge within 8 passes.
+- `tests/two-level-boundary-ports.test.cjs` covers inventory, deterministic placement, facing sides, finite coordinates, side boundaries, congestion, and invalid placement inputs.
+- `tests/two-level-subsystem-layout.test.cjs` adds a dense 40-edge fixture to verify container expansion for port lanes.
+
+Measured on full graph (interactive push/PR runs `47326473110` / `47326484382`):
+- 1,310 nodes / 2,916 original edges.
+- 512/512 internal routes.
+- 2,404/2,404 cross-subsystem edges each have source and target ports.
+- 40 meta bundles; 3 port-reservation passes.
+- 25 side groups, 0 congested; minimum spacing 6.
+- Node bounds 15,694 × 10,832; meta graph 15,858 × 12,068; elapsed 842–876 ms.
+- The node-bounds area is about 74.2% smaller than flat ELK, but larger than the previous unreserved layout because port lanes consume space.
+
+**Scope boundary:** boundary ports are allocated but edge escape paths and corridor routes are not built. The candidate is still not a complete router and reports `completeOriginalEdgeRouting=false`. The next slice is individual path reconstruction for all 2,404 external edges, with endpoint attachment and obstacle validation. No production visualizer or Apps Script runtime was changed.
