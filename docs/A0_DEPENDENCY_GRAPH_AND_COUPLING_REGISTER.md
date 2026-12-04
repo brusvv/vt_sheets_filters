@@ -413,3 +413,18 @@ This is a static-analysis/tooling limitation, not a runtime Apps Script finding.
 **Do not** treat a method call as a project-global function call merely because its method name is static. `MEMBER_CALL` records a statically named member invocation; it does not assert that the target is a project function or a particular Apps Script API. Do not invent receiver identity or dynamic dispatch targets.
 
 **Acceptance gate:** analyzer and generator tests, `graph:check`, `graph:regression`, Mermaid validation and interactive browser tests pass on the same SHA. Apps Script runtime files remain untouched.
+
+
+
+## 10.8 Interactive graph routing and generated-artifact status correction (2026-12-04)
+
+The historical note in §10.7 that the checked-in graph JSON remained stale describes the intermediate state at the time of that entry. It is superseded by the later AUD-017 correction: the generated graph artifacts were synchronized, and the workflow now verifies generated output against the committed tree rather than checking only after overwriting it.
+
+Latest reaffirmation on PR #21 HEAD `2474e25fbe8d469951f0c819e52feafd088d0728`:
+- Graph inventory: 1,310 nodes / 2,916 edges.
+- AST inventory, deterministic regeneration, Mermaid validation, graph regression and committed-tree equality all passed in both push and pull_request Node workflows.
+- Exact CI evidence is recorded in `docs/TEST_LOG.md`; AUD-016 and AUD-017 remain closed.
+
+The interactive full-graph router is still experimental. Flat ELK routes all 2,916 edges with zero measured node collisions and unrelated-card obstructions, but its canvas remains large. Naive compound modes are not accepted: `SEPARATE_CHILDREN` omits 2,404 routes, while `INCLUDE_CHILDREN` has a substantially larger canvas and crossing count. The next proposed experiment is a genuine two-level router with local subsystem layouts, a subsystem meta-graph, deterministic boundary ports, and reconstruction of every original edge path.
+
+This routing work is a documentation/visualization concern only. It does not change the source-derived execution graph or Apps Script runtime. See [interactive graph routing design](./graphs/interactive-project-graph.md#two-level-routing-design-to-investigate) and [C.4.3 work plan](./VT_RANK_TRACKER_WORK_PLAN.md) for the experiment contract and acceptance gates.
