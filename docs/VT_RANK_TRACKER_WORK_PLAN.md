@@ -567,3 +567,17 @@ Open acceptance work:
 6. Run final CI on the resulting exact head and record PR/push outcomes separately.
 
 PR #21 remains Draft. Do not mark Ready or merge until the remaining C.4.2 UX and C.4.3 architecture gates are accepted.
+
+
+### C.4.3 progress update — immutable source links (2026-12-04)
+
+Fixed the source navigation URL contract:
+- Before: links were built against the mutable `feat/interactive-project-graph` branch name.
+- Now: `sourceUrl()` uses immutable source revision `4071a8f31a2fdf9d5511aa86099a28dae316aed0`, matching the source snapshot used by the current `analysis/graph.json`.
+- Added a browser test that checks the exact commit permalink, source file path, and definition line for a selected global symbol.
+
+Commits: `ed55e29` (implementation), `c90e3b9` (browser regression test). The suite now has 15 named tests. CI for this new code/test head is pending; this is not yet an accepted C.4.3 criterion.
+
+When source files or the generated graph snapshot change, the pinned revision and test expectation must be advanced together to the source commit used for regeneration.
+
+Remaining C.4.3 gates remain: connection-list navigation, full deep hierarchy/member/API navigation and Back-state restoration, long-label/dense-cluster collision tests, deterministic edge crossing/label-obstruction evaluation, and final exact-head CI. PR #21 remains Draft.
