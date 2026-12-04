@@ -615,7 +615,8 @@ test('ELK layered routing benchmark preserves the full graph and reports compara
       'elk.padding':'[top=40,left=40,bottom=40,right=40]'
     },
     children:graph.nodes.map(node=>{
-      const label=String(node.label||'').slice(0,35);
+      const raw=String(node.label||'');
+      const label=raw.length>36?raw.slice(0,35)+'…':raw;
       return{id:node.id,width:Math.max(92,Math.min(230,label.length*6.4+22)),height:34};
     }),
     edges:graph.edges.map((edge,index)=>({
@@ -634,9 +635,9 @@ test('ELK layered routing benchmark preserves the full graph and reports compara
     const nodes=layout.children.map(node=>({
       id:node.id,minX:node.x,minY:node.y,maxX:node.x+node.width,maxY:node.y+node.height
     }));
-    const sourceByEdge=new Map(layout.edges.map((edge,index)=>[edge.id,graph.edges[index]]));
     const edges=layout.edges.map(edge=>{
-      const source=sourceByEdge.get(edge.id);
+      const sourceIndex=Number(edge.id.slice('edge:'.length));
+      const source=graph.edges[sourceIndex];
       const points=edge.sections.flatMap(section=>[
         section.startPoint,...(section.bendPoints||[]),section.endPoint
       ]);
