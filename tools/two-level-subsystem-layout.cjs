@@ -1,6 +1,7 @@
 'use strict';
 
 const {buildTwoLevelRoutingPlan} = require('./two-level-routing-plan.cjs');
+const {facingSide} = require('./two-level-boundary-ports.cjs');
 
 const LAYOUT_OPTIONS = Object.freeze({
   'elk.algorithm': 'layered',
@@ -41,6 +42,39 @@ function boundsOf(items) {
   const maxX = Math.max(...items.map(item => item.x + item.width));
   const maxY = Math.max(...items.map(item => item.y + item.height));
   return {x: minX, y: minY, width: maxX - minX, height: maxY - minY};
+}
+
+function reserveBoundaryPortSpace(children, metaLayout, plan, inset, minSpacing) {
+  const boxById = new Map((metaLayout.children || []).map(child => [child.id, child]));
+  const demand = new Map(children.map(child => [child.id, {left: 0, right: 0, top: 0, bottom: 0}]));
+  const groupId = new Map(plan.groups.map(group => [group.subsystem, group.id]));
+  for (const bundle of plan.bundles) {
+    const sourceId = groupId.get(bundle.fromSubsystem);
+    const targetId = groupId.get(bundle.toSubsystem);
+    const sourceBox = boxById.get(sourceId);
+    const targetBox = boxById.get(targetId);
+    if (!sourceBox || !targetBox) throw new Error('meta layout lost a container while reserving ports');
+    demand.get(sourceId)[facingSide(sourceBox, targetBox)] += bundle.edges.length;
+    demand.get(targetId)[facingSide(targetBox, sourceBox)] += bundle.edges.length;
+  }
+
+  let changed = false;
+  const expanded = children.map(child => {
+    const sides = demand.get(child.id);
+    const requiredHeight = Math.max(
+      sides.left ? 2 * inset + (sides.left + 1) * minSpacing : 0,
+      sides.right ? 2 * inset + (sides.right + 1) * minSpacing : 0
+    );
+    const requiredWidth = Math.max(
+      sides.top ? 2 * inset + (sides.top + 1) * minSpacing : 0,
+      sides.bottom ? 2 * inset + (sides.bottom + 1) * minSpacing : 0
+    );
+    const width = Math.max(child.width, requiredWidth);
+    const height = Math.max(child.height, requiredHeight);
+    if (width > child.width + 1e-9 || height > child.height + 1e-9) changed = true;
+    return {...child, width, height};
+  });
+  return {children: expanded, changed};
 }
 
 /**
@@ -107,12 +141,34 @@ async function layoutTwoLevelSubsystems(graph, elk) {
     sources: [plan.groups.find(group => group.subsystem === bundle.fromSubsystem).id],
     targets: [plan.groups.find(group => group.subsystem === bundle.toSubsystem).id]
   }));
-  const metaLayout = await elk.layout({
-    id: 'two-level-meta-graph',
-    layoutOptions: {...LAYOUT_OPTIONS, 'elk.padding': '[top=40,left=40,bottom=40,right=40]'},
-    children: metaChildren,
-    edges: metaEdges
-  });
+  const portInset = 12;
+  const minPortSpacing = 6;
+  const maxPortReservationPasses = 8;
+  let metaLayout;
+  let portReservationPasses = 0;
+  let reservationConverged = false;
+  for (let pass = 0; pass < maxPortReservationPasses; pass++) {
+    portReservationPasses = pass + 1;
+    metaLayout = await elk.layout({
+      id: 'two-level-meta-graph',
+      layoutOptions: {...LAYOUT_OPTIONS, 'elk.padding': '[top=40,left=40,bottom=40,right=40]'},
+      children: metaChildren,
+      edges: metaEdges
+    });
+    const currentIds = new Map((metaLayout.children || []).map(child => [child.id, child]));
+    if (currentIds.size !== metaChildren.length || metaChildren.some(child => !currentIds.has(child.id))) {
+      throw new Error('meta layout lost subsystem containers');
+    }
+    const reservation = reserveBoundaryPortSpace(metaChildren, metaLayout, plan, portInset, minPortSpacing);
+    if (!reservation.changed) {
+      reservationConverged = true;
+      break;
+    }
+    metaChildren = reservation.children;
+  }
+  if (!reservationConverged) {
+    throw new Error('meta layout port reservation did not converge within ' + maxPortReservationPasses + ' passes');
+  }
 
   const metaById = new Map((metaLayout.children || []).map(child => [child.id, child]));
   if (metaById.size !== metaChildren.length || metaChildren.some(child => !metaById.has(child.id))) {
@@ -187,7 +243,7 @@ async function layoutTwoLevelSubsystems(graph, elk) {
   };
 }
 
-module.exports = {layoutTwoLevelSubsystems, nodeSize, pointsFromSections};
+module.exports = {layoutTwoLevelSubsystems, nodeSize, pointsFromSections, reserveBoundaryPortSpace};
 
 if (require.main === module) {
   const fs = require('node:fs');
