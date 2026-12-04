@@ -373,3 +373,23 @@ Measurement method: current quadratic SVG paths are sampled into 12 line segment
 
 The latest experiment commit `0793c77` tightens node/layer/edge spacing to 8/8/8/6. Exact-head browser and Node/graph CI are still running; no result is claimed for this tighter spacing configuration until the workflows complete. The previous successful browser benchmark run on `a35802b` passed **20/20** tests. Node/graph CI for the exact latest head is pending/in progress.
 
+### C.4.3 ELK spacing refinement — exact browser verification (2026-12-04)
+
+Implementation/test HEAD: `0efa9d1923d697caefc40274ef1b5d4c154f817a`.
+
+The best current tested configuration is ELK layered + NETWORK_SIMPLEX + BRANDES_KOEPF + LAYER_SWEEP + ORTHOGONAL, with node/layer/edge spacing set to 4/4/4/3.
+
+Exact-head interactive browser workflow:
+- Run: `47271715585` — PASS.
+- Browser suite: **20/20 passed**.
+- Full graph: 1,310 nodes / 2,916 edges; all 2,916 edges routed.
+- Layout time: **2,250 ms**.
+- Edge crossing pairs: **195,035**.
+- Edge-to-unrelated-card obstruction pairs: **0**.
+- Node collision pairs: **0**.
+- Node bounds: **22,762 × 28,998**.
+
+Compared with the 8/8/8/6 spacing run, the node-bounds area is about 16% smaller; crossing pairs increase only slightly (194,866 → 195,035, about 0.09%). Compared with the existing app layout, the area is still about 12.6× Grouped and 25.8× Unified. This is a strong routing result but not yet a compact final layout.
+
+Node/graph workflow for the exact head, run `47271715646`, is still in progress at Mermaid validation. Do not claim exact-head full CI acceptance until it completes. PR #21 remains Draft.
+
