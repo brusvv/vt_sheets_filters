@@ -2,7 +2,6 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const ELK = require('elkjs');
 const {layoutTwoLevelSubsystems} = require('./two-level-subsystem-layout.cjs');
 const {allocateBoundaryPorts} = require('./two-level-boundary-ports.cjs');
 const {buildTwoLevelRoutingPlan} = require('./two-level-routing-plan.cjs');
@@ -37,6 +36,7 @@ async function runTwoLevelPlacementAndPorts(graph, elk, options = {}) {
 module.exports = {runTwoLevelPlacementAndPorts};
 
 if (require.main === module) {
+  const ELK = require('elkjs');
   const graphPath = process.argv[2] || path.join(__dirname, '../analysis/graph.json');
   const graph = JSON.parse(fs.readFileSync(graphPath, 'utf8'));
   runTwoLevelPlacementAndPorts(graph, new ELK({algorithms: ['layered']})).then(result => {
