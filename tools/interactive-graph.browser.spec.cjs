@@ -596,3 +596,135 @@ test('full graph records edge crossings and label-obstruction baseline for both 
   }
 });
 
+test('ELK layered routing benchmark preserves the full graph and reports comparable geometry metrics', async () => {
+  const ELK = require('elkjs');
+  const nodeById = new Map(graph.nodes.map(node => [node.id, node]));
+  const started = Date.now();
+  const elk = new ELK({algorithms:['layered']});
+  const layout = await elk.layout({
+    id:'root',
+    layoutOptions:{
+      'elk.algorithm':'layered',
+      'elk.direction':'RIGHT',
+      'elk.edgeRouting':'ORTHOGONAL',
+      'elk.spacing.nodeNode':'28',
+      'elk.layered.spacing.nodeNodeBetweenLayers':'72',
+      'elk.layered.crossingMinimization.strategy':'LAYER_SWEEP',
+      'elk.layered.nodePlacement.strategy':'NETWORK_SIMPLEX',
+      'elk.layered.unnecessaryBendpoints':'true',
+      'elk.padding':'[top=40,left=40,bottom=40,right=40]'
+    },
+    children:graph.nodes.map(node=>{
+      const label=String(node.label||'').slice(0,35);
+      return{id:node.id,width:Math.max(92,Math.min(230,label.length*6.4+22)),height:34};
+    }),
+    edges:graph.edges.map((edge,index)=>({
+      id:'edge:'+index,
+      sources:[edge.from],
+      targets:[edge.to]
+    }))
+  });
+  const layoutMs=Date.now()-started;
+  expect(layout.children).toHaveLength(graph.nodes.length);
+  expect(layout.edges).toHaveLength(graph.edges.length);
+  expect(layout.edges.every(edge=>Array.isArray(edge.sections)&&edge.sections.length>0),
+    'ELK should return a route section for every graph edge').toBeTruthy();
+
+  const metrics=(()=>{
+    const nodes=layout.children.map(node=>({
+      id:node.id,minX:node.x,minY:node.y,maxX:node.x+node.width,maxY:node.y+node.height
+    }));
+    const sourceByEdge=new Map(layout.edges.map((edge,index)=>[edge.id,graph.edges[index]]));
+    const edges=layout.edges.map(edge=>{
+      const source=sourceByEdge.get(edge.id);
+      const points=edge.sections.flatMap(section=>[
+        section.startPoint,...(section.bendPoints||[]),section.endPoint
+      ]);
+      return{id:edge.id,from:source.from,to:source.to,points};
+    });
+    const cellSize=180;
+    const cellsFor=box=>{
+      const keys=[];
+      for(let x=Math.floor(box.minX/cellSize);x<=Math.floor(box.maxX/cellSize);x++)
+        for(let y=Math.floor(box.minY/cellSize);y<=Math.floor(box.maxY/cellSize);y++)keys.push(x+':'+y);
+      return keys;
+    };
+    const orient=(a,b,c)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
+    const crosses=(a,b,c,d)=>{
+      const ab1=orient(a,b,c),ab2=orient(a,b,d),cd1=orient(c,d,a),cd2=orient(c,d,b);
+      return((ab1>0&&ab2<0)||(ab1<0&&ab2>0))&&((cd1>0&&cd2<0)||(cd1<0&&cd2>0));
+    };
+    const hitsBox=(a,b,box)=>{
+      let t0=0,t1=1,dx=b.x-a.x,dy=b.y-a.y;
+      const clip=(p,q)=>{if(p===0)return q>=0;const r=q/p;if(p<0){if(r>t1)return false;if(r>t0)t0=r}else{if(r<t0)return false;if(r<t1)t1=r}return true};
+      return clip(-dx,a.x-box.minX)&&clip(dx,box.maxX-a.x)&&clip(-dy,a.y-box.minY)&&clip(dy,box.maxY-a.y)&&t0<=t1;
+    };
+
+    const nodeGrid=new Map();
+    for(const node of nodes)for(const cell of cellsFor(node)){
+      if(!nodeGrid.has(cell))nodeGrid.set(cell,[]);
+      nodeGrid.get(cell).push(node);
+    }
+    const segmentGrid=new Map();
+    const segments=[];
+    for(const edge of edges)for(let i=1;i<edge.points.length;i++){
+      const a=edge.points[i-1],b=edge.points[i];
+      const segment={edge,a,b,box:{minX:Math.min(a.x,b.x),maxX:Math.max(a.x,b.x),minY:Math.min(a.y,b.y),maxY:Math.max(a.y,b.y)}};
+      segments.push(segment);
+      for(const cell of cellsFor(segment.box)){
+        if(!segmentGrid.has(cell))segmentGrid.set(cell,[]);
+        segmentGrid.get(cell).push(segment);
+      }
+    }
+    const crossingPairs=new Set();
+    for(const bucket of segmentGrid.values())for(let i=0;i<bucket.length;i++)for(let j=i+1;j<bucket.length;j++){
+      const a=bucket[i],b=bucket[j];
+      if(a.edge.id===b.edge.id)continue;
+      if(a.edge.from===b.edge.from||a.edge.from===b.edge.to||a.edge.to===b.edge.from||a.edge.to===b.edge.to)continue;
+      const pair=[a.edge.id,b.edge.id].sort().join('|');
+      if(!crossingPairs.has(pair)&&crosses(a.a,a.b,b.a,b.b))crossingPairs.add(pair);
+    }
+    const obstructionPairs=new Set();
+    for(const segment of segments){
+      const candidates=new Set();
+      for(const cell of cellsFor(segment.box))for(const node of nodeGrid.get(cell)||[])candidates.add(node);
+      for(const node of candidates){
+        if(node.id===segment.edge.from||node.id===segment.edge.to)continue;
+        if(hitsBox(segment.a,segment.b,node))obstructionPairs.add(segment.edge.id+'|'+node.id);
+      }
+    }
+    const collisionPairs=new Set();
+    const collisionGrid=new Map();
+    for(const node of nodes){
+      const candidates=new Set();
+      for(const cell of cellsFor(node))for(const other of collisionGrid.get(cell)||[])candidates.add(other);
+      for(const other of candidates){
+        const overlapX=Math.min(node.maxX,other.maxX)-Math.max(node.minX,other.minX);
+        const overlapY=Math.min(node.maxY,other.maxY)-Math.max(node.minY,other.minY);
+        if(overlapX>0.5&&overlapY>0.5)collisionPairs.add(node.id+'|'+other.id);
+      }
+      for(const cell of cellsFor(node)){
+        if(!collisionGrid.has(cell))collisionGrid.set(cell,[]);
+        collisionGrid.get(cell).push(node);
+      }
+    }
+    return{
+      nodes:nodes.length,edges:edges.length,routedEdges:edges.filter(edge=>edge.points.length>=2).length,
+      edgeCrossingPairs:crossingPairs.size,obstructedEdgeNodePairs:obstructionPairs.size,
+      obstructedEdges:new Set([...obstructionPairs].map(pair=>pair.split('|')[0])).size,
+      nodeCollisionPairs:collisionPairs.size,
+      totalRouteSegments:segments.length,
+      graphWidth:layout.width,graphHeight:layout.height
+    };
+  })();
+  console.log('ELK_LAYOUT_METRICS '+JSON.stringify({
+    algorithm:'layered',direction:'RIGHT',edgeRouting:'ORTHOGONAL',
+    version:'0.12.2',layoutMs,...metrics,
+    comparison:'same 12-sample baseline metric concept; ELK orthogonal sections are measured as returned polylines'
+  }));
+  expect(metrics.nodes).toBe(graph.nodes.length);
+  expect(metrics.edges).toBe(graph.edges.length);
+  expect(metrics.routedEdges).toBe(graph.edges.length);
+  expect(metrics.nodeCollisionPairs).toBe(0);
+});
+
