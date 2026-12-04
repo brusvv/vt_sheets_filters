@@ -78,3 +78,17 @@ test('two-level placement fails closed when ELK omits a local node', async () =>
 test('two-level placement requires an ELK layout adapter', async () => {
   await assert.rejects(() => layoutTwoLevelSubsystems({nodes: [], edges: []}, null), /elk.layout is required/);
 });
+
+test('two-level placement expands container height to reserve dense boundary port lanes', async () => {
+  const graph = {
+    nodes: [{id: 'source', subsystem: 'alpha'}, {id: 'target', subsystem: 'beta'}],
+    edges: Array.from({length: 40}, (_, index) => ({
+      from: 'source', to: 'target', type: 'CALL', line: index + 1
+    }))
+  };
+  const elk = createDeterministicFakeElk();
+  const result = await layoutTwoLevelSubsystems(graph, elk);
+  assert.equal(result.metrics.portReservationPasses, 2);
+  assert.equal(elk.calls.length, 4); // two local layouts, then two meta layouts
+  assert.ok(result.subsystemContainers.every(box => box.height >= 2 * 12 + 41 * 6));
+});
