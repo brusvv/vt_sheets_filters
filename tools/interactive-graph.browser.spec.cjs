@@ -578,8 +578,8 @@ test('full graph records edge crossings and label-obstruction baseline for both 
       return {
         nodes:nodeBoxes.length,
         edges:edges.length,
-        nodeBoundsWidth:Math.max(...nodeBoxes.map(box=>box.right))-Math.min(...nodeBoxes.map(box=>box.x)),
-        nodeBoundsHeight:Math.max(...nodeBoxes.map(box=>box.bottom))-Math.min(...nodeBoxes.map(box=>box.y)),
+        nodeBoundsWidth:Math.max(...nodeBoxes.map(box=>box.maxX))-Math.min(...nodeBoxes.map(box=>box.minX)),
+        nodeBoundsHeight:Math.max(...nodeBoxes.map(box=>box.maxY))-Math.min(...nodeBoxes.map(box=>box.minY)),
         edgeCrossingPairs:crossingPairs.size,
         obstructedEdgeNodePairs:obstructionPairs.size,
         obstructedEdges:new Set([...obstructionPairs].map(pair=>pair.split(':')[0])).size
