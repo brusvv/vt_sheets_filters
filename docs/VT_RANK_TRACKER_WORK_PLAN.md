@@ -595,3 +595,19 @@ Browser suite count: 16 named tests. Remaining C.4.3 work: incoming connection-l
 ### C.4.3 CI follow-up — fix assertion syntax (2026-12-04)
 
 The updated source-revision unit assertion initially had an unterminated string literal. The Interactive graph prototype push run on `05194a5` failed before running the test suite because `tools/interactive-graph.test.cjs` could not be parsed. Commit `e01a489` corrects the assertion syntax. CI on the resulting exact head is pending; do not mark the immutable-source-link criterion accepted until the browser and Node PR workflows pass.
+
+
+### C.4.3 exact-head verification correction — 2026-12-04
+
+The previous notes that CI for `e01a489` was pending are superseded by successful exact-HEAD verification on `c0925b13fa558d46c009f843542b62b5f0304a25`.
+
+- Interactive graph prototype: push run `47248658213` PASS; PR run `47248665967` PASS.
+- Node unit tests: push run `47248658277` PASS; PR run `47248665913` PASS.
+- Browser suite: 16/16 passed on both events.
+- Node suite: 286/286 passed on both events.
+- Mermaid validation: 296 diagrams rendered across 64 Markdown files.
+- Graph regression baseline passed with 0 direct-call cycles, 0 unresolved Identifier calls, 0 unexpected callbacks, 0 duplicate nodes/edges, and 0 coalesced edge groups. The known AUD-015 callback remains allowlisted.
+- Exact committed graph inventory: 1,310 nodes / 2,916 edges. The 1,367-node figure in the PR body is stale.
+- Comparing source revision `4071a8f31a2fdf9d5511aa86099a28dae316aed0` to `c0925b13` found no changed Apps Script `.gs` files; only documentation and interactive graph HTML/test files changed.
+
+**Revised status:** immutable source links and Outgoing connection-list navigation are now CI-verified. Do not leave them marked pending. Still open: a separate Incoming connection-list interaction test; complete subsystem → file → function/call-site → member/API navigation and Back-state restoration; dedicated long-label/dense-cluster collision tests at relevant hierarchy levels; edge-crossing/label-obstruction measurement and routing comparison. C.4.3 remains IN PROGRESS and PR #21 remains Draft.
