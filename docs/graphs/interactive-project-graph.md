@@ -204,3 +204,18 @@ The largest bundle contains 477 original `MEMBER_CALL` edges from `filtering` to
 Tests in `tests/two-level-routing-plan.test.cjs` cover full edge inventory parity, stable output, subsystem direction/type correctness, invalid endpoints, duplicate node IDs and parallel original edges.
 
 **Not yet implemented:** local subsystem layouts, subsystem meta-layout, geometric boundary ports, cross-subsystem path reconstruction, and route geometry validation. The decomposition helper must not be described as a completed router. The next stage builds local layouts and a meta-graph, then reconstructs one complete path for each original edge. Production visualization and Apps Script runtime remain unchanged.
+
+
+## Two-level subsystem placement — first geometry slice (2026-12-04)
+
+Added `tools/two-level-subsystem-layout.cjs` as a development-only experiment. It runs a flat ELK layout independently for each of the 11 subsystems, then lays out the 11 resulting containers as a second-level meta-graph. The meta-graph has one edge per lossless bundle (40 edges), preserving source subsystem, target subsystem and edge-type distinctions.
+
+The experiment currently reports:
+- 1,310 original nodes placed with their original IDs.
+- 512 intra-subsystem original edges laid out individually and retained as local routes.
+- 2,404 cross-subsystem original edges represented by 40 meta-graph bundle routes; each bundle route retains its full original-edge reference list.
+- Local node and internal-route coordinates translated into the global scene coordinate system.
+
+The result deliberately sets `completeOriginalEdgeRouting: false`. A bundle route is not a substitute for an original dependency path: the 2,404 cross-subsystem edges still need deterministic boundary ports, source/target escape corridors, and individual path reconstruction. This implementation must not be presented as a finished router or integrated into production rendering.
+
+A new Node test file covers the two-level composition contract using a deterministic ELK adapter. The interactive-graph CI also runs the real ELK experiment after installing ELK transiently. Record the exact-head metrics in TEST_LOG only after all workflows finish.
