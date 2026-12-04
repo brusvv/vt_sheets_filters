@@ -887,3 +887,190 @@ test('ELK compound subsystem layout preserves all nodes and edges while measurin
   expect(metrics.nodeCollisionPairs).toBe(0);
 });
 
+test('ELK port-bridged compound layout routes intra- and inter-subsystem edges', async () => {
+  test.setTimeout(300000);
+  const ELK=require('elkjs');
+  const elk=new ELK({algorithms:['layered']});
+  const nodeById=new Map(graph.nodes.map(node=>[node.id,node]));
+  const groupBySubsystem=new Map(),groupByNode=new Map();
+  const outPorts=new Map(),inPorts=new Map(),elkEdges=[];
+  for(const node of graph.nodes){
+    const subsystem=node.subsystem||'unknown';
+    if(!groupBySubsystem.has(subsystem)){
+      groupBySubsystem.set(subsystem,{
+        id:'subsystem:'+subsystem,
+        labels:[{id:'label:'+subsystem,text:subsystem,width:Math.min(220,subsystem.length*7+20),height:20}],
+        layoutOptions:{'elk.padding':'[top=34,left=18,bottom=18,right=18]','elk.portConstraints':'FIXED_SIDE'},
+        ports:[],children:[]
+      });
+    }
+    const raw=String(node.label||''),label=raw.length>36?raw.slice(0,35)+'…':raw;
+    groupBySubsystem.get(subsystem).children.push({
+      id:node.id,
+      width:Math.max(92,Math.min(230,label.length*6.4+22)),
+      height:34
+    });
+    groupByNode.set(node.id,groupBySubsystem.get(subsystem));
+  }
+  function ensurePort(nodeId,side){
+    const key=side+':'+nodeId;
+    const map=side==='out'?outPorts:inPorts;
+    if(map.has(nodeId))return map.get(nodeId);
+    const portId='port-'+side+':'+nodeId;
+    const group=groupByNode.get(nodeId);
+    group.ports.push({
+      id:portId,width:6,height:6,
+      layoutOptions:{'elk.port.side':side==='out'?'EAST':'WEST'}
+    });
+    map.set(nodeId,portId);
+    elkEdges.push({
+      id:'stub-'+side+':'+nodeId,
+      sources:side==='out'?[nodeId]:[portId],
+      targets:side==='out'?[portId]:[nodeId]
+    });
+    return portId;
+  }
+  for(let index=0;index<graph.edges.length;index++){
+    const edge=graph.edges[index];
+    if(groupByNode.get(edge.from)===groupByNode.get(edge.to)){
+      elkEdges.push({id:'edge:'+index,sources:[edge.from],targets:[edge.to]});
+    }else{
+      const sourcePort=ensurePort(edge.from,'out');
+      const targetPort=ensurePort(edge.to,'in');
+      elkEdges.push({id:'edge:'+index,sources:[sourcePort],targets:[targetPort]});
+    }
+  }
+  const groups=[...groupBySubsystem.values()].sort((a,b)=>a.id.localeCompare(b.id));
+  const started=Date.now();
+  const layout=await elk.layout({
+    id:'root',
+    layoutOptions:{
+      'elk.algorithm':'layered',
+      'elk.hierarchyHandling':'SEPARATE_CHILDREN',
+      'elk.direction':'RIGHT',
+      'elk.edgeRouting':'ORTHOGONAL',
+      'elk.spacing.nodeNode':'4',
+      'elk.layered.spacing.nodeNodeBetweenLayers':'4',
+      'elk.layered.crossingMinimization.strategy':'LAYER_SWEEP',
+      'elk.layered.thoroughness':'1',
+      'elk.layered.layering.strategy':'NETWORK_SIMPLEX',
+      'elk.layered.nodePlacement.strategy':'BRANDES_KOEPF',
+      'elk.layered.unnecessaryBendpoints':'true',
+      'elk.spacing.edgeNode':'4',
+      'elk.spacing.edgeEdge':'3',
+      'elk.padding':'[top=40,left=40,bottom=40,right=40]'
+    },
+    children:groups,
+    edges:elkEdges
+  });
+  const layoutMs=Date.now()-started;
+  const nodeBoxes=[],edgeRoutes=new Map();
+  function visit(container,parentX=0,parentY=0){
+    const x=parentX+(container.x||0),y=parentY+(container.y||0);
+    if(container.id!=='root'&&!String(container.id).startsWith('subsystem:')){
+      nodeBoxes.push({id:container.id,minX:x,minY:y,maxX:x+container.width,maxY:y+container.height});
+    }
+    for(const edge of container.edges||[]){
+      const points=(edge.sections||[]).flatMap(section=>[
+        {x:section.startPoint.x+parentX,y:section.startPoint.y+parentY},
+        ...(section.bendPoints||[]).map(p=>({x:p.x+parentX,y:p.y+parentY})),
+        {x:section.endPoint.x+parentX,y:section.endPoint.y+parentY}
+      ]);
+      edgeRoutes.set(edge.id,points);
+    }
+    for(const child of container.children||[])visit(child,x,y);
+  }
+  visit(layout);
+  const originalRoutes=graph.edges.map((edge,index)=>{
+    const main=edgeRoutes.get('edge:'+index)||[];
+    if(groupByNode.get(edge.from)===groupByNode.get(edge.to))return main;
+    const sourceStub=edgeRoutes.get('stub-out:'+edge.from)||[];
+    const targetStub=edgeRoutes.get('stub-in:'+edge.to)||[];
+    return [...sourceStub,...main,...targetStub].filter((point,index,array)=>
+      index===0||point.x!==array[index-1].x||point.y!==array[index-1].y
+    );
+  });
+  const unroutedEdges=originalRoutes.filter(points=>points.length<2).length;
+  expect(nodeBoxes).toHaveLength(graph.nodes.length);
+  expect(edgeRoutes.size).toBe(elkEdges.length);
+
+  const cellSize=180;
+  const cellsFor=box=>{
+    const keys=[];
+    for(let x=Math.floor(box.minX/cellSize);x<=Math.floor(box.maxX/cellSize);x++)
+      for(let y=Math.floor(box.minY/cellSize);y<=Math.floor(box.maxY/cellSize);y++)keys.push(x+':'+y);
+    return keys;
+  };
+  const orient=(a,b,c)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
+  const crosses=(a,b,c,d)=>{
+    const ab1=orient(a,b,c),ab2=orient(a,b,d),cd1=orient(c,d,a),cd2=orient(c,d,b);
+    return((ab1>0&&ab2<0)||(ab1<0&&ab2>0))&&((cd1>0&&cd2<0)||(cd1<0&&cd2>0));
+  };
+  const hitsBox=(a,b,box)=>{
+    let t0=0,t1=1,dx=b.x-a.x,dy=b.y-a.y;
+    const clip=(p,q)=>{if(p===0)return q>=0;const r=q/p;if(p<0){if(r>t1)return false;if(r>t0)t0=r}else{if(r<t0)return false;if(r<t1)t1=r}return true};
+    return clip(-dx,a.x-box.minX)&&clip(dx,box.maxX-a.x)&&clip(-dy,a.y-box.minY)&&clip(dy,box.maxY-a.y)&&t0<=t1;
+  };
+  const nodeGrid=new Map();
+  for(const node of nodeBoxes)for(const cell of cellsFor(node)){
+    if(!nodeGrid.has(cell))nodeGrid.set(cell,[]);
+    nodeGrid.get(cell).push(node);
+  }
+  const segments=[],segmentGrid=new Map();
+  for(let index=0;index<originalRoutes.length;index++){
+    const edge=graph.edges[index],points=originalRoutes[index];
+    for(let i=1;i<points.length;i++){
+      const a=points[i-1],b=points[i];
+      const segment={edgeIndex:index,edge,a,b,box:{minX:Math.min(a.x,b.x),maxX:Math.max(a.x,b.x),minY:Math.min(a.y,b.y),maxY:Math.max(a.y,b.y)}};
+      segments.push(segment);
+      for(const cell of cellsFor(segment.box)){
+        if(!segmentGrid.has(cell))segmentGrid.set(cell,[]);
+        segmentGrid.get(cell).push(segment);
+      }
+    }
+  }
+  const crossingPairs=new Set();
+  for(const bucket of segmentGrid.values())for(let i=0;i<bucket.length;i++)for(let j=i+1;j<bucket.length;j++){
+    const a=bucket[i],b=bucket[j];
+    if(a.edgeIndex===b.edgeIndex)continue;
+    if(a.edge.from===b.edge.from||a.edge.from===b.edge.to||a.edge.to===b.edge.from||a.edge.to===b.edge.to)continue;
+    const pair=Math.min(a.edgeIndex,b.edgeIndex)+':'+Math.max(a.edgeIndex,b.edgeIndex);
+    if(!crossingPairs.has(pair)&&crosses(a.a,a.b,b.a,b.b))crossingPairs.add(pair);
+  }
+  const obstructionPairs=new Set();
+  for(const segment of segments){
+    const candidates=new Set();
+    for(const cell of cellsFor(segment.box))for(const node of nodeGrid.get(cell)||[])candidates.add(node);
+    for(const node of candidates){
+      if(node.id===segment.edge.from||node.id===segment.edge.to)continue;
+      if(hitsBox(segment.a,segment.b,node))obstructionPairs.add(segment.edgeIndex+'|'+node.id);
+    }
+  }
+  const collisionPairs=new Set(),collisionGrid=new Map();
+  for(const node of nodeBoxes){
+    const candidates=new Set();
+    for(const cell of cellsFor(node))for(const other of collisionGrid.get(cell)||[])candidates.add(other);
+    for(const other of candidates){
+      const overlapX=Math.min(node.maxX,other.maxX)-Math.max(node.minX,other.minX);
+      const overlapY=Math.min(node.maxY,other.maxY)-Math.max(node.minY,other.minY);
+      if(overlapX>0.5&&overlapY>0.5)collisionPairs.add(node.id+'|'+other.id);
+    }
+    for(const cell of cellsFor(node)){
+      if(!collisionGrid.has(cell))collisionGrid.set(cell,[]);
+      collisionGrid.get(cell).push(node);
+    }
+  }
+  const metrics={
+    groups:groups.length,nodes:nodeBoxes.length,edges:graph.edges.length,
+    elkEdges:elkEdges.length,routedEdges:graph.edges.length-unroutedEdges,unroutedEdges,
+    edgeCrossingPairs:crossingPairs.size,obstructedEdgeNodePairs:obstructionPairs.size,
+    nodeCollisionPairs:collisionPairs.size,totalRouteSegments:segments.length,
+    nodeBoundsWidth:Math.max(...nodeBoxes.map(node=>node.maxX))-Math.min(...nodeBoxes.map(node=>node.minX)),
+    nodeBoundsHeight:Math.max(...nodeBoxes.map(node=>node.maxY))-Math.min(...nodeBoxes.map(node=>node.minY)),
+    graphWidth:layout.width,graphHeight:layout.height
+  };
+  console.log('ELK_PORT_COMPOUND_METRICS '+JSON.stringify({algorithm:'layered',hierarchyHandling:'SEPARATE_CHILDREN',layoutMs,...metrics}));
+  expect(metrics.routedEdges).toBe(graph.edges.length);
+  expect(metrics.nodeCollisionPairs).toBe(0);
+});
+
