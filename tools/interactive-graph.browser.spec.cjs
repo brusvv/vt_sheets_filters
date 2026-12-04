@@ -611,7 +611,9 @@ test('ELK layered routing benchmark preserves the full graph and reports compara
       'elk.spacing.nodeNode':'28',
       'elk.layered.spacing.nodeNodeBetweenLayers':'72',
       'elk.layered.crossingMinimization.strategy':'LAYER_SWEEP',
-      'elk.layered.nodePlacement.strategy':'NETWORK_SIMPLEX',
+      'elk.layered.thoroughness':'1',
+      'elk.layered.layering.strategy':'LONGEST_PATH',
+      'elk.layered.nodePlacement.strategy':'BRANDES_KOEPF',
       'elk.layered.unnecessaryBendpoints':'true',
       'elk.padding':'[top=40,left=40,bottom=40,right=40]'
     },
