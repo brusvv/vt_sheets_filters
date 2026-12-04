@@ -391,3 +391,65 @@ test('semantic zoom suppresses dense labels at fit-all and restores them when zo
   await expect(scene).not.toHaveClass(/semantic-compact/);
   await expect(page.locator('#graph .node text').first()).toBeVisible();
 });
+
+
+test('long labels and a dense synthetic subsystem remain collision-free and expose full tooltip text', async ({page}) => {
+  const stressGraph = structuredClone(graph);
+  const stressSubsystem = 'synthetic-layout-stress';
+  const stressNodes = Array.from({length:32}, (_, index) => ({
+    id: 'stress:node:' + index,
+    type: 'GLOBAL_SYMBOL',
+    label: index === 0
+      ? 'syntheticExtremelyLongFunctionNameForTooltipAndLabelTruncationRegression_' + 'x'.repeat(36)
+      : 'denseClusterFunction_' + String(index).padStart(2, '0'),
+    subsystem: stressSubsystem,
+    file: 'stress/layout-fixture.gs',
+    definitions: [{file:'stress/layout-fixture.gs', line:index + 1}]
+  }));
+  const stressEdges = [];
+  for (let index = 0; index < stressNodes.length; index++) {
+    stressEdges.push({
+      from: stressNodes[index].id,
+      to: stressNodes[(index + 1) % stressNodes.length].id,
+      type: 'CALL'
+    });
+    if (index + 2 < stressNodes.length) {
+      stressEdges.push({
+        from: stressNodes[index].id,
+        to: stressNodes[index + 2].id,
+        type: 'MEMBER_CALL'
+      });
+    }
+  }
+  stressGraph.nodes.push(...stressNodes);
+  stressGraph.edges.push(...stressEdges);
+  stressGraph.counts = {
+    ...stressGraph.counts,
+    nodes: stressGraph.nodes.length,
+    edges: stressGraph.edges.length
+  };
+
+  await page.route('**/analysis/graph.json', route => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify(stressGraph)
+  }));
+  await page.goto('/tools/interactive-graph.html');
+  await page.locator('#view').selectOption('full');
+  await expect(page.locator('#graph .node')).toHaveCount(stressGraph.nodes.length);
+
+  const boxes = await page.locator('#graph .node').evaluateAll(nodes =>
+    nodes.map(node => {
+      const r = node.getBoundingClientRect();
+      return {x:r.x,y:r.y,right:r.right,bottom:r.bottom};
+    })
+  );
+  assertNoNodeCollisions(boxes);
+
+  const longLabel = stressNodes[0].label;
+  const stressNode = page.locator('.node[data-id="stress:node:0"]');
+  await stressNode.hover();
+  await expect(page.locator('#tooltip')).toContainText(longLabel);
+  const renderedLabel = await stressNode.locator('text').textContent();
+  expect(renderedLabel.length).toBeLessThan(longLabel.length);
+});
