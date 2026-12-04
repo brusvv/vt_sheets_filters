@@ -603,7 +603,7 @@ test('ELK layered routing benchmark preserves the full graph and reports compara
   const ELK = require('elkjs');
   const nodeById = new Map(graph.nodes.map(node => [node.id, node]));
   const started = Date.now();
-  const elk = new ELK({algorithms:['layered']});
+  const elk = new ELK({algorithms:['layered','stress']});
   const layout = await elk.layout({
     id:'root',
     layoutOptions:{
