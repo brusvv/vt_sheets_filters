@@ -260,7 +260,7 @@
 ### AUD-016 — Expression-rooted member calls are misclassified as DYNAMIC in the dependency graph
 
 - **Приоритет:** Medium — точность архитектурного анализа и всех производных графов
-- **Статус:** IMPLEMENTATION COMPLETE; generated artifact synchronization is BLOCKED pending commit of regenerated JSON/Mermaid outputs. The classifier tests and full source analysis pass; the workflow now detects committed-artifact drift instead of masking it.
+- **Статус:** IMPLEMENTATION COMPLETE; GENERATED ARTIFACTS SYNCHRONIZED AND CI-VERIFIED on PR #21 HEAD `3bc0bbe` (2026-12-04). Clean-checkout regeneration, deterministic output, Mermaid validation, graph regression, and committed-tree equality all pass. The committed snapshot is 1,310 nodes / 2,916 edges (1,993 `MEMBER_CALL`, 3 `DYNAMIC`).
 - **Компоненты:** `tools/ast-inventory.cjs`, `tools/graph-generator.cjs`, `analysis/graph.json`, Mermaid и HTML-визуализатор
 - **Суть:** `staticCallMemberPath()` распознаёт member-call цепочки, заканчивающиеся на корневом `Identifier`. Если receiver начинается с выражения (`CallExpression`, `NewExpression`, RegExp literal и т. п.), helper возвращает `null`, после чего вызов записывается в `dynamicCalls`. При этом имя метода может быть известно статически.
 - **Примеры:** `/^[a-f0-9]{40}$/i.test(...)`, `new Date().toISOString()`, `PropertiesService.getScriptProperties().getProperty(...)`, chained `.filter(...).map(...)`.
@@ -274,10 +274,10 @@
 ### AUD-017 — Graph freshness check was masked by regeneration in CI
 
 - **Приоритет:** High — доверие к проверкам и актуальности архитектурной документации
-- **Статус:** FIXED IN WORKFLOW; regenerated artifact synchronization remains pending
+- **Статус:** FIXED AND VERIFIED on PR #21 HEAD `3bc0bbe` (2026-12-04); generated artifacts match the committed tree.
 - **Компонент:** `.github/workflows/node-tests.yml`
 - **Суть:** workflow выполнял `npm run graph:build` до `npm run graph:check`. Поскольку build перезаписывал `analysis/graph.json` и Mermaid-файлы в рабочем каталоге, последующий check сравнивал генерацию с самой собой, а не с committed tree. Поэтому CI мог быть зелёным при устаревших закоммиченных артефактах.
 - **Подтверждение:** на HEAD `dea133d` workflow заново сгенерировал graph с 1,310 узлами / 2,916 рёбрами (1,993 `MEMBER_CALL`, 3 `DYNAMIC`), тогда как committed `analysis/graph.json` содержал 1,367 узлов / 2,916 рёбер (1,699 `MEMBER_CALL`, 297 `DYNAMIC`). `git diff --exit-code -- analysis/graph.json docs/graphs/` завершился с ошибкой после успешного `graph:check`.
 - **Исправление:** workflow теперь загружает regenerated artifacts как Actions artifact и отдельно сравнивает generated working tree с committed files через `git diff --exit-code`. Это превращает drift в явный CI failure и сохраняет ZIP для review.
-- **Оставшаяся работа:** заменить committed `analysis/graph.json` и полный generated set `docs/graphs/` содержимым artifact `dependency-graph-generated`, затем повторно прогнать CI на точном SHA.
-- **Критерий закрытия:** clean checkout проходит генерацию, Mermaid validation, deterministic check и committed-tree diff без изменений.
+- **Проверка закрытия:** на чистом checkout `graph:build`, `graph:check`, Mermaid validation и `git diff --exit-code -- analysis/graph.json docs/graphs/` завершились успешно на обоих событиях (push и pull_request). Generated artifact ZIP также загружен для review. Синхронизация подтверждена; ручная замена из ZIP не требуется.
+- **Критерий закрытия выполнен:** clean checkout проходит генерацию, Mermaid validation, deterministic check и committed-tree diff без изменений.
