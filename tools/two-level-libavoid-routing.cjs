@@ -10,7 +10,7 @@ const DEFAULT_ROUTING_OPTIONS = Object.freeze({
   shapeBufferDistance: 1,
   idealNudgingDistance: 2,
   segmentPenalty: 10,
-  crossingPenalty: 20
+  crossingPenalty: 0
 });
 
 function finitePoint(point) {
@@ -108,12 +108,34 @@ async function runTwoLevelLibavoidRouting(graph, elk, routeEdges, options = {}) 
   const placement = await layoutTwoLevelSubsystems(graph, elk);
   const externalGraph = buildExternalRoutingGraph(plan, placement);
   const routingStarted = Date.now();
-  const routedMap = await routeEdges(externalGraph, {
-    ...DEFAULT_ROUTING_OPTIONS,
-    ...(options.routing || {})
-  });
+  // Route one lossless bundle at a time. This bounds the Libavoid routing
+  // problem size while retaining every original edge as an independent route.
+  // Cross-bundle intersections are measured separately; batches do not claim
+  // global crossing minimization.
+  const routedMap = new Map();
+  let maxBatchEdges = 0;
+  for (const bundle of plan.bundles) {
+    const batchEdges = bundle.edges.map(item => ({
+      id: 'external-edge:' + item.originalIndex,
+      source: item.edge.from,
+      target: item.edge.to
+    }));
+    maxBatchEdges = Math.max(maxBatchEdges, batchEdges.length);
+    const batchGraph = {...externalGraph, edges: batchEdges};
+    const batchRoutes = await routeEdges(batchGraph, {
+      ...DEFAULT_ROUTING_OPTIONS,
+      ...(options.routing || {})
+    });
+    if (!(batchRoutes instanceof Map)) throw new TypeError('routeEdges must return a Map');
+    for (const [edgeId, route] of batchRoutes) {
+      if (routedMap.has(edgeId)) throw new Error('Libavoid returned a duplicate edge route: ' + edgeId);
+      routedMap.set(edgeId, route);
+    }
+    if (batchRoutes.size !== batchEdges.length) {
+      throw new Error('Libavoid bundle route inventory mismatch for ' + bundle.id);
+    }
+  }
   const routingMs = Date.now() - routingStarted;
-  if (!(routedMap instanceof Map)) throw new TypeError('routeEdges must return a Map');
 
   const nodeById = buildNodeRectIndex(placement.nodes);
   const edgeByIndex = new Map();
@@ -210,6 +232,9 @@ async function runTwoLevelLibavoidRouting(graph, elk, routeEdges, options = {}) 
       ? Number((totalLength / externalRoutes.length).toFixed(2)) : 0,
     crossingPairs: null,
     crossingsMeasured: false,
+    routingBatches: plan.bundles.length,
+    maxBatchEdges,
+    routingStrategy: 'per-lossless-bundle',
     routingMs,
     totalElapsedMs: Date.now() - started
   };
