@@ -393,3 +393,18 @@ Compared with the 8/8/8/6 spacing run, the node-bounds area is about 16% smaller
 
 Node/graph workflow for the exact head, run `47271715646`, is still in progress at Mermaid validation. Do not claim exact-head full CI acceptance until it completes. PR #21 remains Draft.
 
+### C.4.3 compound/subsystem ELK experiments — 2026-12-04
+
+Two hierarchy modes were tested with 11 subsystem containers, the full 1,310-node / 2,916-edge graph, and the same ELK layered/orthogonal setup.
+
+| Hierarchy mode | Time | Routed edges | Missing routes | Edge/card obstruction pairs | Node bounds |
+|---|---:|---:|---:|---:|---:|
+| INCLUDE_CHILDREN | 13.87 s | 2,916 / 2,916 | 0 | 0 | 58,284 × 51,999 |
+| SEPARATE_CHILDREN | 0.79 s | 512 / 2,916 | 2,404 | 782 | 7,658 × 5,154 |
+
+INCLUDE_CHILDREN preserves all routes but increases the crossing count to 644,013 and produces a very large canvas. SEPARATE_CHILDREN is compact but routes only 17.6% of the edges; 82.4% remain unrouted and 782 edge/card obstruction pairs remain. Neither compound mode is accepted.
+
+The flat ELK configuration with NETWORK_SIMPLEX and spacing 4/4/4/3 remains the best measured candidate: 2.25 s, 2,916/2,916 routed edges, 195,035 crossing pairs, zero card obstruction, zero node collisions, and node bounds 22,762 × 28,998.
+
+Exact browser workflow on the separate-children negative-control test head: run `47272691727` PASS, **21/21 tests**. The test explicitly records missing routes rather than treating the compact but incomplete result as accepted. Node/graph CI for this head was still pending/in progress; record exact-head completion after it finishes.
+
