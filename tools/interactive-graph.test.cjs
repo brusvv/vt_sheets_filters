@@ -126,7 +126,9 @@ test('SVG graph nodes expose keyboard activation semantics', () => {
 test('layout fitting and back navigation labels are implemented', () => {
   assert.ok(html.includes('function fitToView(nodes)'));
   assert.ok(html.includes('fitToView(nodes)'));
-  assert.ok(html.includes("state.drillFile?'← Back to files':'← Back to overview'"));
+  assert.ok(html.includes('function restoreHistory()'));
+  assert.ok(html.includes('function pushHistory()'));
+  assert.ok(html.includes("$('#back').addEventListener('click',restoreHistory)"));
 });
 
 test('pan and cursor-centered zoom update the SVG transform without rebuilding the graph', () => {
