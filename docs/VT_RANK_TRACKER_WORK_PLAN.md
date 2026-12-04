@@ -669,3 +669,13 @@ Compared with 8/8/8/6 spacing, this reduces node-bounds area by about 16% for ab
 
 Exact-head Node/graph workflow run 47271715646 was still in progress at Mermaid validation. Next: evaluate subsystem-aware compound layout, compare compactness and routing metrics, and retain 100% graph membership. Keep PR #21 Draft.
 
+### C.4.3 progress update — compound ELK modes evaluated (2026-12-04)
+
+Tested subsystem-aware ELK compound layout with 11 groups:
+- INCLUDE_CHILDREN: all 2,916 edges routed, zero card obstruction, but 644,013 crossing pairs and a 58,284 × 51,999 canvas in 13.87 s.
+- SEPARATE_CHILDREN: compact 7,658 × 5,154 node bounds in 0.79 s, but only 512/2,916 edges routed; 2,404 missing routes and 782 edge/card obstructions.
+
+Neither hierarchy mode is accepted. The current best candidate remains flat ELK NETWORK_SIMPLEX with 4/4/4/3 spacing: 2.25 s, 2,916/2,916 routes, 195,035 crossing pairs, zero card obstruction, zero node collisions, bounds 22,762 × 28,998.
+
+Browser negative-control run 47272691727 passed 21/21 tests; the test explicitly asserts that SEPARATE_CHILDREN remains incomplete, rather than hiding the missing routes. Node/graph CI on that intermediate head was still pending/in progress. Continue only with a two-level routing design that preserves every original edge; do not adopt either naive compound mode.
+
