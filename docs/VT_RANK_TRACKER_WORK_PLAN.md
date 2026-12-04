@@ -590,3 +590,8 @@ Added a browser regression test for selecting a node from the selected node's Ou
 The first CI attempt on `c49cfb8` found a stale unit assertion that still expected source links to use the feature branch. Node tests failed 1/18 (17 passed). Commit `65b8b35` updates that assertion to the immutable `GRAPH_SOURCE_REVISION` contract. New push and PR CI for `65b8b35` is pending; do not claim acceptance yet.
 
 Browser suite count: 16 named tests. Remaining C.4.3 work: incoming connection-list navigation (outgoing is now covered), deep member/API navigation and Back-state restoration, explicit dense/long-label stress fixtures, deterministic edge crossing/label-obstruction evaluation, and final exact-head CI.
+
+
+### C.4.3 CI follow-up — fix assertion syntax (2026-12-04)
+
+The updated source-revision unit assertion initially had an unterminated string literal. The Interactive graph prototype push run on `05194a5` failed before running the test suite because `tools/interactive-graph.test.cjs` could not be parsed. Commit `e01a489` corrects the assertion syntax. CI on the resulting exact head is pending; do not mark the immutable-source-link criterion accepted until the browser and Node PR workflows pass.
