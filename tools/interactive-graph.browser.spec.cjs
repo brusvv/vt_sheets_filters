@@ -603,15 +603,21 @@ test('ELK layered routing benchmark preserves the full graph and reports compara
   const ELK = require('elkjs');
   const nodeById = new Map(graph.nodes.map(node => [node.id, node]));
   const started = Date.now();
-  const elk = new ELK({algorithms:['layered','stress']});
+  const elk = new ELK({algorithms:['layered']});
   const layout = await elk.layout({
     id:'root',
     layoutOptions:{
-      'elk.algorithm':'stress',
-      'elk.edgeRouting':'POLYLINE',
+      'elk.algorithm':'layered',
+      'elk.direction':'RIGHT',
+      'elk.edgeRouting':'ORTHOGONAL',
       'elk.spacing.nodeNode':'28',
-      'elk.stress.desiredEdgeLength':'80',
-      'elk.stress.iterationLimit':'20',
+      'elk.layered.spacing.nodeNodeBetweenLayers':'72',
+      'elk.layered.crossingMinimization.strategy':'LAYER_SWEEP',
+      'elk.layered.thoroughness':'1',
+      'elk.layered.layering.strategy':'NETWORK_SIMPLEX',
+      'elk.layered.nodePlacement.strategy':'BRANDES_KOEPF',
+      'elk.layered.unnecessaryBendpoints':'true',
+      'elk.padding':'[top=40,left=40,bottom=40,right=40]',
       'elk.layered.unnecessaryBendpoints':'true',
       'elk.padding':'[top=40,left=40,bottom=40,right=40]'
     },
@@ -722,7 +728,7 @@ test('ELK layered routing benchmark preserves the full graph and reports compara
     };
   })();
   console.log('ELK_LAYOUT_METRICS '+JSON.stringify({
-    algorithm:'stress',direction:'n/a',edgeRouting:'POLYLINE',
+    algorithm:'layered',direction:'RIGHT',edgeRouting:'ORTHOGONAL',
     version:'0.12.2',layoutMs,...metrics,
     comparison:'same 12-sample baseline metric concept; ELK orthogonal sections are measured as returned polylines'
   }));
