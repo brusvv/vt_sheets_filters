@@ -208,7 +208,7 @@ function render(){
  svg.appendChild(fragment);
  $('#minimap').hidden=state.view==='overview';
  applyTransform();
- $('#status').textContent=nodes.length.toLocaleString()+' nodes · '+visibleEdges.length.toLocaleString()+' visible edges';
+ $('#status').textContent=nodes.length.toLocaleString()+' nodes · '+edges.length.toLocaleString()+' visible edges';
  $('#back').hidden=state.view==='overview';
  $('#back').textContent=state.drillFile?'← Back to files':'← Back to overview';
 
