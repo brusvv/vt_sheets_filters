@@ -767,7 +767,7 @@ test('ELK compound subsystem layout preserves all nodes and edges while measurin
     id:'root',
     layoutOptions:{
       'elk.algorithm':'layered',
-      'elk.hierarchyHandling':'INCLUDE_CHILDREN',
+      'elk.hierarchyHandling':'SEPARATE_CHILDREN',
       'elk.direction':'RIGHT',
       'elk.edgeRouting':'ORTHOGONAL',
       'elk.spacing.nodeNode':'4',
@@ -883,7 +883,7 @@ test('ELK compound subsystem layout preserves all nodes and edges while measurin
     nodeBoundsHeight:Math.max(...nodes.map(node=>node.maxY))-Math.min(...nodes.map(node=>node.minY)),
     graphWidth:layout.width,graphHeight:layout.height
   };
-  console.log('ELK_COMPOUND_LAYOUT_METRICS '+JSON.stringify({algorithm:'layered',hierarchyHandling:'INCLUDE_CHILDREN',layoutMs,...metrics}));
+  console.log('ELK_COMPOUND_LAYOUT_METRICS '+JSON.stringify({algorithm:'layered',hierarchyHandling:'SEPARATE_CHILDREN',layoutMs,...metrics}));
   expect(metrics.routedEdges).toBe(graph.edges.length);
   expect(metrics.nodeCollisionPairs).toBe(0);
 });
