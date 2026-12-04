@@ -234,9 +234,12 @@ function render(){
  $('#back').textContent=state.drillFile?'← Back to files':'← Back to overview';
 
 }
+// Pin source navigation to the exact repository snapshot represented by graph.json.
+// This keeps links valid and reproducible even after the feature branch is renamed or deleted.
+const GRAPH_SOURCE_REVISION='4071a8f31a2fdf9d5511aa86099a28dae316aed0';
 function sourceUrl(file,line){
  if(!file)return null;
- const base='https://github.com/brusvv/vt_sheets_filters/blob/feat/interactive-project-graph/';
+ const base='https://github.com/brusvv/vt_sheets_filters/blob/'+GRAPH_SOURCE_REVISION+'/';
  return base+encodeURI(file)+(Number.isInteger(line)?'#L'+line:'');
 }
 function sourceLink(file,line,label){
