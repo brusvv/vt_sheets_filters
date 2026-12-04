@@ -468,3 +468,32 @@ The next candidate must combine compact subsystem placement, local intra-subsyst
 Hard checks: 1,310-node / 2,916-edge inventory parity; exactly one complete finite path per original edge; zero missing/duplicate routes; zero node collisions; zero edge-to-unrelated-card obstruction; deterministic repeated output. Record crossing pairs, label/card overlap, port congestion, footprint, and runtime separately for internal and cross-subsystem routes.
 
 The proposed first-candidate target is at least 30% lower node-bounds area than flat ELK, with no more than 10% crossing-count regression from 195,035 unless another documented readability metric improves. This is a future experiment gate, not a current result.
+
+
+### C.4.5 exact-head verification — two-level subsystem placement (2026-12-04)
+
+Verified implementation HEAD: `d264d30fa4de5f0f64c4ce4d3886d9b642f5b186`.
+
+All four GitHub Actions workflows passed on this exact commit:
+
+| Workflow | Event | Run ID | Result |
+|---|---|---:|---|
+| Interactive graph prototype | push | 47324184859 | PASS |
+| Interactive graph prototype | pull_request | 47324189730 | PASS |
+| Node unit tests | push | 47324184814 | PASS |
+| Node unit tests | pull_request | 47324189727 | PASS |
+
+Evidence:
+- Node suite: **294/294 passed**, 0 failed, on push and pull_request. This includes the new decomposition and two-level placement tests.
+- Mermaid validation rendered **296 diagrams across 64 Markdown files**.
+- AST inventory, graph regeneration, deterministic artifact verification, graph regression, and committed-tree equality passed.
+- Browser suite: **21 passed, 1 skipped**. The skipped case remains the expensive port-bridged compound ELK research benchmark.
+- The new two-level placement experiment ran against the full graph: **1,310 nodes**, **2,916 original edges**, **512/512 internal routes**, **2,404 cross-subsystem edges represented by 40/40 meta bundles**.
+- Placement bounds: **15,734 × 4,387.7**; meta graph: **15,898 × 4,580.7**; runtime **819 ms** on push and **813 ms** on PR.
+- `completeOriginalEdgeRouting` is **false**: the 2,404 cross-subsystem edges are still represented by bundle routes, not individual original-edge paths. This is a placement result, not full routing acceptance.
+- Flat ELK baseline in the same PR browser run: 2,916/2,916 routed, 195,035 sampled crossings, zero unrelated-card obstruction, zero node collisions, bounds 22,761.6 × 28,998.1, 2,525 ms.
+- `SEPARATE_CHILDREN` negative control: 512 routed, 2,404 unrouted, 4,341 crossings, 782 edge/card obstruction pairs, 653 ms.
+
+The two-level placement node-bounds rectangle has about **10.5%** of the flat ELK node-bounds area (about **89.5% smaller**). This is not an end-to-end router comparison: cross-subsystem individual paths and their geometry have not been produced or measured. Do not infer crossing/obstruction superiority from the compact node rectangle.
+
+No production visualizer, package runtime dependency, or Apps Script `.gs` runtime files were changed. PR #21 remains Draft and unmerged.
