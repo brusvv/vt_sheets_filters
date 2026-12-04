@@ -350,3 +350,26 @@ Unified improves the measured edge-pair crossing count by about 3.6% and edge/ca
 
 **Next gate:** compare a deterministic alternative router (including ELK.js) against this same graph and metric implementation, while checking graph inventory parity and runtime cost. Do not add ELK.js as a production dependency before a controlled comparison. PR #21 remains Draft; no merge/Ready decision is implied.
 
+### C.4.3 ELK routing benchmark — 2026-12-04
+
+**ELK.js** is installed transiently by the interactive browser workflow for this experiment only (`elkjs@0.12.2`); it is not added to package.json/package-lock and is not a production dependency.
+
+Full graph fixture: **1,310 nodes / 2,916 edges**. All reported successful ELK variants routed 2,916/2,916 edges, produced zero node collisions, and had zero edge-to-unrelated-card obstruction pairs.
+
+| ELK layered strategy | Layout time | Crossing pairs | Node bounds |
+|---|---:|---:|---:|
+| LONGEST_PATH | 3.69 s | 273,343 | 56,996 × 56,582 |
+| NETWORK_SIMPLEX | 2.65 s | 194,831 | 41,486 × 42,317 |
+| COFFMAN_GRAHAM, layer bound 32 | 16.38 s | 219,081 | 43,934 × 49,431 |
+| MIN_WIDTH | 22.07 s | 182,132 | 74,456 × 52,071 |
+| STRETCH_WIDTH | 3.48 s | 245,906 | 35,588 × 52,283 |
+| NETWORK_SIMPLEX, spacing 16/24 | 3.62 s | 194,831 | 39,512 × 38,374 |
+
+The best measured trade-off so far is NETWORK_SIMPLEX with BRANDES_KOEPF node placement, LAYER_SWEEP crossing minimization, and ORTHOGONAL edge routing. MIN_WIDTH produced the fewest crossing pairs but was much slower and had a much larger canvas. COFFMAN_GRAHAM and STRETCH_WIDTH did not improve the overall trade-off.
+
+The current application bounds are 8,676 × 6,052 (Grouped) and 11,654 × 2,194 (Unified). Even the best measured ELK node bounds (39,512 × 38,374) occupy about 29× the Grouped node-bounds area and 59× the Unified area. ELK therefore removes card obstruction and substantially reduces edge crossings, but its current layered placement remains too spatially expansive to accept without further compacting.
+
+Measurement method: current quadratic SVG paths are sampled into 12 line segments; ELK orthogonal routes are measured as returned polylines. Spatial hashing filters candidate pairs; edge pairs sharing an endpoint are excluded. Node/card obstruction checks full unrelated node rectangles. These are deterministic geometric approximations, not exact analytic Bézier intersections or glyph-level label overlap.
+
+The latest experiment commit `0793c77` tightens node/layer/edge spacing to 8/8/8/6. Exact-head browser and Node/graph CI are still running; no result is claimed for this tighter spacing configuration until the workflows complete. The previous successful browser benchmark run on `a35802b` passed **20/20** tests. Node/graph CI for the exact latest head is pending/in progress.
+
