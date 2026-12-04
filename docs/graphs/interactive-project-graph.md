@@ -188,3 +188,19 @@ Acceptance gates:
 - First-candidate target: at least 30% lower node-bounds area than flat ELK, with crossing count no more than 10% above 195,035 unless a documented trade-off justifies it.
 
 The thresholds above are proposed experiment criteria, not achieved results. Do not switch the production visualizer or add ELK to runtime dependencies unless the complete benchmark passes and is separately reviewed.
+
+
+
+## Two-level routing experiment — decomposition foundation
+
+The first implementation slice is available in `tools/two-level-routing-plan.cjs`. It creates a deterministic, lossless routing inventory:
+- 11 subsystem groups and 1,310 nodes.
+- 512 intra-subsystem edges retained individually.
+- 2,404 cross-subsystem edges grouped into 40 bundles over 35 directed subsystem pairs.
+- Each bundled original edge retains its stable `edgeRef`, source array index and original edge object. Bundle identity includes source subsystem, target subsystem and edge type, so reverse direction and different edge types are never merged.
+
+The largest bundle contains 477 original `MEMBER_CALL` edges from `filtering` to `member-expression`. This is a placement/routing aggregation only; it does not remove any of those 477 original dependencies.
+
+Tests in `tests/two-level-routing-plan.test.cjs` cover full edge inventory parity, stable output, subsystem direction/type correctness, invalid endpoints, duplicate node IDs and parallel original edges.
+
+**Not yet implemented:** local subsystem layouts, subsystem meta-layout, geometric boundary ports, cross-subsystem path reconstruction, and route geometry validation. The decomposition helper must not be described as a completed router. The next stage builds local layouts and a meta-graph, then reconstructs one complete path for each original edge. Production visualization and Apps Script runtime remain unchanged.
