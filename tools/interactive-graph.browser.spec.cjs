@@ -472,3 +472,127 @@ test('long labels and a dense synthetic subsystem remain collision-free and expo
   const renderedLabel = await stressNode.locator('text').textContent();
   expect(renderedLabel.length).toBeLessThan(longLabel.length);
 });
+
+test('full graph records edge crossings and label-obstruction baseline for both layouts', async ({page}) => {
+  await page.goto('/tools/interactive-graph.html');
+  await page.locator('#view').selectOption('full');
+  await expect(page.locator('#graph .node')).toHaveCount(graph.nodes.length);
+  await expect(page.locator('#graph .edge')).toHaveCount(graph.edges.length);
+
+  async function measureLayout(layout) {
+    if (layout === 'unified') await page.locator('#grouping').selectOption('unified');
+    else await page.locator('#grouping').selectOption('grouped');
+
+    return page.locator('#graph').evaluate(svg => {
+      const cellSize = 180;
+      const key = (x, y) => Math.floor(x / cellSize) + ':' + Math.floor(y / cellSize);
+      const cellsFor = box => {
+        const keys = [];
+        for (let x = Math.floor(box.minX / cellSize); x <= Math.floor(box.maxX / cellSize); x++) {
+          for (let y = Math.floor(box.minY / cellSize); y <= Math.floor(box.maxY / cellSize); y++) keys.push(x + ':' + y);
+        }
+        return keys;
+      };
+      const nodeBoxes = [...svg.querySelectorAll('.node')].map(node => {
+        const match = node.getAttribute('transform').match(/translate\\(([-\\d.]+)\\s+([-\\d.]+)\\)/);
+        const rect = node.querySelector('rect');
+        const x = Number(match[1]), y = Number(match[2]);
+        const halfW = Number(rect.getAttribute('width')) / 2;
+        const halfH = Number(rect.getAttribute('height')) / 2;
+        return {
+          id: node.dataset.id,
+          minX: x - halfW, maxX: x + halfW,
+          minY: y - halfH, maxY: y + halfH
+        };
+      });
+      const nodeGrid = new Map();
+      for (const box of nodeBoxes) {
+        for (const cell of cellsFor(box)) {
+          if (!nodeGrid.has(cell)) nodeGrid.set(cell, []);
+          nodeGrid.get(cell).push(box);
+        }
+      }
+      const edges = [...svg.querySelectorAll('.edge')].map((path, id) => {
+        const length = path.getTotalLength();
+        const points = Array.from({length: 13}, (_, index) => {
+          const p = path.getPointAtLength(length * index / 12);
+          return {x:p.x, y:p.y};
+        });
+        const box = {
+          minX: Math.min(...points.map(p => p.x)), maxX: Math.max(...points.map(p => p.x)),
+          minY: Math.min(...points.map(p => p.y)), maxY: Math.max(...points.map(p => p.y))
+        };
+        const segments = points.slice(1).map((point, index) => ({a:points[index], b:point}));
+        return {id, from:path.dataset.from, to:path.dataset.to, box, segments};
+      });
+      const orient = (a, b, c) => (b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
+      const crosses = (a, b, c, d) => {
+        const ab1=orient(a,b,c),ab2=orient(a,b,d),cd1=orient(c,d,a),cd2=orient(c,d,b);
+        return ((ab1>0&&ab2<0)||(ab1<0&&ab2>0))&&((cd1>0&&cd2<0)||(cd1<0&&cd2>0));
+      };
+      const segmentHitsBox = (a,b,box) => {
+        let t0=0,t1=1,dx=b.x-a.x,dy=b.y-a.y;
+        const clip=(p,q)=>{if(p===0)return q>=0;const r=q/p;if(p<0){if(r>t1)return false;if(r>t0)t0=r}else{if(r<t0)return false;if(r<t1)t1=r}return true};
+        return clip(-dx,a.x-box.minX)&&clip(dx,box.maxX-a.x)&&clip(-dy,a.y-box.minY)&&clip(dy,box.maxY-a.y)&&t0<=t1;
+      };
+
+      const segmentGrid = new Map();
+      for (const edge of edges) {
+        for (let index=0; index<edge.segments.length; index++) {
+          const segment=edge.segments[index],box={
+            minX:Math.min(segment.a.x,segment.b.x),maxX:Math.max(segment.a.x,segment.b.x),
+            minY:Math.min(segment.a.y,segment.b.y),maxY:Math.max(segment.a.y,segment.b.y)
+          };
+          for (const cell of cellsFor(box)) {
+            if(!segmentGrid.has(cell))segmentGrid.set(cell,[]);
+            segmentGrid.get(cell).push({edgeId:edge.id,index,segment});
+          }
+        }
+      }
+      const crossingPairs = new Set();
+      for (const bucket of segmentGrid.values()) {
+        for (let i=0;i<bucket.length;i++) for(let j=i+1;j<bucket.length;j++) {
+          const a=bucket[i],b=bucket[j];
+          if(a.edgeId===b.edgeId)continue;
+          const ea=edges[a.edgeId],eb=edges[b.edgeId];
+          if(ea.from===eb.from||ea.from===eb.to||ea.to===eb.from||ea.to===eb.to)continue;
+          const pair=Math.min(a.edgeId,b.edgeId)+':'+Math.max(a.edgeId,b.edgeId);
+          if(crossingPairs.has(pair))continue;
+          if(crosses(a.segment.a,a.segment.b,b.segment.a,b.segment.b))crossingPairs.add(pair);
+        }
+      }
+
+      const obstructionPairs = new Set();
+      for (const edge of edges) for (const segment of edge.segments) {
+        const segmentBox={
+          minX:Math.min(segment.a.x,segment.b.x),maxX:Math.max(segment.a.x,segment.b.x),
+          minY:Math.min(segment.a.y,segment.b.y),maxY:Math.max(segment.a.y,segment.b.y)
+        };
+        const candidates=new Set();
+        for(const cell of cellsFor(segmentBox))for(const node of nodeGrid.get(cell)||[])candidates.add(node);
+        for(const node of candidates) {
+          if(node.id===edge.from||node.id===edge.to)continue;
+          if(segmentHitsBox(segment.a,segment.b,node))obstructionPairs.add(edge.id+':'+node.id);
+        }
+      }
+      return {
+        nodes:nodeBoxes.length,
+        edges:edges.length,
+        edgeCrossingPairs:crossingPairs.size,
+        obstructedEdgeNodePairs:obstructionPairs.size,
+        obstructedEdges:new Set([...obstructionPairs].map(pair=>pair.split(':')[0])).size
+      };
+    });
+  }
+
+  const grouped = await measureLayout('grouped');
+  const unified = await measureLayout('unified');
+  console.log('LAYOUT_METRICS ' + JSON.stringify({grouped, unified, method:'12-segment quadratic-path sampling; spatial hash 180 scene units; shared-endpoint edge pairs excluded'}));
+  for (const metrics of [grouped, unified]) {
+    expect(metrics.nodes).toBe(graph.nodes.length);
+    expect(metrics.edges).toBe(graph.edges.length);
+    expect(metrics.edgeCrossingPairs).toBeGreaterThanOrEqual(0);
+    expect(metrics.obstructedEdgeNodePairs).toBeGreaterThanOrEqual(0);
+  }
+});
+
