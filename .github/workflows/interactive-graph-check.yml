@@ -10,6 +10,10 @@ on:
       - fix/rank-scroller-next-rank-window
       - fix/graph-rendering-and-docs
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
