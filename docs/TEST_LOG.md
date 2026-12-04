@@ -2,7 +2,7 @@
 
 **Repository:** `brusvv/vt_sheets_filters`  
 **Integration branch:** `beta-2`  
-**Last updated:** 2026-12-01
+**Last updated:** 2026-12-04
 
 This log records reproducible repository checks and keeps automated tests separate from live Google Sheets acceptance. A passing Node suite does not establish Apps Script runtime behavior or validate a real workbook.
 
@@ -221,3 +221,34 @@ The browser spec contains 13 named tests. The Interactive graph prototype workfl
 **Scope of acceptance:** automated CI acceptance for the current graph prototype and Node checks only. It does not constitute live Apps Script / Google Sheets acceptance. The remaining items explicitly marked PARTIAL, NOT VERIFIED, or NOT RUN above remain open; in particular, edge-crossing/label-obstruction review and full deep-navigation acceptance are not claimed.
 
 PR #21 remains Draft pending review of the remaining C.4.2 UX criteria and C.4.3 final graph/architecture acceptance.
+
+
+### C.4.3 progress — subsystem overview edge semantics (2026-12-04)
+
+A final-architecture review found that the subsystem overview aggregated cross-subsystem edges by source and target subsystem only, then assigned every aggregate the type `CALL`. This made the overview misrepresent `CONFIG`, `CALLBACK`, `READS`, `WRITES`, and other edge classes even though the underlying graph snapshot retained their original types.
+
+Implementation:
+- Commit `5cd4af74f47f7bc4298381156c85645a115f2434` — preserve original edge type in the subsystem aggregation key `[sourceSubsystem, targetSubsystem, edgeType]`; expose the preserved type as `data-type` on rendered SVG edges.
+- Commit `d34efe27b1b8bc8d42acd27b7b4a5d5ef717bc29` — add browser regression coverage that isolates each cross-subsystem edge type and asserts the overview renders only edges carrying that exact type.
+
+**Latest-head CI evidence — `d34efe2`:**
+
+| Workflow | Event | Run | Result |
+|---|---|---:|---|
+| Interactive graph prototype | pull_request | 47242042545 | PASS |
+| Node unit tests | pull_request | 47242042458 | PASS |
+| Interactive graph prototype | push | 47242065024 | CANCELLED |
+| Node unit tests | push | 47242064878 | CANCELLED |
+
+Both pull-request jobs completed successfully, including the interactive graph browser test step and the Node unit/AST/graph-regeneration/Mermaid/baseline/artifact verification steps. The push runs were cancelled and are not counted as passes. No live Google Sheets acceptance is implied.
+
+| C.4.3 item | Status |
+|---|---|
+| Preserve semantic edge types in subsystem overview aggregation | PASS — code + browser regression test; PR CI on `d34efe2` |
+| Render original edge type on overview SVG edges | PASS — browser workflow on `d34efe2` |
+| Source-link stability after feature branch lifecycle | OPEN — links currently target `feat/interactive-project-graph`; immutable/merge-safe target not yet implemented |
+| Connection-list navigation and full deep architecture navigation | NOT VERIFIED / PARTIAL — see C.4.2 checklist |
+| Dense-label stress, edge crossings and label obstruction | NOT RUN |
+| Final graph/architecture acceptance | NOT ACCEPTED |
+
+The PR remains **Draft**. C.4.3 is in progress; do not merge or mark Ready until the remaining architecture, layout, navigation, and source-link criteria are explicitly verified.
