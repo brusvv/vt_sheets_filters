@@ -144,3 +144,47 @@ INCLUDE_CHILDREN routes all edges but increases sampled crossing pairs to 644,01
 
 The browser negative-control test records this explicitly and passes only when missing routes are observed. The flat NETWORK_SIMPLEX layout with 4/4/4/3 spacing remains the best current candidate (2,916/2,916 routes, 195,035 crossings, zero card obstruction, 2.25 s, node bounds 22,762 × 28,998). Continue exploring a two-level router only if it can preserve all 2,916 original edges.
 
+
+
+
+## Exact-head CI confirmation — 2026-12-04
+
+Verified branch HEAD: `2474e25fbe8d469951f0c819e52feafd088d0728`. All four push/pull_request workflows passed:
+- Interactive graph prototype: push `47313856577`, pull_request `47313865618`; browser suite **21 passed, 1 skipped**.
+- Node unit tests: push `47313856939`, pull_request `47313865633`; **286/286 passed**.
+- Mermaid validation rendered **296 diagrams across 64 Markdown files**; graph regeneration, deterministic check, regression baseline, and committed-tree equality passed.
+
+The one skipped browser test is the port-bridged compound ELK research benchmark, excluded from the CI time budget. It is not evidence of a successful routing implementation.
+
+### Current routing decision
+
+The flat ELK candidate remains the strongest fully routed experiment:
+- 1,310 nodes / 2,916 original edges; 2,916 routes.
+- NETWORK_SIMPLEX + BRANDES_KOEPF + LAYER_SWEEP + ORTHOGONAL; spacing 4/4/4/3.
+- 195,035 sampled crossing pairs; zero unrelated-card obstruction pairs; zero node collisions.
+- Bounds 22,761.6 × 28,998.1; 2,137 ms on the PR runner.
+
+The compact `SEPARATE_CHILDREN` mode remains a negative control (512 routes, 2,404 unrouted, 782 edge/card obstruction pairs). `INCLUDE_CHILDREN` routes every edge but is much larger and has 644,013 crossings. Neither compound mode is accepted. ELK remains a transient experiment dependency, not a production dependency.
+
+### Two-level routing design to investigate
+
+A valid next design must not use subsystem-level aggregates as replacements for the original graph edges. Aggregates may guide subsystem placement and port allocation only; every original edge must be reconstructed as its own complete route.
+
+Proposed stages:
+1. Freeze graph/source revision and stable node/edge IDs.
+2. Build a deterministic subsystem meta-graph with a reverse index from each bundle to all original edge IDs (source subsystem, target subsystem, edge type).
+3. Place subsystem containers on the meta-graph and compute container bounds from local layout plus port lanes/padding.
+4. Lay out each subsystem's internal nodes and edges in local coordinates.
+5. Allocate deterministic boundary ports for cross-subsystem edges, ordering by neighboring container, endpoint, type, then stable edge ID.
+6. Route each original cross-subsystem edge from source node to source port, through the corridor/bundle, then target port to target node. Shared trunks must fan out into separately addressable original paths.
+7. Transform local paths into global coordinates and validate endpoint attachment and finite coordinates.
+
+Acceptance gates:
+- Exact inventory parity: 1,310 nodes and 2,916/2,916 original edge IDs, exactly once.
+- Zero missing, duplicate, malformed, or non-finite routes.
+- Zero node collisions and zero edge intersections with unrelated node rectangles.
+- Record crossings, obstruction, port congestion, subsystem overlap, label/card overlap, footprint, and runtime separately for internal and external routes.
+- Deterministic output on repeated runs.
+- First-candidate target: at least 30% lower node-bounds area than flat ELK, with crossing count no more than 10% above 195,035 unless a documented trade-off justifies it.
+
+The thresholds above are proposed experiment criteria, not achieved results. Do not switch the production visualizer or add ELK to runtime dependencies unless the complete benchmark passes and is separately reviewed.
