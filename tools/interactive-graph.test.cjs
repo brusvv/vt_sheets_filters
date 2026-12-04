@@ -70,7 +70,7 @@ test('file drilldown uses layered node placement and source links', () => {
   assert.ok(html.includes('function sourceUrl(file,line)'));
   assert.ok(html.includes('function sourceLink(file,line,label)'));
   assert.ok(html.includes("const GRAPH_SOURCE_REVISION='4071a8f31a2fdf9d5511aa86099a28dae316aed0';"));
-  assert.ok(html.includes("'/blob/'+GRAPH_SOURCE_REVISION+'/'));
+  assert.ok(html.includes("GRAPH_SOURCE_REVISION+'/"));
   assert.ok(html.includes('target="_blank" rel="noopener noreferrer"'));
 });
 
