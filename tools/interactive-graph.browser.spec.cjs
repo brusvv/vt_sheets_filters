@@ -309,6 +309,25 @@ test('node selection distinguishes incoming, outgoing, and related dependency pa
   await expect(page.locator('[data-direction="related"]')).toHaveAttribute('aria-pressed', 'true');
 });
 
+test('source links use an immutable revision matching the graph snapshot', async ({page}) => {
+  const target = graph.nodes.find(node =>
+    node.type === 'GLOBAL_SYMBOL' && node.file && node.definitions && node.definitions.length
+  );
+  expect(target, 'fixture should contain a source-backed global symbol').toBeTruthy();
+  const definition = target.definitions[0];
+
+  await page.goto('/tools/interactive-graph.html');
+  await page.locator('#view').selectOption('full');
+  await page.locator('.node[data-id="' + target.id + '"]').click();
+
+  const link = page.locator('#details a.source-link').filter({hasText: definition.file + ':' + definition.line}).first();
+  await expect(link).toBeVisible();
+  await expect(link).toHaveAttribute('href',
+    'https://github.com/brusvv/vt_sheets_filters/blob/4071a8f31a2fdf9d5511aa86099a28dae316aed0/' +
+    definition.file + '#L' + definition.line
+  );
+});
+
 test('semantic zoom suppresses dense labels at fit-all and restores them when zoomed in', async ({page}) => {
   await page.goto('/tools/interactive-graph.html');
   await page.locator('#view').selectOption('full');
