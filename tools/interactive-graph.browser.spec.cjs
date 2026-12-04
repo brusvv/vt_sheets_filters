@@ -100,35 +100,54 @@ test('overview preserves the original type of aggregated cross-subsystem edges',
   }
 });
 
-test('overview drills down through subsystem and file, then returns', async ({page}) => {
+test('hierarchy and dependency navigation restore the previous node, details, and graph state', async ({page}) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
 
   await page.goto('/tools/interactive-graph.html');
   await expect(page.locator('#status')).toContainText('nodes');
-
-  // The overview is a compact map of all top-level subsystems.
   await expect(page.locator('#graph .node.subsystem')).toHaveCount(subsystemCount);
 
-  // Enter a subsystem, then open one of its source files.
   await page.locator('#graph .node.subsystem').filter({hasText: 'filtering'}).click();
-  await expect(page.locator('#back')).toBeVisible();
   await expect(page.locator('#view')).toHaveValue('subsystem');
   await expect(page.locator('#details')).toContainText('Source files');
   await expect(page.locator('#graph .node.subsystem')).toHaveCount(10);
 
   await page.locator('#graph .node.subsystem').filter({hasText: 'filters.gs'}).click();
   await expect(page.locator('#details')).toContainText('Source file');
-  await expect(page.locator('#back')).toHaveText('← Back to files');
+  await expect(page.locator('#back')).toHaveText('← Back to filtering');
   const fileNodeCount = await page.locator('#graph .node').count();
   expect(fileNodeCount).toBeGreaterThan(1);
   expect(fileNodeCount).toBeLessThan(250);
 
-  // The first Back returns to the file list, the second to the overview.
+  const filePath = graph.nodes.find(n => n.type === 'GLOBAL_SYMBOL' &&
+    (n.file === 'filtering/filters.gs' || (n.definitions || []).some(d => d.file === 'filtering/filters.gs')) &&
+    graph.edges.some(e => e.from === n.id || e.to === n.id));
+  expect(filePath).toBeTruthy();
+  await page.locator('.node[data-id="' + filePath.id + '"]').click();
+  await expect(page.locator('#details h2')).toContainText(filePath.label);
+
+  const connection = page.locator('#details [data-node]').first();
+  await expect(connection).toBeVisible();
+  const linkedId = await connection.getAttribute('data-node');
+  await connection.click();
+  const linkedNode = graph.nodes.find(n => n.id === linkedId);
+  await expect(page.locator('#details h2')).toContainText(linkedNode.label);
+
+  // Back restores the selected function after following one of its dependencies.
+  await page.locator('#back').click();
+  await expect(page.locator('#details h2')).toContainText(filePath.label);
+  await expect(page.locator('.node[data-id="' + filePath.id + '"]')).toHaveClass(/selected/);
+
+  // Then restore the file list, subsystem overview, and global overview in order.
+  await page.locator('#back').click();
+  await expect(page.locator('#details')).toContainText('Source file');
+  await expect(page.locator('#graph .node')).toHaveCount(fileNodeCount);
   await page.locator('#back').click();
   await expect(page.locator('#graph .node.subsystem')).toHaveCount(10);
   await page.locator('#back').click();
   await expect(page.locator('#graph .node.subsystem')).toHaveCount(subsystemCount);
+  await expect(page.locator('#back')).toBeHidden();
 
   expect(pageErrors).toEqual([]);
 });
