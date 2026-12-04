@@ -216,7 +216,7 @@ Final implementation HEAD: `ed66fa477ab48dff4b380e297b7db75b74e2b76b` (`fix(grap
 | Node unit tests | push | 47237442225 | PASS |
 | Node unit tests | pull_request | 47237449002 | PASS |
 
-The browser spec contains 13 named tests. The Interactive graph prototype workflow completed successfully on both events for the final HEAD; the Node unit workflow also completed successfully on both events. The previous Related-mode failure on `90f3657` is superseded by this successful final-HEAD run.
+The browser spec contains 14 named tests (including the subsystem-overview edge-type preservation regression). The Interactive graph prototype workflow completed successfully on both events for the final HEAD; the Node unit workflow also completed successfully on both events. The previous Related-mode failure on `90f3657` is superseded by this successful final-HEAD run.
 
 **Scope of acceptance:** automated CI acceptance for the current graph prototype and Node checks only. It does not constitute live Apps Script / Google Sheets acceptance. The remaining items explicitly marked PARTIAL, NOT VERIFIED, or NOT RUN above remain open; in particular, edge-crossing/label-obstruction review and full deep-navigation acceptance are not claimed.
 
