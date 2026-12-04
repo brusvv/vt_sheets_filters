@@ -238,7 +238,8 @@ async function layoutTwoLevelSubsystems(graph, elk) {
       nodeBoundsWidth: nodeBounds.width,
       nodeBoundsHeight: nodeBounds.height,
       metaGraphWidth: metaLayout.width,
-      metaGraphHeight: metaLayout.height
+      metaGraphHeight: metaLayout.height,
+      portReservationPasses
     }
   };
 }
