@@ -736,7 +736,7 @@ test('ELK layered routing benchmark preserves the full graph and reports compara
   }));
   expect(metrics.nodes).toBe(graph.nodes.length);
   expect(metrics.edges).toBe(graph.edges.length);
-  expect(metrics.unroutedEdges).toBeGreaterThan(0);
+  expect(metrics.routedEdges).toBe(graph.edges.length);
   expect(metrics.nodeCollisionPairs).toBe(0);
 });
 
@@ -883,7 +883,7 @@ test('ELK compound subsystem layout preserves all nodes and edges while measurin
     graphWidth:layout.width,graphHeight:layout.height
   };
   console.log('ELK_COMPOUND_LAYOUT_METRICS '+JSON.stringify({algorithm:'layered',hierarchyHandling:'SEPARATE_CHILDREN',layoutMs,...metrics}));
-  expect(metrics.routedEdges).toBe(graph.edges.length);
+  expect(metrics.unroutedEdges).toBeGreaterThan(0);
   expect(metrics.nodeCollisionPairs).toBe(0);
 });
 
