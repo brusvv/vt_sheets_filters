@@ -689,3 +689,65 @@ Verified flat ELK benchmark: 1,310 nodes / 2,916 edges, 2,916/2,916 routed, 195,
 The naive `SEPARATE_CHILDREN` mode remains a negative control, not an accepted router: 512/2,916 routes, 2,404 unrouted edges, 782 edge/card obstruction pairs. The port-bridged experiment has not yet been validated as a successful route reconstruction and is not run in CI. Do not adopt ELK in production based on these results.
 
 **Next:** investigate a genuine two-level routing design: compact subsystem placement plus explicit routing of intra-subsystem edges and inter-subsystem bundles/ports, then reconstruct every original edge path and validate 100% route coverage, edge-to-card obstruction, crossings, node collisions, footprint and runtime. The current tests must continue to fail if any original edge is silently dropped. Also complete the outstanding navigation/Back-state and label-overlap acceptance items. PR #21 remains Draft; Apps Script runtime files remain out of scope.
+
+
+
+### C.4.3 exact-head CI confirmation — 2026-12-04
+
+**Verified branch HEAD:** `2474e25fbe8d469951f0c819e52feafd088d0728`.
+
+All four GitHub Actions runs completed successfully on this exact commit:
+
+| Workflow | Event | Run | Result |
+|---|---|---:|---|
+| Interactive graph prototype | push | 47313856577 | PASS |
+| Interactive graph prototype | pull_request | 47313865618 | PASS |
+| Node unit tests | push | 47313856939 | PASS |
+| Node unit tests | pull_request | 47313865633 | PASS |
+
+Evidence:
+- Browser suite: **21 passed, 1 skipped**. The skipped case is the expensive port-bridged compound ELK research benchmark; it is intentionally excluded from the 15-minute CI budget.
+- Node suite: **286/286 passed**, no skips.
+- Mermaid validation rendered **296 diagrams across 64 Markdown files**.
+- Graph regeneration, deterministic artifact verification, graph regression, and committed-tree equality all passed.
+- Graph inventory remains **1,310 nodes / 2,916 edges**.
+- Flat ELK NETWORK_SIMPLEX benchmark: **2,916/2,916 routes**, 195,035 sampled crossings, zero unrelated-card obstructions, zero node collisions, 22,761.6 × 28,998.1 bounds, 2,137 ms on the PR runner.
+- SEPARATE_CHILDREN remains a negative control: 512/2,916 routes, 2,404 missing routes, 782 edge/card obstruction pairs; it is not an accepted router.
+
+No Apps Script `.gs` runtime files were changed. PR #21 remains Draft and is not merged.
+
+### C.4.3 next engineering stage — genuine two-level routing (design and acceptance plan)
+
+The next experiment is not another naive ELK hierarchy toggle. It must separate **node placement** from **original-edge route reconstruction**, while preserving the graph's full identity and edge inventory.
+
+**Proposed pipeline**
+
+1. **Freeze the input contract.** Use the committed `analysis/graph.json` snapshot (1,310 nodes / 2,916 edges) and stable node/edge IDs. Record the source revision and graph hash for every benchmark. Never substitute aggregated subsystem edges for original edges.
+2. **Build a subsystem meta-graph.** Derive subsystem membership from the existing graph metadata. Aggregate only for placement and port allocation, keyed deterministically by source subsystem, target subsystem, and edge type. Keep a reverse index from every aggregate bundle to all original edge IDs.
+3. **Place subsystem containers.** Lay out the smaller meta-graph with deterministic ELK layered settings. Container dimensions must be computed from their local contents plus explicit padding and port lanes; avoid unconstrained giant compound containers.
+4. **Lay out each subsystem locally.** Run a local layout for its member nodes and internal edges. Preserve local node coordinates and internal edge sections as a separate coordinate space until container placement is final.
+5. **Allocate boundary ports.** Group cross-subsystem edges by source/target container and edge type. Allocate stable ports on container boundaries; order ports deterministically using neighboring-container position, endpoint position, edge type, and stable edge ID as tie-breakers.
+6. **Reconstruct every cross-subsystem edge.** Each original edge receives a complete path from its source node boundary, through its source port/corridor and target port, to its target node boundary. Bundling may share corridor geometry, but must fan out into a separately addressable path for every original edge. No edge may disappear behind a bundle count.
+7. **Normalize and validate paths.** Transform local coordinates into global scene coordinates; verify finite points, endpoint attachment, route existence, and stable path serialization before rendering.
+
+**Benchmark gates**
+
+- Inventory parity: exactly 1,310 nodes and 2,916 original edges; every input edge ID appears exactly once in the route result.
+- Route completeness: 2,916/2,916 complete paths. Missing, duplicate, malformed, or non-finite routes are hard failures.
+- Geometry: zero node collisions and zero edge intersections with unrelated node rectangles. Measure intra- and inter-subsystem routes separately as well as combined.
+- Readability: record sampled edge crossings, edge/card obstruction pairs, edges obstructing cards, subsystem-box overlap, port congestion, and label/card overlap. Existing 12-segment sampling metrics remain comparable but are not a substitute for a separate label-glyph metric.
+- Compactness: compare total node bounds and area against Grouped, Unified, and flat ELK (22,761.6 × 28,998.1). Report the trade-off; do not claim success based on crossing count alone.
+- Runtime and determinism: record cold/warm runtime, memory if available, and byte-stable output across repeated runs on the same fixture.
+- Regression: retain the SEPARATE_CHILDREN negative control and add fixtures for isolated nodes, self-loops if present, parallel edges, multiple edge types between the same subsystem pair, and high-fanout/high-fanin ports.
+
+**Proposed decision threshold for the first candidate:** require 100% route coverage, zero node/card obstruction, deterministic output, and at least 30% lower node-bounds area than flat ELK. Crossing count must not regress by more than 10% against flat ELK (195,035) without an explicitly documented readability benefit elsewhere. These are proposed experiment gates, not measured results; revise only with recorded evidence.
+
+**Execution order**
+1. Inspect and isolate the current ELK helpers and metric functions; avoid changing production rendering while the algorithm is experimental.
+2. Implement a pure two-level layout/route reconstruction helper behind the existing test harness.
+3. Add route-inventory and geometry unit tests before visual integration.
+4. Run the fixed 1,310/2,916 graph benchmark and compare all baselines.
+5. Add a browser fixture to inspect port ordering, dense cross-subsystem bundles, zoom/pan, and hierarchy navigation.
+6. Update this plan, the graph design note, and TEST_LOG with measured outcomes. Only consider a production switch after the gates pass and a separate review approves it.
+
+PR #21 stays Draft. No merge, Ready-for-review transition, production ELK dependency, or Apps Script runtime change is authorized by this plan.
