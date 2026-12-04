@@ -72,6 +72,34 @@ test('overview edge-type filters remove aggregated edges', async ({page}) => {
   await expect(page.locator('#status')).toContainText(subsystemCount + ' nodes · 0 visible edges');
 });
 
+test('overview preserves the original type of aggregated cross-subsystem edges', async ({page}) => {
+  const nodeById = new Map(graph.nodes.map(node => [node.id, node]));
+  const globalSubsystems = new Set(graph.nodes.filter(node => node.type === 'GLOBAL_SYMBOL').map(node => node.subsystem || 'unknown'));
+  const typesWithCrossSubsystemEdges = [...new Set(graph.edges.filter(edge => {
+    const from = nodeById.get(edge.from), to = nodeById.get(edge.to);
+    return from && to &&
+      (from.subsystem || 'unknown') !== (to.subsystem || 'unknown') &&
+      globalSubsystems.has(from.subsystem || 'unknown') &&
+      globalSubsystems.has(to.subsystem || 'unknown');
+  }).map(edge => edge.type))];
+  expect(typesWithCrossSubsystemEdges.length).toBeGreaterThan(0);
+
+  await page.goto('/tools/interactive-graph.html');
+  await expect(page.locator('#status')).toContainText('nodes');
+  for (const type of typesWithCrossSubsystemEdges) {
+    await page.locator('#types input').evaluateAll((inputs, selectedType) => {
+      for (const input of inputs) {
+        input.checked = input.value === selectedType;
+        input.dispatchEvent(new Event('change', {bubbles:true}));
+      }
+    }, type);
+    const renderedTypes = await page.locator('.edge').evaluateAll(edges => edges.map(edge => edge.dataset.type));
+    expect(renderedTypes.length, 'expected overview edges for ' + type).toBeGreaterThan(0);
+    expect(renderedTypes.every(renderedType => renderedType === type),
+      'overview must not relabel ' + type + ' dependencies as another edge type').toBeTruthy();
+  }
+});
+
 test('overview drills down through subsystem and file, then returns', async ({page}) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
