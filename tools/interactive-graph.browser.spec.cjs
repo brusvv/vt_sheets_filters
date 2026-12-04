@@ -494,7 +494,7 @@ test('full graph records edge crossings and label-obstruction baseline for both 
         return keys;
       };
       const nodeBoxes = [...svg.querySelectorAll('.node')].map(node => {
-        const match = node.getAttribute('transform').match(/translate\\(([-\\d.]+)\\s+([-\\d.]+)\\)/);
+        const match = node.getAttribute('transform').match(/translate\(([-\d.]+)\s+([-\d.]+)\)/);
         const rect = node.querySelector('rect');
         const x = Number(match[1]), y = Number(match[2]);
         const halfW = Number(rect.getAttribute('width')) / 2;
