@@ -116,3 +116,18 @@ Latest experimental code commit 0793c77 tightens node, layer and edge spacing to
 
 **Decision:** ELK has demonstrated a major readability improvement in edge routing, but the current full-graph layered layout is not accepted because of its canvas footprint. Continue with compact spacing and/or subsystem-aware compound layout before deciding on production adoption.
 
+### Compact ELK spacing result — 2026-12-04
+
+The current best measured full-graph configuration uses ELK layered with NETWORK_SIMPLEX layering, BRANDES_KOEPF placement, LAYER_SWEEP crossing minimization, ORTHOGONAL routing, and spacing 4/4/4/3 (node-node / between-layers / edge-node / edge-edge).
+
+Exact browser verification on implementation head 0efa9d1:
+- 20/20 browser tests passed (workflow run 47271715585).
+- 1,310 nodes / 2,916 edges; 2,916 routes returned.
+- Layout time 2,250 ms.
+- 195,035 edge crossing pairs; 0 edge-to-unrelated-card obstructions; 0 node collisions.
+- Node bounds: 22,762 × 28,998.
+
+Tightening spacing from 8/8/8/6 reduced node-bounds area by about 16%, with only about 0.09% more crossing pairs. The layout is still substantially larger than current Grouped/Unified layouts (about 12.6× / 25.8× node-bounds area). Continue with compound/subsystem-aware layout before production adoption.
+
+The exact-head Node/graph workflow run 47271715646 was still running Mermaid validation at the time of this entry. This is browser-test acceptance only, not full CI acceptance.
+
