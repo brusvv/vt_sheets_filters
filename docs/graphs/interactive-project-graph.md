@@ -131,3 +131,16 @@ Tightening spacing from 8/8/8/6 reduced node-bounds area by about 16%, with only
 
 The exact-head Node/graph workflow run 47271715646 was still running Mermaid validation at the time of this entry. This is browser-test acceptance only, not full CI acceptance.
 
+### Compound subsystem layout comparison — 2026-12-04
+
+A hierarchy with 11 subsystem containers was tested using both ELK hierarchy modes:
+
+| Mode | Time | Routed / total edges | Missing | Edge/card obstructions | Node bounds |
+|---|---:|---:|---:|---:|---:|
+| INCLUDE_CHILDREN | 13.87 s | 2,916 / 2,916 | 0 | 0 | 58,284 × 51,999 |
+| SEPARATE_CHILDREN | 0.79 s | 512 / 2,916 | 2,404 | 782 | 7,658 × 5,154 |
+
+INCLUDE_CHILDREN routes all edges but increases sampled crossing pairs to 644,013 and creates a very large drawing. SEPARATE_CHILDREN produces a compact node area but leaves 2,404 edges without routes and still has 782 unrelated-card obstruction pairs. The compact result is not a valid full dependency graph because most cross-hierarchy connections are not routed.
+
+The browser negative-control test records this explicitly and passes only when missing routes are observed. The flat NETWORK_SIMPLEX layout with 4/4/4/3 spacing remains the best current candidate (2,916/2,916 routes, 195,035 crossings, zero card obstruction, 2.25 s, node bounds 22,762 × 28,998). Continue exploring a two-level router only if it can preserve all 2,916 original edges.
+
