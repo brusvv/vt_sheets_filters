@@ -751,3 +751,30 @@ The next experiment is not another naive ELK hierarchy toggle. It must separate 
 6. Update this plan, the graph design note, and TEST_LOG with measured outcomes. Only consider a production switch after the gates pass and a separate review approves it.
 
 PR #21 stays Draft. No merge, Ready-for-review transition, production ELK dependency, or Apps Script runtime change is authorized by this plan.
+
+
+
+### C.4.4 — Two-level decomposition foundation (2026-12-04)
+
+**Implemented as an isolated development helper; layout/routing is not yet implemented.**
+
+Added:
+- `tools/two-level-routing-plan.cjs` — deterministic lossless decomposition of the source graph into same-subsystem edges and cross-subsystem bundles.
+- `tests/two-level-routing-plan.test.cjs` — inventory parity, deterministic output, direction/type preservation, malformed input rejection, and parallel-edge retention.
+
+Current graph decomposition:
+- 1,310 nodes across 11 subsystems.
+- 2,916 original edges: 512 intra-subsystem and 2,404 cross-subsystem.
+- Cross-subsystem edges form 40 directed (source subsystem, target subsystem, edge type) bundles across 35 directed subsystem pairs.
+- Largest bundles are concentrated on `MEMBER_CALL` edges into `member-expression`: filtering 477, sorting 454, core 356, performance 196, bootstrap 152, experiments 149, rankscroller 127.
+- The largest bundle contains 477 original edges. Those edges remain separately addressable by `edgeRef` and `originalIndex`; the bundle is never substituted for its members.
+
+**Scope boundary:** this is the first data-contract stage only. It does not place subsystem containers, allocate geometric ports, generate paths, or claim edge routing coverage. No production visualizer code or Apps Script runtime files were changed. CI for this revision is pending.
+
+**Next implementation slices**
+1. Validate this decomposition on exact-head Node CI.
+2. Add independent local ELK layouts for each subsystem, preserving internal edge IDs and sections.
+3. Place subsystem boxes using a meta-graph of the 40 bundles; preserve edge-type distinctions and bundle-to-original-edge mappings.
+4. Allocate boundary ports and reconstruct each cross-subsystem edge as an individual path. Measure source/target escape paths against every unrelated node rectangle.
+5. Add route completeness, endpoint attachment, finite-coordinate, collision, obstruction, crossing, label overlap, footprint, runtime and deterministic-output tests.
+6. Do not call the candidate a router until every original edge has one complete path and the hard geometry gates pass.
