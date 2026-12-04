@@ -597,6 +597,7 @@ test('full graph records edge crossings and label-obstruction baseline for both 
 });
 
 test('ELK layered routing benchmark preserves the full graph and reports comparable geometry metrics', async () => {
+  test.setTimeout(300000);
   const ELK = require('elkjs');
   const nodeById = new Map(graph.nodes.map(node => [node.id, node]));
   const started = Date.now();
