@@ -611,3 +611,32 @@ The previous notes that CI for `e01a489` was pending are superseded by successfu
 - Comparing source revision `4071a8f31a2fdf9d5511aa86099a28dae316aed0` to `c0925b13` found no changed Apps Script `.gs` files; only documentation and interactive graph HTML/test files changed.
 
 **Revised status:** immutable source links and Outgoing connection-list navigation are now CI-verified. Do not leave them marked pending. Still open: a separate Incoming connection-list interaction test; complete subsystem → file → function/call-site → member/API navigation and Back-state restoration; dedicated long-label/dense-cluster collision tests at relevant hierarchy levels; edge-crossing/label-obstruction measurement and routing comparison. C.4.3 remains IN PROGRESS and PR #21 remains Draft.
+
+### C.4.3 progress update — navigation history, stress coverage and layout baseline (2026-12-04)
+
+Implemented and verified on feature branch:
+- Added separate Incoming connection-list navigation coverage alongside Outgoing navigation.
+- Added a long-label and dense synthetic subsystem fixture; verifies node rectangles remain collision-free and tooltip text retains the complete label.
+- Added hierarchy/dependency navigation history. Back restores the prior selected node, detail panel, graph view, and viewport/layout context through subsystem → file → function → connected node.
+- Added full-graph sampled edge-crossing and unrelated-card obstruction diagnostics for Grouped and Unified layouts.
+
+Implementation/test commits include:
+- 713e324 — Incoming connection-list navigation test.
+- 7907a67 — long-label/dense-cluster stress test.
+- 3a19960 — navigation history implementation.
+- 91f3de0, 7d42776 — history browser test and unit assertion correction.
+- 100f2eb, 4154fda — layout diagnostics and transform-parser correction.
+
+Exact-head verification on 4154fda018028d3b39c289c60fb14c6c176f21bf:
+- Interactive graph push 47266003291 PASS; PR 47266009937 PASS; browser 19/19 on both.
+- Node unit push 47266003329 PASS; PR 47266009934 PASS; Node 286/286 on both.
+- Mermaid 296 diagrams / 64 Markdown files; graph regression PASS.
+- Layout baseline: Grouped 870,938 intersecting edge pairs / 54,363 edge-card pairs; Unified 839,594 / 34,412. These are sampled approximations; see docs/graphs/interactive-project-graph.md and docs/TEST_LOG.md for method and caveats.
+
+**Remaining execution order**
+1. Prototype and benchmark an alternative deterministic edge router (evaluate ELK.js) against the same committed graph and diagnostics; compare edge crossings, card obstruction, runtime, and 100% graph membership.
+2. Decide whether a production dependency is justified only after the controlled comparison.
+3. Review search-to-node history behavior and remaining navigation edge cases if they affect expected Back semantics.
+4. Re-run all workflows on the final documentation/implementation head and record exact-head evidence.
+5. Keep PR #21 Draft until routing, architecture, and final acceptance criteria are closed. No Apps Script runtime changes are intended.
+
