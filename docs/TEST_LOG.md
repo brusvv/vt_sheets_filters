@@ -429,3 +429,42 @@ The flat ELK layered benchmark again preserved all **1,310 nodes / 2,916 edges**
 The `SEPARATE_CHILDREN` negative-control diagnostic remains intentionally incomplete: **512/2,916** routed, **2,404** unrouted, **4,341** sampled crossing pairs, **782** edge/card obstruction pairs, and **0** node collisions. This mode is not accepted as a routing solution. The port-bridged experiment is not yet evidence of a successful router because it is skipped in CI; no production ELK adoption is proposed.
 
 Node workflow also passed AST inventory, deterministic graph regeneration, Mermaid validation, graph regression, and committed-tree equality. PR #21 remains Draft. No Apps Script runtime source changes were made.
+
+
+
+### C.4.3 exact-head CI — 2026-12-04 (HEAD 2474e25)
+
+Verified commit: `2474e25fbe8d469951f0c819e52feafd088d0728`.
+
+All four workflow runs completed successfully:
+
+| Workflow | Event | Run ID | Conclusion |
+|---|---|---:|---|
+| Interactive graph prototype | push | 47313856577 | PASS |
+| Interactive graph prototype | pull_request | 47313865618 | PASS |
+| Node unit tests | push | 47313856939 | PASS |
+| Node unit tests | pull_request | 47313865633 | PASS |
+
+Browser workflow evidence (PR run):
+- Node-based interactive graph tests: 18/18 passed.
+- Playwright browser suite: **21 passed, 1 skipped** (22 total).
+- The skipped test is the expensive port-bridged compound ELK benchmark; it remains local research only and is excluded from the 15-minute CI budget.
+- Existing Grouped/Unified baseline remeasured at 870,938 / 839,594 crossing pairs and 54,363 / 34,412 edge-card obstruction pairs respectively.
+- Flat ELK: 1,310 nodes, 2,916 edges, 2,916 routed, 195,035 crossing pairs, zero edge/card obstruction, zero node collisions, bounds 22,761.6 × 28,998.1, 2,137 ms.
+- `SEPARATE_CHILDREN` negative control: 512 routed, 2,404 unrouted, 4,341 crossing pairs, 782 edge/card obstruction pairs, 520 ms. It is intentionally not accepted as a router.
+
+Node/graph workflow evidence (PR run):
+- Node test suite: **286/286 passed**, 0 skipped.
+- Mermaid CLI rendered **296 diagrams across 64 Markdown files**.
+- Graph regeneration, deterministic artifact verification, graph regression, and committed-tree equality all passed.
+- Graph inventory remains 1,310 nodes / 2,916 edges.
+
+Push and pull_request runs both concluded success for both workflows. No Apps Script `.gs` runtime files changed. PR #21 remains Draft and unmerged.
+
+### Next experiment contract — two-level routing
+
+The next candidate must combine compact subsystem placement, local intra-subsystem layout, deterministic cross-subsystem boundary ports, and complete reconstruction of every original cross-subsystem edge. A subsystem bundle is only a routing aid; it must never replace or suppress its constituent edge IDs.
+
+Hard checks: 1,310-node / 2,916-edge inventory parity; exactly one complete finite path per original edge; zero missing/duplicate routes; zero node collisions; zero edge-to-unrelated-card obstruction; deterministic repeated output. Record crossing pairs, label/card overlap, port congestion, footprint, and runtime separately for internal and cross-subsystem routes.
+
+The proposed first-candidate target is at least 30% lower node-bounds area than flat ELK, with no more than 10% crossing-count regression from 195,035 unless another documented readability metric improves. This is a future experiment gate, not a current result.
