@@ -185,7 +185,15 @@ function render(){
    : selected&&state.direction==='incoming'?edges.filter(e=>e.to===selected):edges;
  const neighbors=new Set(selected?[selected,...directNeighbors]:[]);
  const relatedNodeIds=new Set();
- if(selected&&state.direction==='related')for(const e of relatedEdges){relatedNodeIds.add(e.from);relatedNodeIds.add(e.to)}
+ if(selected&&state.direction==='related'){
+   // Mark endpoints of neighbor-to-neighbor edges separately from nodes
+   // connected directly to the selected node.
+   for(const e of relatedEdges){
+     if(directNeighbors.has(e.from)&&directNeighbors.has(e.to)){
+       relatedNodeIds.add(e.from);relatedNodeIds.add(e.to);
+     }
+   }
+ }
  svg.replaceChildren();
  // Build the complete SVG tree off-DOM. Appending thousands of nodes and
  // edges to a live SVG one by one causes avoidable browser layout work.
@@ -204,7 +212,7 @@ function render(){
  }
  const edgeLayer=el('g',{},scene),nodeLayer=el('g',{},scene);
  for(const e of relatedEdges){const a=state.positions.get(e.from),b=state.positions.get(e.to);if(!a||!b)continue;const sa=sizeFor(nodeById.get(e.from)),sb=sizeFor(nodeById.get(e.to));const dx=b.x-a.x,dy=b.y-a.y;const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;const p=el('path',{d:'M '+(a.x+Math.sign(dx||1)*sa.w/2)+' '+a.y+' Q '+mx+' '+(my-18)+' '+(b.x-Math.sign(dx||1)*sb.w/2)+' '+b.y,class:'edge','marker-end':'url(#arrow)',stroke:COLORS[e.type]||'#888','stroke-width':e.count?1+Math.min(4,Math.log2(e.count)):1.15},edgeLayer);if(e.count)el('title',{},p).textContent=e.count+' cross-subsystem dependencies';if(selected&&e.from!==selected&&e.to!==selected){if(state.direction==='related'&&directNeighbors.has(e.from)&&directNeighbors.has(e.to))p.classList.add('related');else p.classList.add('dim')}if(selected&&(e.from===selected||e.to===selected))p.classList.add('active');p.dataset.from=e.from;p.dataset.to=e.to}
- for(const n of nodes){const p=state.positions.get(n.id)||{x:80,y:80},s=sizeFor(n),g=el('g',{class:'node',transform:'translate('+p.x+' '+p.y+')',role:'button',tabindex:'0','aria-label':n.label+' ('+n.type+')'},nodeLayer);g.dataset.id=n.id;const r=el('rect',{x:-s.w/2,y:-s.h/2,width:s.w,height:s.h},g);const label=el('text',{x:0,y:4,'text-anchor':'middle'},g);label.textContent=short(n.label,36);if(selected&&!neighbors.has(n.id)&&!(state.direction==='related'&&relatedNodeIds.has(n.id)))g.classList.add('dim');if(selected&&n.id===selected)g.classList.add('selected');else if(selected&&neighbors.has(n.id))g.classList.add('neighbor');else if(selected&&state.direction==='related'&&relatedNodeIds.has(n.id))g.classList.add('related-node');if(n.type==='SUBSYSTEM'||n.type==='FILE_GROUP')g.classList.add('subsystem');if(q&&!matches.has(n.id))g.classList.add('dim');g.addEventListener('click',ev=>{ev.stopPropagation();if(n.type==='SUBSYSTEM'){state.drillSubsystem=n.subsystem;state.drillFile=null;state.view='subsystem';$('#view').value='subsystem';state.selected=null;state.positions.clear();render();showHierarchyDetails(n);return}if(n.type==='FILE_GROUP'){state.drillFile=n.file;state.selected=null;state.positions.clear();render();showHierarchyDetails(n);return}state.selected=n.id;showDetails(n,data);render()});g.addEventListener('pointerenter',ev=>showTip(ev,n));g.addEventListener('pointerleave',()=>$('#tooltip').style.display='none');g.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}})}
+ for(const n of nodes){const p=state.positions.get(n.id)||{x:80,y:80},s=sizeFor(n),g=el('g',{class:'node',transform:'translate('+p.x+' '+p.y+')',role:'button',tabindex:'0','aria-label':n.label+' ('+n.type+')'},nodeLayer);g.dataset.id=n.id;const r=el('rect',{x:-s.w/2,y:-s.h/2,width:s.w,height:s.h},g);const label=el('text',{x:0,y:4,'text-anchor':'middle'},g);label.textContent=short(n.label,36);if(selected&&!neighbors.has(n.id)&&!(state.direction==='related'&&relatedNodeIds.has(n.id)))g.classList.add('dim');if(selected&&n.id===selected)g.classList.add('selected');else if(selected&&state.direction==='related'&&relatedNodeIds.has(n.id))g.classList.add('related-node');else if(selected&&neighbors.has(n.id))g.classList.add('neighbor');if(n.type==='SUBSYSTEM'||n.type==='FILE_GROUP')g.classList.add('subsystem');if(q&&!matches.has(n.id))g.classList.add('dim');g.addEventListener('click',ev=>{ev.stopPropagation();if(n.type==='SUBSYSTEM'){state.drillSubsystem=n.subsystem;state.drillFile=null;state.view='subsystem';$('#view').value='subsystem';state.selected=null;state.positions.clear();render();showHierarchyDetails(n);return}if(n.type==='FILE_GROUP'){state.drillFile=n.file;state.selected=null;state.positions.clear();render();showHierarchyDetails(n);return}state.selected=n.id;showDetails(n,data);render()});g.addEventListener('pointerenter',ev=>showTip(ev,n));g.addEventListener('pointerleave',()=>$('#tooltip').style.display='none');g.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}})}
  svg.appendChild(fragment);
  $('#minimap').hidden=state.view==='overview';
  applyTransform();
