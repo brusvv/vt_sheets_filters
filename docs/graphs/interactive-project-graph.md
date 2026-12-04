@@ -93,3 +93,26 @@ Exact-head CI on `4154fda018028d3b39c289c60fb14c6c176f21bf`:
 
 Next: compare a deterministic edge router (including ELK.js) against these same diagnostics, verify graph membership parity and runtime cost, and only then decide whether a production dependency is justified. PR #21 remains Draft.
 
+## ELK routing experiment — 2026-12-04
+
+A transient CI-only experiment evaluates ELK.js 0.12.2 on the complete 1,310-node / 2,916-edge graph. No ELK production dependency has been added.
+
+All successful tested layered configurations routed every edge, produced zero node-rectangle collisions, and produced zero intersections between an edge route and an unrelated node card.
+
+| Layering strategy | Time | Crossing pairs | Node-bounds width × height |
+|---|---:|---:|---:|
+| LONGEST_PATH | 3.69 s | 273,343 | 56,996 × 56,582 |
+| NETWORK_SIMPLEX | 2.65 s | 194,831 | 41,486 × 42,317 |
+| COFFMAN_GRAHAM (bound 32) | 16.38 s | 219,081 | 43,934 × 49,431 |
+| MIN_WIDTH | 22.07 s | 182,132 | 74,456 × 52,071 |
+| STRETCH_WIDTH | 3.48 s | 245,906 | 35,588 × 52,283 |
+| NETWORK_SIMPLEX, spacing 16/24 | 3.62 s | 194,831 | 39,512 × 38,374 |
+
+NETWORK_SIMPLEX is currently the best overall trade-off: much lower crossing count than the existing quadratic router, zero card obstruction, and lower runtime than the alternative layered strategies. MIN_WIDTH gives fewer crossings but takes substantially longer and creates a larger canvas. The tested ELK layouts are nevertheless much more expansive than the current app layouts (Grouped 8,676 × 6,052; Unified 11,654 × 2,194). Even the best NETWORK_SIMPLEX bounds occupy about 29× the Grouped node-bounds area and 59× the Unified area.
+
+The comparison measures the current quadratic SVG paths by 12-segment sampling and ELK orthogonal routes by their returned polyline segments. Candidate pairs are spatially hashed; shared-endpoint edge pairs are excluded. Obstruction is tested against complete unrelated node rectangles. Results are deterministic approximations, not analytic Bézier intersections or text-glyph overlap.
+
+Latest experimental code commit 0793c77 tightens node, layer and edge spacing to 8/8/8/6. Its exact-head CI is pending/in progress; do not treat that spacing configuration as accepted until the browser and Node/graph workflows finish. Previous successful full-graph ELK browser benchmark on a35802b passed 20/20 tests.
+
+**Decision:** ELK has demonstrated a major readability improvement in edge routing, but the current full-graph layered layout is not accepted because of its canvas footprint. Continue with compact spacing and/or subsystem-aware compound layout before deciding on production adoption.
+
