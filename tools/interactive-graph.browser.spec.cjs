@@ -578,6 +578,8 @@ test('full graph records edge crossings and label-obstruction baseline for both 
       return {
         nodes:nodeBoxes.length,
         edges:edges.length,
+        nodeBoundsWidth:Math.max(...nodeBoxes.map(box=>box.right))-Math.min(...nodeBoxes.map(box=>box.x)),
+        nodeBoundsHeight:Math.max(...nodeBoxes.map(box=>box.bottom))-Math.min(...nodeBoxes.map(box=>box.y)),
         edgeCrossingPairs:crossingPairs.size,
         obstructedEdgeNodePairs:obstructionPairs.size,
         obstructedEdges:new Set([...obstructionPairs].map(pair=>pair.split(':')[0])).size
@@ -718,6 +720,8 @@ test('ELK layered routing benchmark preserves the full graph and reports compara
       obstructedEdges:new Set([...obstructionPairs].map(pair=>pair.split('|')[0])).size,
       nodeCollisionPairs:collisionPairs.size,
       totalRouteSegments:segments.length,
+      nodeBoundsWidth:Math.max(...nodes.map(node=>node.maxX))-Math.min(...nodes.map(node=>node.minX)),
+      nodeBoundsHeight:Math.max(...nodes.map(node=>node.maxY))-Math.min(...nodes.map(node=>node.minY)),
       graphWidth:layout.width,graphHeight:layout.height
     };
   })();
