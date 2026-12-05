@@ -101,47 +101,62 @@ function routeBounds(route) {
 }
 
 function measureRoutePairs(routes) {
+  // Index individual segments, not whole route bounding boxes. A long L-shaped
+  // route can enclose a large empty rectangle; indexing that rectangle creates
+  // many false candidate pairs and can dominate the full-graph validation.
   const cells = new Map();
-  const candidatePairs = new Set();
-  routes.forEach((route, index) => {
-    const bounds = routeBounds(route);
-    const minX = Math.floor(bounds.x / CELL_SIZE);
-    const maxX = Math.floor((bounds.x + bounds.width) / CELL_SIZE);
-    const minY = Math.floor(bounds.y / CELL_SIZE);
-    const maxY = Math.floor((bounds.y + bounds.height) / CELL_SIZE);
-    for (let x = minX; x <= maxX; x++) {
-      for (let y = minY; y <= maxY; y++) {
-        const key = x + ':' + y;
-        const bucket = cells.get(key) || [];
-        for (const other of bucket) {
-          const left = Math.min(index, other);
-          const right = Math.max(index, other);
-          candidatePairs.add(left + ':' + right);
+  const candidatePairs = new Map();
+  routes.forEach((route, routeIndex) => {
+    for (let segmentIndex = 1; segmentIndex < route.points.length; segmentIndex++) {
+      const a = route.points[segmentIndex - 1];
+      const b = route.points[segmentIndex];
+      const minX = Math.floor(Math.min(a.x, b.x) / CELL_SIZE);
+      const maxX = Math.floor(Math.max(a.x, b.x) / CELL_SIZE);
+      const minY = Math.floor(Math.min(a.y, b.y) / CELL_SIZE);
+      const maxY = Math.floor(Math.max(a.y, b.y) / CELL_SIZE);
+      for (let x = minX; x <= maxX; x++) {
+        for (let y = minY; y <= maxY; y++) {
+          const key = x + ':' + y;
+          const bucket = cells.get(key) || [];
+          for (const other of bucket) {
+            if (other.routeIndex === routeIndex) continue;
+            const left = Math.min(routeIndex, other.routeIndex);
+            const right = Math.max(routeIndex, other.routeIndex);
+            const pairKey = left + ':' + right;
+            let segments = candidatePairs.get(pairKey);
+            if (!segments) {
+              segments = new Map();
+              candidatePairs.set(pairKey, segments);
+            }
+            const leftSegment = routeIndex === left ? segmentIndex : other.segmentIndex;
+            const rightSegment = routeIndex === left ? other.segmentIndex : segmentIndex;
+            segments.set(leftSegment + ':' + rightSegment, [leftSegment, rightSegment]);
+          }
+          bucket.push({routeIndex, segmentIndex});
+          cells.set(key, bucket);
         }
-        bucket.push(index);
-        cells.set(key, bucket);
       }
     }
   });
 
-  const metrics = {candidateRoutePairs: candidatePairs.size, crossingPairs: 0, overlapPairs: 0, touchingPairs: 0};
-  for (const key of candidatePairs) {
+  const metrics = {candidateRoutePairs: candidatePairs.size, candidateSegmentPairs: 0,
+    crossingPairs: 0, overlapPairs: 0, touchingPairs: 0};
+  for (const [key, segmentPairs] of candidatePairs) {
     const [left, right] = key.split(':').map(Number);
     const a = routes[left];
     const b = routes[right];
     let hasCrossing = false;
     let hasOverlap = false;
     let hasTouch = false;
-    for (let i = 1; i < a.points.length; i++) {
-      for (let j = 1; j < b.points.length; j++) {
-        const found = segmentRelation(a.points[i - 1], a.points[i], b.points[j - 1], b.points[j]);
-        if (found === 'crossing') hasCrossing = true;
-        else if (found === 'overlap') hasOverlap = true;
-        else if (found === 'touch') {
-          const point = segmentTouchPoint(a.points[i - 1], a.points[i], b.points[j - 1], b.points[j]);
-          if (point && isInteriorRoutePoint(point, a) && isInteriorRoutePoint(point, b)) hasCrossing = true;
-          else hasTouch = true;
-        }
+    metrics.candidateSegmentPairs += segmentPairs.size;
+    for (const [i, j] of segmentPairs.values()) {
+      const found = segmentRelation(a.points[i - 1], a.points[i], b.points[j - 1], b.points[j]);
+      if (found === 'crossing') hasCrossing = true;
+      else if (found === 'overlap') hasOverlap = true;
+      else if (found === 'touch') {
+        const point = segmentTouchPoint(a.points[i - 1], a.points[i], b.points[j - 1], b.points[j]);
+        if (point && isInteriorRoutePoint(point, a) && isInteriorRoutePoint(point, b)) hasCrossing = true;
+        else hasTouch = true;
       }
     }
     if (hasCrossing) metrics.crossingPairs++;
@@ -173,7 +188,9 @@ function validateGeometry(artifact, graph) {
   const expectedSubsystems = new Set(graph.nodes.map(node => node.subsystem || 'unknown'));
   const containers = geometry.subsystemContainers;
   const containerBySubsystem = new Map(containers.map(box => [box.subsystem, box]));
-  const containerInventoryComplete = containerBySubsystem.size === expectedSubsystems.size &&
+  const containerInventoryComplete = containers.length === expectedSubsystems.size &&
+    containerBySubsystem.size === expectedSubsystems.size &&
+    containers.every(box => expectedSubsystems.has(box.subsystem)) &&
     [...expectedSubsystems].every(subsystem => containerBySubsystem.has(subsystem));
   let invalidContainerGeometry = 0;
   let invalidNodeGeometry = 0;
