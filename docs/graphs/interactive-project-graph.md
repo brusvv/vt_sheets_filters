@@ -298,7 +298,7 @@ A separate tool, `tools/validate-two-level-routing-geometry.cjs`, validates the 
 - Exact graph node and original-edge inventory, including stable edge references and uniqueness.
 - Finite route coordinates, source/target boundary attachment, and orthogonal segments.
 - Route intersections with unrelated node rectangles and pairwise node collisions.
-- Subsystem-container inventory, valid rectangles, node containment, and container overlap.
+- Node-to-subsystem identity, subsystem-container inventory, valid rectangles, node containment, and container overlap.
 - Route-pair crossings, shared-segment overlaps, endpoint touches, and node-bounds footprint.
 
 The validator reports crossings and touches separately. Pairs that meet at a common graph endpoint are not automatically discarded: a genuine overlap or crossing elsewhere on the same pair is still measured. Shared segment overlap is a hard rejection. The initial crossing ceiling is 214,538 route pairs (10% above the measured flat-ELK reference of 195,035); it is an experiment acceptance threshold, not an achieved result.
