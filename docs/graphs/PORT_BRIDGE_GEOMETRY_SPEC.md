@@ -216,3 +216,20 @@ The geometry builder checks wall-area conservation and wall-rectangle overlap be
 The new unit suite covers single/multiple portals, deterministic output, clearance acceptance/rejection, boundary validation, corner protection, wall coverage, and invalid input. GitHub push workflows were triggered for the latest test commit; their final result must be recorded before calling this slice CI-verified.
 
 **Important boundary:** this is only a pure rectangle-geometry slice. It does not yet test actual Libavoid passage through a portal, does not create proxy shapes, does not route local stubs, and does not assemble original-edge routes. The Libavoid integration check remains a required next step. Do not mark Stage A fully accepted until that integration test passes.
+
+
+### Corner-clearance refinement — 2026-12-05
+
+The first CI run exposed an overly strict test boundary assertion (the second wall segment starts exactly at the portal's upper endpoint). The test was corrected in commit b6b9e13.
+
+A subsequent geometry review identified that portal intervals must be inset from corners by the obstacle buffer plus epsilon, not merely by wall thickness. The builder now validates portal intervals against:
+
+`wallThickness + obstacleBuffer + epsilon`
+
+at both ends of each wall. The wall segments themselves still cover the full frame up to the corner blocks; only the usable portal interval is further inset. A dedicated regression test rejects a portal that would leave insufficient clearance beside a corner.
+
+Implementation commits:
+- Corner-clearance validation: f9d892470dd82d0d24a20cd8f7a4f7a977b9bbac
+- Corner-clearance regression test: a5d103b7cce969ce630dc0fb2e428096cb329c6b
+
+CI for the corrected assertion commit and the latest corner-clearance commits is the acceptance gate. The earlier Node run failed 1/333 tests due solely to the assertion described above; it must not be reported as a passing run.
