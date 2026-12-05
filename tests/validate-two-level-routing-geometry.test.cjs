@@ -90,6 +90,18 @@ test('independent validator rejects non-orthogonal route segments', () => {
   assert.equal(result.metrics.nonOrthogonalSegments, 2);
 });
 
+test('independent validator reports diagonal segments without crashing the card-obstruction scan', () => {
+  const {graph, artifact} = fixture();
+  graph.nodes.push({id: 'obstacle', subsystem: 'gamma'});
+  artifact.geometry.nodes.push({id: 'obstacle', subsystem: 'gamma', x: 40, y: 0, width: 10, height: 10});
+  artifact.geometry.subsystemContainers.push({id: 'gamma-box', subsystem: 'gamma', x: 35, y: -5, width: 20, height: 20});
+  artifact.routes[0].points = [{x: 10, y: 5}, {x: 50, y: 20}, {x: 90, y: 5}];
+  const result = validateGeometry(artifact, graph);
+  assert.equal(result.geometryAccepted, false);
+  assert.equal(result.metrics.nonOrthogonalSegments, 2);
+  assert.ok(result.issues.some(issue => issue.includes('non-orthogonal')));
+});
+
 test('independent validator rejects overlapping subsystem containers', () => {
   const {graph, artifact} = fixture();
   graph.nodes.push({id: 'extra', subsystem: 'gamma'});
