@@ -24,10 +24,11 @@ jobs:
       - name: Independently validate complete route geometry
         run: node tools/validate-two-level-routing-geometry.cjs artifacts/two-level-libavoid-routing.json > artifacts/two-level-libavoid-validation.json
       - name: Upload route inventory and metrics
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: two-level-libavoid-routing
           path: |
             artifacts/two-level-libavoid-routing.json
             artifacts/two-level-libavoid-validation.json
-          if-no-files-found: error
+          if-no-files-found: warn
