@@ -233,3 +233,22 @@ Implementation commits:
 - Corner-clearance regression test: a5d103b7cce969ce630dc0fb2e428096cb329c6b
 
 CI for the corrected assertion commit and the latest corner-clearance commits is the acceptance gate. The earlier Node run failed 1/333 tests due solely to the assertion described above; it must not be reported as a passing run.
+
+
+### Libavoid passage smoke test — 2026-12-05
+
+A bounded integration smoke script has been added at `tools/two-level-portal-libavoid-smoke.cjs`. The interactive graph workflow now installs the existing Libavoid package and runs this script immediately after the placement/port experiment.
+
+The fixture places an inner proxy and an outer proxy on opposite sides of one subsystem wall, inserts the wall segments produced by the portal geometry builder as Libavoid obstacles, and asks Libavoid to route between the proxies. The check requires:
+- exactly one route with finite points;
+- orthogonal segments;
+- no segment crossing any solid wall rectangle;
+- an actual crossing of the wall slab within the allocated portal interval.
+
+This is a focused proof of passage through one allocated opening. It is not yet a full negative-control suite for blocked walls, nor does it test proxy attachment against real graph nodes, local stubs, multiple portals, or assembled original-edge routes.
+
+Files:
+- `tools/two-level-portal-libavoid-smoke.cjs`
+- `.github/workflows/interactive-graph-check.yml`
+
+The latest Node unit-test step passed on commit `a30262b2f282d17277ab545d9c39e4710daf34cc`. The complete workflow and the new Libavoid smoke step were still pending/in progress when this note was added; do not mark the integration gate passed until the workflow reports success.
