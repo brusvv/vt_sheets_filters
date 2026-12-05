@@ -10,7 +10,7 @@
 - [A0 — Dependency Graph & Coupling Register](docs/A0_DEPENDENCY_GRAPH_AND_COUPLING_REGISTER.md): карта потоков вызовов, состояния, блокировок, точек связанности и сквозных тестов.
 - [Реестр статического аудита](docs/CODE_AUDIT.md): подтверждённые находки AUD-001… и дальнейшие проверки.
 
-- [Интерактивный граф зависимостей](docs/graphs/interactive-project-graph.md): архитектурный обзор подсистем и полный граф вызовов/зависимостей. Реализация и актуальные критерии приёмки — PR [#21](https://github.com/brusvv/vt_sheets_filters/pull/21), пока Draft; автоматические PR-проверки текущего HEAD отмечены в [журнале тестирования](docs/TEST_LOG.md).
+- [Интерактивный граф зависимостей](docs/graphs/interactive-project-graph.md): архитектурный обзор подсистем и полный граф вызовов/зависимостей. [Спецификация Port-bridge](docs/graphs/PORT_BRIDGE_GEOMETRY_SPEC.md): геометрия порталов и план первого проверяемого этапа. Реализация и актуальные критерии приёмки — PR [#21](https://github.com/brusvv/vt_sheets_filters/pull/21), пока Draft; автоматические PR-проверки текущего HEAD отмечены в [журнале тестирования](docs/TEST_LOG.md).
 
 ## 1. Назначение
 
