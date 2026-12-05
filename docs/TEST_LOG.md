@@ -553,3 +553,30 @@ Evidence:
 - Node bounds: 15,694 × 10,832.0167; meta graph: 15,858 × 12,068; elapsed time 866 ms in the PR run.
 
 **Important limitation remains:** `completeOriginalEdgeRouting=false`. Boundary ports are not complete source-to-target paths. No edge-crossing or edge-to-card-obstruction result is claimed for this two-level candidate. The next stage must reconstruct and validate all 2,404 original cross-subsystem paths. PR #21 remains Draft and unmerged; no Apps Script runtime files changed.
+
+### C.4.8 exact-head verification — Libavoid routing smoke sample (2026-12-05)
+
+Verified implementation HEAD: dbb199d5835237e910f59ce1e27e3a75a0eee285.
+
+All four exact-head CI runs passed:
+
+| Workflow | Event | Run ID | Result |
+|---|---|---:|---|
+| Interactive graph prototype | push | 47383853571 | PASS |
+| Interactive graph prototype | pull_request | 47383869719 | PASS |
+| Node unit tests | push | 47383853759 | PASS |
+| Node unit tests | pull_request | 47383869128 | PASS |
+
+Evidence:
+- Node tests: **311/311 passed**, 0 failures, on push and pull_request.
+- Mermaid validation rendered **296 diagrams across 64 Markdown files**.
+- Interactive graph tests: **18/18 passed**.
+- Playwright browser suite: **18 passed, 1 skipped** on both interactive runs.
+- Two-level placement and boundary-port reservation passed on the full 1,310-node / 2,916-edge graph.
+- Libavoid smoke sample routed **64** original cross-subsystem edges individually while treating all 1,310 individual node rectangles as obstacles. The sample is balanced across subsystem bundles.
+- Sample metrics: 64/64 routes present; 0 endpoint attachment failures; 0 non-finite routes; 0 non-orthogonal segments; **0 unrelated-card obstruction pairs**; 217 bends; 281 segments; total sampled route length 542,890.09; routing time **11,307 ms** (12,045 ms total experiment).
+- The sample deliberately reports completeOriginalEdgeRouting=false and routeInventoryComplete=false: it covers 64 of 2,404 external edges, not all of them. crossingsMeasured=false; no global edge-crossing claim is made.
+
+The first attempt to run all 2,404 routes in the ordinary 15-minute interactive workflow exceeded its time budget. The CI now runs a bounded 64-edge smoke sample. A separate manually dispatched workflow, .github/workflows/interactive-graph-full-routing.yml, has a 60-minute limit and uploads the complete route artifact. It has been added but has **not yet been dispatched or measured**.
+
+No production visualizer integration, production runtime dependency, or Apps Script .gs runtime change. PR #21 remains Draft and unmerged.

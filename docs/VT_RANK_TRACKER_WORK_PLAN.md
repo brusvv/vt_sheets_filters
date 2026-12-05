@@ -839,3 +839,19 @@ The exact implementation HEAD `5babc4b0bf781f0226e6c101c1d1c2a57631309b` passed 
 - Node bounds 15,694 × 10,832.0167; meta graph 15,858 × 12,068; PR experiment runtime 866 ms.
 
 The candidate still does **not** produce complete original-edge routes (`completeOriginalEdgeRouting=false`). The next slice is path reconstruction for every one of the 2,404 cross-subsystem edges, followed by endpoint, finite-coordinate, node collision, unrelated-card obstruction, crossing, determinism, footprint and runtime checks. Keep the candidate experimental; no production renderer or Apps Script runtime changes. PR #21 remains Draft and unmerged.
+
+### C.4.8 — Libavoid routing smoke sample and full-run separation (2026-12-05)
+
+Added an isolated Libavoid routing adapter in tools/two-level-libavoid-routing.cjs. It retains every original cross-subsystem edge identity, uses individual node obstacles for the bounded smoke sample, validates route inventory, finite coordinates and endpoint attachment, and records unrelated-card obstruction pairs.
+
+The regular interactive CI runs a balanced 64-edge sample against the full 1,310-node placement. Exact-head runs on dbb199d5835237e910f59ce1e27e3a75a0eee285 all passed:
+- Interactive push 47383853571 and PR 47383869719.
+- Node push 47383853759 and PR 47383869128.
+- Node tests: 311/311; interactive tests 18/18; browser 18 passed, 1 skipped; Mermaid 296 diagrams / 64 Markdown files.
+- Libavoid sample: 64/64 routes, 0 endpoint attachment failures, 0 non-finite routes, 0 unrelated-card obstruction pairs, 11.307 s routing time.
+
+**Scope boundary:** this is a smoke sample, not full graph routing. It leaves 2,340 of 2,404 cross-subsystem edges unmeasured and does not measure global crossings (crossingsMeasured=false). The output correctly keeps completeOriginalEdgeRouting=false.
+
+A separate manually dispatched workflow .github/workflows/interactive-graph-full-routing.yml is configured with a 60-minute timeout and uploads the full route JSON artifact. It has not yet been dispatched; therefore there is no full-run result. The full benchmark must still pass route inventory, endpoint, obstacle, crossing, determinism, footprint and runtime gates before the candidate can be considered.
+
+PR #21 stays Draft. No production renderer or Apps Script .gs runtime change.

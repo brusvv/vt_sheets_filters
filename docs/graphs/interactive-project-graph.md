@@ -270,3 +270,21 @@ HEAD `5babc4b0bf781f0226e6c101c1d1c2a57631309b` passed all four CI runs: interac
 The real two-level experiment placed 1,310 nodes, routed 512/512 internal edges, placed 40/40 bundle routes, and assigned both boundary ports to all 2,404 cross-subsystem edges. Reservation converged in 3 passes; 25 side groups had zero congestion and minimum spacing 6. Node bounds were 15,694 × 10,832.0167; meta bounds 15,858 × 12,068; runtime 866 ms.
 
 This remains a placement and port-capacity result, not a complete router: `completeOriginalEdgeRouting=false`. Individual source-to-target paths, edge crossings and unrelated-card obstruction are not yet measured. The next stage must construct and validate all 2,404 original external routes. No production integration or Apps Script runtime changes; PR #21 remains Draft.
+
+## Libavoid route reconstruction — bounded smoke verification (2026-12-05)
+
+A separate development-only adapter now uses @mr_mint/elkjs-libavoid to reconstruct individual cross-subsystem edge paths while preserving the existing two-level node placement. The regular interactive CI runs a balanced 64-edge smoke sample against all 1,310 node rectangles.
+
+Exact-head verification on dbb199d5835237e910f59ce1e27e3a75a0eee285:
+- Interactive push 47383853571 and PR 47383869719: PASS.
+- Node push 47383853759 and PR 47383869128: PASS; **311/311** tests.
+- Interactive tests **18/18**; browser suite **18 passed, 1 skipped**.
+- Mermaid rendered **296 diagrams across 64 Markdown files**.
+- Libavoid returned **64/64** sample routes, with 0 endpoint attachment failures, 0 non-finite routes, 0 non-orthogonal segments, and **0 unrelated-card obstruction pairs**.
+- The sample used 217 bends and 281 segments; routing took **11.307 s**.
+
+This result validates only the bounded sample. It does not establish the quality of the remaining 2,340 cross-subsystem routes, and global route crossings have not been measured. The experiment keeps completeOriginalEdgeRouting=false and geometryAccepted=false.
+
+The full 2,404-edge benchmark is separated into a manually dispatched 60-minute workflow that uploads the full route artifact. The workflow is present but has not yet been run. Do not infer full-route acceptance from the smoke sample.
+
+ELK and Libavoid remain transient experiment dependencies. No production visualizer or Apps Script runtime change. PR #21 remains Draft and unmerged.
