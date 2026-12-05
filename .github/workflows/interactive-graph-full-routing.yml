@@ -1,0 +1,33 @@
+name: Full graph Libavoid routing benchmark
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  route:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install transient layout and routing engines
+        run: npm install --no-save --package-lock=false elkjs@0.12.2 @mr_mint/elkjs-libavoid@0.5.0
+      - name: Run full two-level Libavoid routing benchmark
+        run: node tools/two-level-libavoid-routing.cjs --write=artifacts/two-level-libavoid-routing.json
+      - name: Independently validate complete route geometry
+        run: node tools/validate-two-level-routing-geometry.cjs artifacts/two-level-libavoid-routing.json > artifacts/two-level-libavoid-validation.json
+      - name: Upload route inventory and metrics
+        uses: actions/upload-artifact@v4
+        with:
+          name: two-level-libavoid-routing
+          path: |
+            artifacts/two-level-libavoid-routing.json
+            artifacts/two-level-libavoid-validation.json
+          if-no-files-found: error
