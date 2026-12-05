@@ -93,13 +93,6 @@ function isInteriorRoutePoint(point, route) {
   return !same(point, route.points[0]) && !same(point, route.points[route.points.length - 1]);
 }
 
-function routeBounds(route) {
-  const xs = route.points.map(point => point.x);
-  const ys = route.points.map(point => point.y);
-  return {x: Math.min(...xs), y: Math.min(...ys),
-    width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys)};
-}
-
 function measureRoutePairs(routes) {
   // Index individual segments, not whole route bounding boxes. A long L-shaped
   // route can enclose a large empty rectangle; indexing that rectangle creates
