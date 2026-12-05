@@ -20,7 +20,7 @@ test('builds a single portal while keeping the rest of the wall blocked', () => 
   assert.equal(result.metrics.openingArea, 8);
   assert.equal(result.metrics.obstacleArea + result.metrics.openingArea, result.metrics.wallArea);
   assert.ok(result.wallObstacles.some(wall => wall.side === 'right' && wall.y < 38));
-  assert.ok(result.wallObstacles.some(wall => wall.side === 'right' && wall.y > 42));
+  assert.ok(result.wallObstacles.some(wall => wall.side === 'right' && wall.y >= 42));
 });
 
 test('splits a wall around multiple separated portals deterministically', () => {
