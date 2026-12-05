@@ -287,12 +287,20 @@ async function runTwoLevelLibavoidRouting(graph, elk, routeEdges, options = {}) 
   const sampleRouteInventoryComplete = routes.length === expectedRouteCount &&
     new Set(routeRefs).size === expectedRouteCount;
   if (!sampleRouteInventoryComplete) throw new Error('sampled route inventory contains missing or duplicate original edges');
+  const expectedRouteRefs = new Set([
+    ...plan.internalEdges.map(item => item.edgeRef),
+    ...plan.bundles.flatMap(bundle => bundle.edges.map(item => item.edgeRef))
+  ]);
+  const actualRouteRefs = new Set(routeRefs);
   const routeInventoryComplete = !sampleMode &&
     routes.length === graph.edges.length &&
-    routeRefs.length === plan.inventory.routedEdgeRefs;
-  if (endpointAttachmentFailures || nonFiniteRoutes) {
-    throw new Error('Libavoid returned incomplete or unattached external routes: endpoint failures=' +
-      endpointAttachmentFailures + ', non-finite=' + nonFiniteRoutes);
+    routeRefs.length === plan.inventory.routedEdgeRefs &&
+    actualRouteRefs.size === graph.edges.length &&
+    [...expectedRouteRefs].every(edgeRef => actualRouteRefs.has(edgeRef));
+  if (endpointAttachmentFailures || nonFiniteRoutes || nonOrthogonalSegments) {
+    throw new Error('Libavoid returned invalid external routes: endpoint failures=' +
+      endpointAttachmentFailures + ', non-finite=' + nonFiniteRoutes +
+      ', non-orthogonal segments=' + nonOrthogonalSegments);
   }
 
   const metrics = {
@@ -336,6 +344,10 @@ async function runTwoLevelLibavoidRouting(graph, elk, routeEdges, options = {}) 
     geometryAccepted: false,
     metrics,
     placement: placement.metrics,
+    geometry: {
+      nodes: placement.nodes,
+      subsystemContainers: placement.subsystemContainers
+    },
     routes
   };
 }
