@@ -64,6 +64,14 @@ test('independent validator rejects missing and duplicate route inventory', () =
   assert.equal(result.metrics.missingRoutes, 0);
 });
 
+test('independent validator rejects node geometry assigned to the wrong subsystem', () => {
+  const {graph, artifact} = fixture();
+  artifact.geometry.nodes[0].subsystem = 'beta';
+  const result = validateGeometry(artifact, graph);
+  assert.equal(result.geometryAccepted, false);
+  assert.equal(result.metrics.nodeSubsystemMismatches, 1);
+});
+
 test('independent validator rejects a route through an unrelated node rectangle', () => {
   const {graph, artifact} = fixture();
   graph.nodes.push({id: 'obstacle', subsystem: 'gamma'});
