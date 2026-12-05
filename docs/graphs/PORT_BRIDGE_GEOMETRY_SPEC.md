@@ -198,3 +198,21 @@ At every stage, the existing production renderer and flat ELK comparison remain 
 - crossings/obstructions for a complete port-bridge graph.
 
 The next implementation change should be Stage A only. Do not implement the full router in one step and do not infer route quality from port spacing or compact node bounds.
+
+
+## 9. Stage A implementation slice — 2026-12-05
+
+A first pure-geometry implementation has been added:
+
+- Module: tools/two-level-portal-geometry.cjs
+- Tests: tests/two-level-portal-geometry.test.cjs
+- Module commit: d8baf77e4329640ab6e000449976eb96e19397d1
+- Test commit: ddcda12b463ccde281719bff606177d8b433f4b6
+
+The builder accepts a subsystem rectangle and explicitly sized portal records. It creates a non-overlapping rectangular wall frame, splits wall segments around portal intervals, reserves corner blocks, derives inward/outward directions, and rejects duplicate edgeRef/role identities, off-wall centers, corner intrusion, invalid dimensions, and overlapping clearance envelopes.
+
+The geometry builder checks wall-area conservation and wall-rectangle overlap before returning. Its current default parameters are wallThickness=2, obstacleBuffer=1, epsilon=0.05. These are prototype defaults, not yet calibrated against Libavoid's actual obstacle-buffer behavior.
+
+The new unit suite covers single/multiple portals, deterministic output, clearance acceptance/rejection, boundary validation, corner protection, wall coverage, and invalid input. GitHub push workflows were triggered for the latest test commit; their final result must be recorded before calling this slice CI-verified.
+
+**Important boundary:** this is only a pure rectangle-geometry slice. It does not yet test actual Libavoid passage through a portal, does not create proxy shapes, does not route local stubs, and does not assemble original-edge routes. The Libavoid integration check remains a required next step. Do not mark Stage A fully accepted until that integration test passes.
