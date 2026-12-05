@@ -89,6 +89,15 @@ test('route-pair classifier distinguishes proper crossings, overlaps and endpoin
   ), 'touch');
 });
 
+test('route-pair metrics count both a crossing and a shared segment for one route pair', () => {
+  const metrics = measureRoutePairs([
+    {from: 'a', to: 'b', points: [{x: 0, y: 5}, {x: 10, y: 5}, {x: 10, y: 10}]},
+    {from: 'x', to: 'y', points: [{x: 5, y: 5}, {x: 15, y: 5}, {x: 15, y: 0}, {x: 7, y: 0}, {x: 7, y: 10}]}
+  ]);
+  assert.equal(metrics.overlapPairs, 1);
+  assert.equal(metrics.crossingPairs, 1);
+});
+
 test('route-pair metrics still detect shared path overlap for edges with a common endpoint', () => {
   const metrics = measureRoutePairs([
     {from: 'a', to: 'b', points: [{x: 0, y: 5}, {x: 10, y: 5}]},
