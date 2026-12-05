@@ -333,9 +333,18 @@ if (require.main === module) {
   const args = process.argv.slice(2);
   const artifactPath = args[0] || path.join(__dirname, '../artifacts/two-level-libavoid-routing.json');
   const graphPath = args[1] || path.join(__dirname, '../analysis/graph.json');
-  const artifact = JSON.parse(fs.readFileSync(artifactPath, 'utf8'));
-  const graph = JSON.parse(fs.readFileSync(graphPath, 'utf8'));
-  const result = validateGeometry(artifact, graph);
-  console.log(JSON.stringify(result, null, 2));
-  if (!result.geometryAccepted) process.exitCode = 1;
+  try {
+    const artifact = JSON.parse(fs.readFileSync(artifactPath, 'utf8'));
+    const graph = JSON.parse(fs.readFileSync(graphPath, 'utf8'));
+    const result = validateGeometry(artifact, graph);
+    console.log(JSON.stringify(result, null, 2));
+    if (!result.geometryAccepted) process.exitCode = 1;
+  } catch (error) {
+    console.log(JSON.stringify({
+      schemaVersion: 1,
+      geometryAccepted: false,
+      fatalError: error && error.message ? error.message : String(error)
+    }, null, 2));
+    process.exitCode = 1;
+  }
 }
