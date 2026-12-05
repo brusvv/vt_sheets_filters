@@ -317,3 +317,8 @@ The independent validator then crashed before emitting its report. Root cause: i
 The validator now skips the orthogonal-only obstruction scan for a route already marked as non-orthogonal, while retaining the non-orthogonal violation as a hard rejection. A regression test covers the former crash path. Its CLI also emits a structured JSON `fatalError` report for unexpected exceptions. The workflow uploads available route and validation artifacts with `if: always()`, so a validation failure no longer discards the generated route inventory.
 
 CI on HEAD `7ab316d4a9e7341a5eb957f03bbae2122e5109a1` passed both push and PR workflows (interactive graph and Node unit tests). Follow-up changes `dc4bf68` and `88c0519` improve diagnostics and artifact retention; their CI and a fresh full benchmark are pending. Do not claim geometry acceptance until a fresh full run produces a successful independent report.
+
+
+## Port-bridge portal geometry specification
+
+The next research slice is documented in [Port-bridge routing: portal geometry specification](PORT_BRIDGE_GEOMETRY_SPEC.md). It defines the Stage A wall/opening model, clearance constraints, proxy topology, invariants, and the focused test matrix. This is a design specification only; portal geometry and complete port-bridge routing are not yet implemented or accepted.
