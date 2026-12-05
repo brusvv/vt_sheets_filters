@@ -118,6 +118,14 @@ test('route-pair metrics count both a crossing and a shared segment for one rout
   assert.equal(metrics.crossingPairs, 1);
 });
 
+test('route-pair metrics count a crossing that occurs exactly at an internal bend', () => {
+  const metrics = measureRoutePairs([
+    {from: 'a', to: 'b', points: [{x: 0, y: 5}, {x: 10, y: 5}, {x: 10, y: 10}]},
+    {from: 'x', to: 'y', points: [{x: 10, y: 0}, {x: 10, y: 5}, {x: 20, y: 5}]}
+  ]);
+  assert.equal(metrics.crossingPairs, 1);
+});
+
 test('route-pair metrics still detect shared path overlap for edges with a common endpoint', () => {
   const metrics = measureRoutePairs([
     {from: 'a', to: 'b', points: [{x: 0, y: 5}, {x: 10, y: 5}]},
