@@ -288,3 +288,21 @@ This result validates only the bounded sample. It does not establish the quality
 The full 2,404-edge benchmark is separated into a manually dispatched 60-minute workflow that uploads the full route artifact. The workflow is present but has not yet been run. Do not infer full-route acceptance from the smoke sample.
 
 ELK and Libavoid remain transient experiment dependencies. No production visualizer or Apps Script runtime change. PR #21 remains Draft and unmerged.
+
+
+## Independent Libavoid geometry validation — 2026-12-05
+
+The full-routing artifact now includes a geometry snapshot alongside its route inventory: all placed node rectangles and all subsystem container rectangles. This is required because route points alone are insufficient to independently verify card obstruction, node collisions, containment, or subsystem overlap.
+
+A separate tool, `tools/validate-two-level-routing-geometry.cjs`, validates the artifact against the checked-out `analysis/graph.json`. It does not consume Libavoid's internal obstruction or crossing counters. It independently checks:
+- Exact graph node and original-edge inventory, including stable edge references and uniqueness.
+- Finite route coordinates, source/target boundary attachment, and orthogonal segments.
+- Route intersections with unrelated node rectangles and pairwise node collisions.
+- Subsystem-container inventory, valid rectangles, node containment, and container overlap.
+- Route-pair crossings, shared-segment overlaps, endpoint touches, and node-bounds footprint.
+
+The validator reports crossings and touches separately. Pairs that meet at a common graph endpoint are not automatically discarded: a genuine overlap or crossing elsewhere on the same pair is still measured. Shared segment overlap is a hard rejection. The initial crossing ceiling is 214,538 route pairs (10% above the measured flat-ELK reference of 195,035); it is an experiment acceptance threshold, not an achieved result.
+
+The manual full-routing workflow runs this validator after generating all routes and stores both the route artifact and the independent validation report. A non-zero validator exit blocks artifact upload. The route-generation artifact continues to set `geometryAccepted: false`; only the separate validator computes its own acceptance result.
+
+**Status at this documentation update:** implementation and unit tests are present; the full 2,404-edge workflow has not yet been manually dispatched. No full-route geometry acceptance is claimed. Production visualization and Apps Script runtime remain unchanged; PR #21 remains Draft.

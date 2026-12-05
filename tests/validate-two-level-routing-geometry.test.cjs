@@ -74,6 +74,26 @@ test('independent validator rejects a route through an unrelated node rectangle'
   assert.equal(result.metrics.nodeObstructionPairs, 1);
 });
 
+test('independent validator rejects non-orthogonal route segments', () => {
+  const {graph, artifact} = fixture();
+  artifact.routes[0].points = [{x: 10, y: 5}, {x: 50, y: 20}, {x: 90, y: 5}];
+  const result = validateGeometry(artifact, graph);
+  assert.equal(result.geometryAccepted, false);
+  assert.equal(result.metrics.nonOrthogonalSegments, 2);
+});
+
+test('independent validator rejects overlapping subsystem containers', () => {
+  const {graph, artifact} = fixture();
+  graph.nodes.push({id: 'extra', subsystem: 'gamma'});
+  artifact.geometry.nodes.push({id: 'extra', subsystem: 'gamma', x: 40, y: 20, width: 10, height: 10});
+  artifact.geometry.subsystemContainers.push({
+    id: 'gamma-box', subsystem: 'gamma', x: 10, y: 10, width: 40, height: 20
+  });
+  const result = validateGeometry(artifact, graph);
+  assert.equal(result.geometryAccepted, false);
+  assert.equal(result.metrics.subsystemOverlapPairs, 1);
+});
+
 test('route-pair classifier distinguishes proper crossings, overlaps and endpoint touches', () => {
   assert.equal(segmentRelation(
     {x: 0, y: 5}, {x: 10, y: 5},

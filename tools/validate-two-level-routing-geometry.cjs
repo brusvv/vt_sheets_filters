@@ -251,6 +251,8 @@ function validateGeometry(artifact, graph) {
     nodeBoundsArea: Number((width * height).toFixed(2)),
     ...crossings
   };
+  if (!containerInventoryComplete) issues.push('subsystem container inventory does not match graph');
+  if (invalidNodeGeometry > 0) issues.push('invalid node rectangles: ' + invalidNodeGeometry);
   if (missingRoutes > 0) issues.push('missing original routes: ' + missingRoutes);
   if (endpointFailures > 0) issues.push('route endpoint attachment failures: ' + endpointFailures);
   if (nonFiniteRoutes > 0) issues.push('routes with invalid coordinates: ' + nonFiniteRoutes);
