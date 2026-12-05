@@ -70,6 +70,29 @@ function segmentRelation(a, b, c, d) {
   return overlap > EPSILON ? 'overlap' : overlap >= -EPSILON ? 'touch' : null;
 }
 
+function segmentTouchPoint(a, b, c, d) {
+  const ah = Math.abs(a.y - b.y) <= EPSILON;
+  const bh = Math.abs(c.y - d.y) <= EPSILON;
+  if (ah && !bh) return {x: c.x, y: a.y};
+  if (!ah && bh) return {x: a.x, y: c.y};
+  if (ah && bh && Math.abs(a.y - c.y) <= EPSILON) {
+    const start = Math.max(Math.min(a.x, b.x), Math.min(c.x, d.x));
+    const end = Math.min(Math.max(a.x, b.x), Math.max(c.x, d.x));
+    return Math.abs(end - start) <= EPSILON ? {x: (start + end) / 2, y: a.y} : null;
+  }
+  if (!ah && !bh && Math.abs(a.x - c.x) <= EPSILON) {
+    const start = Math.max(Math.min(a.y, b.y), Math.min(c.y, d.y));
+    const end = Math.min(Math.max(a.y, b.y), Math.max(c.y, d.y));
+    return Math.abs(end - start) <= EPSILON ? {x: a.x, y: (start + end) / 2} : null;
+  }
+  return null;
+}
+
+function isInteriorRoutePoint(point, route) {
+  const same = (a, b) => Math.abs(a.x - b.x) <= EPSILON && Math.abs(a.y - b.y) <= EPSILON;
+  return !same(point, route.points[0]) && !same(point, route.points[route.points.length - 1]);
+}
+
 function routeBounds(route) {
   const xs = route.points.map(point => point.x);
   const ys = route.points.map(point => point.y);
@@ -114,7 +137,11 @@ function measureRoutePairs(routes) {
         const found = segmentRelation(a.points[i - 1], a.points[i], b.points[j - 1], b.points[j]);
         if (found === 'crossing') hasCrossing = true;
         else if (found === 'overlap') hasOverlap = true;
-        else if (found === 'touch') hasTouch = true;
+        else if (found === 'touch') {
+          const point = segmentTouchPoint(a.points[i - 1], a.points[i], b.points[j - 1], b.points[j]);
+          if (point && isInteriorRoutePoint(point, a) && isInteriorRoutePoint(point, b)) hasCrossing = true;
+          else hasTouch = true;
+        }
       }
     }
     if (hasCrossing) metrics.crossingPairs++;
@@ -273,7 +300,7 @@ function validateGeometry(artifact, graph) {
   return {schemaVersion: 1, geometryAccepted: accepted, metrics, issues, nodeCollisions};
 }
 
-module.exports = {validateGeometry, measureRoutePairs, segmentRelation, pointOnBoundary};
+module.exports = {validateGeometry, measureRoutePairs, segmentRelation, segmentTouchPoint, pointOnBoundary};
 
 if (require.main === module) {
   const args = process.argv.slice(2);
