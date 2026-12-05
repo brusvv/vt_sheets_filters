@@ -135,6 +135,30 @@ function validateGeometry(artifact, graph) {
   const nodeIdsMatch = nodeById.size === graph.nodes.length &&
     geometry.nodes.length === graph.nodes.length &&
     [...graphNodeIds].every(id => nodeById.has(id));
+  const expectedSubsystems = new Set(graph.nodes.map(node => node.subsystem || 'unknown'));
+  const containers = geometry.subsystemContainers;
+  const containerBySubsystem = new Map(containers.map(box => [box.subsystem, box]));
+  const containerInventoryComplete = containerBySubsystem.size === expectedSubsystems.size &&
+    [...expectedSubsystems].every(subsystem => containerBySubsystem.has(subsystem));
+  let invalidContainerGeometry = 0;
+  let nodesOutsideContainers = 0;
+  let subsystemOverlapPairs = 0;
+  for (const box of containers) {
+    if (![box.x, box.y, box.width, box.height].every(Number.isFinite) || box.width <= 0 || box.height <= 0) {
+      invalidContainerGeometry++;
+    }
+  }
+  for (let i = 0; i < containers.length; i++) {
+    for (let j = i + 1; j < containers.length; j++) {
+      if (rectsOverlap(containers[i], containers[j])) subsystemOverlapPairs++;
+    }
+  }
+  for (const node of geometry.nodes) {
+    const box = containerBySubsystem.get(node.subsystem || 'unknown');
+    if (!box || node.x < box.x - EPSILON || node.y < box.y - EPSILON ||
+        node.x + node.width > box.x + box.width + EPSILON ||
+        node.y + node.height > box.y + box.height + EPSILON) nodesOutsideContainers++;
+  }
   const expectedByIndex = new Map();
   for (const item of [...plan.internalEdges, ...plan.bundles.flatMap(bundle => bundle.edges)]) {
     expectedByIndex.set(item.originalIndex, item);
