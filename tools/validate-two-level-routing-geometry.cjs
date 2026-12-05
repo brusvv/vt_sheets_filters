@@ -141,6 +141,7 @@ function validateGeometry(artifact, graph) {
   const containerInventoryComplete = containerBySubsystem.size === expectedSubsystems.size &&
     [...expectedSubsystems].every(subsystem => containerBySubsystem.has(subsystem));
   let invalidContainerGeometry = 0;
+  let invalidNodeGeometry = 0;
   let nodesOutsideContainers = 0;
   let subsystemOverlapPairs = 0;
   for (const box of containers) {
@@ -154,6 +155,9 @@ function validateGeometry(artifact, graph) {
     }
   }
   for (const node of geometry.nodes) {
+    if (![node.x, node.y, node.width, node.height].every(Number.isFinite) || node.width <= 0 || node.height <= 0) {
+      invalidNodeGeometry++;
+    }
     const box = containerBySubsystem.get(node.subsystem || 'unknown');
     if (!box || node.x < box.x - EPSILON || node.y < box.y - EPSILON ||
         node.x + node.width > box.x + box.width + EPSILON ||
@@ -237,6 +241,7 @@ function validateGeometry(artifact, graph) {
     nonOrthogonalSegments,
     nodeObstructionPairs,
     nodeCollisionPairs: nodeCollisions.length,
+    invalidNodeGeometry,
     containerInventoryComplete,
     invalidContainerGeometry,
     nodesOutsideContainers,
@@ -246,7 +251,19 @@ function validateGeometry(artifact, graph) {
     nodeBoundsArea: Number((width * height).toFixed(2)),
     ...crossings
   };
-  const accepted = nodeIdsMatch && containerInventoryComplete && invalidContainerGeometry === 0 &&
+  if (missingRoutes > 0) issues.push('missing original routes: ' + missingRoutes);
+  if (endpointFailures > 0) issues.push('route endpoint attachment failures: ' + endpointFailures);
+  if (nonFiniteRoutes > 0) issues.push('routes with invalid coordinates: ' + nonFiniteRoutes);
+  if (nonOrthogonalSegments > 0) issues.push('non-orthogonal segments: ' + nonOrthogonalSegments);
+  if (nodeObstructionPairs > 0) issues.push('route/card obstruction pairs: ' + nodeObstructionPairs);
+  if (nodeCollisions.length > 0) issues.push('node collision pairs: ' + nodeCollisions.length);
+  if (invalidContainerGeometry > 0 || invalidNodeGeometry > 0 || nodesOutsideContainers > 0 || subsystemOverlapPairs > 0) {
+    issues.push('invalid subsystem/node placement geometry');
+  }
+  if (crossings.overlapPairs > 0 || crossings.crossingPairs > MAX_CROSSING_PAIRS) {
+    issues.push('route intersections exceed acceptance limits');
+  }
+  const accepted = nodeIdsMatch && invalidNodeGeometry === 0 && containerInventoryComplete && invalidContainerGeometry === 0 &&
     nodesOutsideContainers === 0 && subsystemOverlapPairs === 0 && missingRoutes === 0 && routes.length === graph.edges.length &&
     endpointFailures === 0 && nonFiniteRoutes === 0 && nonOrthogonalSegments === 0 &&
     nodeObstructionPairs === 0 && nodeCollisions.length === 0 &&
