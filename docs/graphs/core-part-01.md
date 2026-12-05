@@ -3,9 +3,9 @@
 
 [← core index](./core.md) · [← Graph index](./README.md)
 
-Diagrams 1–6 of 56.
+Diagrams 1–6 of 54.
 
-## core — diagram 1/56 (10 edges)
+## core — diagram 1/54 (10 edges)
 
 ```mermaid
 flowchart LR
@@ -32,7 +32,7 @@ flowchart LR
   n_fn_githubUpdaterCreateBackup_dc34cd60c0519a5a5db845fc7c1b9b7d -->|CALL| n_fn_githubUpdaterGetBackupFolder_eea2b5fb7a0e7754559023eff85b9499
 ```
 
-## core — diagram 2/56 (9 edges)
+## core — diagram 2/54 (9 edges)
 
 ```mermaid
 flowchart LR
@@ -59,7 +59,7 @@ flowchart LR
   n_fn_handleEdit_fe4ef584c8e73227482e8c05a9086324 -->|CALL| n_fn_getColumnDataRange_f2d1962541e641df21289f376648d496
 ```
 
-## core — diagram 3/56 (16 edges)
+## core — diagram 3/54 (16 edges)
 
 ```mermaid
 flowchart LR
@@ -86,7 +86,7 @@ flowchart LR
   n_fn_handleEdit_fe4ef584c8e73227482e8c05a9086324 -->|CALL| n_fn_rankEditIntersects_e4c3159f6e910b0a9bc14316fce31edb
 ```
 
-## core — diagram 4/56 (14 edges)
+## core — diagram 4/54 (14 edges)
 
 ```mermaid
 flowchart LR
@@ -114,7 +114,7 @@ flowchart LR
   n_fn_handleEdit_fe4ef584c8e73227482e8c05a9086324 -->|CALL| n_fn_triggerPerfEvent_585d8dcb428c5e79b7fc7a2b5ba322dc
 ```
 
-## core — diagram 5/56 (11 edges)
+## core — diagram 5/54 (11 edges)
 
 ```mermaid
 flowchart LR
@@ -141,7 +141,7 @@ flowchart LR
   n_fn_installPreviewedGitHubUpdate_0f7706b6c3118063d05304cd3ec9857c -->|CALL| n_fn_githubUpdaterPruneBackups_59aa1285b554eba551ec990fdc9901fa
 ```
 
-## core — diagram 6/56 (9 edges)
+## core — diagram 6/54 (9 edges)
 
 ```mermaid
 flowchart LR

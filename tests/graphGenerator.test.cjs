@@ -24,6 +24,17 @@ test('member-expression inventory preserves static paths without claiming API re
   assert.ok(memberNodes.every(node => node.id.startsWith('member:')));
 });
 
+test('member-call graph nodes retain receiver expressions without resolving target identity', () => {
+  const inventory = buildInventory();
+  assert.ok(inventory.memberCalls.every(call => typeof call.receiverExpression === 'string'));
+  const graph = buildGraph(inventory);
+  const memberNodes = graph.nodes.filter(node => node.type === 'MEMBER_EXPRESSION_TARGET');
+  assert.ok(memberNodes.some(node => node.receiverExpression));
+  const memberEdges = graph.edges.filter(edge => edge.type === 'MEMBER_CALL');
+  assert.ok(memberEdges.every(edge => edge.confidence === 'static-member-name'));
+  assert.ok(memberEdges.every(edge => edge.resolution === 'unresolved-target-kind'));
+});
+
 test('READS and WRITES edges come only from explicit source-inspected data contracts', () => {
   const inventory = buildInventory();
   const graph = buildGraph(inventory);
@@ -194,14 +205,14 @@ test('callback entrypoint nodes are scoped to their registration source file', (
 });
 
 
-test('nested dynamic call sites sharing a start offset retain distinct end offsets', () => {
+test('nested statically named member calls sharing a start offset retain distinct end offsets', () => {
   const graph = buildGraph(buildInventory());
-  const nested = graph.nodes.filter(node =>
-    node.type === 'DYNAMIC_CALL_SITE' &&
-    node.file === 'core/githubUpdater.gs' &&
-    node.line === 68 && node.column === 2 && node.start === 2070
+  const nested = graph.edges.filter(edge =>
+    edge.type === 'MEMBER_CALL' &&
+    edge.file === 'core/githubUpdater.gs' &&
+    edge.line === 68 && edge.column === 2 && edge.start === 2070
   );
   assert.ok(nested.length > 1);
-  assert.equal(new Set(nested.map(node => node.end)).size, nested.length);
+  assert.equal(new Set(nested.map(edge => edge.end)).size, nested.length);
   assert.equal(graph.diagnostics.duplicateNodeIds, 0);
 });

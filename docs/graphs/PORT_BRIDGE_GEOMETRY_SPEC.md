@@ -1,0 +1,254 @@
+# Port-bridge routing: portal geometry specification
+
+**Status:** design / implementation task, not implemented or accepted.  
+**Scope:** C.4.7.5 follow-up — isolate and verify subsystem-wall portal geometry before implementing the full port-bridge router.  
+**Production impact:** none. This experiment must not change the visualizer, graph generator, Apps Script files, or production dependencies.
+
+## 1. Why this stage exists
+
+The full Libavoid benchmark routed all 2,404 external edges in independent batches (69 routing calls, at most 64 edges per call). The complete artifact had a valid route inventory and no endpoint, finiteness, orthogonality, or node-card obstruction failures, but it failed geometric acceptance because of excessive route intersections.
+
+The port-bridge decomposition already exists:
+- deterministic subsystem placement;
+- 40 external bundles;
+- 2,404 original cross-subsystem edges retained individually;
+- 4,808 allocated boundary-port endpoints;
+- 25 side groups, no spacing group below the configured 6-unit minimum;
+- three port-reservation passes in the recorded full-graph placement run.
+
+The current allocator emits a **point** on a subsystem boundary. It does not create a physical opening, route a local escape path, or connect two subsystem sides. The output correctly reports **completeOriginalEdgeRouting=false**.
+
+A point port is not sufficient to route through a wall obstacle. This document defines the first independently testable geometry contract.
+
+## 2. Geometry model
+
+Each subsystem container is a solid region bounded by four walls. A cross-subsystem edge may cross the boundary only through the portal allocated to that exact edge and endpoint.
+
+Represent a wall as obstacle rectangles split into:
+- wall segment before the opening;
+- wall segment after the opening.
+
+Do not represent the entire subsystem container as a solid obstacle with a hole that the router cannot understand. Do not omit the wall entirely: that would allow routes to cross the subsystem boundary at arbitrary locations.
+
+Portal geometry must be axis-aligned and deterministic. Corner handling is explicit: wall pieces must not overlap across corners, and no accidental gap may appear at a corner.
+
+### 2.1 Portal record
+
+The existing point-port record is the input anchor. The geometry stage should enrich it; it must not change the stable original edge identity.
+
+Proposed portal record:
+
+| Field | Meaning |
+|---|---|
+| edgeRef | Stable identity of the original graph edge |
+| originalIndex | Original edge array index |
+| role | source or target |
+| subsystem | Owning subsystem |
+| side | left, right, top, or bottom |
+| center | Existing allocated boundary point {x, y} |
+| width | Physical opening width along the wall |
+| start, end | Exact interval occupied by the opening |
+| inwardDirection | Unit cardinal direction into the subsystem |
+| outwardDirection | Unit cardinal direction out of the subsystem |
+| wallId | Stable identifier for the owning wall |
+
+The interval must be derived from the center and width and must remain inside the wall span with the configured end inset.
+
+### 2.2 Clearance and spacing
+
+The allocator's current spacing >= 6 condition measures distance between adjacent port centers. It does **not** prove that an opening of a chosen width fits with obstacle clearance.
+
+Let:
+- d be the distance between adjacent portal centers on one side;
+- w be the opening width;
+- b be the effective obstacle buffer on each side;
+- ε be a positive numerical safety margin.
+
+A conservative non-overlap condition is:
+
+**w + 2b + 2ε <= d**
+
+Equivalently:
+
+**w <= d - 2b - 2ε**
+
+With the current minimum center spacing of 6 and shapeBufferDistance = 1, a 4-unit opening has no residual numerical margin. Do not silently assume it is safe. The effective buffer behavior must be verified against the installed Libavoid wrapper with a focused integration test. If the opening cannot fit, report it as invalid/congested and fail closed; do not shrink the buffer or move a port without updating the allocation result.
+
+The geometry stage should report at least:
+- minimum center spacing;
+- minimum usable opening width;
+- invalid portal widths;
+- overlapping portal intervals;
+- portal intervals outside wall bounds.
+
+## 3. Routing topology: local stubs, portal connectors, global middle
+
+The full router should be assembled from separately validated pieces per original external edge:
+
+1. **Source local stub:** real source card to an inner source proxy.
+2. **Source portal connector:** a fixed, axis-aligned segment through the allocated wall opening, from the inner proxy to the outer proxy.
+3. **Global middle route:** outer source proxy to outer target proxy, with subsystem walls and unrelated subsystem interiors treated as obstacles.
+4. **Target portal connector and local stub:** symmetric target-side pieces, assembled in reverse order.
+
+Final path:
+
+**real source → source local stub → source portal connector → global middle → target portal connector → target local stub → real target**
+
+The inner and outer proxy shapes are distinct. Their stable IDs are derived from edgeRef and role, not from array position alone. The fixed portal connector is the only allowed crossing of that wall for that edge.
+
+### Why proxies are needed
+
+The current routeEdges() API routes between shape IDs and attaches route endpoints to shape boundaries. It does not accept an arbitrary preselected boundary point as an edge endpoint. Therefore, the prototype must not assume it can route directly to an allocated point.
+
+Proxy shapes provide explicit router endpoints. Their dimensions and positions must be non-zero, deterministic, and tested against the wall geometry. A proxy must not overlap a wall segment or unrelated card. Its attachment point must coincide with the corresponding portal connector endpoint within the declared epsilon.
+
+Do not collapse the inner/outer proxies into one shape until an integration test proves that the router can preserve the exact opening and endpoint attachment semantics.
+
+## 4. Stage A implementation boundary
+
+Stage A implements **portal geometry only**. It does not attempt to route the 2,404 original edges.
+
+Suggested module boundary:
+- pure builder: input subsystem rectangle + side + portal intervals + wall thickness; output wall obstacle rectangles and portal records;
+- pure validator: checks finite/positive rectangles, wall coverage, portal bounds, portal interval overlaps, corner continuity, and absence of unintended gaps;
+- deterministic unit fixtures;
+- a small Libavoid integration fixture to verify that a route can pass through an opening and cannot pass through the adjacent wall.
+
+Keep this separate from allocateBoundaryPorts() initially. That function currently owns deterministic point allocation and inventory parity; portal geometry should consume its output without changing its established behavior.
+
+### Required invariants
+
+1. Every portal refers to exactly one existing edgeRef and one endpoint role.
+2. No duplicate edgeRef + role pair.
+3. Every portal center lies on the declared subsystem wall.
+4. Every opening interval is finite, positive-width, and within the wall's inset span.
+5. Openings on the same wall do not overlap after clearance is applied.
+6. Wall obstacle rectangles cover the complete wall except for declared openings.
+7. Wall pieces do not overlap each other or create gaps at corners.
+8. No non-portal point on the wall is traversable.
+9. Geometry generation is deterministic for identical inputs.
+10. Invalid geometry fails closed; it must not silently widen openings or drop wall obstacles.
+
+## 5. Stage A test matrix
+
+| Fixture | Expected result |
+|---|---|
+| One portal in the middle of one wall | Exactly one opening; remaining wall is blocked |
+| Two separated portals on one wall | Two openings, no overlap, wall blocked between them |
+| Adjacent portals at minimum allowed spacing | Accepted only if width + clearance fits |
+| Portal interval touching an inset boundary | Valid only under the explicit inclusive-boundary rule |
+| Portal interval outside wall span | Rejected |
+| Zero/negative/non-finite width | Rejected |
+| Duplicate edgeRef/role | Rejected |
+| Two portals whose clearance envelopes overlap | Rejected or explicitly marked congested; never silently merged |
+| Portal near each of the four corners | No corner gap and no overlapping wall rectangles |
+| Route aimed at the portal | Router can pass through the opening |
+| Route aimed at solid wall | Router cannot cross the wall |
+| Route aimed just outside portal clearance | Router cannot leak around the opening |
+| Repeated build with same input | Byte-for-byte stable normalized geometry |
+
+The Libavoid integration test is essential: pure rectangle tests cannot establish how the installed router expands/buffers obstacle shapes.
+
+## 6. Metrics and failure reporting
+
+Add stage-specific metrics without changing the meaning of existing route metrics:
+
+- portalCount
+- invalidPortalWidths
+- portalOverlapPairs
+- portalsOutsideWallBounds
+- wallRectangleOverlapPairs
+- wallCoverageGaps
+- wallCoverageUnexpectedBlocks
+- portalAttachmentFailures
+- wallCrossingsOutsidePortals
+
+For Stage A, the acceptance target is zero for every failure metric. Do not report completeOriginalEdgeRouting=true; this stage produces no complete original-edge routes.
+
+## 7. Follow-on sequence after Stage A
+
+Only after Stage A passes:
+
+- **B — proxy routing:** prove exact Libavoid attachment to inner/outer proxy shapes.
+- **C — local stubs:** route card-to-inner-proxy paths and measure card/container obstruction.
+- **D — portal connectors and assembly:** join local stubs and global middle paths without gaps, duplicate points, or identity loss.
+- **E — multi-subsystem fixture:** verify that third-party subsystem walls remain obstacles and each route uses only its own source/target portals.
+- **F — bounded graph samples:** 100 edges, then 512 edges, with dense member-expression traffic represented.
+- **G — full graph:** only after sample acceptance; preserve all 2,404 external edge identities.
+
+At every stage, the existing production renderer and flat ELK comparison remain unchanged. The full graph acceptance gate still requires all 2,916 original edges exactly once, zero malformed/non-finite routes, zero node-card and container obstructions, deterministic output, and separately reported crossings, overlaps, footprint, and runtime.
+
+## 8. Current evidence versus open hypotheses
+
+**Verified in existing artifacts/code:**
+- deterministic boundary point allocation exists;
+- each of the 2,404 cross-subsystem edges has one source and one target point;
+- the full placement run reported 25 side groups, zero groups below 6-unit center spacing, and three reservation passes;
+- the point allocator marks its output as incomplete routing;
+- Libavoid smoke routing has been exercised on a bounded 64-edge sample, not the complete external-edge inventory.
+
+**Not yet verified:**
+- any physical portal opening;
+- wall splitting and corner continuity;
+- actual clearance after Libavoid obstacle buffering;
+- proxy endpoint attachment;
+- local stub routing;
+- wall crossing restricted to a route's own portal;
+- complete port-bridge path assembly;
+- crossings/obstructions for a complete port-bridge graph.
+
+The next implementation change should be Stage A only. Do not implement the full router in one step and do not infer route quality from port spacing or compact node bounds.
+
+
+## 9. Stage A implementation slice — 2026-12-05
+
+A first pure-geometry implementation has been added:
+
+- Module: tools/two-level-portal-geometry.cjs
+- Tests: tests/two-level-portal-geometry.test.cjs
+- Module commit: d8baf77e4329640ab6e000449976eb96e19397d1
+- Test commit: ddcda12b463ccde281719bff606177d8b433f4b6
+
+The builder accepts a subsystem rectangle and explicitly sized portal records. It creates a non-overlapping rectangular wall frame, splits wall segments around portal intervals, reserves corner blocks, derives inward/outward directions, and rejects duplicate edgeRef/role identities, off-wall centers, corner intrusion, invalid dimensions, and overlapping clearance envelopes.
+
+The geometry builder checks wall-area conservation and wall-rectangle overlap before returning. Its current default parameters are wallThickness=2, obstacleBuffer=1, epsilon=0.05. These are prototype defaults, not yet calibrated against Libavoid's actual obstacle-buffer behavior.
+
+The new unit suite covers single/multiple portals, deterministic output, clearance acceptance/rejection, boundary validation, corner protection, wall coverage, and invalid input. GitHub push workflows were triggered for the latest test commit; their final result must be recorded before calling this slice CI-verified.
+
+**Important boundary:** this is only a pure rectangle-geometry slice. It does not yet test actual Libavoid passage through a portal, does not create proxy shapes, does not route local stubs, and does not assemble original-edge routes. The Libavoid integration check remains a required next step. Do not mark Stage A fully accepted until that integration test passes.
+
+
+### Corner-clearance refinement — 2026-12-05
+
+The first CI run exposed an overly strict test boundary assertion (the second wall segment starts exactly at the portal's upper endpoint). The test was corrected in commit b6b9e13.
+
+A subsequent geometry review identified that portal intervals must be inset from corners by the obstacle buffer plus epsilon, not merely by wall thickness. The builder now validates portal intervals against:
+
+`wallThickness + obstacleBuffer + epsilon`
+
+at both ends of each wall. The wall segments themselves still cover the full frame up to the corner blocks; only the usable portal interval is further inset. A dedicated regression test rejects a portal that would leave insufficient clearance beside a corner.
+
+Implementation commits:
+- Corner-clearance validation: f9d892470dd82d0d24a20cd8f7a4f7a977b9bbac
+- Corner-clearance regression test: a5d103b7cce969ce630dc0fb2e428096cb329c6b
+
+CI for the corrected assertion commit and the latest corner-clearance commits is the acceptance gate. The earlier Node run failed 1/333 tests due solely to the assertion described above; it must not be reported as a passing run.
+
+
+### Libavoid passage smoke test — 2026-12-05
+
+A bounded integration smoke script has been added at `tools/two-level-portal-libavoid-smoke.cjs`. The interactive graph workflow now installs the existing Libavoid package and runs this script immediately after the placement/port experiment.
+
+The fixture places an inner proxy and an outer proxy on opposite sides of one subsystem wall, inserts the wall segments produced by the portal geometry builder as Libavoid obstacles, and asks Libavoid to route between the proxies. The check requires:
+- exactly one route with finite points;
+- orthogonal segments;
+- no segment crossing any solid wall rectangle;
+- an actual crossing of the wall slab within the allocated portal interval.
+
+This is a focused proof of passage through one allocated opening. It is not yet a full negative-control suite for blocked walls, nor does it test proxy attachment against real graph nodes, local stubs, multiple portals, or assembled original-edge routes.
+
+Files:
+- `tools/two-level-portal-libavoid-smoke.cjs`
+- `.github/workflows/interactive-graph-check.yml`
+
+The latest Node unit-test step passed on commit `a30262b2f282d17277ab545d9c39e4710daf34cc`. The complete workflow and the new Libavoid smoke step were still pending/in progress when this note was added; do not mark the integration gate passed until the workflow reports success.

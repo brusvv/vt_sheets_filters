@@ -3,9 +3,9 @@
 
 [← core index](./core.md) · [← Graph index](./README.md)
 
-Diagrams 7–12 of 56.
+Diagrams 7–12 of 54.
 
-## core — diagram 7/56 (11 edges)
+## core — diagram 7/54 (11 edges)
 
 ```mermaid
 flowchart LR
@@ -32,7 +32,7 @@ flowchart LR
   n_fn_withProjectLock_f83b720139951e454bbeb8b0487d5e0c -->|CALL| n_fn_lockPerfSafe_b001d0dc7b5e4d2dca3769e1ca1ec880
 ```
 
-## core — diagram 8/56 (8 edges)
+## core — diagram 8/54 (8 edges)
 
 ```mermaid
 flowchart LR
@@ -58,7 +58,7 @@ flowchart LR
   n_scope_core_githubUpdater_gs_callback_e3f40e9a1415b99cac37cc8ce2721291 -->|CALL| n_fn_githubUpdaterParsePath_1e04d3a6269f9ee61678313997dd341b
 ```
 
-## core — diagram 9/56 (8 edges)
+## core — diagram 9/54 (8 edges)
 
 ```mermaid
 flowchart LR
@@ -84,7 +84,7 @@ flowchart LR
   n_scope_core_lock_gs_callback_lockPerf_c21d75a7a076cc5fdabef70178c65a1e -->|CALL| n_fn_triggerPerfEvent_585d8dcb428c5e79b7fc7a2b5ba322dc
 ```
 
-## core — diagram 10/56 (8 edges)
+## core — diagram 10/54 (8 edges)
 
 ```mermaid
 flowchart LR
@@ -111,7 +111,7 @@ flowchart LR
   n_entry_MENU_core_githubUpdater_gs_onO_e12da83b4c5e3788cc2cc4fd8486e5e7 -->|CALLBACK:MENU| n_fn_configureGitHubUpdaterToken_6a62eb680a8d76e629d350ea7482a0a7
 ```
 
-## core — diagram 11/56 (8 edges)
+## core — diagram 11/54 (8 edges)
 
 ```mermaid
 flowchart LR
@@ -135,7 +135,7 @@ flowchart LR
   n_entry_MENU_core_triggers_gs_onOpen_554068a0ada5b4b8d750aee874f724bd -->|CALLBACK:MENU| n_fn_createTriggers_0e9180076a16a32068ea16ef62ba4d83
 ```
 
-## core — diagram 12/56 (9 edges)
+## core — diagram 12/54 (9 edges)
 
 ```mermaid
 flowchart LR

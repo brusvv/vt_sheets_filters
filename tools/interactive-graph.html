@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>VT Rank Tracker — Interactive Dependency Graph</title>
+  <style>
+    :root{font:14px/1.45 system-ui,sans-serif;color-scheme:light dark}
+    *{box-sizing:border-box}body{margin:0;height:100vh;overflow:hidden;background:Canvas;color:CanvasText}
+    .app{height:100%;display:grid;grid-template-rows:auto 1fr}
+    header{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid color-mix(in srgb,CanvasText 18%,transparent);flex-wrap:wrap}
+    header strong{font-size:15px;margin-right:8px}.muted{opacity:.68}
+    button,input,select{font:inherit;color:inherit;background:Canvas;border:1px solid color-mix(in srgb,CanvasText 25%,transparent);border-radius:7px;padding:6px 9px}
+    button{cursor:pointer}button[aria-pressed=true]{background:Highlight;color:HighlightText}
+    input[type=search]{width:min(270px,40vw)}.checkset{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    label{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.layout{min-height:0;display:grid;grid-template-columns: minmax(0,1fr) 300px}
+    #stage{position:relative;min-width:0;min-height:0;overflow:hidden;background:color-mix(in srgb,Canvas 94%,CanvasText 6%)}
+    #minimap{position:absolute;right:12px;bottom:12px;width:190px;height:132px;border:1px solid color-mix(in srgb,CanvasText 28%,transparent);border-radius:8px;background:color-mix(in srgb,Canvas 92%,CanvasText 8%);box-shadow:0 2px 12px #0002;z-index:2;touch-action:none;cursor:crosshair}
+    #minimap[hidden]{display:none}.semantic-compact .node text{display:none}.semantic-compact .node rect{rx:2;stroke-width:.8}.semantic-detail .node text{font-size:12px;font-weight:550}
+    svg{width:100%;height:100%;display:block;touch-action:none;cursor:grab}svg.dragging{cursor:grabbing}
+    .edge{fill:none;stroke:color-mix(in srgb,CanvasText 30%,transparent);stroke-width:1.15;opacity:.48}
+    .edge.dim{opacity:.055}.edge.active{opacity:.98;stroke-width:2.8}.edge.related{opacity:.78;stroke-width:2.1;stroke-dasharray:4 2}
+    .node rect{fill:Canvas;stroke:color-mix(in srgb,CanvasText 38%,transparent);stroke-width:1.1;rx:7}
+    .node text{fill:CanvasText;font-size:11px;pointer-events:none}.node{cursor:pointer}
+    .node.dim{opacity:.13}.node.selected rect{stroke:Highlight;stroke-width:3}.node.neighbor rect{stroke:#d69e36;stroke-width:2}.node.related-node rect{stroke:#16a085;stroke-width:1.8;stroke-dasharray:3 2}
+    .node.subsystem rect{fill:color-mix(in srgb,Highlight 14%,Canvas);stroke:Highlight;stroke-width:2}
+    .group-box{fill:color-mix(in srgb,Highlight 4%,Canvas);stroke:color-mix(in srgb,Highlight 28%,transparent);stroke-width:1.2;stroke-dasharray:5 5;rx:12}
+    .group-label{fill:CanvasText;font-size:13px;font-weight:650;opacity:.72;pointer-events:none}
+    aside{border-left:1px solid color-mix(in srgb,CanvasText 18%,transparent);padding:14px;overflow:auto}
+    aside h2{font-size:16px;margin:0 0 6px}aside h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin:18px 0 7px;opacity:.7}
+    .statgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.stat{padding:9px;border:1px solid color-mix(in srgb,CanvasText 16%,transparent);border-radius:8px}.stat b{display:block;font-size:20px}
+    .pill{display:inline-block;border:1px solid color-mix(in srgb,CanvasText 22%,transparent);border-radius:99px;padding:2px 7px;margin:2px;font-size:11px}
+    .item{padding:7px 0;border-bottom:1px solid color-mix(in srgb,CanvasText 14%,transparent);overflow-wrap:anywhere}
+    .item button{padding:3px 6px;text-align:left;width:100%;border:0;background:transparent}
+    .source-link{color:LinkText;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+    .direction-controls{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}
+    .direction-controls button{font-size:11px;padding:4px 7px}
+    .toolbar-note{font-size:11px;opacity:.65}.status{margin-left:auto;font-size:12px;opacity:.72}
+    #tooltip{position:absolute;display:none;pointer-events:none;z-index:3;padding:6px 8px;border-radius:6px;background:CanvasText;color:Canvas;max-width:320px;font-size:11px}
+    .empty{padding:30px;text-align:center;opacity:.7}.file{font-family:ui-monospace,monospace;font-size:11px}
+    @media(max-width:850px){.layout{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) 220px}aside{border-left:0;border-top:1px solid color-mix(in srgb,CanvasText 18%,transparent)}header{gap:7px}header strong{width:100%}}
+  </style>
+</head>
+<body>
+<div class="app">
+<header>
+  <strong>VT Rank Tracker <span class="muted">/ Dependency Graph</span></strong>
+  <input id="search" type="search" placeholder="Search function, file, API…">
+  <select id="view" aria-label="Graph view">
+    <option value="overview">Subsystem overview</option>
+    <option value="subsystem">Subsystem drilldown</option>
+    <option value="project">Project functions</option>
+    <option value="full">Full graph (incl. member APIs)</option>
+  </select>
+  <select id="grouping" aria-label="Full graph grouping">
+    <option value="grouped">Grouped by subsystem</option>
+    <option value="unified">Unified network</option>
+  </select>
+  <button id="fit">Fit all</button>
+  <div class="checkset" id="types"></div>
+  <button id="back" hidden>← Back to overview</button>
+  <button id="reset">Reset view</button>
+  <span class="status" id="status">Loading graph…</span>
+</header>
+<div class="layout">
+  <main id="stage"><svg id="graph" role="img" aria-label="Interactive dependency graph"></svg><canvas id="minimap" width="380" height="264" aria-label="Graph minimap" role="button" tabindex="0"></canvas><div id="tooltip"></div></main>
+  <aside id="details"><div class="empty">Select a node to inspect its dependencies.</div></aside>
+</div>
+</div>
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s),svg=$('#graph'),NS='http://www.w3.org/2000/svg';
+const COLORS={CALL:'#3b82f6',CALLBACK:'#8b5cf6',CONFIG:'#d69e36',DYNAMIC:'#e8794f',MEMBER_CALL:'#16a085',READS:'#c084fc',WRITES:'#e879a5'};
+const state={graph:null,nodes:new Map(),edges:[],positions:new Map(),groupBoxes:[],selected:null,scale:1,tx:0,ty:0,drag:null,view:'overview',grouping:'grouped',drillSubsystem:null,drillFile:null,history:[],query:'',types:new Set(['CALL','CALLBACK','CONFIG','DYNAMIC','MEMBER_CALL','READS','WRITES']),neighborDepth:1,direction:'both'};
+function historyLabel(){if(state.selected){const n=state.nodes.get(state.selected);if(n)return n.label}if(state.drillFile)return state.drillFile.split('/').pop();if(state.drillSubsystem)return state.drillSubsystem;return state.view==='overview'?'overview':state.view}
+function pushHistory(){state.history.push({view:state.view,drillSubsystem:state.drillSubsystem,drillFile:state.drillFile,selected:state.selected,scale:state.scale,tx:state.tx,ty:state.ty,direction:state.direction,positions:new Map(state.positions),layoutKey:state.layoutKey,label:historyLabel()})}
+function restoreHistory(){const previous=state.history.pop();if(!previous)return;state.view=previous.view;state.drillSubsystem=previous.drillSubsystem;state.drillFile=previous.drillFile;state.selected=previous.selected;state.scale=previous.scale;state.tx=previous.tx;state.ty=previous.ty;state.direction=previous.direction;state.positions=new Map(previous.positions);state.layoutKey=previous.layoutKey;$('#view').value=state.view;render();if(state.selected){const node=state.graph.nodes.find(n=>n.id===state.selected);if(node)showDetails(node,visibleGraph())}else if(state.drillFile){showHierarchyDetails({type:'FILE_GROUP',label:state.drillFile.split('/').pop(),file:state.drillFile,subsystem:state.drillSubsystem})}else if(state.drillSubsystem){showHierarchyDetails({type:'SUBSYSTEM',label:state.drillSubsystem,subsystem:state.drillSubsystem})}else $('#details').innerHTML='<div class="empty">Select a subsystem, file, or function.</div>'}
+function el(tag,attrs={},parent=svg){const n=document.createElementNS(NS,tag);for(const[k,v]of Object.entries(attrs))n.setAttribute(k,v);parent.appendChild(n);return n}
+function text(v){return String(v??'')}
+function short(v,n=32){v=text(v);return v.length>n?v.slice(0,n-1)+'…':v}
+function sizeFor(n){const label=short(n.label,36);return {w:Math.max(92,Math.min(230,label.length*6.4+22)),h:34}}
+function groupKey(n){return n.subsystem||'unknown'}
+function makeOverview(){
+ const groups=[...new Set(state.graph.nodes.filter(n=>n.type==='GLOBAL_SYMBOL').map(groupKey))].sort();
+ const groupSet=new Set(groups);
+ const edges=new Map();
+ for(const e of state.graph.edges){
+   if(!state.types.has(e.type))continue;
+   const a=state.nodes.get(e.from),b=state.nodes.get(e.to);
+   if(!a||!b)continue;
+   const x=groupKey(a),y=groupKey(b);
+   if(x===y||!groupSet.has(x)||!groupSet.has(y))continue;
+   // Preserve edge type in the aggregation key instead of disguising
+   // CONFIG, CALLBACK and data-flow dependencies as CALL.
+   const k=JSON.stringify([x,y,e.type]);
+   edges.set(k,(edges.get(k)||0)+1);
+ }
+ const ns=groups.map(g=>({id:'subsystem:'+g,type:'SUBSYSTEM',label:g,subsystem:g,count:state.graph.nodes.filter(n=>groupKey(n)===g&&n.type==='GLOBAL_SYMBOL').length}));
+ const es=[...edges].map(([k,count])=>{
+   const [a,b,type]=JSON.parse(k);
+   return{from:'subsystem:'+a,to:'subsystem:'+b,type,count};
+ });
+ return{nodes:ns,edges:es};
+}
+function makeSubsystemFiles(subsystem){
+ const files=[...new Set(state.graph.nodes.filter(n=>n.subsystem===subsystem).flatMap(n=>[n.file,...(n.definitions||[]).map(d=>d.file)]).filter(Boolean))].sort();
+ return {nodes:files.map(file=>({id:'file:'+subsystem+':'+file,type:'FILE_GROUP',label:file.split('/').pop(),file,subsystem})),edges:[]};
+}
+function visibleGraph(){
+ if(state.view==='overview')return makeOverview();
+ if(state.view==='subsystem'&&state.drillSubsystem&&!state.drillFile)return makeSubsystemFiles(state.drillSubsystem);
+ let allNodes;
+ if(state.view==='subsystem'&&state.drillSubsystem&&state.drillFile){
+   const core=state.graph.nodes.filter(n=>n.file===state.drillFile||(n.definitions||[]).some(d=>d.file===state.drillFile)||(n.type==='SOURCE_FILE'&&n.label===state.drillFile));
+   const coreIds=new Set(core.map(n=>n.id));
+   const ids=new Set(coreIds);
+   // Expand exactly one hop from the selected file's own nodes. Do not let
+   // newly added neighbors recursively pull in the rest of the project.
+   for(const e of state.graph.edges){if(coreIds.has(e.from)||coreIds.has(e.to)){ids.add(e.from);ids.add(e.to)}}
+   allNodes=state.graph.nodes.filter(n=>ids.has(n.id));
+ }else{
+   const allowed=n=>state.view==='subsystem'&&state.drillSubsystem
+     ? n.subsystem===state.drillSubsystem
+     : state.view==='full'||n.type!=='MEMBER_EXPRESSION_TARGET';
+   allNodes=state.graph.nodes.filter(allowed);
+ }
+ const ids=new Set(allNodes.map(n=>n.id));
+ const edges=state.graph.edges.filter(e=>ids.has(e.from)&&ids.has(e.to)&&state.types.has(e.type));
+ const connected=new Set();
+ for(const e of edges){connected.add(e.from);connected.add(e.to)}
+ // Full graph is a data-completeness mode: edge filters affect only edges,
+ // never the node inventory. Keep isolated and currently disconnected nodes.
+ if(state.view==='full')return{nodes:allNodes,edges};
+ const nodes=allNodes.filter(n=>connected.has(n.id)||n.type==='GLOBAL_SYMBOL'||n.type==='SOURCE_FILE'||n.type==='DATA_RESOURCE'||n.type==='EXTERNAL_ENTRYPOINT');
+ return{nodes,edges};
+}
+function seedLayout(nodes,edges){
+ const degree=new Map(nodes.map(n=>[n.id,0]));
+ for(const e of edges){degree.set(e.from,(degree.get(e.from)||0)+1);degree.set(e.to,(degree.get(e.to)||0)+1)}
+ const ordered=list=>list.sort((a,b)=>(degree.get(b.id)||0)-(degree.get(a.id)||0)||a.label.localeCompare(b.label)||a.id.localeCompare(b.id));
+ state.groupBoxes=[];
+ if(state.drillFile){
+   const layers=[
+     new Set(['SOURCE_FILE','FILE_SCOPE','FUNCTION_SCOPE','EXTERNAL_ENTRYPOINT','UNRESOLVED_CALLBACK']),
+     new Set(['GLOBAL_SYMBOL']),
+     new Set(['DATA_RESOURCE','CONFIG_KEY','DYNAMIC_CALL_SITE','MEMBER_EXPRESSION_TARGET'])
+   ];
+   const buckets=[[],[],[],[]];
+   for(const n of nodes){const i=layers.findIndex(layer=>layer.has(n.type));buckets[i<0?3:i].push(n)}
+   buckets.forEach((list,layer)=>ordered(list).forEach((n,i)=>state.positions.set(n.id,{x:170+layer*330,y:100+i*72})));
+   return;
+ }
+ // Lay out each subsystem in its own measured rectangle. A fixed-size cell
+ // reserves more than the maximum node width/height, so labels cannot collide.
+ const CELL_W=272,CELL_H=72,PAD_X=34,PAD_TOP=54,PAD_BOTTOM=28,GAP_X=76,GAP_Y=76;
+ if(state.view==='full'&&state.grouping==='unified'){
+   ordered(nodes);
+   const cols=Math.max(1,Math.ceil(Math.sqrt(nodes.length*1.35)));
+   nodes.forEach((n,i)=>state.positions.set(n.id,{x:50+(i%cols)*272+136,y:80+Math.floor(i/cols)*72+36}));
+   return;
+ }
+ const members=new Map();
+ for(const n of nodes){const g=groupKey(n);if(!members.has(g))members.set(g,[]);members.get(g).push(n)}
+ const blocks=[...members].map(([name,list])=>{
+   ordered(list);
+   const cols=Math.max(1,Math.min(14,Math.ceil(Math.sqrt(list.length*1.35))));
+   const rows=Math.ceil(list.length/cols);
+   return{name,list,cols,rows,w:PAD_X*2+cols*CELL_W,h:PAD_TOP+rows*CELL_H+PAD_BOTTOM};
+ }).sort((a,b)=>b.w*b.h-a.w*a.h||a.name.localeCompare(b.name));
+ const totalArea=blocks.reduce((sum,b)=>sum+b.w*b.h,0);
+ const maxBlockW=Math.max(1,...blocks.map(b=>b.w));
+ const targetW=Math.max(maxBlockW,Math.sqrt(totalArea)*1.65);
+ let x=40,y=40,rowH=0;
+ for(const block of blocks){
+   if(x>40&&x+block.w>targetW){x=40;y+=rowH+GAP_Y;rowH=0}
+   state.groupBoxes.push({name:block.name,x,y,w:block.w,h:block.h});
+   block.list.forEach((n,i)=>{
+     const col=i%block.cols,row=Math.floor(i/block.cols);
+     state.positions.set(n.id,{x:x+PAD_X+col*CELL_W+CELL_W/2,y:y+PAD_TOP+row*CELL_H+CELL_H/2});
+   });
+   x+=block.w+GAP_X;rowH=Math.max(rowH,block.h);
+ }
+}
+function render(){
+ const data=visibleGraph(),nodes=data.nodes,edges=data.edges,nodeById=new Map(nodes.map(n=>[n.id,n]));
+ if(!nodes.length){svg.replaceChildren();$('#status').textContent='No nodes match current filters';return}
+ const layoutKey=state.view+':'+(state.view==='full'?state.grouping:'')+':'+nodes.map(n=>n.id).join('|');
+ if(state.layoutKey!==layoutKey){state.positions.clear();seedLayout(nodes,edges);state.layoutKey=layoutKey;fitToView(nodes);}
+ const ns=new Set(nodes.map(n=>n.id));
+ const q=state.query.toLowerCase();
+ const matches=new Set(nodes.filter(n=>(n.label+' '+n.id+' '+(n.file||'')).toLowerCase().includes(q)).map(n=>n.id));
+ const selected=state.selected&&ns.has(state.selected)?state.selected:null;
+ const incidentEdges=selected?edges.filter(e=>e.from===selected||e.to===selected):[];
+ const directNeighbors=new Set();
+ for(const e of incidentEdges)directNeighbors.add(e.from===selected?e.to:e.from);
+ const relatedEdges=selected&&state.direction==='related'
+   ? edges.filter(e=>(e.from===selected||e.to===selected)||(directNeighbors.has(e.from)&&directNeighbors.has(e.to)))
+   : selected&&state.direction==='outgoing'?edges.filter(e=>e.from===selected)
+   : selected&&state.direction==='incoming'?edges.filter(e=>e.to===selected):edges;
+ const neighbors=new Set(selected?[selected,...directNeighbors]:[]);
+ const relatedNodeIds=new Set();
+ if(selected&&state.direction==='related'){
+   // Mark endpoints of neighbor-to-neighbor edges separately from nodes
+   // connected directly to the selected node.
+   for(const e of relatedEdges){
+     if(directNeighbors.has(e.from)&&directNeighbors.has(e.to)){
+       relatedNodeIds.add(e.from);relatedNodeIds.add(e.to);
+     }
+   }
+ }
+ svg.replaceChildren();
+ // Build the complete SVG tree off-DOM. Appending thousands of nodes and
+ // edges to a live SVG one by one causes avoidable browser layout work.
+ const fragment=document.createDocumentFragment();
+ const defs=el('defs',{},fragment);const marker=el('marker',{id:'arrow',viewBox:'0 0 10 10',refX:'9',refY:'5',markerWidth:'6',markerHeight:'6',orient:'auto-start-reverse'},defs);el('path',{d:'M 0 0 L 10 5 L 0 10 z',fill:'context-stroke'},marker);
+ const scene=el('g',{transform:'translate('+state.tx+' '+state.ty+') scale('+state.scale+')'},fragment);
+ state.scene=scene;
+ applyTransform();
+ const groupLayer=el('g',{},scene);
+ if(state.view==='full'&&state.grouping==='grouped'){
+   for(const box of state.groupBoxes){
+     el('rect',{x:box.x,y:box.y,width:box.w,height:box.h,class:'group-box'},groupLayer);
+     const label=el('text',{x:box.x+16,y:box.y+27,class:'group-label'},groupLayer);
+     label.textContent=box.name;
+   }
+ }
+ const edgeLayer=el('g',{},scene),nodeLayer=el('g',{},scene);
+ for(const e of relatedEdges){const a=state.positions.get(e.from),b=state.positions.get(e.to);if(!a||!b)continue;const sa=sizeFor(nodeById.get(e.from)),sb=sizeFor(nodeById.get(e.to));const dx=b.x-a.x,dy=b.y-a.y;const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;const p=el('path',{d:'M '+(a.x+Math.sign(dx||1)*sa.w/2)+' '+a.y+' Q '+mx+' '+(my-18)+' '+(b.x-Math.sign(dx||1)*sb.w/2)+' '+b.y,class:'edge','data-type':e.type,'marker-end':'url(#arrow)',stroke:COLORS[e.type]||'#888','stroke-width':e.count?1+Math.min(4,Math.log2(e.count)):1.15},edgeLayer);if(e.count)el('title',{},p).textContent=e.count+' cross-subsystem dependencies';if(selected&&e.from!==selected&&e.to!==selected){if(state.direction==='related'&&directNeighbors.has(e.from)&&directNeighbors.has(e.to))p.classList.add('related');else p.classList.add('dim')}if(selected&&(e.from===selected||e.to===selected))p.classList.add('active');p.dataset.from=e.from;p.dataset.to=e.to}
+ for(const n of nodes){const p=state.positions.get(n.id)||{x:80,y:80},s=sizeFor(n),g=el('g',{class:'node',transform:'translate('+p.x+' '+p.y+')',role:'button',tabindex:'0','aria-label':n.label+' ('+n.type+')'},nodeLayer);g.dataset.id=n.id;const r=el('rect',{x:-s.w/2,y:-s.h/2,width:s.w,height:s.h},g);const label=el('text',{x:0,y:4,'text-anchor':'middle'},g);label.textContent=short(n.label,36);if(selected&&!neighbors.has(n.id)&&!(state.direction==='related'&&relatedNodeIds.has(n.id)))g.classList.add('dim');if(selected&&n.id===selected)g.classList.add('selected');else if(selected&&state.direction==='related'&&relatedNodeIds.has(n.id))g.classList.add('related-node');else if(selected&&neighbors.has(n.id))g.classList.add('neighbor');if(n.type==='SUBSYSTEM'||n.type==='FILE_GROUP')g.classList.add('subsystem');if(q&&!matches.has(n.id))g.classList.add('dim');g.addEventListener('click',ev=>{ev.stopPropagation();if(n.type==='SUBSYSTEM'){pushHistory();state.drillSubsystem=n.subsystem;state.drillFile=null;state.view='subsystem';$('#view').value='subsystem';state.selected=null;state.positions.clear();render();showHierarchyDetails(n);return}if(n.type==='FILE_GROUP'){pushHistory();state.drillFile=n.file;state.selected=null;state.positions.clear();render();showHierarchyDetails(n);return}if(state.selected!==n.id)pushHistory();state.selected=n.id;render();showDetails(n,visibleGraph())});g.addEventListener('pointerenter',ev=>showTip(ev,n));g.addEventListener('pointerleave',()=>$('#tooltip').style.display='none');g.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}})}
+ svg.appendChild(fragment);
+ $('#minimap').hidden=state.view==='overview';
+ applyTransform();
+ $('#status').textContent=nodes.length.toLocaleString()+' nodes · '+edges.length.toLocaleString()+' visible edges';
+ $('#back').hidden=state.history.length===0;
+ $('#back').textContent=state.history.length?'← Back to '+state.history[state.history.length-1].label:'← Back';
+
+}
+// Pin source navigation to the exact repository snapshot represented by graph.json.
+// This keeps links valid and reproducible even after the feature branch is renamed or deleted.
+const GRAPH_SOURCE_REVISION='4071a8f31a2fdf9d5511aa86099a28dae316aed0';
+function sourceUrl(file,line){
+ if(!file)return null;
+ const base='https://github.com/brusvv/vt_sheets_filters/blob/'+GRAPH_SOURCE_REVISION+'/';
+ return base+encodeURI(file)+(Number.isInteger(line)?'#L'+line:'');
+}
+function sourceLink(file,line,label){
+ const url=sourceUrl(file,line);if(!url)return '';
+ return '<a class="source-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label||file+(line?':'+line:''))+'</a>';
+}
+function renderSearchResults(){
+ const q=state.query.trim().toLowerCase();
+ if(!q){if(state.selected){const n=state.graph.nodes.find(x=>x.id===state.selected);if(n)showDetails(n,visibleGraph())}else $('#details').innerHTML='<div class="empty">Select a node to inspect its dependencies.</div>';return}
+ const matches=state.graph.nodes.filter(n=>(n.label+' '+n.id+' '+(n.file||'')+' '+(n.subsystem||'')).toLowerCase().includes(q)).slice(0,100);
+ let html='<h2>Search results</h2><div class="muted">'+matches.length+' matches'+(matches.length===100?' (first 100 shown)':'')+' across the complete graph</div>';
+ html+=matches.map(n=>'<div class="item"><span class="pill">'+esc(n.type)+'</span><button data-search-node="'+esc(n.id)+'">'+esc(n.label)+'</button><div class="muted file">'+esc(n.file||n.subsystem||n.id)+'</div></div>').join('');
+ if(!matches.length)html+='<div class="empty">No matching nodes in the graph snapshot.</div>';
+ $('#details').innerHTML=html;
+ $('#details').querySelectorAll('[data-search-node]').forEach(b=>b.addEventListener('click',()=>{
+   const node=state.graph.nodes.find(n=>n.id===b.dataset.searchNode);if(!node)return;
+   state.view='full';$('#view').value='full';state.drillSubsystem=null;state.drillFile=null;state.selected=node.id;state.positions.clear();state.layoutKey=null;render();showDetails(node,visibleGraph());
+ }));
+}
+function showHierarchyDetails(n){
+ let html='<h2>'+esc(n.label)+'</h2><div class="muted">'+(n.type==='SUBSYSTEM'?'Subsystem':'Source file')+'</div>';
+ if(n.type==='SUBSYSTEM'){
+   const files=makeSubsystemFiles(n.subsystem).nodes;
+   const functions=state.graph.nodes.filter(x=>x.subsystem===n.subsystem&&x.type==='GLOBAL_SYMBOL').length;
+   html+='<div class="statgrid"><div class="stat"><b>'+files.length+'</b><span>Files</span></div><div class="stat"><b>'+functions+'</b><span>Global symbols</span></div></div><h3>Source files</h3>'+files.map(f=>'<div class="item file">'+sourceLink(f,null,f)+'</div>').join('')+'<p class="muted">Choose a file on the graph to inspect its functions and dependencies.</p>';
+ }else{
+   const items=state.graph.nodes.filter(x=>x.subsystem===n.subsystem&&x.file===n.file);
+   html+='<div class="statgrid"><div class="stat"><b>'+items.length+'</b><span>Graph nodes</span></div><div class="stat"><b>'+items.filter(x=>x.type==='GLOBAL_SYMBOL').length+'</b><span>Global symbols</span></div></div><p class="muted">The graph now shows this file’s connected symbols and dependency nodes.</p>';
+ }
+ $('#details').innerHTML=html;
+}
+function showTip(ev,n){const t=$('#tooltip');t.textContent=n.label+(n.file?' · '+n.file:'');const rect=$('#stage').getBoundingClientRect();t.style.left=(ev.clientX-rect.left+12)+'px';t.style.top=(ev.clientY-rect.top+12)+'px';t.style.display='block'}
+function showDetails(n,data){
+ const incoming=state.graph.edges.filter(e=>e.to===n.id),outgoing=state.graph.edges.filter(e=>e.from===n.id);
+ const ref=state.graph.nodes.find(x=>x.id===n.id)||n;
+ const title=short(n.label,90);
+ let html='<h2>'+esc(title)+'</h2><div class="muted">'+esc(n.type||'SUBSYSTEM')+'</div>';
+ if(n.file||ref.file)html+='<div class="item file">'+sourceLink(n.file||ref.file,ref.line,n.file||ref.file+(ref.line?':'+ref.line:''))+'</div>';
+ if(ref.line)html+='<div class="muted">Line '+ref.line+(ref.column!=null?', column '+ref.column:'')+'</div>';
+ if(ref.definitions&&ref.definitions.length)html+='<h3>Definitions</h3>'+ref.definitions.map(d=>'<div class="item file">'+sourceLink(d.file,d.line,d.file+':'+d.line)+'</div>').join('');
+ html+='<div class="direction-controls"><button data-direction="both" aria-pressed="'+(state.direction==='both')+'">Both</button><button data-direction="outgoing" aria-pressed="'+(state.direction==='outgoing')+'">Outgoing</button><button data-direction="incoming" aria-pressed="'+(state.direction==='incoming')+'">Incoming</button><button data-direction="related" aria-pressed="'+(state.direction==='related')+'">Related</button></div>';
+ html+='<h3>Connections</h3><div class="statgrid"><div class="stat"><b>'+incoming.length+'</b><span>Incoming</span></div><div class="stat"><b>'+outgoing.length+'</b><span>Outgoing</span></div></div>';
+ html+='<h3>Outgoing</h3>'+connectionList(outgoing,'to',data.nodes);
+ html+='<h3>Incoming</h3>'+connectionList(incoming,'from',data.nodes);
+ $('#details').innerHTML=html;
+ $('#details').querySelectorAll('[data-direction]').forEach(b=>b.addEventListener('click',()=>{state.direction=b.dataset.direction;render();showDetails(n,data)}));
+ $('#details').querySelectorAll('[data-node]').forEach(b=>b.addEventListener('click',()=>{if(state.selected!==b.dataset.node)pushHistory();state.selected=b.dataset.node;render();const item=data.nodes.find(x=>x.id===state.selected)||state.graph.nodes.find(x=>x.id===state.selected);if(item)showDetails(item,visibleGraph())}));
+}
+function connectionList(list,key,nodes){if(!list.length)return'<div class="muted">None</div>';const byId=state.nodes;return list.slice(0,80).map(e=>{const id=e[key],n=byId.get(id);return'<div class="item"><span class="pill">'+esc(e.type)+'</span><button data-node="'+esc(id)+'">'+esc(n?n.label:id)+'</button>'+(e.file?'<div class="file muted">'+sourceLink(e.file,e.line,e.file+':'+e.line)+'</div>':'')+'</div>'}).join('')+(list.length>80?'<div class="muted">Showing first 80 of '+list.length+'</div>':'')}
+function esc(s){return text(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function controls(){
+ const all=Object.keys(state.graph.counts.byType);$('#types').innerHTML=all.map(t=>'<label title="'+t+'"><input type="checkbox" value="'+t+'" '+(state.types.has(t)?'checked':'')+'>'+t+' ('+state.graph.counts.byType[t]+')</label>').join('');
+ $('#types').querySelectorAll('input').forEach(x=>x.addEventListener('change',()=>{x.checked?state.types.add(x.value):state.types.delete(x.value);state.selected=null;render()}));
+ $('#search').addEventListener('input',e=>{state.query=e.target.value;render();renderSearchResults()});
+ $('#view').addEventListener('change',e=>{state.view=e.target.value;state.drillSubsystem=null;state.drillFile=null;state.selected=null;state.positions.clear();render()});
+ $('#grouping').addEventListener('change',e=>{state.grouping=e.target.value;render()});
+ $('#fit').addEventListener('click',()=>{fitToView(visibleGraph().nodes);applyTransform()});
+ const mini=$('#minimap');mini.addEventListener('pointerdown',e=>{mini.setPointerCapture(e.pointerId);moveToMinimapPoint(e)});mini.addEventListener('pointermove',e=>{if(mini.hasPointerCapture(e.pointerId))moveToMinimapPoint(e)});mini.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();const stage=$('#stage').getBoundingClientRect();state.tx=stage.width/2;state.ty=stage.height/2;applyTransform()}});
+ $('#back').addEventListener('click',restoreHistory);
+ $('#reset').addEventListener('click',()=>{state.scale=1;state.tx=0;state.ty=0;state.selected=null;state.drillSubsystem=null;state.drillFile=null;state.view='overview';$('#view').value='overview';state.history=[];state.query='';$('#search').value='';state.layoutKey=null;state.positions.clear();render()});
+}
+function fitToView(nodes){
+ const rect=$('#stage').getBoundingClientRect(),pad=36;let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+ for(const n of nodes){const p=state.positions.get(n.id);if(!p)continue;const s=sizeFor(n);minX=Math.min(minX,p.x-s.w/2);maxX=Math.max(maxX,p.x+s.w/2);minY=Math.min(minY,p.y-s.h/2);maxY=Math.max(maxY,p.y+s.h/2)}
+ if(!Number.isFinite(minX))return;
+ const width=Math.max(1,maxX-minX),height=Math.max(1,maxY-minY);
+ state.scale=Math.max(.05,Math.min(1,(rect.width-pad*2)/width,(rect.height-pad*2)/height));
+ state.tx=(rect.width-width*state.scale)/2-minX*state.scale;
+ state.ty=(rect.height-height*state.scale)/2-minY*state.scale;
+}
+function applyTransform(){
+ if(state.scene){
+   state.scene.setAttribute('transform','translate('+state.tx+' '+state.ty+') scale('+state.scale+')');
+   state.scene.classList.toggle('semantic-compact',state.scale<0.38);
+   state.scene.classList.toggle('semantic-detail',state.scale>0.82);
+ }
+ drawMinimap();
+}
+function graphBounds(nodes){
+ let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+ for(const n of nodes){const p=state.positions.get(n.id);if(!p)continue;const s=sizeFor(n);minX=Math.min(minX,p.x-s.w/2);maxX=Math.max(maxX,p.x+s.w/2);minY=Math.min(minY,p.y-s.h/2);maxY=Math.max(maxY,p.y+s.h/2)}
+ return Number.isFinite(minX)?{minX,minY,maxX,maxY,width:Math.max(1,maxX-minX),height:Math.max(1,maxY-minY)}:null;
+}
+function drawMinimap(){
+ const canvas=$('#minimap');if(!canvas||!state.graph||!state.positions.size)return;
+ const data=visibleGraph(),bounds=graphBounds(data.nodes);if(!bounds)return;
+ const ctx=canvas.getContext('2d');if(!ctx)return;
+ const w=canvas.width,h=canvas.height,pad=18,scale=Math.min((w-pad*2)/bounds.width,(h-pad*2)/bounds.height);
+ const ox=(w-bounds.width*scale)/2-bounds.minX*scale,oy=(h-bounds.height*scale)/2-bounds.minY*scale;
+ ctx.clearRect(0,0,w,h);
+ ctx.fillStyle=getComputedStyle(document.body).color;ctx.globalAlpha=.10;ctx.fillRect(0,0,w,h);ctx.globalAlpha=1;
+ ctx.fillStyle=getComputedStyle(document.body).color;ctx.globalAlpha=.48;
+ for(const n of data.nodes){const p=state.positions.get(n.id);if(!p)continue;ctx.fillRect(ox+p.x*scale-1,oy+p.y*scale-1,Math.max(2,sizeFor(n).w*scale),Math.max(2,sizeFor(n).h*scale))}
+ ctx.globalAlpha=1;
+ const stage=$('#stage').getBoundingClientRect();
+ const left=(-state.tx/state.scale),top=(-state.ty/state.scale),right=((stage.width-state.tx)/state.scale),bottom=((stage.height-state.ty)/state.scale);
+ ctx.strokeStyle='#e8794f';ctx.lineWidth=3;
+ ctx.strokeRect(ox+left*scale,oy+top*scale,(right-left)*scale,(bottom-top)*scale);
+ canvas._map={bounds,scale,ox,oy};
+}
+function moveToMinimapPoint(event){
+ const canvas=$('#minimap'),map=canvas._map;if(!map)return;
+ const rect=canvas.getBoundingClientRect(),x=(event.clientX-rect.left)*canvas.width/rect.width,y=(event.clientY-rect.top)*canvas.height/rect.height;
+ const wx=(x-map.ox)/map.scale,wy=(y-map.oy)/map.scale,stage=$('#stage').getBoundingClientRect();
+ state.tx=stage.width/2-wx*state.scale;state.ty=stage.height/2-wy*state.scale;applyTransform();
+}
+function pointerEvents(){
+ window.addEventListener('resize',()=>{state.layoutKey=null;render()});
+ svg.addEventListener('click',e=>{if(e.target!==svg)return;state.selected=null;$('#details').innerHTML='<div class="empty">Select a node to inspect its dependencies.</div>';render()});
+ svg.addEventListener('pointerdown',e=>{if(e.target.closest('.node'))return;state.drag={x:e.clientX,y:e.clientY,tx:state.tx,ty:state.ty};svg.classList.add('dragging');svg.setPointerCapture(e.pointerId)});
+ svg.addEventListener('pointermove',e=>{if(state.drag){state.tx=state.drag.tx+e.clientX-state.drag.x;state.ty=state.drag.ty+e.clientY-state.drag.y;applyTransform()}});
+ svg.addEventListener('pointerup',()=>{state.drag=null;svg.classList.remove('dragging')});
+ svg.addEventListener('wheel',e=>{e.preventDefault();const rect=svg.getBoundingClientRect();const px=e.clientX-rect.left,py=e.clientY-rect.top;const next=Math.max(.2,Math.min(3,state.scale*(e.deltaY<0?1.12:.89)));const wx=(px-state.tx)/state.scale,wy=(py-state.ty)/state.scale;state.scale=next;state.tx=px-wx*next;state.ty=py-wy*next;applyTransform()},{passive:false});
+}
+async function load(){
+ try{const response=await fetch('../analysis/graph.json');if(!response.ok)throw new Error('HTTP '+response.status);state.graph=await response.json();state.nodes=new Map(state.graph.nodes.map(n=>[n.id,n]));controls();pointerEvents();render()}
+ catch(err){console.error('Dependency graph load failed',err);$('#status').textContent='Could not load graph.json: '+err.message;$('#stage').innerHTML='<div class="empty">Open this page from the repository web server (not file://). Expected data: <code>../analysis/graph.json</code><br>'+esc(err.message)+'</div>'}
+}
+load();
+})();
+</script>
+</body>
+</html>

@@ -3,9 +3,9 @@
 
 [← sorting index](./sorting.md) · [← Graph index](./README.md)
 
-Diagrams 1–6 of 67.
+Diagrams 1–6 of 66.
 
-## sorting — diagram 1/67 (12 edges)
+## sorting — diagram 1/66 (12 edges)
 
 ```mermaid
 flowchart LR
@@ -30,7 +30,7 @@ flowchart LR
   n_fn_buildVisibleScenarioSortPlan_8d7208dd83c52e5bdc9ffec365159fca -->|CALL| n_fn_validateVisibleSortMask_6c09809cdd81779cae99da4b7f5772d7
 ```
 
-## sorting — diagram 2/67 (8 edges)
+## sorting — diagram 2/66 (8 edges)
 
 ```mermaid
 flowchart LR
@@ -56,7 +56,7 @@ flowchart LR
   n_fn_readSortVisibilityContext_366d1d7baa6f7a7584b6e856ed7e49a2 -->|CALL| n_fn_buildSortVisibilityStateFingerpri_1d6cb99df7a8817950a4d2137bff93ce
 ```
 
-## sorting — diagram 3/67 (11 edges)
+## sorting — diagram 3/66 (11 edges)
 
 ```mermaid
 flowchart LR
@@ -81,7 +81,7 @@ flowchart LR
   n_fn_restoreSortedRowVisibility_36c4b79c1c7492e164298d536cdb6edc -->|CALL| n_fn_hideRowsInGroups_4a9d386b200ff137d846992725659d38
 ```
 
-## sorting — diagram 4/67 (9 edges)
+## sorting — diagram 4/66 (9 edges)
 
 ```mermaid
 flowchart LR
@@ -109,7 +109,7 @@ flowchart LR
   n_fn_sortScenarioBlocksDetailed_2ad2d9526ae9e81eabbff8dfaffd9257 -->|CALL| n_fn_getLastScenarioRowFromData_ace11b5e81584d27f2f3d829b4f661d0
 ```
 
-## sorting — diagram 5/67 (10 edges)
+## sorting — diagram 5/66 (10 edges)
 
 ```mermaid
 flowchart LR
@@ -135,7 +135,7 @@ flowchart LR
   n_fn_transferVisibleSortPlan_959805619320c170291f336863db6837 -->|CALL| n_fn_captureVisibleSortRangeSnapshot_f19c77ce803157d7876205348ca7ac34
 ```
 
-## sorting — diagram 6/67 (11 edges)
+## sorting — diagram 6/66 (11 edges)
 
 ```mermaid
 flowchart LR

@@ -3,9 +3,9 @@
 
 [← sorting index](./sorting.md) · [← Graph index](./README.md)
 
-Diagrams 13–18 of 67.
+Diagrams 13–18 of 66.
 
-## sorting — diagram 13/67 (7 edges)
+## sorting — diagram 13/66 (7 edges)
 
 ```mermaid
 flowchart LR
@@ -30,7 +30,7 @@ flowchart LR
   n_scope_sorting_visibleSortTransfer_gs_656b1b188306996a20151798ba887b45 -->|CALL| n_fn_sortPerfStep_698c87840cd64355f05eec32ce499be4
 ```
 
-## sorting — diagram 14/67 (13 edges)
+## sorting — diagram 14/66 (13 edges)
 
 ```mermaid
 flowchart LR
@@ -54,7 +54,7 @@ flowchart LR
   n_file_sorting_sorting_gs_e8ac9cee969ae2ee09f27f80bd9f6d69 -->|CONFIG| n_config_CONFIG_visibleSortTransferEna_1fbf45c28d637777f3d59b0816be85aa
 ```
 
-## sorting — diagram 15/67 (14 edges)
+## sorting — diagram 15/66 (14 edges)
 
 ```mermaid
 flowchart LR
@@ -79,7 +79,7 @@ flowchart LR
   n_file_sorting_sortVisibility_gs_af53449752c7ff82f595d0d97d9b9c8b -->|CONFIG| n_config_CONFIG_firstRow_ea8d30eaa59cb3bb5e28852d1a2217ba
 ```
 
-## sorting — diagram 16/67 (14 edges)
+## sorting — diagram 16/66 (14 edges)
 
 ```mermaid
 flowchart LR
@@ -103,7 +103,7 @@ flowchart LR
   n_file_sorting_sortVisibility_gs_af53449752c7ff82f595d0d97d9b9c8b -->|CONFIG| n_config_CONFIG_sortStartCol_717a98373d5209af49f9ecb9be40d5c2
 ```
 
-## sorting — diagram 17/67 (12 edges)
+## sorting — diagram 17/66 (12 edges)
 
 ```mermaid
 flowchart LR
@@ -127,25 +127,26 @@ flowchart LR
   n_file_sorting_visibleSortPlan_gs_7fe9822fe5bc035d5991f4fd3d43ce6a -->|CONFIG| n_config_CONFIG_sortWidth_2bd05177176e6d47e7deebb08a2ea340
 ```
 
-## sorting — diagram 18/67 (7 edges)
+## sorting — diagram 18/66 (7 edges)
 
 ```mermaid
 flowchart LR
   n_config_CONFIG_sortStartCol_717a98373d5209af49f9ecb9be40d5c2["CONFIG.sortStartCol"]
   n_config_CONFIG_sortWidth_2bd05177176e6d47e7deebb08a2ea340["CONFIG.sortWidth"]
   n_config_CONFIG_visibleSortTransferEna_1fbf45c28d637777f3d59b0816be85aa["CONFIG.visibleSortTransferEnabled"]
-  n_dynamic_sorting_sortVisibility_gs_10_2d4d2c6ab379a3dee7773e450c311957["String(data[index][0] || '').trim"]
-  n_dynamic_sorting_sortVisibility_gs_11_b8b9badf0cb85e5a011ddf19743775a1["physicalManualCandidates.get(key).push"]
-  n_dynamic_sorting_visibleSortPlan_gs_1_2293b2a208e413af2f962d9a7e1a6232["['scoreDesc', 'scoreAsc', 'dots'].includes"]
-  n_dynamic_sorting_visibleSortPlan_gs_2_aa57581a5466cf0d831e03d594bd54fe["String(data[index][0] || '').trim"]
+  n_dynamic_sorting_visibleSortTransfer__c63e449dffe037f817b8f792fa1f776b["range[method]"]
+  n_dynamic_sorting_visibleSortTransfer__35e2fb5db0f28fe4c52dd52ffad3b783["style[method]"]
   n_file_sorting_visibleSortTransfer_gs_065453188b2fd14d0d3eae4508d8e046["sorting/visibleSortTransfer.gs"]
-  n_fn_buildSortVisibilityContextFromSna_26b108ebbc7505c0abe4af47fc5d2d4b["buildSortVisibilityContextFromSnapshots_"]
-  n_fn_buildVisibleScenarioSortPlan_8d7208dd83c52e5bdc9ffec365159fca["buildVisibleScenarioSortPlan_"]
+  n_fn_assertVisibleSortPlan_e9261fdae13551a502ca8ac9d412c5be["assertVisibleSortPlan_"]
+  n_member_mask_visibleByPhysicalPositio_a09cb5eadd370b909447dfefed9050f7["mask.visibleByPhysicalPosition.forEach"]
+  n_member_plan_blocks_forEach_d0acefc96a6d5adcba61f1cf1ff00175["plan.blocks.forEach"]
+  n_scope_sorting_visibleSortTransfer_gs_08337b8ec0c926f7c1b0ddb3b713b5b4["callback:VISIBLE_SORT_TRANSFER_FORMAT_METHODS_.forEach@905"]
+  n_scope_sorting_visibleSortTransfer_gs_a9e0c11d2a102e60815d82181dd7b267["callback:methods.forEach@987"]
   n_file_sorting_visibleSortTransfer_gs_065453188b2fd14d0d3eae4508d8e046 -->|CONFIG| n_config_CONFIG_sortStartCol_717a98373d5209af49f9ecb9be40d5c2
   n_file_sorting_visibleSortTransfer_gs_065453188b2fd14d0d3eae4508d8e046 -->|CONFIG| n_config_CONFIG_sortWidth_2bd05177176e6d47e7deebb08a2ea340
   n_file_sorting_visibleSortTransfer_gs_065453188b2fd14d0d3eae4508d8e046 -->|CONFIG| n_config_CONFIG_visibleSortTransferEna_1fbf45c28d637777f3d59b0816be85aa
-  n_fn_buildSortVisibilityContextFromSna_26b108ebbc7505c0abe4af47fc5d2d4b -->|DYNAMIC| n_dynamic_sorting_sortVisibility_gs_10_2d4d2c6ab379a3dee7773e450c311957
-  n_fn_buildSortVisibilityContextFromSna_26b108ebbc7505c0abe4af47fc5d2d4b -->|DYNAMIC| n_dynamic_sorting_sortVisibility_gs_11_b8b9badf0cb85e5a011ddf19743775a1
-  n_fn_buildVisibleScenarioSortPlan_8d7208dd83c52e5bdc9ffec365159fca -->|DYNAMIC| n_dynamic_sorting_visibleSortPlan_gs_1_2293b2a208e413af2f962d9a7e1a6232
-  n_fn_buildVisibleScenarioSortPlan_8d7208dd83c52e5bdc9ffec365159fca -->|DYNAMIC| n_dynamic_sorting_visibleSortPlan_gs_2_aa57581a5466cf0d831e03d594bd54fe
+  n_scope_sorting_visibleSortTransfer_gs_a9e0c11d2a102e60815d82181dd7b267 -->|DYNAMIC| n_dynamic_sorting_visibleSortTransfer__35e2fb5db0f28fe4c52dd52ffad3b783
+  n_scope_sorting_visibleSortTransfer_gs_08337b8ec0c926f7c1b0ddb3b713b5b4 -->|DYNAMIC| n_dynamic_sorting_visibleSortTransfer__c63e449dffe037f817b8f792fa1f776b
+  n_fn_assertVisibleSortPlan_e9261fdae13551a502ca8ac9d412c5be -->|MEMBER_CALL| n_member_mask_visibleByPhysicalPositio_a09cb5eadd370b909447dfefed9050f7
+  n_fn_assertVisibleSortPlan_e9261fdae13551a502ca8ac9d412c5be -->|MEMBER_CALL| n_member_plan_blocks_forEach_d0acefc96a6d5adcba61f1cf1ff00175
 ```

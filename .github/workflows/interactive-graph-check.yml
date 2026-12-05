@@ -1,0 +1,46 @@
+name: Interactive graph prototype
+
+on:
+  push:
+    branches:
+      - feat/interactive-project-graph
+  pull_request:
+    branches:
+      - main
+      - fix/rank-scroller-next-rank-window
+      - fix/graph-rendering-and-docs
+
+concurrency:
+  group: \${{ github.workflow }}-\${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Validate interactive graph script syntax
+        run: node tools/validate-interactive-graph.cjs
+      - name: Run interactive graph tests
+        run: node --test tools/interactive-graph.test.cjs
+      - name: Install browser test runner
+        run: npm install --no-save --package-lock=false @playwright/test@1.56.1 elkjs@0.12.2 @mr_mint/elkjs-libavoid@0.5.0
+      - name: Run two-level placement and boundary-port experiment
+        run: node tools/two-level-routing-experiment.cjs
+      - name: Verify Libavoid can route through an allocated portal
+        run: node tools/two-level-portal-libavoid-smoke.cjs
+      - name: Run Libavoid 64-edge routing smoke sample
+        run: node tools/two-level-libavoid-routing.cjs --sample=64
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run browser interaction tests
+        run: npx playwright test --config=tools/playwright.config.cjs

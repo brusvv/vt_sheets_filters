@@ -54,7 +54,7 @@ function buildGraph(inventory) {
     if (!nodes.has(id)) {
       nodes.set(id, candidate);
     } else {
-      const identityFields = ['type', 'label', 'subsystem', 'resourceKind', 'receiverPath', 'method'];
+      const identityFields = ['type', 'label', 'subsystem', 'resourceKind', 'receiverPath', 'receiverExpression', 'method'];
       const identityOf = value => JSON.stringify(identityFields.map(field => value[field] ?? null));
       if (identityOf(nodes.get(id)) !== identityOf(candidate)) {
         nodeIdCollisions.push({id, existing: nodes.get(id), incoming: candidate});
@@ -132,6 +132,7 @@ function buildGraph(inventory) {
       label: call.calleePath,
       subsystem: 'member-expression',
       receiverPath: call.receiverPath,
+      receiverExpression: call.receiverExpression,
       method: call.method
     });
     edges.push({
@@ -145,7 +146,7 @@ function buildGraph(inventory) {
       end: call.end,
       expression: call.expression,
       computed: call.computed,
-      confidence: 'static-member-path',
+      confidence: 'static-member-name',
       resolution: 'unresolved-target-kind'
     });
   }
