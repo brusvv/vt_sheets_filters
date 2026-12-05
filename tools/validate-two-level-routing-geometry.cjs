@@ -106,20 +106,20 @@ function measureRoutePairs(routes) {
     const [left, right] = key.split(':').map(Number);
     const a = routes[left];
     const b = routes[right];
-    let relation = null;
-    for (let i = 1; i < a.points.length && !relation; i++) {
+    let hasCrossing = false;
+    let hasOverlap = false;
+    let hasTouch = false;
+    for (let i = 1; i < a.points.length; i++) {
       for (let j = 1; j < b.points.length; j++) {
         const found = segmentRelation(a.points[i - 1], a.points[i], b.points[j - 1], b.points[j]);
-        if (found === 'crossing' || found === 'overlap') {
-          relation = found;
-          break;
-        }
-        if (found === 'touch') relation = 'touch';
+        if (found === 'crossing') hasCrossing = true;
+        else if (found === 'overlap') hasOverlap = true;
+        else if (found === 'touch') hasTouch = true;
       }
     }
-    if (relation === 'crossing') metrics.crossingPairs++;
-    else if (relation === 'overlap') metrics.overlapPairs++;
-    else if (relation === 'touch') metrics.touchingPairs++;
+    if (hasCrossing) metrics.crossingPairs++;
+    if (hasOverlap) metrics.overlapPairs++;
+    if (hasTouch) metrics.touchingPairs++;
   }
   return metrics;
 }
