@@ -24,10 +24,13 @@ function fixture() {
       geometryAccepted: false,
       geometry: {
         nodes: [
-          {id: 'source', x: 0, y: 0, width: 10, height: 10},
-          {id: 'target', x: 90, y: 0, width: 10, height: 10}
+          {id: 'source', subsystem: 'alpha', x: 0, y: 0, width: 10, height: 10},
+          {id: 'target', subsystem: 'beta', x: 90, y: 0, width: 10, height: 10}
         ],
-        subsystemContainers: []
+        subsystemContainers: [
+          {id: 'alpha-box', subsystem: 'alpha', x: -5, y: -5, width: 20, height: 20},
+          {id: 'beta-box', subsystem: 'beta', x: 85, y: -5, width: 20, height: 20}
+        ]
       },
       routes: [{
         originalIndex: 0,
@@ -64,7 +67,8 @@ test('independent validator rejects missing and duplicate route inventory', () =
 test('independent validator rejects a route through an unrelated node rectangle', () => {
   const {graph, artifact} = fixture();
   graph.nodes.push({id: 'obstacle', subsystem: 'gamma'});
-  artifact.geometry.nodes.push({id: 'obstacle', x: 40, y: 0, width: 10, height: 10});
+  artifact.geometry.nodes.push({id: 'obstacle', subsystem: 'gamma', x: 40, y: 0, width: 10, height: 10});
+  artifact.geometry.subsystemContainers.push({id: 'gamma-box', subsystem: 'gamma', x: 35, y: -5, width: 20, height: 20});
   const result = validateGeometry(artifact, graph);
   assert.equal(result.geometryAccepted, false);
   assert.equal(result.metrics.nodeObstructionPairs, 1);
@@ -85,7 +89,15 @@ test('route-pair classifier distinguishes proper crossings, overlaps and endpoin
   ), 'touch');
 });
 
-test('route-pair metrics exclude pairs sharing an original graph endpoint', () => {
+test('route-pair metrics still detect shared path overlap for edges with a common endpoint', () => {
+  const metrics = measureRoutePairs([
+    {from: 'a', to: 'b', points: [{x: 0, y: 5}, {x: 10, y: 5}]},
+    {from: 'a', to: 'c', points: [{x: 0, y: 5}, {x: 10, y: 5}]}
+  ]);
+  assert.equal(metrics.overlapPairs, 1);
+});
+
+test('route-pair metrics exclude only the shared endpoint touch, not unrelated crossings', () => {
   const metrics = measureRoutePairs([
     {from: 'a', to: 'b', points: [{x: 0, y: 5}, {x: 10, y: 5}]},
     {from: 'b', to: 'c', points: [{x: 5, y: 0}, {x: 5, y: 10}]},
