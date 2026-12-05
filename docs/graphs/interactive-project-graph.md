@@ -306,3 +306,14 @@ The validator reports crossings and touches separately. Pairs that meet at a com
 The manual full-routing workflow runs this validator after generating all routes and stores both the route artifact and the independent validation report. A non-zero validator exit blocks artifact upload. The route-generation artifact continues to set `geometryAccepted: false`; only the separate validator computes its own acceptance result.
 
 **Status at this documentation update:** implementation and unit tests are present; the full 2,404-edge workflow has not yet been manually dispatched. No full-route geometry acceptance is claimed. Production visualization and Apps Script runtime remain unchanged; PR #21 remains Draft.
+
+
+## Full Libavoid benchmark attempt — 2026-12-05
+
+Manual workflow run [47516958001](https://github.com/brusvv/vt_sheets_filters/actions/runs/47516958001) checked out `3bdde89a7864e3ad6c86b0e463405bf2707d15c2`. Full routing completed successfully in 1,378,774 ms: 1,310 nodes, all 2,916 original routes (512 internal and 2,404 cross-subsystem), 69 routing batches at concurrency 4, 12,638 segments, and 10,234 bends. The route generator reported zero endpoint attachment failures, non-finite routes, non-orthogonal segments, and unrelated-card obstruction pairs.
+
+The independent validator then crashed before emitting its report. Root cause: its unrelated-card obstruction helper assumes orthogonal segments, but the validator invoked it even after detecting a malformed diagonal segment. This was a validator failure, not evidence that the generated routes passed geometry acceptance. No artifacts were uploaded in this run, so independent crossing, overlap, node-collision, and containment metrics remain unknown.
+
+The validator now skips the orthogonal-only obstruction scan for a route already marked as non-orthogonal, while retaining the non-orthogonal violation as a hard rejection. A regression test covers the former crash path. Its CLI also emits a structured JSON `fatalError` report for unexpected exceptions. The workflow uploads available route and validation artifacts with `if: always()`, so a validation failure no longer discards the generated route inventory.
+
+CI on HEAD `7ab316d4a9e7341a5eb957f03bbae2122e5109a1` passed both push and PR workflows (interactive graph and Node unit tests). Follow-up changes `dc4bf68` and `88c0519` improve diagnostics and artifact retention; their CI and a fresh full benchmark are pending. Do not claim geometry acceptance until a fresh full run produces a successful independent report.
