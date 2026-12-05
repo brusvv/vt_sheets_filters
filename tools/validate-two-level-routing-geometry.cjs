@@ -159,6 +159,14 @@ function validateGeometry(artifact, graph) {
   }
   const nodeById = new Map(geometry.nodes.map(node => [node.id, node]));
   const graphNodeIds = new Set(graph.nodes.map(node => node.id));
+  const graphNodeById = new Map(graph.nodes.map(node => [node.id, node]));
+  let nodeSubsystemMismatches = 0;
+  for (const node of geometry.nodes) {
+    const source = graphNodeById.get(node.id);
+    if (!source || (node.subsystem || 'unknown') !== (source.subsystem || 'unknown')) {
+      nodeSubsystemMismatches++;
+    }
+  }
   const nodeIdsMatch = nodeById.size === graph.nodes.length &&
     geometry.nodes.length === graph.nodes.length &&
     [...graphNodeIds].every(id => nodeById.has(id));
@@ -269,6 +277,7 @@ function validateGeometry(artifact, graph) {
     nodeObstructionPairs,
     nodeCollisionPairs: nodeCollisions.length,
     invalidNodeGeometry,
+    nodeSubsystemMismatches,
     containerInventoryComplete,
     invalidContainerGeometry,
     nodesOutsideContainers,
@@ -280,6 +289,7 @@ function validateGeometry(artifact, graph) {
   };
   if (!containerInventoryComplete) issues.push('subsystem container inventory does not match graph');
   if (invalidNodeGeometry > 0) issues.push('invalid node rectangles: ' + invalidNodeGeometry);
+  if (nodeSubsystemMismatches > 0) issues.push('node subsystem identities do not match graph: ' + nodeSubsystemMismatches);
   if (missingRoutes > 0) issues.push('missing original routes: ' + missingRoutes);
   if (endpointFailures > 0) issues.push('route endpoint attachment failures: ' + endpointFailures);
   if (nonFiniteRoutes > 0) issues.push('routes with invalid coordinates: ' + nonFiniteRoutes);
@@ -292,7 +302,7 @@ function validateGeometry(artifact, graph) {
   if (crossings.overlapPairs > 0 || crossings.crossingPairs > MAX_CROSSING_PAIRS) {
     issues.push('route intersections exceed acceptance limits');
   }
-  const accepted = nodeIdsMatch && invalidNodeGeometry === 0 && containerInventoryComplete && invalidContainerGeometry === 0 &&
+  const accepted = nodeIdsMatch && invalidNodeGeometry === 0 && nodeSubsystemMismatches === 0 && containerInventoryComplete && invalidContainerGeometry === 0 &&
     nodesOutsideContainers === 0 && subsystemOverlapPairs === 0 && missingRoutes === 0 && routes.length === graph.edges.length &&
     endpointFailures === 0 && nonFiniteRoutes === 0 && nonOrthogonalSegments === 0 &&
     nodeObstructionPairs === 0 && nodeCollisions.length === 0 &&
