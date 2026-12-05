@@ -60,6 +60,12 @@ test('rejects portals that intrude into a corner or exceed wall bounds', () => {
   ]), /exceeds usable wall span/);
 });
 
+test('reserves obstacle-buffer clearance between portal openings and wall corners', () => {
+  assert.throws(() => buildSubsystemPortalGeometry(box, [
+    portal('e1', 'top', {x: 4, y: 0}, 2)
+  ], {wallThickness: 2, obstacleBuffer: 1, epsilon: 0.05}), /exceeds usable wall span/);
+});
+
 test('rejects non-positive widths and duplicate edgeRef/role identities', () => {
   assert.throws(() => buildSubsystemPortalGeometry(box, [
     portal('e1', 'bottom', {x: 50, y: 80}, 0)
