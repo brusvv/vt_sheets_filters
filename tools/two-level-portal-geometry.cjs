@@ -15,28 +15,28 @@ function rectanglesOverlap(a, b, epsilon = EPSILON) {
     a.y + a.height > b.y + epsilon;
 }
 
-function sideSpec(container, side, wallThickness) {
+function sideSpec(container, side, wallThickness, portalClearance = 0) {
   if (side === 'top') return {
-    axis: 'x', min: container.x + wallThickness,
-    max: container.x + container.width - wallThickness,
+    axis: 'x', min: container.x + wallThickness + portalClearance,
+    max: container.x + container.width - wallThickness - portalClearance,
     boundary: container.y, inwardDirection: {x: 0, y: 1},
     outwardDirection: {x: 0, y: -1}
   };
   if (side === 'bottom') return {
-    axis: 'x', min: container.x + wallThickness,
-    max: container.x + container.width - wallThickness,
+    axis: 'x', min: container.x + wallThickness + portalClearance,
+    max: container.x + container.width - wallThickness - portalClearance,
     boundary: container.y + container.height, inwardDirection: {x: 0, y: -1},
     outwardDirection: {x: 0, y: 1}
   };
   if (side === 'left') return {
-    axis: 'y', min: container.y + wallThickness,
-    max: container.y + container.height - wallThickness,
+    axis: 'y', min: container.y + wallThickness + portalClearance,
+    max: container.y + container.height - wallThickness - portalClearance,
     boundary: container.x, inwardDirection: {x: 1, y: 0},
     outwardDirection: {x: -1, y: 0}
   };
   return {
-    axis: 'y', min: container.y + wallThickness,
-    max: container.y + container.height - wallThickness,
+    axis: 'y', min: container.y + wallThickness + portalClearance,
+    max: container.y + container.height - wallThickness - portalClearance,
     boundary: container.x + container.width, inwardDirection: {x: -1, y: 0},
     outwardDirection: {x: 1, y: 0}
   };
@@ -118,7 +118,7 @@ function buildSubsystemPortalGeometry(container, inputPortals, options = {}) {
       throw new TypeError('portal center and positive width must be finite');
     }
 
-    const spec = sideSpec(container, portal.side, wallThickness);
+    const spec = sideSpec(container, portal.side, wallThickness, obstacleBuffer + epsilon);
     const centerOnBoundary = spec.axis === 'x'
       ? Math.abs(portal.center.y - spec.boundary) <= epsilon
       : Math.abs(portal.center.x - spec.boundary) <= epsilon;
