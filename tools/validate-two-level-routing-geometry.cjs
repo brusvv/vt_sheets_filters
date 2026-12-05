@@ -242,15 +242,22 @@ function validateGeometry(artifact, graph) {
     const target = nodeById.get(route.to);
     if (!source || !target || !pointOnBoundary(points[0], source) ||
         !pointOnBoundary(points[points.length - 1], target)) endpointFailures++;
+    let malformedSegments = 0;
     for (let i = 1; i < points.length; i++) {
-      if (Math.abs(points[i - 1].x - points[i].x) > EPSILON &&
-          Math.abs(points[i - 1].y - points[i].y) > EPSILON) nonOrthogonalSegments++;
+      const dx = Math.abs(points[i - 1].x - points[i].x);
+      const dy = Math.abs(points[i - 1].y - points[i].y);
+      if (dx > EPSILON && dy > EPSILON) {
+        nonOrthogonalSegments++;
+        malformedSegments++;
+      }
     }
     const record = {...route, points};
-    for (const node of geometry.nodes) {
-      if (node.id === route.from || node.id === route.to) continue;
-      if (points.slice(1).some((point, index) =>
-        segmentHitsRectInterior(points[index], point, node))) nodeObstructionPairs++;
+    if (malformedSegments === 0) {
+      for (const node of geometry.nodes) {
+        if (node.id === route.from || node.id === route.to) continue;
+        if (points.slice(1).some((point, index) =>
+          segmentHitsRectInterior(points[index], point, node))) nodeObstructionPairs++;
+      }
     }
     validRoutes.push(record);
   }
