@@ -100,7 +100,7 @@ test('route-pair metrics still detect shared path overlap for edges with a commo
 test('route-pair metrics exclude only the shared endpoint touch, not unrelated crossings', () => {
   const metrics = measureRoutePairs([
     {from: 'a', to: 'b', points: [{x: 0, y: 5}, {x: 10, y: 5}]},
-    {from: 'b', to: 'c', points: [{x: 5, y: 0}, {x: 5, y: 10}]},
+    {from: 'b', to: 'c', points: [{x: 10, y: 5}, {x: 10, y: 10}]},
     {from: 'x', to: 'y', points: [{x: 5, y: 0}, {x: 5, y: 10}]}
   ]);
   assert.equal(metrics.crossingPairs, 1);
