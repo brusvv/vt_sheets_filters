@@ -102,6 +102,16 @@ test('independent validator rejects overlapping subsystem containers', () => {
   assert.equal(result.metrics.subsystemOverlapPairs, 1);
 });
 
+test('independent validator rejects duplicate subsystem container identities', () => {
+  const {graph, artifact} = fixture();
+  artifact.geometry.subsystemContainers.push({
+    id: 'duplicate-alpha-box', subsystem: 'alpha', x: -5, y: -5, width: 20, height: 20
+  });
+  const result = validateGeometry(artifact, graph);
+  assert.equal(result.geometryAccepted, false);
+  assert.equal(result.metrics.containerInventoryComplete, false);
+});
+
 test('route-pair classifier distinguishes proper crossings, overlaps and endpoint touches', () => {
   assert.equal(segmentRelation(
     {x: 0, y: 5}, {x: 10, y: 5},
@@ -115,6 +125,15 @@ test('route-pair classifier distinguishes proper crossings, overlaps and endpoin
     {x: 0, y: 5}, {x: 10, y: 5},
     {x: 10, y: 5}, {x: 10, y: 10}
   ), 'touch');
+});
+
+test('segment spatial index does not pair routes whose bounding boxes overlap only in empty space', () => {
+  const metrics = measureRoutePairs([
+    {from: 'a', to: 'b', points: [{x: 0, y: 0}, {x: 1000, y: 0}, {x: 1000, y: 1000}]},
+    {from: 'c', to: 'd', points: [{x: 0, y: 1000}, {x: 0, y: 500}, {x: 500, y: 500}]}
+  ]);
+  assert.equal(metrics.candidateRoutePairs, 0);
+  assert.equal(metrics.crossingPairs, 0);
 });
 
 test('route-pair metrics count both a crossing and a shared segment for one route pair', () => {
