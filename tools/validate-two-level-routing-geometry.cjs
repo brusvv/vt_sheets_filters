@@ -106,7 +106,6 @@ function measureRoutePairs(routes) {
     const [left, right] = key.split(':').map(Number);
     const a = routes[left];
     const b = routes[right];
-    if (a.from === b.from || a.from === b.to || a.to === b.from || a.to === b.to) continue;
     let relation = null;
     for (let i = 1; i < a.points.length && !relation; i++) {
       for (let j = 1; j < b.points.length; j++) {
@@ -214,12 +213,17 @@ function validateGeometry(artifact, graph) {
     nonOrthogonalSegments,
     nodeObstructionPairs,
     nodeCollisionPairs: nodeCollisions.length,
+    containerInventoryComplete,
+    invalidContainerGeometry,
+    nodesOutsideContainers,
+    subsystemOverlapPairs,
     nodeBoundsWidth: Number(width.toFixed(2)),
     nodeBoundsHeight: Number(height.toFixed(2)),
     nodeBoundsArea: Number((width * height).toFixed(2)),
     ...crossings
   };
-  const accepted = nodeIdsMatch && missingRoutes === 0 && routes.length === graph.edges.length &&
+  const accepted = nodeIdsMatch && containerInventoryComplete && invalidContainerGeometry === 0 &&
+    nodesOutsideContainers === 0 && subsystemOverlapPairs === 0 && missingRoutes === 0 && routes.length === graph.edges.length &&
     endpointFailures === 0 && nonFiniteRoutes === 0 && nonOrthogonalSegments === 0 &&
     nodeObstructionPairs === 0 && nodeCollisions.length === 0 &&
     crossings.overlapPairs === 0 && crossings.crossingPairs <= MAX_CROSSING_PAIRS;
