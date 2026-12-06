@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
   selectBundleRepresentatives,
+  orderRouteItems,
   buildOutwardProxyPort,
   buildCorridorMatrixRoutingGraph,
   pointOnRectBoundary,
@@ -68,6 +69,31 @@ test('corridor representative selection rejects invalid plans and sample sizes',
   assert.throws(() => selectBundleRepresentatives(null), /bundles/);
   assert.throws(() => selectBundleRepresentatives(samplePlan(), {perBundle: 0}), /positive integer/);
   assert.throws(() => selectBundleRepresentatives(samplePlan(), {perBundle: 1.5}), /positive integer/);
+});
+
+test('route ordering is deterministic and can prioritize longer corridors without changing identity', () => {
+  const selected = [
+    {edgeRef: 'short', originalIndex: 1},
+    {edgeRef: 'long', originalIndex: 2},
+    {edgeRef: 'middle', originalIndex: 3}
+  ];
+  const proxy = (edgeRef, role, x) => ({
+    edgeRef, role, rect: {x, y: 0, width: 2, height: 2}
+  });
+  const proxies = new Map();
+  for (const [edgeRef, start, end] of [
+    ['short', 0, 10], ['long', 0, 100], ['middle', 0, 40]
+  ]) {
+    proxies.set(edgeRef + '\u0000source', proxy(edgeRef, 'source', start));
+    proxies.set(edgeRef + '\u0000target', proxy(edgeRef, 'target', end));
+  }
+  assert.deepEqual(orderRouteItems(selected, proxies).map(item => item.edgeRef),
+    ['short', 'long', 'middle']);
+  assert.deepEqual(orderRouteItems(selected, proxies, 'longest-first').map(item => item.edgeRef),
+    ['long', 'middle', 'short']);
+  assert.deepEqual(orderRouteItems(selected, proxies, 'longest-first').map(item => item.edgeRef),
+    orderRouteItems(selected, proxies, 'longest-first').map(item => item.edgeRef));
+  assert.throws(() => orderRouteItems(selected, proxies, 'random'), /route order/);
 });
 
 test('routing graph preserves all container and outer-proxy obstacles with exact edge endpoints', () => {
