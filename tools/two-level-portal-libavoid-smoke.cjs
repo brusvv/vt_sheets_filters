@@ -140,8 +140,9 @@ async function runPortalLibavoidSmoke(routeEdges) {
     epsilon: 0.05
   });
   let closedWallBlocked = false;
+  let closedRoutes = null;
   try {
-    const closedRoutes = await routeEdges(
+    closedRoutes = await routeEdges(
       buildPortalSmokeGraph(closedGeometry, 'closed-wall', 50),
       {
         routingType: 'orthogonal',
