@@ -801,3 +801,10 @@ The exact-head reservation artifact from Interactive Graph PR run [47685839728](
 Only the 1,000-unit horizontal barrier on edge 42 removes the target crossing. Its obstacle spans approximately x=7,315.13–11,432.73 at y=7,014.25, and the rerouted edge 831 takes a substantially longer detour. The candidate still adds three other route-pair crossings, so it is rejected as a geometry improvement. The vertical edge-831 barriers do not remove the target crossing. All four variants retain zero overlap and touching pairs.
 
 The follow-up extends the same measured crossing segment in both directions by 1,500 and 2,000 units. This is a bounded diagnostic to determine whether a longer horizontal barrier can reduce the three residual new crossings; it is not an invitation to accept a barrier that blocks unrelated proxies, containers, or routes. Exact-head results remain pending. No production allocator, renderer, graph generator, Apps Script runtime, or production routing pipeline is changed. Stage A remains open, Stage B remains blocked, and PR #21 remains Draft.
+
+
+### Reservation-obstacle side effects — additional rejection condition
+
+Independent inspection of the 1,000-unit edge-42 barrier found that the obstacle itself intersects unrelated routes in the unchanged baseline: edge 564 (segment 2, near its endpoint) and edge 815 (segment 0). This is separate from the three new crossings in the rerouted 40-route matrix. Therefore, the candidate is invalid even before considering its aggregate crossing regression: a local reservation must not silently block other routes that were not included in the one-edge reroute transaction.
+
+The reservation smoke now records obstacle intersections against every unaffected baseline route, buffer-expanded subsystem containers, and all outer proxies. These are explicit side-effect counters/lists in the artifact. The longer 1,500/2,000-unit tests remain diagnostic only and cannot be accepted if they obstruct any unrelated route, proxy, or container. This additional check is required for every future reservation candidate.
