@@ -675,3 +675,54 @@ This gives several spatially concentrated groups rather than 13 unrelated global
 - **Spreadsheet/member-expression corridor:** 1090 ↔ 2912 around (9643.5, 4283.4), spatially separate from the sorting/config crossing.
 
 The coordinates are geometric observations from this specific 40-route diagnostic matrix, not a complete graph routing inventory. The next design should consider reserving independent horizontal/vertical corridor lanes for these clusters, with a local regression test for each cluster, rather than a blanket global penalty or more endpoint-side permutations.
+
+
+## Exact-head corridor matrix and reservation investigation — 2026-12-06
+
+Tested code/documentation HEAD: `075474fb8b8df8acc43dbfca9e125a89654ebda0`.
+
+### Exact-head CI
+
+- Node unit tests push [47670291361](https://github.com/brusvv/vt_sheets_filters/actions/runs/47670291361): success.
+- Node unit tests PR [47670299247](https://github.com/brusvv/vt_sheets_filters/actions/runs/47670299247): success.
+- Interactive graph push [47670291378](https://github.com/brusvv/vt_sheets_filters/actions/runs/47670291378): failure.
+- Interactive graph PR [47670299203](https://github.com/brusvv/vt_sheets_filters/actions/runs/47670299203): failure.
+
+The two interactive runs produced matching job outcomes. Syntax, interactive graph tests, two-level placement, inner portal proxies/connectors, and the bootstrap bottom-side corridor all passed. The main `validate` job then failed its default 40-route corridor matrix because it does not apply the already-tested diagnostic move `683 target → top`: the run reports 13 overlapping route pairs. Its crossing-penalty-only/no-nudging comparison reports 14 overlaps. The longest-first run with `683 target → top` passes route-level validation and reproduces the original-order geometry exactly. Later browser and 64-edge smoke steps are skipped after the validate failure.
+
+The separate exact-head candidate job for `683 target → top` passes route-level validation with 13 crossing pairs, 0 overlaps, and 0 touchings; average route length 5,533.57 and 3.83 bends. This confirms that the red workflow is not evidence of a regression in the portal implementation: the gating default matrix is using a different endpoint assignment from the best measured candidate. The diagnostic matrix is still not full original-edge routing.
+
+### Candidate comparison on this HEAD
+
+| Candidate | Crossing pairs | Overlap pairs | Touching pairs | Average route length | Average bends | Result |
+|---|---:|---:|---:|---:|---:|---|
+| 683 target → top | 13 | 0 | 0 | 5,533.57 | 3.83 | Best measured |
+| 683 target → top, longest-first | 13 | 0 | 0 | 5,533.57 | 3.83 | Identical geometry; no benefit |
+| 683 target → top + 141 target → top | 15 | 0 | 0 | 5,585.67 | 3.70 | Reject |
+| 683 target → top + 141 target → right | 16 | 0 | 0 | 5,566.83 | 3.73 | Reject |
+| 683 target → top + 141 target → top + 2901 source → bottom | 16 | 0 | 0 | 5,768.54 | 3.83 | Reject |
+
+The isolated `2901` source-side top/bottom variants also fail overlap validation. Do not continue endpoint-side permutations for edge 2901 under the current strategy. Keep `683 target → top` as the comparison baseline; do not adopt the 141 or 2901 moves.
+
+Note: the matrix artifact's `geometryAccepted` field is deliberately hard-coded to `false` because this harness is diagnostic-only. Use `validation.passed` and the individual counters to describe route-level results; neither value implies complete original-edge routing.
+
+### Local corridor reservation: code inspection and next experiment
+
+The current diagnostic harness has three distinct mechanisms:
+- `buildAlternateSideAssignment()` changes a selected endpoint's wall side and re-slots ports on that side.
+- `analyzeOuterProxyCorridors()` checks proxy/container and proxy/proxy clearance.
+- `runOuterProxyCorridorMatrixSmoke()` sends the 40 representative routes through one Libavoid transaction, with subsystem containers and all outer proxies as obstacles.
+
+There is currently no route-specific corridor reservation or route-as-obstacle mechanism in these modules. Route ordering only supports `original` and `longest-first`; the latter is geometrically identical to original order on this sample.
+
+The next useful experiment is therefore a **pair-isolated route reservation smoke**, not another global endpoint move:
+
+1. Reproduce the accepted 683-top / original-order 40-route baseline with the same layout, proxy inventory, obstacle buffer, and routing parameters.
+2. Select the crossing pair 42 ↔ 831 from the baseline. Their interior segments cross at approximately (9496.85, 7014.30): edge 42 has a horizontal segment from x≈8315.13 to x≈10432.73 at y≈7014.30; edge 831 has a vertical segment at x≈9496.85.
+3. Convert one baseline route's interior orthogonal segments into thin, buffer-aware obstacle rectangles, then re-route only the other route with its original endpoint proxies and the unchanged subsystem/proxy obstacle inventory.
+4. Run both reservation directions. Measure whether the selected crossing disappears, whether new overlaps/touchings or unrelated route-pair conflicts appear, and the route-length/bend penalty.
+5. Keep this as a bounded diagnostic. A successful two-route result does not establish that all 40 routes, much less all 2,404 external edges, can be assembled without conflicts.
+
+The reservation must be local and explicit: do not introduce a global crossing penalty, alter the production allocator, or change the production route pipeline. If the pair fixture is promising, extend it to one compact spatial cluster and add deterministic regression tests before attempting a larger sample.
+
+Stage A remains open. Stage B remains blocked. PR #21 remains Draft.
