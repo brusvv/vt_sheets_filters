@@ -109,7 +109,7 @@ function buildCorridorMatrixRoutingGraph(placement, proxies, selectedItems) {
     proxyByIdentity.set(identity, proxy);
   }
 
-  const selectedRefs = new Set(selectedItems.map(item => item.edgeRef));
+  const routedEndpointRefs = new Set(selectedItems.map(item => item.edgeRef));
   const children = [
     ...placement.subsystemContainers.map(box => ({
       id: 'corridor-matrix-obstacle:subsystem:' + encodeURIComponent(box.subsystem),
@@ -123,18 +123,19 @@ function buildCorridorMatrixRoutingGraph(placement, proxies, selectedItems) {
       };
       // Only routed endpoints need a directional pin. The remaining 4,728
       // outer proxies stay full rectangular obstacles without unused pins.
-      if (selectedRefs.has(proxy.edgeRef)) {
+      if (routedEndpointRefs.has(proxy.edgeRef)) {
         node.ports = [buildOutwardProxyPort(proxy)];
       }
       return node;
     })
   ];
   const edges = [];
+  const seenRefs = new Set();
   for (const item of selectedItems) {
-    if (selectedRefs.has(item.edgeRef)) {
+    if (seenRefs.has(item.edgeRef)) {
       throw new Error('duplicate selected original edge: ' + item.edgeRef);
     }
-    selectedRefs.add(item.edgeRef);
+    seenRefs.add(item.edgeRef);
     const source = proxyByIdentity.get(item.edgeRef + '\u0000source');
     const target = proxyByIdentity.get(item.edgeRef + '\u0000target');
     if (!source || !target) {
