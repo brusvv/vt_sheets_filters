@@ -766,3 +766,31 @@ The 1,000-unit edge-42 barrier spans x≈7,315.13–11,432.73 at y≈7,014.25. I
 A post-run geometry check of the 1,000-unit horizontal edge-42 barrier found that the barrier intersects unaffected baseline routes 564 (segment 2) and 815 (segment 0). Thus the barrier is not a valid isolated obstacle: even though the rerouted edge 831 avoids it and the target 42 ↔ 831 crossing disappears, other existing routes would be obstructed. The candidate is rejected independently of its +3 aggregate crossing regression.
 
 The reservation smoke now reports barrier collisions with unaffected baseline route segments, buffer-expanded subsystem containers, and outer proxies. A candidate is inadmissible if any such collision exists. The 1,500/2,000-unit extension variants are diagnostic only and must pass these side-effect checks in addition to route-pair metrics and attachment/orthogonality checks.
+
+
+### Expanded corridor-barrier results and side-effect audit — 2026-12-06
+
+Exact tested code HEAD: `327d4fbfd54e2b0ad4ae1404ac73c1b4a7c05284`. Push reservation job [146207085426](https://github.com/brusvv/vt_sheets_filters/actions/runs/47688550103) completed successfully and uploaded artifact [16004708507](https://github.com/brusvv/vt_sheets_filters/actions/runs/47688550103/artifacts/16004708507). The controlled baseline again reproduced 40 routes, 13 crossing pairs, 0 overlaps, and 0 touchings. The smoke tested 12 variants: the six existing segment/full-route/10-unit-trim controls plus 500, 1,000, 1,500, and 2,000-unit segment extensions in both directions.
+
+| Reservation / reroute | Extension | Target crossing | Crossings after (delta) | Overlaps / touchings | Route length Δ | Bend Δ | Unrelated route conflicts |
+|---|---:|---|---:|---:|---:|---:|---|
+| Reserve 42 / reroute 831 | 0 (segment) | remains | 18 (+5) | 0 / 0 | −71.80 | −4 | 0 |
+| Reserve 831 / reroute 42 | 0 (segment) | remains | 22 (+9) | 0 / 0 | 0 | −2 | 1: route 942 |
+| Reserve 42 / reroute 831 | 0 (full interior) | remains | 18 (+5) | 0 / 0 | −71.80 | −4 | 0 |
+| Reserve 831 / reroute 42 | 0 (full interior) | remains | 16 (+3) | 0 / 0 | +1,508.04 | 0 | 1: route 942 |
+| Reserve 42 / reroute 831 | 0 (trim 10) | remains | 18 (+5) | 0 / 0 | −71.80 | −4 | 0 |
+| Reserve 831 / reroute 42 | 0 (trim 10) | remains | 24 (+11) | 0 / 0 | +2,808.15 | 0 | 1: route 942 |
+| Reserve 42 / reroute 831 | 500 | remains | 18 (+5) | 0 / 0 | −71.80 | −4 | 3: routes 564, 815 (564 twice by segment) |
+| Reserve 831 / reroute 42 | 500 | remains | 22 (+9) | 0 / 0 | 0 | −2 | 3: routes 818, 942, 2912 |
+| Reserve 42 / reroute 831 | 1,000 | removed | 16 (+3) | 0 / 0 | +424.16 | −2 | 3: routes 564, 815 |
+| Reserve 831 / reroute 42 | 1,000 | remains | 22 (+9) | 0 / 0 | +234.98 | 0 | 3: routes 818, 942, 2912 |
+| Reserve 42 / reroute 831 | 1,500 | remains | 18 (+5) | 0 / 0 | +1,424.16 | −2 | 3: routes 564, 815 |
+| Reserve 831 / reroute 42 | 1,500 | remains | 23 (+10) | 0 / 0 | +1,234.98 | 0 | 6: routes 167, 292, 818, 942, 1090, 2912 |
+| Reserve 42 / reroute 831 | 2,000 | removed | 23 (+10) | 0 / 0 | +4,580.59 | −2 | 3: routes 564, 815; also 1 container and 1 outer proxy |
+| Reserve 831 / reroute 42 | 2,000 | remains | 24 (+11) | 0 / 0 | +2,234.98 | 0 | 9: routes 89, 141, 167, 292, 818, 844, 942, 1090, 2912 |
+
+The side-effect scan found an additional issue not captured by the earlier barrier-only note: even the zero-extension vertical reservation of edge 831 intersects unaffected route 942. Extending that barrier to 500/1,000 units intersects routes 818, 942, and 2912; at 1,500/2,000 units the conflict inventory grows further. Horizontal edge-42 barriers intersect routes 564 and 815 at every tested extension. At 2,000 units they also hit a buffer-expanded subsystem container and an outer proxy.
+
+**Decision:** reject the entire finite-barrier reservation approach as currently modelled. The only cases that remove the target crossing (horizontal edge-42 extensions of 1,000 and 2,000) still add 3 and 10 crossing pairs respectively, collide with unrelated routes, and at 2,000 also obstruct a container and proxy. The vertical direction never removes the target crossing and has unrelated-route collisions even without extension. No reservation candidate meets the non-interference requirement.
+
+Exact-head CI status for `327d4fb`: Node push [47688550115](https://github.com/brusvv/vt_sheets_filters/actions/runs/47688550115) and Node PR [47688555476](https://github.com/brusvv/vt_sheets_filters/actions/runs/47688555476) succeeded. Interactive Graph push [47688550103](https://github.com/brusvv/vt_sheets_filters/actions/runs/47688550103) and PR [47688555473](https://github.com/brusvv/vt_sheets_filters/actions/runs/47688555473) completed with the main `validate` job failing the corridor-matrix acceptance gates. The push reservation job succeeded and produced the artifact above; the PR reservation job was cancelled by workflow concurrency, so the push artifact is the inspected evidence. PR #21 remains Draft; Stage A remains open; Stage B remains blocked. No production renderer, allocator, graph generator, Apps Script runtime, or production routing pipeline was modified.
