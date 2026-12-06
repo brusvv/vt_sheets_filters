@@ -752,3 +752,10 @@ The route-reservation helper now supports extending a selected orthogonal segmen
 The controlled 42 ↔ 831 experiment uses the baseline crossing segments (edge 42 segment 3 and edge 831 segment 4) and tests 500-unit and 1,000-unit extensions in both reservation directions. The objective is to determine whether the rerouted edge is bypassing a finite reservation at its ends. The same 40-route baseline and Libavoid routing parameters are retained.
 
 Acceptance is not inferred from removal of the target crossing alone. Inspect total crossing pairs, overlaps, touchings, endpoint attachment, orthogonality, zero-length segments, subsystem-container and unrelated-proxy obstruction, and route length/bends. The candidate must not introduce new conflicts or obstruct unrelated routes. This is diagnostic-only; exact-head CI and artifact inspection are pending. It is not a production routing policy.
+
+
+## Corridor-barrier reservation measurements — 2026-12-06
+
+The controlled 42 ↔ 831 experiment reproduces the accepted 40-route 683-top baseline (13 crossing pairs, 0 overlaps, 0 touchings). Extending edge 42's horizontal crossing segment by 1,000 units on both ends removes the target pair, but the complete route matrix rises to 16 crossing pairs (+3); the rerouted edge 831 gains 424.16 length units. Extensions of 500 units do not remove the target pair. Extending edge 831's vertical crossing segment by 500 or 1,000 units also leaves the target pair crossing, with 22 total crossing pairs. No candidate creates overlaps or touchings.
+
+The 1,000-unit edge-42 barrier spans x≈7,315.13–11,432.73 at y≈7,014.25. It is not accepted: eliminating one crossing while introducing three others and a substantial detour is not a net geometry improvement. A follow-up tests 1,500- and 2,000-unit extensions in both directions. Larger obstacle geometry must be checked against unrelated proxies, subsystem containers, and route corridors before any candidate can be considered. This remains diagnostic-only; Stage A is open and Stage B remains blocked.
