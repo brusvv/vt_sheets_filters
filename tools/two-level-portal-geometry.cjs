@@ -85,6 +85,52 @@ function splitSide(container, side, intervals, wallThickness) {
   return segments;
 }
 
+
+function segmentHitsRectInterior(a, b, rect, epsilon = 1e-6) {
+  if (!a || !b || ![a.x, a.y, b.x, b.y].every(Number.isFinite)) {
+    throw new TypeError('route points must be finite');
+  }
+  if (Math.abs(a.y - b.y) <= epsilon) {
+    const y = (a.y + b.y) / 2;
+    return y > rect.y + epsilon && y < rect.y + rect.height - epsilon &&
+      Math.max(a.x, b.x) > rect.x + epsilon &&
+      Math.min(a.x, b.x) < rect.x + rect.width - epsilon;
+  }
+  if (Math.abs(a.x - b.x) <= epsilon) {
+    const x = (a.x + b.x) / 2;
+    return x > rect.x + epsilon && x < rect.x + rect.width - epsilon &&
+      Math.max(a.y, b.y) > rect.y + epsilon &&
+      Math.min(a.y, b.y) < rect.y + rect.height - epsilon;
+  }
+  // Portal geometry is orthogonal. Conservatively reject a diagonal segment
+  // whose bounding box overlaps the rectangle interior.
+  return Math.max(a.x, b.x) > rect.x + epsilon &&
+    Math.min(a.x, b.x) < rect.x + rect.width - epsilon &&
+    Math.max(a.y, b.y) > rect.y + epsilon &&
+    Math.min(a.y, b.y) < rect.y + rect.height - epsilon;
+}
+
+function validateRouteAgainstWallGeometry(points, geometry) {
+  if (!Array.isArray(points) || points.length < 2) {
+    throw new TypeError('route must contain at least two points');
+  }
+  if (!geometry || !Array.isArray(geometry.wallObstacles)) {
+    throw new TypeError('portal wall geometry is required');
+  }
+  let wallObstructionPairs = 0;
+  for (let index = 1; index < points.length; index++) {
+    for (const wall of geometry.wallObstacles) {
+      if (segmentHitsRectInterior(points[index - 1], points[index], wall)) {
+        wallObstructionPairs++;
+      }
+    }
+  }
+  return {
+    valid: wallObstructionPairs === 0,
+    wallObstructionPairs
+  };
+}
+
 function buildSubsystemPortalGeometry(container, inputPortals, options = {}) {
   const wallThickness = options.wallThickness ?? 2;
   const obstacleBuffer = options.obstacleBuffer ?? 1;
@@ -213,4 +259,4 @@ function buildSubsystemPortalGeometry(container, inputPortals, options = {}) {
   };
 }
 
-module.exports = {buildSubsystemPortalGeometry};
+module.exports = {buildSubsystemPortalGeometry, validateRouteAgainstWallGeometry};
