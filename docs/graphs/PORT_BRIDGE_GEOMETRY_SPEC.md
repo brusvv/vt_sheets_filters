@@ -660,3 +660,12 @@ Artifacts:
 - [683 top + 141 right](https://github.com/brusvv/vt_sheets_filters/actions/runs/47657185442/artifacts/15990608562)
 
 Stage A remains open; Stage B remains blocked. No production routing or rendering integration is authorized by these measurements.
+
+
+### Combined lane follow-up: edge 2901 source moved to bottom — 2026-12-06
+
+On exact revision `c6e0d529d2dfe16058ae2a5ef3223bac9d5c0cfe`, the isolated CI job for `683 target → top + 141 target → top + 2901 source → bottom` succeeded and its artifact [15991682321](https://github.com/brusvv/vt_sheets_filters/actions/runs/47658118599/artifacts/15991682321) was inspected. Route-level validation passed with no issues; attachment, non-finite/non-orthogonal/zero-length route, container obstruction, unrelated-proxy obstruction, overlap, and touching counters are all zero. The sample remains diagnostic-only: 40 routes, 40 bundles, 35 directed subsystem pairs, and `completeOriginalEdgeRouting=false`.
+
+The candidate has 16 crossing pairs, 5,768.54 average route length, and 3.83 average bends (410.853 s). Compared with the 683-top-only baseline it removes three pairs but adds six, including the still-present 1090 ↔ 2901 and a new 34 ↔ 2901. Compared with 683-top + 141-top it adds 34 ↔ 2901 and removes none. Therefore moving edge 2901's sorting source to the bottom is rejected.
+
+The next isolated test moves that same source endpoint to the top while keeping 683 target → top and 141 target → top. No production allocator, renderer, graph generator, Apps Script runtime, or route pipeline is changed. Stage A remains open; Stage B remains blocked.
