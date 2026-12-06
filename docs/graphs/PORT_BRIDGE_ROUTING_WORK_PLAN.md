@@ -559,3 +559,20 @@ Artifacts from run 47657185442:
 - [683 top + 141 right](https://github.com/brusvv/vt_sheets_filters/actions/runs/47657185442/artifacts/15990608562)
 
 Stage A remains open; Stage B remains blocked. No production renderer, allocator, graph generator, Apps Script runtime, or production dependency was changed.
+
+
+## Combined lane follow-up: source-side bottom reassignment rejected — 2026-12-06
+
+Exact-head evidence: revision `c6e0d529d2dfe16058ae2a5ef3223bac9d5c0cfe`, Interactive Graph PR run [47658118599](https://github.com/brusvv/vt_sheets_filters/actions/runs/47658118599), artifact [15991682321](https://github.com/brusvv/vt_sheets_filters/actions/runs/47658118599/artifacts/15991682321). The isolated job `corridor-targeted-lane-separation-683-top-141-top-2901-bottom` succeeded and its JSON was inspected. The exact-head Node PR and push workflows both succeeded; the overall Interactive Graph workflows failed at the existing representative corridor matrix/validation gates (the targeted lane job itself succeeded).
+
+The 40-route / 40-bundle / 35-directed-pair sample used the same obstacle inventory and parameters as the comparison candidates: crossing penalty 1000, nudging distance 1.5, nudging enabled, original route order. All route-level validation issues and attachment/obstacle/overlap/touching counters are zero, but the candidate still has 16 crossing pairs. `completeOriginalEdgeRouting=false` and `geometryAccepted=false` remain explicit.
+
+| Candidate | Crossings | Overlaps | Touchings | Average route length | Average bends | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|
+| Edge 683 target → top | 13 | 0 | 0 | 5,533.57 | 3.83 | 199.537 s |
+| Edge 683 target → top; edge 141 target → top | 15 | 0 | 0 | 5,585.67 | 3.70 | 390.449 s |
+| Edge 683 target → top; edge 141 target → top; edge 2901 source → bottom | 16 | 0 | 0 | 5,768.54 | 3.83 | 410.853 s |
+
+Independent orthogonal segment inspection confirms the third candidate removes baseline pairs (42,831), (141,2901), and (564,1090), but adds (34,1090), (34,2901), (815,831), (831,1070), (844,1090), and (1090,2901). Relative to the 683+141-top candidate it adds (34,2901) and removes no crossing pair. The source-bottom move is rejected: it does not resolve 1090 ↔ 2901 and worsens the count and route length.
+
+The next controlled diagnostic retains 683 target → top and 141 target → top, but moves edge 2901 source → top instead of bottom. This tests a different sorting-side entry corridor while holding all other inputs fixed. It is an experiment only; do not infer a production allocator policy. Stage A remains open and Stage B remains blocked.
