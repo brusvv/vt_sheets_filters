@@ -109,20 +109,27 @@ function buildCorridorMatrixRoutingGraph(placement, proxies, selectedItems) {
     proxyByIdentity.set(identity, proxy);
   }
 
+  const selectedRefs = new Set(selectedItems.map(item => item.edgeRef));
   const children = [
     ...placement.subsystemContainers.map(box => ({
       id: 'corridor-matrix-obstacle:subsystem:' + encodeURIComponent(box.subsystem),
       x: box.x, y: box.y, width: box.width, height: box.height
     })),
-    ...proxies.map(proxy => ({
-      id: proxy.id,
-      x: proxy.rect.x, y: proxy.rect.y,
-      width: proxy.rect.width, height: proxy.rect.height,
-      ports: [buildOutwardProxyPort(proxy)]
-    }))
+    ...proxies.map(proxy => {
+      const node = {
+        id: proxy.id,
+        x: proxy.rect.x, y: proxy.rect.y,
+        width: proxy.rect.width, height: proxy.rect.height
+      };
+      // Only routed endpoints need a directional pin. The remaining 4,728
+      // outer proxies stay full rectangular obstacles without unused pins.
+      if (selectedRefs.has(proxy.edgeRef)) {
+        node.ports = [buildOutwardProxyPort(proxy)];
+      }
+      return node;
+    })
   ];
   const edges = [];
-  const selectedRefs = new Set();
   for (const item of selectedItems) {
     if (selectedRefs.has(item.edgeRef)) {
       throw new Error('duplicate selected original edge: ' + item.edgeRef);
@@ -296,8 +303,7 @@ async function runOuterProxyCorridorMatrixSmoke(graph, elk, routeEdges, options 
       shapeBufferDistance: obstacleBuffer,
       idealNudgingDistance: 2,
       segmentPenalty: 10,
-      crossingPenalty: options.crossingPenalty ?? 1000,
-      portDirectionPenalty: options.portDirectionPenalty ?? 1000
+      crossingPenalty: options.crossingPenalty ?? 0
     });
     if (!(batchRoutes instanceof Map) || batchRoutes.size !== expectedIds.size) {
       throw new Error('corridor matrix batch inventory mismatch: expected ' +
@@ -487,6 +493,10 @@ async function runOuterProxyCorridorMatrixSmoke(graph, elk, routeEdges, options 
     coveredDirectedSubsystemPairs: selectedPairCount,
     routingBatches,
     maxBatchSize,
+    routingParameters: {
+      crossingPenalty: options.crossingPenalty ?? 0,
+      portDirectionPenalty: 'library-default'
+    },
     boundaryAttachmentFailures,
     outwardFaceAttachmentFailures,
     nonFiniteRoutes,
