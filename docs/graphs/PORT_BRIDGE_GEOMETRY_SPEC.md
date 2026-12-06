@@ -714,3 +714,10 @@ The `geometryAccepted` field in this diagnostic artifact is intentionally always
 Code inspection found no route-specific corridor reservation in the current matrix harness. It performs endpoint-side reassignment, proxy/container clearance analysis, and one Libavoid transaction for the 40 selected representatives. The next experiment is a bounded route-as-obstacle proof for crossing pair 42 ↔ 831, whose baseline interior segments intersect near (9496.85, 7014.30). Reserve one route's interior segments as buffer-aware obstacles, re-route the other route, test both directions, and measure new conflicts plus detour cost. This is diagnostic only and must not change the production allocator, renderer, graph generator, Apps Script runtime, or production route pipeline.
 
 Stage A remains open; Stage B remains blocked; PR #21 remains Draft.
+
+
+### Reservation smoke baseline correction — 2026-12-06
+
+The first reservation artifact used `idealNudgingDistance: 6`, while the accepted 683-top matrix uses `1.5`. Its baseline route-pair counts (24 crossings / 11 overlaps) were not comparable and its aggregate reroute deltas are superseded. It did show that the target 42 ↔ 831 crossing remained after both reroute directions.
+
+Commit `fc48806c21d57c4f0461474ea04b6270726f6b56` corrects the parameter to 1.5, requires the reproduced baseline to be exactly 13 crossing pairs / 0 overlaps / 0 touchings, and exports full baseline and rerouted route coordinates. Do not interpret reservation effectiveness until that controlled run completes.
