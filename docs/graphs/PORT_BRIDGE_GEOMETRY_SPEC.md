@@ -721,3 +721,14 @@ Stage A remains open; Stage B remains blocked; PR #21 remains Draft.
 The first reservation artifact used `idealNudgingDistance: 6`, while the accepted 683-top matrix uses `1.5`. Its baseline route-pair counts (24 crossings / 11 overlaps) were not comparable and its aggregate reroute deltas are superseded. It did show that the target 42 ↔ 831 crossing remained after both reroute directions.
 
 Commit `fc48806c21d57c4f0461474ea04b6270726f6b56` corrects the parameter to 1.5, requires the reproduced baseline to be exactly 13 crossing pairs / 0 overlaps / 0 touchings, and exports full baseline and rerouted route coordinates. Do not interpret reservation effectiveness until that controlled run completes.
+
+
+### Route reservation scope — acceptance notes
+
+A reservation limited to the single baseline crossing segment is insufficient as a route-separation constraint. On the corrected 683-top baseline (40 routes; 13 crossing pairs; 0 overlaps; 0 touchings), both directions of the 42 ↔ 831 experiment retained a proper crossing between the same route pair after Libavoid moved the crossing to another portion of the route. The experiment also increased total crossings to 18 or 22 respectively.
+
+The next diagnostic compares two reservation scopes under the same geometry and routing parameters:
+- `crossing-segment`: reserve only the segment participating in the baseline crossing (existing negative control).
+- `full-interior-route`: reserve every interior orthogonal segment of the selected route, excluding only the first and last endpoint-adjacent stubs.
+
+Each scope is tested in both directions. Acceptance requires the target route pair to have no proper crossing, no overlap, no touching, valid proxy attachment, orthogonality, no zero-length segments, and no collision with unrelated proxies or subsystem containers. Aggregate route-pair metrics must also be reported; eliminating the target pair while adding other conflicts is not sufficient. All runs are diagnostic only and do not establish full 2,404-edge routing.
