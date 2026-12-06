@@ -118,3 +118,14 @@ test('container overlaps and the tightest container pair are reported', () => {
   assert.equal(result.metrics.minimumContainerClearance, 0);
   assert.equal(result.metrics.tightestContainerPair, 'A <-> B');
 });
+
+test('3.5-unit outer proxies retain positive buffered spacing at six-unit centers', () => {
+  const box = {subsystem: 'S', x: 0, y: 0, width: 40, height: 20};
+  const ports = [
+    {edgeRef: 'e1', role: 'source', subsystem: 'S', side: 'right', x: 40, y: 7},
+    {edgeRef: 'e2', role: 'source', subsystem: 'S', side: 'right', x: 40, y: 13}
+  ];
+  const result = analyzeOuterProxyCorridors({subsystemContainers: [box]}, ports, {proxySize: 3.5});
+  assert.equal(result.metrics.proxyBufferConflictPairs, 0);
+  assert.ok(Math.abs(result.metrics.minimumBufferedProxyClearance - 0.5) < 1e-9);
+});
