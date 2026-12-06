@@ -285,6 +285,67 @@ async function runPortalLibavoidSmoke(routeEdges) {
   // crossing, or Libavoid bends the route back through the allocated portal.
   // All three outcomes prevent an unintended crossing of the solid wall.
 
+  // Buffer-boundary integration control. One route is aligned just inside
+  // the usable interval; the second is aligned inside the raw opening but
+  // outside the interval left after Libavoid buffers adjacent wall shapes.
+  const bufferSafeY = portalMin + geometry.obstacleBuffer + geometry.epsilon + 0.5;
+  const bufferSafeRoutes = await routeEdges(
+    buildPortalSmokeGraph(geometry, 'buffer-safe', bufferSafeY),
+    {
+      routingType: 'orthogonal',
+      shapeBufferDistance: geometry.obstacleBuffer,
+      idealNudgingDistance: 2,
+      segmentPenalty: 10,
+      crossingPenalty: 0
+    }
+  );
+  const bufferSafeRoute = bufferSafeRoutes instanceof Map
+    ? bufferSafeRoutes.get('portal-smoke-edge') : null;
+  if (!bufferSafeRoute) {
+    throw new Error('Libavoid did not route through the buffer-safe portal interval');
+  }
+  const bufferSafePoints = routePoints(bufferSafeRoute);
+  const bufferSafeValidation = validateRouteAgainstWallGeometry(
+    bufferSafePoints, geometry, portal
+  );
+  if (!bufferSafeValidation.valid) {
+    throw new Error('Libavoid route at the buffer-safe boundary failed validation: ' +
+      JSON.stringify(bufferSafeValidation));
+  }
+
+  const bufferUnsafeY = portalMin + geometry.obstacleBuffer + geometry.epsilon - 0.5;
+  const bufferUnsafeRoutes = await routeEdges(
+    buildPortalSmokeGraph(geometry, 'buffer-unsafe', bufferUnsafeY),
+    {
+      routingType: 'orthogonal',
+      shapeBufferDistance: geometry.obstacleBuffer,
+      idealNudgingDistance: 2,
+      segmentPenalty: 10,
+      crossingPenalty: 0
+    }
+  );
+  if (!(bufferUnsafeRoutes instanceof Map) || bufferUnsafeRoutes.size > 1 ||
+      (bufferUnsafeRoutes.size === 1 && !bufferUnsafeRoutes.has('portal-smoke-edge'))) {
+    throw new Error('buffer-boundary control returned an unexpected route inventory');
+  }
+  const bufferUnsafeRoute = bufferUnsafeRoutes.get('portal-smoke-edge');
+  let bufferUnsafeRouteRejected = !bufferUnsafeRoute;
+  let bufferUnsafeReroutedIntoSafeOpening = false;
+  let bufferUnsafeObstructionPairs = 0;
+  if (bufferUnsafeRoute) {
+    const bufferUnsafePoints = routePoints(bufferUnsafeRoute);
+    if (bufferUnsafePoints.some(point => !point ||
+        !Number.isFinite(point.x) || !Number.isFinite(point.y))) {
+      throw new Error('buffer-boundary control returned non-finite route points');
+    }
+    const bufferUnsafeValidation = validateRouteAgainstWallGeometry(
+      bufferUnsafePoints, geometry, portal
+    );
+    bufferUnsafeObstructionPairs = bufferUnsafeValidation.wallObstructionPairs;
+    bufferUnsafeRouteRejected = !bufferUnsafeValidation.valid;
+    bufferUnsafeReroutedIntoSafeOpening = bufferUnsafeValidation.valid;
+  }
+
   // Multi-portal control: the same wall has two independent openings. A route
   // whose proxies are aligned with the first portal must use that opening and
   // must not leak through the second one.
@@ -433,7 +494,11 @@ async function runPortalLibavoidSmoke(routeEdges) {
     sideIntegrationRouteCount,
     sideIntegrationWallObstructions,
     sideIntegrationPortalMisses,
-    portalIdentityMismatches: portalWallValidation.portalIdentityMismatches
+    portalIdentityMismatches: portalWallValidation.portalIdentityMismatches,
+    bufferSafeRouteAccepted: bufferSafeValidation.valid,
+    bufferUnsafeRouteRejected,
+    bufferUnsafeReroutedIntoSafeOpening,
+    bufferUnsafeObstructionPairs
   };
 }
 
