@@ -303,6 +303,7 @@ async function runOuterProxyCorridorMatrixSmoke(graph, elk, routeEdges, options 
   const corridorResults = [];
   let boundaryAttachmentFailures = 0;
   let outwardFaceAttachmentFailures = 0;
+  const outwardFaceAttachmentIssues = [];
   let nonFiniteRoutes = 0;
   let nonOrthogonalSegments = 0;
   let zeroLengthSegments = 0;
@@ -331,9 +332,29 @@ async function runOuterProxyCorridorMatrixSmoke(graph, elk, routeEdges, options 
         !pointOnRectBoundary(route.targetPoint, targetProxy.rect)) {
       boundaryAttachmentFailures++;
     }
-    if (!pointOnOutwardFace(route.sourcePoint, sourceProxy) ||
-        !pointOnOutwardFace(route.targetPoint, targetProxy)) {
+    const sourceOutwardFaceOk = pointOnOutwardFace(route.sourcePoint, sourceProxy);
+    const targetOutwardFaceOk = pointOnOutwardFace(route.targetPoint, targetProxy);
+    if (!sourceOutwardFaceOk || !targetOutwardFaceOk) {
       outwardFaceAttachmentFailures++;
+      outwardFaceAttachmentIssues.push({
+        edgeRef: item.edgeRef,
+        originalIndex: item.originalIndex,
+        fromSubsystem: item.fromSubsystem,
+        toSubsystem: item.toSubsystem,
+        edgeType: item.edgeType,
+        source: {
+          outwardFaceOk: sourceOutwardFaceOk,
+          expectedSide: sourceProxy.side,
+          attachmentPoint: route.sourcePoint,
+          proxyRect: sourceProxy.rect
+        },
+        target: {
+          outwardFaceOk: targetOutwardFaceOk,
+          expectedSide: targetProxy.side,
+          attachmentPoint: route.targetPoint,
+          proxyRect: targetProxy.rect
+        }
+      });
     }
 
     let routeLength = 0;
@@ -447,12 +468,27 @@ async function runOuterProxyCorridorMatrixSmoke(graph, elk, routeEdges, options 
     elapsedMs: Date.now() - started
   };
 
-  if (boundaryAttachmentFailures || outwardFaceAttachmentFailures ||
-      nonFiniteRoutes || nonOrthogonalSegments || zeroLengthSegments ||
-      subsystemContainerObstructionPairs || unrelatedProxyObstructionPairs) {
-    throw new Error('inter-subsystem corridor matrix validation failed: ' +
-      JSON.stringify(metrics));
-  }
+  const validationIssues = [];
+  if (boundaryAttachmentFailures) validationIssues.push(
+    'proxy boundary attachment failures: ' + boundaryAttachmentFailures
+  );
+  if (outwardFaceAttachmentFailures) validationIssues.push(
+    'proxy outward-face attachment failures: ' + outwardFaceAttachmentFailures
+  );
+  if (nonFiniteRoutes) validationIssues.push('non-finite routes: ' + nonFiniteRoutes);
+  if (nonOrthogonalSegments) validationIssues.push(
+    'non-orthogonal segments: ' + nonOrthogonalSegments
+  );
+  if (zeroLengthSegments) validationIssues.push('zero-length segments: ' + zeroLengthSegments);
+  if (subsystemContainerObstructionPairs) validationIssues.push(
+    'buffer-expanded subsystem-container obstructions: ' + subsystemContainerObstructionPairs
+  );
+  if (unrelatedProxyObstructionPairs) validationIssues.push(
+    'unrelated outer-proxy obstructions: ' + unrelatedProxyObstructionPairs
+  );
+  if (routePairMetrics.overlapPairs) validationIssues.push(
+    'overlapping route pairs: ' + routePairMetrics.overlapPairs
+  );
 
   return {
     schemaVersion: 1,
@@ -460,7 +496,9 @@ async function runOuterProxyCorridorMatrixSmoke(graph, elk, routeEdges, options 
     diagnosticOnly: true,
     completeOriginalEdgeRouting: false,
     geometryAccepted: false,
+    validation: {passed: validationIssues.length === 0, issues: validationIssues},
     metrics,
+    outwardFaceAttachmentIssues,
     corridors: corridorResults,
     routes: routeRecords
   };
@@ -506,6 +544,7 @@ if (require.main === module) {
     }
     const {routes, ...summary} = result;
     console.log(JSON.stringify(summary, null, 2));
+    if (!result.validation.passed) process.exitCode = 1;
   }).catch(error => {
     console.error(error);
     process.exitCode = 1;
