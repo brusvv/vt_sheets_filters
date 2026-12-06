@@ -142,8 +142,7 @@ async function runPortalLibavoidSmoke(routeEdges) {
   let closedWallRouteRejected = false;
   let closedWallRouterReturnedInvalidRoute = false;
   let closedRoutes = null;
-  try {
-    closedRoutes = await routeEdges(
+  closedRoutes = await routeEdges(
       buildPortalSmokeGraph(closedGeometry, 'closed-wall', 50),
       {
         routingType: 'orthogonal',
@@ -179,14 +178,6 @@ async function runPortalLibavoidSmoke(routeEdges) {
         closedWallObstructionPairs > 0 || crossesClosedWall;
       closedWallRouteRejected = closedWallRouterReturnedInvalidRoute;
     }
-  } catch (error) {
-    // Libavoid may reject an impossible endpoint pair instead of returning an
-    // empty route map. Both outcomes prove that the closed wall is impassable.
-    if (!/route|path|connection|orthogonal|obstacle|visibility/i.test(String(error.message))) {
-      throw error;
-    }
-    closedWallRouteRejected = true;
-  }
   if (!closedWallRouteRejected) {
     const diagnosticRoute = closedRoutes instanceof Map
       ? closedRoutes.get('portal-smoke-edge') : null;
