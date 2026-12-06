@@ -3,7 +3,7 @@
 **Updated:** 2026-12-06  
 **Branch:** `feat/interactive-project-graph`  
 **Specification:** [PORT_BRIDGE_GEOMETRY_SPEC.md](./PORT_BRIDGE_GEOMETRY_SPEC.md)  
-**Status:** Full-graph inner-proxy placement and portal-connector geometry checks are implemented; the latest exact-head CI is pending. Stage A acceptance remains open. Stage B is not authorized yet.
+**Status:** Full-graph inner-proxy placement and portal-connector checks are CI-verified. A diagnostic-only full-graph outer-proxy/corridor analysis has been added; its exact-head CI and measurements are pending. Stage A acceptance remains open. Stage B is not authorized yet.
 
 ## Goal
 
@@ -23,7 +23,7 @@ The original-edge identity must remain stable throughout the process. The final 
 | Negative controls | Closed wall, outside-clearance, wrong portal, partial crossing, diagonal shortcut | Implemented / tested |
 | Wall coverage | Cell-partition gap and unexpected-block detection with mutation tests | Implemented in this update |
 | Real graph-node inner-proxy placement and wall connectors | Full-graph smoke creates 4,808 inner proxies and validates each wall-facing connector against its exact buffered portal | Implemented; CI pending |
-| Outer proxy corridor and inter-container clearance | Not implemented; current smoke proves only inner proxy placement | Open |
+| Outer proxy corridor and inter-container clearance | Diagnostic-only outer proxy placement against real allocated ports; reports foreign-container and proxy collisions, minimum clearances, and subsystem-pair corridor inventory | Implemented; full-graph measurement pending |
 | Local source/target stubs | Not implemented | Open |
 | Multi-subsystem wall interactions | Only isolated/same-wall multi-portal fixtures exist | Open |
 | Original-edge path assembly | Not implemented | Open |
@@ -163,3 +163,26 @@ Each connector is passed through `validateRouteAgainstWallGeometry` with its exa
 - zero wall coverage gaps or unexpected opening blocks.
 
 This proves the inner proxy's short portal connector against the generated geometry for the full graph. It does not route from the actual node card to the inner proxy, does not create outer proxies, and does not prove a global inter-subsystem corridor. Those remain open.
+
+
+## Outer proxy corridor diagnostic — 2026-12-06
+
+A diagnostic-only full-graph analysis has been added in `tools/two-level-outer-proxy-corridors.cjs` and wired into the existing real-graph proxy placement smoke.
+
+For every allocated endpoint, the diagnostic creates a hypothetical outer proxy rectangle outside the owning subsystem wall. Its wall-normal offset is:
+
+`wallThickness + obstacleBuffer + epsilon`
+
+and its tangent coordinate remains aligned with the allocated portal. The default proxy size remains 4 units. This is a geometric placement model only: no Libavoid route is requested, and collisions do not fail the smoke at this diagnostic stage.
+
+The report includes:
+- outer proxy count and unique `edgeRef + role` inventory;
+- overlaps with every foreign subsystem container;
+- minimum outer-proxy-to-foreign-container clearance and the tightest pair;
+- outer-proxy/outer-proxy overlap count;
+- minimum proxy-to-proxy clearance, including cross-subsystem minimum and tightest pair;
+- endpoint counts and side inventory grouped by subsystem pair.
+
+The diagnostic is intentionally non-accepting. A zero collision count would be necessary but not sufficient for Stage A: the subsequent step must validate actual global route segments inside the assigned corridors and against third-party subsystem containers. If collisions are reported, first quantify the affected subsystem pairs and canvas-footprint cost before changing meta-layout spacing.
+
+Unit tests cover all four placement inputs through boundary validation, buffer-aware offset, foreign-container collisions, proxy collisions, and invalid/duplicate endpoint identities. The exact-head full-graph CI result and measured metrics must be recorded before deciding whether to increase spacing or introduce reserved corridor bands.
