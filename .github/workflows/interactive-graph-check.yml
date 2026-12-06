@@ -40,6 +40,16 @@ jobs:
         run: node tools/two-level-portal-proxy-placement-smoke.cjs
       - name: Route and validate the bootstrap bottom-side outer proxy corridor
         run: node tools/two-level-outer-proxy-routing-smoke.cjs
+      - name: Route one representative through every inter-subsystem corridor bundle
+        run: node tools/two-level-outer-proxy-corridor-matrix-smoke.cjs --write=artifacts/two-level-outer-proxy-corridor-matrix.json
+      - name: Upload inter-subsystem corridor matrix artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: two-level-outer-proxy-corridor-matrix
+          path: artifacts/two-level-outer-proxy-corridor-matrix.json
+          if-no-files-found: warn
+          retention-days: 7
       - name: Verify Libavoid can route through an allocated portal
         run: node tools/two-level-portal-libavoid-smoke.cjs
       - name: Run Libavoid 64-edge routing smoke sample

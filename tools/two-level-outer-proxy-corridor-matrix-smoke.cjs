@@ -1,0 +1,513 @@
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+const {layoutTwoLevelSubsystems} = require('./two-level-subsystem-layout.cjs');
+const {allocateBoundaryPorts} = require('./two-level-boundary-ports.cjs');
+const {buildTwoLevelRoutingPlan} = require('./two-level-routing-plan.cjs');
+const {
+  analyzeOuterProxyCorridors,
+  buildAlternateSideAssignment
+} = require('./two-level-outer-proxy-corridors.cjs');
+const {measureRoutePairs} = require('./validate-two-level-routing-geometry.cjs');
+
+const BOOTSTRAP_SELECTOR = Object.freeze({
+  subsystem: 'bootstrap',
+  neighborSubsystem: 'member-expression',
+  currentSide: 'top',
+  role: 'source'
+});
+const ROUTE_PREFIX = 'outer-corridor-matrix-edge:';
+const EPSILON = 1e-6;
+
+function selectBundleRepresentatives(plan, options = {}) {
+  if (!plan || !Array.isArray(plan.bundles)) {
+    throw new TypeError('routing plan must contain bundles[]');
+  }
+  const perBundle = options.perBundle ?? 1;
+  if (!Number.isInteger(perBundle) || perBundle < 1) {
+    throw new RangeError('perBundle must be a positive integer');
+  }
+
+  const selected = [];
+  for (const bundle of plan.bundles) {
+    if (!bundle || typeof bundle.id !== 'string' ||
+        typeof bundle.fromSubsystem !== 'string' ||
+        typeof bundle.toSubsystem !== 'string' ||
+        typeof bundle.type !== 'string' || !Array.isArray(bundle.edges) ||
+        bundle.edges.length === 0) {
+      throw new TypeError('every bundle must have identity, direction, type, and edges[]');
+    }
+    const ordered = bundle.edges.slice().sort((a, b) =>
+      a.originalIndex - b.originalIndex || a.edgeRef.localeCompare(b.edgeRef)
+    );
+    for (const item of ordered.slice(0, perBundle)) {
+      if (!item || typeof item.edgeRef !== 'string' ||
+          !Number.isInteger(item.originalIndex) || !item.edge ||
+          item.edge.type !== bundle.type ||
+          item.edge.from == null || item.edge.to == null) {
+        throw new TypeError('bundle contains an invalid original edge reference');
+      }
+      selected.push({
+        bundleId: bundle.id,
+        fromSubsystem: bundle.fromSubsystem,
+        toSubsystem: bundle.toSubsystem,
+        edgeType: bundle.type,
+        edgeRef: item.edgeRef,
+        originalIndex: item.originalIndex,
+        edge: item.edge
+      });
+    }
+  }
+
+  selected.sort((a, b) =>
+    a.originalIndex - b.originalIndex || a.edgeRef.localeCompare(b.edgeRef)
+  );
+  const refs = selected.map(item => item.edgeRef);
+  if (new Set(refs).size !== refs.length) {
+    throw new Error('bundle representative selection contains duplicate original edges');
+  }
+  return selected;
+}
+
+function routeIdFor(edgeRef) {
+  return ROUTE_PREFIX + encodeURIComponent(edgeRef);
+}
+
+function buildCorridorMatrixRoutingGraph(placement, proxies, selectedItems) {
+  if (!placement || !Array.isArray(placement.subsystemContainers) ||
+      !Array.isArray(proxies) || !Array.isArray(selectedItems)) {
+    throw new TypeError('placement, proxies, and selectedItems are required');
+  }
+  const proxyByIdentity = new Map();
+  for (const proxy of proxies) {
+    const identity = proxy.edgeRef + '\u0000' + proxy.role;
+    if (proxyByIdentity.has(identity)) {
+      throw new Error('duplicate outer proxy identity: ' + identity);
+    }
+    proxyByIdentity.set(identity, proxy);
+  }
+
+  const children = [
+    ...placement.subsystemContainers.map(box => ({
+      id: 'corridor-matrix-obstacle:subsystem:' + encodeURIComponent(box.subsystem),
+      x: box.x, y: box.y, width: box.width, height: box.height
+    })),
+    ...proxies.map(proxy => ({
+      id: proxy.id,
+      x: proxy.rect.x, y: proxy.rect.y,
+      width: proxy.rect.width, height: proxy.rect.height
+    }))
+  ];
+  const edges = [];
+  const selectedRefs = new Set();
+  for (const item of selectedItems) {
+    if (selectedRefs.has(item.edgeRef)) {
+      throw new Error('duplicate selected original edge: ' + item.edgeRef);
+    }
+    selectedRefs.add(item.edgeRef);
+    const source = proxyByIdentity.get(item.edgeRef + '\u0000source');
+    const target = proxyByIdentity.get(item.edgeRef + '\u0000target');
+    if (!source || !target) {
+      throw new Error('missing outer proxy pair for ' + item.edgeRef);
+    }
+    edges.push({
+      id: routeIdFor(item.edgeRef),
+      source: source.id,
+      target: target.id
+    });
+  }
+  return {id: 'inter-subsystem-corridor-matrix', children, edges};
+}
+
+function routePoints(route) {
+  return [route && route.sourcePoint, ...((route && route.bendPoints) || []),
+    route && route.targetPoint];
+}
+
+function pointOnRectBoundary(point, rect, epsilon = 0.05) {
+  if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.y)) return false;
+  const withinX = point.x >= rect.x - epsilon && point.x <= rect.x + rect.width + epsilon;
+  const withinY = point.y >= rect.y - epsilon && point.y <= rect.y + rect.height + epsilon;
+  if (!withinX || !withinY) return false;
+  return Math.abs(point.x - rect.x) <= epsilon ||
+    Math.abs(point.x - (rect.x + rect.width)) <= epsilon ||
+    Math.abs(point.y - rect.y) <= epsilon ||
+    Math.abs(point.y - (rect.y + rect.height)) <= epsilon;
+}
+
+function pointOnOutwardFace(point, proxy, epsilon = 0.05) {
+  if (!pointOnRectBoundary(point, proxy.rect, epsilon)) return false;
+  const rect = proxy.rect;
+  if (proxy.side === 'left') return Math.abs(point.x - rect.x) <= epsilon;
+  if (proxy.side === 'right') return Math.abs(point.x - (rect.x + rect.width)) <= epsilon;
+  if (proxy.side === 'top') return Math.abs(point.y - rect.y) <= epsilon;
+  if (proxy.side === 'bottom') return Math.abs(point.y - (rect.y + rect.height)) <= epsilon;
+  return false;
+}
+
+function expandRect(rect, buffer) {
+  return {
+    x: rect.x - buffer,
+    y: rect.y - buffer,
+    width: rect.width + buffer * 2,
+    height: rect.height + buffer * 2
+  };
+}
+
+function segmentHitsRectInterior(a, b, rect, epsilon = EPSILON) {
+  if (Math.abs(a.y - b.y) <= epsilon) {
+    const y = (a.y + b.y) / 2;
+    return y > rect.y + epsilon && y < rect.y + rect.height - epsilon &&
+      Math.max(a.x, b.x) > rect.x + epsilon &&
+      Math.min(a.x, b.x) < rect.x + rect.width - epsilon;
+  }
+  if (Math.abs(a.x - b.x) <= epsilon) {
+    const x = (a.x + b.x) / 2;
+    return x > rect.x + epsilon && x < rect.x + rect.width - epsilon &&
+      Math.max(a.y, b.y) > rect.y + epsilon &&
+      Math.min(a.y, b.y) < rect.y + rect.height - epsilon;
+  }
+  return Math.max(a.x, b.x) > rect.x + epsilon &&
+    Math.min(a.x, b.x) < rect.x + rect.width - epsilon &&
+    Math.max(a.y, b.y) > rect.y + epsilon &&
+    Math.min(a.y, b.y) < rect.y + rect.height - epsilon;
+}
+
+async function runOuterProxyCorridorMatrixSmoke(graph, elk, routeEdges, options = {}) {
+  if (typeof routeEdges !== 'function') {
+    throw new TypeError('routeEdges function is required');
+  }
+  const started = Date.now();
+  const plan = buildTwoLevelRoutingPlan(graph);
+  const placement = await layoutTwoLevelSubsystems(graph, elk);
+  const allocation = allocateBoundaryPorts(graph, placement, options);
+
+  const expectedBootstrapMoves = options.expectedBootstrapMoves ?? 152;
+  const selector = options.bootstrapSelector || BOOTSTRAP_SELECTOR;
+  const assignment = buildAlternateSideAssignment(
+    placement, allocation.ports, selector, 'bottom', options
+  );
+  if (assignment.congested) throw new Error('bootstrap bottom-side candidate is congested');
+  if (assignment.movedEndpointCount !== expectedBootstrapMoves) {
+    throw new Error('bootstrap bottom-side endpoint inventory mismatch: expected ' +
+      expectedBootstrapMoves + ', received ' + assignment.movedEndpointCount);
+  }
+
+  const proxySize = options.proxySize ?? 3.5;
+  const obstacleBuffer = options.obstacleBuffer ?? 1;
+  const proxyDiagnostic = analyzeOuterProxyCorridors(
+    placement, assignment.ports, {...options, proxySize, obstacleBuffer}
+  );
+  const expectedProxyCount = plan.inventory.crossSubsystemEdges * 2;
+  if (proxyDiagnostic.metrics.outerProxyCount !== expectedProxyCount ||
+      proxyDiagnostic.metrics.uniqueEndpointIdentities !== expectedProxyCount) {
+    throw new Error('outer proxy inventory mismatch: expected ' + expectedProxyCount +
+      ', received ' + proxyDiagnostic.metrics.outerProxyCount);
+  }
+
+  const placementMetrics = proxyDiagnostic.metrics;
+  const placementBlockers = {
+    containerOverlapPairs: placementMetrics.containerOverlapPairs,
+    foreignContainerOverlapPairs: placementMetrics.foreignContainerOverlapPairs,
+    foreignContainerBufferConflictPairs: placementMetrics.foreignContainerBufferConflictPairs,
+    proxyOverlapPairs: placementMetrics.proxyOverlapPairs,
+    proxyBufferConflictPairs: placementMetrics.proxyBufferConflictPairs
+  };
+  if (Object.values(placementBlockers).some(value => value !== 0)) {
+    throw new Error('full proxy inventory is not corridor-clear: ' +
+      JSON.stringify(placementBlockers));
+  }
+  if (!(placementMetrics.minimumBufferedForeignContainerClearance > 0) ||
+      !(placementMetrics.minimumBufferedProxyClearance > 0)) {
+    throw new Error('full proxy inventory has no positive buffer-aware clearance');
+  }
+
+  const perBundle = options.perBundle ?? 1;
+  const selectedItems = selectBundleRepresentatives(plan, {perBundle});
+  const selectedBundleCount = new Set(selectedItems.map(item => item.bundleId)).size;
+  const selectedPairCount = new Set(selectedItems.map(item =>
+    JSON.stringify([item.fromSubsystem, item.toSubsystem])
+  )).size;
+  if (selectedBundleCount !== plan.bundles.length ||
+      selectedPairCount !== plan.inventory.directedSubsystemPairs) {
+    throw new Error('corridor matrix does not cover every directed bundle and subsystem pair');
+  }
+
+  const proxyByIdentity = new Map(proxyDiagnostic.proxies.map(proxy => [
+    proxy.edgeRef + '\u0000' + proxy.role, proxy
+  ]));
+  const bootstrapSamples = selectedItems.filter(item =>
+    item.fromSubsystem === selector.subsystem &&
+    item.toSubsystem === selector.neighborSubsystem
+  );
+  if (bootstrapSamples.length === 0) {
+    throw new Error('corridor matrix did not select a bootstrap exit representative');
+  }
+  for (const item of bootstrapSamples) {
+    const sourceProxy = proxyByIdentity.get(item.edgeRef + '\u0000source');
+    if (!sourceProxy || sourceProxy.side !== 'bottom') {
+      throw new Error('bootstrap representative does not use the candidate bottom exit');
+    }
+  }
+
+  const maxBatchSize = options.maxBatchSize ?? 16;
+  if (!Number.isInteger(maxBatchSize) || maxBatchSize < 1) {
+    throw new RangeError('maxBatchSize must be a positive integer');
+  }
+  const routesById = new Map();
+  let routingBatches = 0;
+  for (let offset = 0; offset < selectedItems.length; offset += maxBatchSize) {
+    const batch = selectedItems.slice(offset, offset + maxBatchSize);
+    const expectedIds = new Set(batch.map(item => routeIdFor(item.edgeRef)));
+    const routingGraph = buildCorridorMatrixRoutingGraph(
+      placement, proxyDiagnostic.proxies, batch
+    );
+    if (routingGraph.children.length !== placement.subsystemContainers.length +
+        proxyDiagnostic.proxies.length) {
+      throw new Error('routing obstacle inventory is incomplete');
+    }
+    const batchRoutes = await routeEdges(routingGraph, {
+      routingType: 'orthogonal',
+      shapeBufferDistance: obstacleBuffer,
+      idealNudgingDistance: 2,
+      segmentPenalty: 10,
+      crossingPenalty: 0
+    });
+    if (!(batchRoutes instanceof Map) || batchRoutes.size !== expectedIds.size) {
+      throw new Error('corridor matrix batch inventory mismatch: expected ' +
+        expectedIds.size + ', received ' +
+        (batchRoutes instanceof Map ? batchRoutes.size : 'non-Map'));
+    }
+    for (const [routeId, route] of batchRoutes) {
+      if (!expectedIds.has(routeId)) {
+        throw new Error('route returned for the wrong corridor batch: ' + routeId);
+      }
+      if (routesById.has(routeId)) {
+        throw new Error('duplicate corridor matrix route: ' + routeId);
+      }
+      routesById.set(routeId, route);
+    }
+    for (const expectedId of expectedIds) {
+      if (!batchRoutes.has(expectedId)) {
+        throw new Error('missing route in corridor batch: ' + expectedId);
+      }
+    }
+    routingBatches++;
+  }
+
+  const obstacleRects = placement.subsystemContainers.map(box =>
+    ({subsystem: box.subsystem, rect: expandRect(box, obstacleBuffer)})
+  );
+  const routeRecords = [];
+  const corridorResults = [];
+  let boundaryAttachmentFailures = 0;
+  let outwardFaceAttachmentFailures = 0;
+  let nonFiniteRoutes = 0;
+  let nonOrthogonalSegments = 0;
+  let zeroLengthSegments = 0;
+  let subsystemContainerObstructionPairs = 0;
+  let unrelatedProxyObstructionPairs = 0;
+  let totalRouteLength = 0;
+  let totalSegments = 0;
+  let totalBends = 0;
+
+  for (const item of selectedItems) {
+    const route = routesById.get(routeIdFor(item.edgeRef));
+    const sourceProxy = proxyByIdentity.get(item.edgeRef + '\u0000source');
+    const targetProxy = proxyByIdentity.get(item.edgeRef + '\u0000target');
+    if (!route || !sourceProxy || !targetProxy) {
+      throw new Error('missing routed item or endpoint proxy: ' + item.edgeRef);
+    }
+    const points = routePoints(route);
+    const finite = points.length >= 2 && points.every(point =>
+      point && Number.isFinite(point.x) && Number.isFinite(point.y)
+    );
+    if (!finite) {
+      nonFiniteRoutes++;
+      continue;
+    }
+    if (!pointOnRectBoundary(route.sourcePoint, sourceProxy.rect) ||
+        !pointOnRectBoundary(route.targetPoint, targetProxy.rect)) {
+      boundaryAttachmentFailures++;
+    }
+    if (!pointOnOutwardFace(route.sourcePoint, sourceProxy) ||
+        !pointOnOutwardFace(route.targetPoint, targetProxy)) {
+      outwardFaceAttachmentFailures++;
+    }
+
+    let routeLength = 0;
+    let routeSegments = 0;
+    for (let index = 1; index < points.length; index++) {
+      const a = points[index - 1], b = points[index];
+      const segmentLength = Math.hypot(b.x - a.x, b.y - a.y);
+      routeSegments++;
+      if (segmentLength <= EPSILON) zeroLengthSegments++;
+      if (Math.abs(a.x - b.x) > EPSILON && Math.abs(a.y - b.y) > EPSILON) {
+        nonOrthogonalSegments++;
+      }
+      routeLength += segmentLength;
+      if (Math.abs(a.x - b.x) <= EPSILON || Math.abs(a.y - b.y) <= EPSILON) {
+        for (const obstacle of obstacleRects) {
+          if (segmentHitsRectInterior(a, b, obstacle.rect)) {
+            subsystemContainerObstructionPairs++;
+          }
+        }
+        const endpointProxyIds = new Set([sourceProxy.id, targetProxy.id]);
+        for (const proxy of proxyDiagnostic.proxies) {
+          if (endpointProxyIds.has(proxy.id)) continue;
+          if (segmentHitsRectInterior(a, b, expandRect(proxy.rect, obstacleBuffer))) {
+            unrelatedProxyObstructionPairs++;
+          }
+        }
+      }
+    }
+    totalRouteLength += routeLength;
+    totalSegments += routeSegments;
+    totalBends += Math.max(0, points.length - 2);
+    const record = {
+      edgeRef: item.edgeRef,
+      originalIndex: item.originalIndex,
+      from: item.edge.from,
+      to: item.edge.to,
+      type: item.edgeType,
+      fromSubsystem: item.fromSubsystem,
+      toSubsystem: item.toSubsystem,
+      bundleId: item.bundleId,
+      sourceProxySide: sourceProxy.side,
+      targetProxySide: targetProxy.side,
+      points,
+      length: Number(routeLength.toFixed(2)),
+      segments: routeSegments,
+      bends: Math.max(0, points.length - 2)
+    };
+    routeRecords.push(record);
+    corridorResults.push({
+      bundleId: item.bundleId,
+      fromSubsystem: item.fromSubsystem,
+      toSubsystem: item.toSubsystem,
+      edgeType: item.edgeType,
+      edgeRef: item.edgeRef,
+      originalIndex: item.originalIndex,
+      sourceSide: sourceProxy.side,
+      targetSide: targetProxy.side,
+      length: record.length,
+      segments: routeSegments,
+      bends: record.bends
+    });
+  }
+
+  const routePairMetrics = measureRoutePairs(routeRecords);
+  const expectedRouteCount = selectedItems.length;
+  if (routesById.size !== expectedRouteCount || routeRecords.length !== expectedRouteCount) {
+    throw new Error('corridor matrix route inventory is incomplete');
+  }
+
+  const metrics = {
+    graphNodes: plan.inventory.nodes,
+    originalEdges: plan.inventory.edges,
+    internalEdges: plan.inventory.internalEdges,
+    externalEdges: plan.inventory.crossSubsystemEdges,
+    directedSubsystemPairs: plan.inventory.directedSubsystemPairs,
+    edgeTypeBundles: plan.inventory.bundles,
+    outerProxies: proxyDiagnostic.metrics.outerProxyCount,
+    bootstrapMovedEndpoints: assignment.movedEndpointCount,
+    bootstrapCandidateSide: 'bottom',
+    proxySize,
+    selectedPerBundle: perBundle,
+    selectedRoutes: selectedItems.length,
+    coveredBundles: selectedBundleCount,
+    coveredDirectedSubsystemPairs: selectedPairCount,
+    routingBatches,
+    maxBatchSize,
+    boundaryAttachmentFailures,
+    outwardFaceAttachmentFailures,
+    nonFiniteRoutes,
+    nonOrthogonalSegments,
+    zeroLengthSegments,
+    subsystemContainerObstructionPairs,
+    unrelatedProxyObstructionPairs,
+    totalRouteLength: Number(totalRouteLength.toFixed(2)),
+    averageRouteLength: routeRecords.length
+      ? Number((totalRouteLength / routeRecords.length).toFixed(2)) : 0,
+    totalSegments,
+    averageBends: routeRecords.length
+      ? Number((totalBends / routeRecords.length).toFixed(2)) : 0,
+    routePairMetrics,
+    proxyPlacement: {
+      containerOverlapPairs: placementMetrics.containerOverlapPairs,
+      foreignContainerOverlapPairs: placementMetrics.foreignContainerOverlapPairs,
+      foreignContainerBufferConflictPairs: placementMetrics.foreignContainerBufferConflictPairs,
+      proxyOverlapPairs: placementMetrics.proxyOverlapPairs,
+      proxyBufferConflictPairs: placementMetrics.proxyBufferConflictPairs,
+      minimumBufferedForeignContainerClearance:
+        placementMetrics.minimumBufferedForeignContainerClearance,
+      minimumBufferedProxyClearance: placementMetrics.minimumBufferedProxyClearance
+    },
+    elapsedMs: Date.now() - started
+  };
+
+  if (boundaryAttachmentFailures || outwardFaceAttachmentFailures ||
+      nonFiniteRoutes || nonOrthogonalSegments || zeroLengthSegments ||
+      subsystemContainerObstructionPairs || unrelatedProxyObstructionPairs) {
+    throw new Error('inter-subsystem corridor matrix validation failed: ' +
+      JSON.stringify(metrics));
+  }
+
+  return {
+    schemaVersion: 1,
+    experiment: 'inter-subsystem-outer-proxy-corridor-matrix-smoke',
+    diagnosticOnly: true,
+    completeOriginalEdgeRouting: false,
+    geometryAccepted: false,
+    metrics,
+    corridors: corridorResults,
+    routes: routeRecords
+  };
+}
+
+module.exports = {
+  selectBundleRepresentatives,
+  buildCorridorMatrixRoutingGraph,
+  pointOnRectBoundary,
+  pointOnOutwardFace,
+  segmentHitsRectInterior,
+  runOuterProxyCorridorMatrixSmoke
+};
+
+if (require.main === module) {
+  const ELK = require('elkjs');
+  const args = process.argv.slice(2);
+  let graphPath = path.join(__dirname, '../analysis/graph.json');
+  let outputPath = null;
+  const options = {};
+  for (const arg of args) {
+    if (arg.startsWith('--per-bundle=')) {
+      options.perBundle = Number(arg.slice('--per-bundle='.length));
+    } else if (arg.startsWith('--max-batch-size=')) {
+      options.maxBatchSize = Number(arg.slice('--max-batch-size='.length));
+    } else if (arg.startsWith('--write=')) {
+      outputPath = path.resolve(arg.slice('--write='.length));
+    } else if (!arg.startsWith('--')) {
+      graphPath = arg;
+    } else {
+      throw new Error('Unknown argument: ' + arg);
+    }
+  }
+  const graph = JSON.parse(fs.readFileSync(graphPath, 'utf8'));
+  import('@mr_mint/elkjs-libavoid').then(({routeEdges}) =>
+    runOuterProxyCorridorMatrixSmoke(
+      graph, new ELK({algorithms: ['layered']}), routeEdges, options
+    )
+  ).then(result => {
+    if (outputPath) {
+      fs.mkdirSync(path.dirname(outputPath), {recursive: true});
+      fs.writeFileSync(outputPath, JSON.stringify(result, null, 2) + '\n');
+    }
+    const {routes, ...summary} = result;
+    console.log(JSON.stringify(summary, null, 2));
+  }).catch(error => {
+    console.error(error);
+    process.exitCode = 1;
+  });
+}

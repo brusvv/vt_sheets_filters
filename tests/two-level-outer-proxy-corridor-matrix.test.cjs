@@ -1,0 +1,135 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {
+  selectBundleRepresentatives,
+  buildCorridorMatrixRoutingGraph,
+  pointOnRectBoundary,
+  pointOnOutwardFace
+} = require('../tools/two-level-outer-proxy-corridor-matrix-smoke.cjs');
+
+function samplePlan() {
+  return {
+    bundles: [
+      {
+        id: 'bundle:a:b:CALL',
+        fromSubsystem: 'a',
+        toSubsystem: 'b',
+        type: 'CALL',
+        edges: [
+          {edgeRef: 'edge-3', originalIndex: 3, edge: {from: 'a1', to: 'b1', type: 'CALL'}},
+          {edgeRef: 'edge-1', originalIndex: 1, edge: {from: 'a2', to: 'b2', type: 'CALL'}}
+        ]
+      },
+      {
+        id: 'bundle:a:b:MEMBER_CALL',
+        fromSubsystem: 'a',
+        toSubsystem: 'b',
+        type: 'MEMBER_CALL',
+        edges: [
+          {edgeRef: 'edge-2', originalIndex: 2, edge: {from: 'a3', to: 'b3', type: 'MEMBER_CALL'}}
+        ]
+      },
+      {
+        id: 'bundle:b:a:CALL',
+        fromSubsystem: 'b',
+        toSubsystem: 'a',
+        type: 'CALL',
+        edges: [
+          {edgeRef: 'edge-4', originalIndex: 4, edge: {from: 'b1', to: 'a1', type: 'CALL'}}
+        ]
+      }
+    ]
+  };
+}
+
+test('corridor representatives cover every directed bundle and preserve edge identity', () => {
+  const plan = samplePlan();
+  const selected = selectBundleRepresentatives(plan);
+  assert.deepEqual(selected.map(item => item.edgeRef), ['edge-1', 'edge-2', 'edge-4']);
+  assert.equal(new Set(selected.map(item => item.bundleId)).size, 3);
+  assert.equal(new Set(selected.map(item =>
+    JSON.stringify([item.fromSubsystem, item.toSubsystem])
+  )).size, 2);
+  assert.equal(selected[0].edge.from, 'a2');
+});
+
+test('corridor representative selection is deterministic and supports multiple samples per bundle', () => {
+  const plan = samplePlan();
+  const first = selectBundleRepresentatives(plan, {perBundle: 2});
+  const second = selectBundleRepresentatives(plan, {perBundle: 2});
+  assert.deepEqual(first, second);
+  assert.deepEqual(first.map(item => item.edgeRef), ['edge-1', 'edge-2', 'edge-3', 'edge-4']);
+});
+
+test('corridor representative selection rejects invalid plans and sample sizes', () => {
+  assert.throws(() => selectBundleRepresentatives(null), /bundles/);
+  assert.throws(() => selectBundleRepresentatives(samplePlan(), {perBundle: 0}), /positive integer/);
+  assert.throws(() => selectBundleRepresentatives(samplePlan(), {perBundle: 1.5}), /positive integer/);
+});
+
+test('routing graph preserves all container and outer-proxy obstacles with exact edge endpoints', () => {
+  const placement = {
+    subsystemContainers: [
+      {subsystem: 'a', x: 0, y: 0, width: 10, height: 10},
+      {subsystem: 'b', x: 30, y: 0, width: 10, height: 10},
+      {subsystem: 'third', x: 15, y: 20, width: 8, height: 8}
+    ]
+  };
+  const proxies = [
+    {id: 'proxy:e1:source', edgeRef: 'e1', role: 'source',
+      rect: {x: 13, y: 3, width: 3.5, height: 3.5}},
+    {id: 'proxy:e1:target', edgeRef: 'e1', role: 'target',
+      rect: {x: 22, y: 3, width: 3.5, height: 3.5}},
+    {id: 'proxy:e2:source', edgeRef: 'e2', role: 'source',
+      rect: {x: 13, y: 8, width: 3.5, height: 3.5}},
+    {id: 'proxy:e2:target', edgeRef: 'e2', role: 'target',
+      rect: {x: 22, y: 8, width: 3.5, height: 3.5}}
+  ];
+  const selected = [
+    {edgeRef: 'e1'},
+    {edgeRef: 'e2'}
+  ];
+  const result = buildCorridorMatrixRoutingGraph(placement, proxies, selected);
+  assert.equal(result.children.length, 7);
+  assert.equal(result.edges.length, 2);
+  assert.equal(result.edges[0].source, 'proxy:e1:source');
+  assert.equal(result.edges[0].target, 'proxy:e1:target');
+  assert.equal(result.edges[1].source, 'proxy:e2:source');
+  assert.equal(result.edges[1].target, 'proxy:e2:target');
+});
+
+test('routing graph rejects duplicate or missing endpoint proxy identities', () => {
+  const placement = {subsystemContainers: []};
+  const item = {edgeRef: 'e1'};
+  const source = {id: 'source', edgeRef: 'e1', role: 'source',
+    rect: {x: 0, y: 0, width: 2, height: 2}};
+  const target = {id: 'target', edgeRef: 'e1', role: 'target',
+    rect: {x: 3, y: 0, width: 2, height: 2}};
+  assert.throws(() => buildCorridorMatrixRoutingGraph(
+    placement, [source, source, target], [item]
+  ), /duplicate outer proxy identity/);
+  assert.throws(() => buildCorridorMatrixRoutingGraph(
+    placement, [source], [item]
+  ), /missing outer proxy pair/);
+});
+
+test('outer proxy attachment can be constrained to the outward wall face', () => {
+  const cases = [
+    {side: 'left', rect: {x: 0, y: 0, width: 4, height: 4}, point: {x: 0, y: 2}},
+    {side: 'right', rect: {x: 0, y: 0, width: 4, height: 4}, point: {x: 4, y: 2}},
+    {side: 'top', rect: {x: 0, y: 0, width: 4, height: 4}, point: {x: 2, y: 0}},
+    {side: 'bottom', rect: {x: 0, y: 0, width: 4, height: 4}, point: {x: 2, y: 4}}
+  ];
+  for (const item of cases) {
+    const proxy = {side: item.side, rect: item.rect};
+    assert.equal(pointOnRectBoundary(item.point, item.rect), true);
+    assert.equal(pointOnOutwardFace(item.point, proxy), true);
+    const wrongSide = {left: 'right', right: 'left', top: 'bottom', bottom: 'top'}[item.side];
+    const wrongPoint = wrongSide === 'left' ? {x: 0, y: 2} :
+      wrongSide === 'right' ? {x: 4, y: 2} :
+      wrongSide === 'top' ? {x: 2, y: 0} : {x: 2, y: 4};
+    assert.equal(pointOnOutwardFace(wrongPoint, proxy), false);
+  }
+});
