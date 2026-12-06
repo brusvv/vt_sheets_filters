@@ -38,6 +38,8 @@ jobs:
         run: node tools/two-level-routing-experiment.cjs
       - name: Verify inner portal proxies and connectors against real graph nodes
         run: node tools/two-level-portal-proxy-placement-smoke.cjs
+      - name: Route and validate the bootstrap bottom-side outer proxy corridor
+        run: node tools/two-level-outer-proxy-routing-smoke.cjs
       - name: Verify Libavoid can route through an allocated portal
         run: node tools/two-level-portal-libavoid-smoke.cjs
       - name: Run Libavoid 64-edge routing smoke sample
