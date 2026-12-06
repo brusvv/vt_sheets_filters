@@ -116,7 +116,9 @@ test('builds and validates portal crossings on all four wall sides', () => {
     const geometry = buildSubsystemPortalGeometry(box, [
       portal('side-' + fixture.side, fixture.side, fixture.center, 12)
     ]);
-    const result = validateRouteAgainstWallGeometry(fixture.route, geometry);
+    const result = validateRouteAgainstWallGeometry(fixture.route, geometry, {
+      edgeRef: 'side-' + fixture.side, role: 'source'
+    });
     assert.equal(result.valid, true, fixture.side + ' portal should permit its crossing');
     assert.equal(result.wallObstructionPairs, 0, fixture.side + ' crossing must not hit solid wall');
     assert.equal(geometry.metrics.wallRectangleOverlapPairs, 0);
@@ -160,6 +162,48 @@ test('route just outside portal clearance is counted as a solid-wall crossing', 
   assert.equal(result.valid, false);
   assert.ok(result.wallObstructionPairs > 0);
   assert.equal(result.wallCrossingsOutsidePortals, 1);
+});
+
+test('route validator enforces the exact allocated portal identity', () => {
+  const portals = [
+    portal('edge-a', 'right', {x: 100, y: 30}, 12, 'source', 0),
+    portal('edge-b', 'right', {x: 100, y: 70}, 12, 'source', 1)
+  ];
+  const geometry = buildSubsystemPortalGeometry(
+    {x: 0, y: 0, width: 100, height: 100}, portals
+  );
+  const routeThroughA = [{x: 96, y: 30}, {x: 104, y: 30}];
+  const routeThroughB = [{x: 96, y: 70}, {x: 104, y: 70}];
+
+  const accepted = validateRouteAgainstWallGeometry(routeThroughA, geometry, portals[0]);
+  assert.equal(accepted.valid, true);
+  assert.equal(accepted.portalCrossings.length, 1);
+  assert.equal(accepted.portalCrossings[0].edgeRef, 'edge-a');
+
+  const wrongPortal = validateRouteAgainstWallGeometry(routeThroughB, geometry, portals[0]);
+  assert.equal(wrongPortal.valid, false);
+  assert.equal(wrongPortal.wallCrossingsOutsidePortals, 1);
+  assert.equal(wrongPortal.portalIdentityMismatches, 1);
+  assert.equal(wrongPortal.portalCrossings[0].edgeRef, 'edge-b');
+});
+
+test('route validator rejects partial wall entry and diagonal portal shortcuts', () => {
+  const geometry = buildSubsystemPortalGeometry(
+    {x: 0, y: 0, width: 100, height: 100},
+    [portal('edge-a', 'right', {x: 100, y: 50}, 20)]
+  );
+  const partial = validateRouteAgainstWallGeometry(
+    [{x: 96, y: 50}, {x: 99, y: 50}], geometry, {edgeRef: 'edge-a', role: 'source'}
+  );
+  assert.equal(partial.valid, false);
+  assert.equal(partial.wallCrossingsOutsidePortals, 1);
+  assert.equal(partial.portalCrossings[0].complete, false);
+
+  const diagonal = validateRouteAgainstWallGeometry(
+    [{x: 96, y: 44}, {x: 104, y: 56}], geometry, {edgeRef: 'edge-a', role: 'source'}
+  );
+  assert.equal(diagonal.valid, false);
+  assert.ok(diagonal.wallCrossingsOutsidePortals > 0);
 });
 
 test('portal geometry reports zero unexpected blocks in every declared opening', () => {
