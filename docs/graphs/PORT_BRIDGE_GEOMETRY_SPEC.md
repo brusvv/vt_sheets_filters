@@ -441,3 +441,10 @@ A second full-graph diagnostic compares 4-unit outer proxies with 3.5-unit proxi
 The 3.5-unit candidate reduces same-subsystem buffer-envelope conflicts from 583 to zero. Its minimum buffer-aware proxy clearance is 0.5 units, and its minimum buffer-aware clearance between different subsystem proxies is 64.824 units. It does not change the 152 proxy/container intersections between `bootstrap` top-side exits and the `experiments` container.
 
 The compact candidate is therefore a promising proxy-size choice for further experiments, but it does not resolve the remaining foreign-container obstruction and is not accepted for routing yet. The next geometry experiment should compare an alternate clear portal side for the affected bootstrap endpoints with a local displacement/reserved corridor for `experiments`. Any layout adjustment must report canvas-footprint change and rerun the complete full-graph collision analysis.
+
+
+### Alternate exit-side diagnostic
+
+The outer-proxy placement smoke also evaluates alternative sides for the currently obstructed `bootstrap` → `member-expression` endpoint group. It reassigns only the selected endpoints, re-slots them with existing ports on each candidate side, and checks resulting side spacing and all outer-proxy collisions against foreign subsystem containers and other proxies.
+
+The candidates are left, right, and bottom (the current top assignment is the obstructed baseline). This is an analysis-only transformation: it does not modify the production boundary-port allocator, subsystem placement, or routing. A candidate is viable only if it clears the foreign-container obstruction, introduces no new buffer-envelope conflicts, and leaves sufficient port spacing. Full-graph candidate metrics are required before choosing a side.
