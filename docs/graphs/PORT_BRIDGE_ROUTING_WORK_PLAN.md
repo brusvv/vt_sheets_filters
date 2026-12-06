@@ -738,3 +738,17 @@ Corrected at commit `fc48806c21d57c4f0461474ea04b6270726f6b56`:
 - Include all baseline route point arrays and each rerouted route's point array in the artifact, enabling exact baseline and reroute geometry review.
 
 Await the corrected run before drawing any conclusion about local route reservation. The earlier uncorrected reroute deltas are superseded.
+
+
+### Controlled route-reservation result and next scope — 2026-12-06
+
+Exact tested run: [Interactive graph push 47676066007](https://github.com/brusvv/vt_sheets_filters/actions/runs/47676066007), artifact [15998489022](https://github.com/brusvv/vt_sheets_filters/actions/runs/47676066007/artifacts/15998489022). The corrected reservation smoke reproduced the accepted 40-route 683-top baseline exactly: 13 crossing pairs, 0 overlaps, and 0 touchings. It then reserved only the measured crossing segment and re-routed the other route in both directions.
+
+| Direction | Target pair still crosses? | Total crossings after | New crossings | Overlaps | Route length delta | Bend delta |
+|---|---:|---:|---:|---:|---:|---:|
+| Reserve edge 42, reroute 831 | Yes | 18 | +5 | 0 | -71.80 | -4 |
+| Reserve edge 831, reroute 42 | Yes | 22 | +9 | 0 | 0.00 | -2 |
+
+The reservation removes neither the route-pair conflict nor the global conflict burden. In both directions Libavoid moves the same pair's crossing to a different segment: approximately (10432.73, 8007.58) when rerouting 831, and approximately (9532.75, 8007.58) when rerouting 42. The first reroute is shorter and has fewer bends, but creates five additional route crossings; the reverse direction creates nine.
+
+**Decision:** reject crossing-segment-only reservation. The next controlled diagnostic adds two full-interior-route reservations: reserve all interior segments of edge 42 and reroute 831, then reserve all interior segments of 831 and reroute 42. Endpoint-adjacent stubs remain unreserved to avoid blocking proxy attachment. The two existing segment-only cases remain as controls. This tests whether the conflict is merely displaced along the reserved route or whether Libavoid can find a genuinely separate corridor. No production allocator, renderer, graph generator, Apps Script runtime, or production route pipeline is changed. Stage A remains open; Stage B remains blocked; PR #21 remains Draft.
