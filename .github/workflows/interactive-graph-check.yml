@@ -263,6 +263,38 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
+  corridor-targeted-lane-separation-683-top-141-top-2901-bottom:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install Libavoid routing dependencies
+        run: npm install --no-save --package-lock=false elkjs@0.12.2 @mr_mint/elkjs-libavoid@0.5.0
+      - name: Route matrix with edge 683 target top, edge 141 target top, and edge 2901 source bottom
+        run: >-
+          node tools/two-level-outer-proxy-corridor-matrix-smoke.cjs
+          --crossing-penalty=1000
+          --ideal-nudging-distance=1.5
+          --nudging=on
+          --route-order=original
+          --lane-move=683:target:top
+          --lane-move=141:target:top
+          --lane-move=2901:source:bottom
+          --write=artifacts/two-level-outer-proxy-corridor-matrix-lane-move-683-top-141-top-2901-bottom.json
+      - name: Upload combined targeted lane-separation matrix artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: two-level-outer-proxy-corridor-matrix-lane-move-683-top-141-top-2901-bottom
+          path: artifacts/two-level-outer-proxy-corridor-matrix-lane-move-683-top-141-top-2901-bottom.json
+          if-no-files-found: warn
+          retention-days: 7
+
   validate:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
