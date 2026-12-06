@@ -215,7 +215,7 @@ The 583 buffer-envelope conflicts are all between proxies belonging to the same 
 1. the `bootstrap` top-side exit corridor is blocked by the unrelated `experiments` container;
 2. same-subsystem proxy packing needs either a smaller proxy footprint or additional local separation.
 
-Candidate comparison is now measured: 3.5-unit proxies eliminate all 583 same-subsystem buffer-envelope conflicts and leave 0.5 units of minimum buffer-aware proxy clearance, while the 152 `bootstrap` → `member-expression` collisions with `experiments` remain unchanged. The compact candidate's minimum cross-subsystem buffer-aware proxy clearance is 64.824. Next, evaluate an obstacle-aware side assignment or a local repositioning/reserved corridor for the `bootstrap` → `member-expression` routes. Measure canvas-footprint impact before changing global ELK spacing. These diagnostics are placement-only and do not establish that global routes are valid.
+Candidate comparison is now measured: 3.5-unit proxies eliminate all 583 same-subsystem buffer-envelope conflicts and leave 0.5 units of minimum buffer-aware proxy clearance, while the 152 `bootstrap` → `member-expression` collisions with `experiments` remain unchanged. The compact candidate's minimum cross-subsystem buffer-aware proxy clearance is 64.824. Next, evaluate alternate wall-side assignments for the 152 `bootstrap` → `member-expression` endpoints. A diagnostic now re-slots those endpoints together with any existing ports on each candidate side and re-runs the full outer-proxy/container collision analysis; full-graph measurements are pending. Measure canvas-footprint impact before changing global ELK spacing. These diagnostics are placement-only and do not establish that global routes are valid.
 
 
 ### Compact outer-proxy candidate comparison — 2026-12-06
@@ -234,3 +234,17 @@ The full-graph smoke now evaluates both 4-unit and 3.5-unit outer-proxy rectangl
 The 3.5-unit candidate resolves the local proxy-packing problem without changing port allocation or subsystem placement. It does **not** solve the `bootstrap` top-side collision with `experiments`; all 152 foreign-container intersections remain. Therefore, 3.5 is the better geometric candidate for subsequent attachment experiments, but it is not an accepted proxy shape yet.
 
 The next blocker is now narrowly scoped: determine whether the 152 bootstrap endpoints can use a clear alternate portal side or whether the `experiments` container must be locally displaced / a dedicated exit corridor reserved. Do not apply a global spacing increase until the resulting footprint and all affected subsystem pairs have been measured.
+
+
+### Alternate bootstrap exit-side experiment — 2026-12-06
+
+Added `evaluateAlternateSideAssignments` to `tools/two-level-outer-proxy-corridors.cjs`. It selects the affected `bootstrap` → `member-expression` endpoints currently assigned to the top wall and compares left, right, and bottom exits.
+
+For each candidate side, the diagnostic:
+- moves only the selected endpoints;
+- re-slots them together with existing ports already assigned to that side;
+- reports available side length, resulting spacing, and congestion;
+- rebuilds all hypothetical outer proxies and rechecks them against every foreign subsystem container and every other outer proxy;
+- reports candidate endpoint collisions and the full-graph collision inventory.
+
+This is a placement diagnostic, not a port-allocation change. Original allocation remains untouched. The comparison uses the 3.5-unit compact proxy candidate and is intended to identify whether any alternate side clears the `experiments` obstruction without introducing a different container collision or side congestion. No production layout or router settings are changed.
