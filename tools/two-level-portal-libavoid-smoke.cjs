@@ -348,7 +348,7 @@ async function runPortalLibavoidSmoke(routeEdges) {
     {side: 'top', coordinate: 6}, {side: 'top', coordinate: 94},
     {side: 'right', coordinate: 6}, {side: 'right', coordinate: 94},
     {side: 'bottom', coordinate: 6}, {side: 'bottom', coordinate: 94},
-    {side: 'left', coordinate: 6}, {side: 'left', coordinate: 74}
+    {side: 'left', coordinate: 6}, {side: 'left', coordinate: 94}
   ];
   let sideIntegrationRouteCount = 0;
   let sideIntegrationWallObstructions = 0;
