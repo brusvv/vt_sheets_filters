@@ -165,6 +165,7 @@ function validateRouteAgainstWallGeometry(points, geometry, expectedPortal = nul
   let wallObstructionPairs = 0;
   let wallCrossingsOutsidePortals = 0;
   let portalIdentityMismatches = 0;
+  let portalBufferClearanceFailures = 0;
   const portalCrossings = [];
   let expectedPortalCrossingCount = 0;
   const sides = ['top', 'right', 'bottom', 'left'];
@@ -186,9 +187,14 @@ function validateRouteAgainstWallGeometry(points, geometry, expectedPortal = nul
       );
       const horizontalWall = side === 'top' || side === 'bottom';
       const coordinate = horizontalWall ? (a.x + b.x) / 2 : (a.y + b.y) / 2;
-      const matchingPortal = completeCrossing && geometry.portals.find(portal =>
+      const rawPortal = completeCrossing && geometry.portals.find(portal =>
         portal.side === side && coordinate >= portal.start - 1e-6 &&
         coordinate <= portal.end + 1e-6);
+      const clearance = geometry.obstacleBuffer + geometry.epsilon;
+      const bufferClearanceSatisfied = Boolean(rawPortal &&
+        coordinate >= rawPortal.start + clearance - 1e-6 &&
+        coordinate <= rawPortal.end - clearance + 1e-6);
+      const matchingPortal = bufferClearanceSatisfied ? rawPortal : null;
       const identityMatches = matchingPortal && (!expectedPortal ||
         (matchingPortal.edgeRef === expectedPortal.edgeRef &&
           matchingPortal.role === expectedPortal.role));
@@ -197,13 +203,15 @@ function validateRouteAgainstWallGeometry(points, geometry, expectedPortal = nul
         segmentIndex: index - 1,
         side,
         coordinate,
-        edgeRef: matchingPortal?.edgeRef ?? null,
-        role: matchingPortal?.role ?? null,
+        edgeRef: rawPortal?.edgeRef ?? null,
+        role: rawPortal?.role ?? null,
         complete: completeCrossing,
+        bufferClearanceSatisfied,
         allowed: Boolean(identityMatches)
       });
       if (!identityMatches) {
         wallCrossingsOutsidePortals++;
+        if (rawPortal && !bufferClearanceSatisfied) portalBufferClearanceFailures++;
         if (matchingPortal && expectedPortal) portalIdentityMismatches++;
       }
     }
@@ -212,10 +220,11 @@ function validateRouteAgainstWallGeometry(points, geometry, expectedPortal = nul
   const portalCrossingCountMismatch = expectedPortal && expectedPortalCrossingCount !== 1 ? 1 : 0;
   return {
     valid: wallObstructionPairs === 0 && wallCrossingsOutsidePortals === 0 &&
-      portalCrossingCountMismatch === 0,
+      portalCrossingCountMismatch === 0 && portalBufferClearanceFailures === 0,
     wallObstructionPairs,
     wallCrossingsOutsidePortals,
     portalIdentityMismatches,
+    portalBufferClearanceFailures,
     portalCrossingCountMismatch,
     expectedPortalCrossingCount,
     portalCrossings
@@ -264,6 +273,9 @@ function buildSubsystemPortalGeometry(container, inputPortals, options = {}) {
     const coordinate = portal.center[spec.axis];
     const start = coordinate - portal.width / 2;
     const end = coordinate + portal.width / 2;
+    if (portal.width <= 2 * (obstacleBuffer + epsilon)) {
+      throw new RangeError('portal width leaves no usable opening after obstacle buffer: ' + portal.edgeRef);
+    }
     if (start < spec.min - EPSILON || end > spec.max + EPSILON) {
       throw new RangeError('portal interval exceeds usable wall span: ' + portal.edgeRef);
     }
