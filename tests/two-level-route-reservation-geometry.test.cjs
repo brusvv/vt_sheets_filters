@@ -103,3 +103,39 @@ test('endpoint-trimmed reservation rejects a clearance that consumes an endpoint
     points: [{x: 0, y: 0}, {x: 5, y: 0}, {x: 5, y: 10}]
   }, 'too-large', 0.1, [0, 1], 5), /consumes/);
 });
+
+
+test('corridor barrier extends a selected horizontal segment along its own axis', () => {
+  const obstacles = buildReservationObstacles({
+    points: [
+      {x: 0, y: 0},
+      {x: 10, y: 0},
+      {x: 10, y: 20},
+      {x: 30, y: 20},
+      {x: 30, y: 40}
+    ]
+  }, 'barrier', 0.2, [2], 0, 5);
+  assert.deepEqual(obstacles, [{
+    id: 'barrier:2', x: 5, y: 19.9, width: 30, height: 0.2
+  }]);
+});
+
+test('corridor barrier extends a selected vertical segment along its own axis', () => {
+  const obstacles = buildReservationObstacles({
+    points: [
+      {x: 0, y: 0},
+      {x: 10, y: 0},
+      {x: 10, y: 20},
+      {x: 30, y: 20}
+    ]
+  }, 'barrier', 0.2, [1], 0, 5);
+  assert.deepEqual(obstacles, [{
+    id: 'barrier:1', x: 9.9, y: -5, width: 0.2, height: 30
+  }]);
+});
+
+test('corridor barrier rejects negative or non-finite extensions', () => {
+  const route = {points: [{x: 0, y: 0}, {x: 10, y: 0}, {x: 10, y: 10}]};
+  assert.throws(() => buildReservationObstacles(route, 'bad', 0.1, [0], 0, -1), /extension/);
+  assert.throws(() => buildReservationObstacles(route, 'bad', 0.1, [0], 0, Infinity), /extension/);
+});
