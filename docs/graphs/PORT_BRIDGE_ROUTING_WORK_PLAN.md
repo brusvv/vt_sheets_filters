@@ -453,3 +453,25 @@ The 16 overlap diagnostics remain concentrated in the same corridors: six pairs 
 Decision: reject idealNudgingDistance=12. Keep the 6-unit combined configuration as the best current diagnostic candidate, not an accepted configuration. The next isolated bracket test uses idealNudgingDistance=3 with all other inputs fixed (crossing penalty 1000, nudging enabled, original route order, same one-batch route inventory and obstacle set). If the 3-unit result also fails, stop global-distance tuning and move to an explicit local lane-separation experiment based on the overlap-pair inventory. Stage A remains open; Stage B remains blocked.
 
 Artifacts: [push run](https://github.com/brusvv/vt_sheets_filters/actions/runs/47638706457/artifacts/15982359405) · [PR run](https://github.com/brusvv/vt_sheets_filters/actions/runs/47638711586/artifacts/15983595997).
+
+
+### Nudging-distance bracket result — 2026-12-06
+
+Exact revision: 08d624748e937615ba9f358385409d27aa9ad798. Node unit/graph validation workflows succeeded. The isolated distance-3 and distance-12 matrix jobs completed and uploaded artifacts; both correctly failed the strict geometry gate because overlapping route pairs remain. The main interactive validation also reached the representative matrix acceptance gate and failed there; its earlier placement, proxy, and portal checks completed successfully.
+
+The distance-3 artifact reports 40 routes, 40 bundles, all 35 directed subsystem pairs, and one routing batch. It records 27 crossing pairs, 12 overlap pairs, zero touching pairs, average route length 5,498.18, average bends 3.8, and elapsed time 225.955 seconds. Boundary and outward-face attachment failures, non-finite/non-orthogonal/zero-length segments, subsystem-container obstructions, unrelated-proxy obstructions, and proxy placement conflicts are all zero. Geometry acceptance remains false solely because of the 12 overlapping route pairs.
+
+| Metric | Distance 3 | Distance 6 | Distance 12 |
+|---|---:|---:|---:|
+| Crossing pairs | 27 | 28 | 31 |
+| Overlap pairs | 12 | 13 | 16 |
+| Touching pairs | 0 | 0 | 0 |
+| Average route length | 5,498.18 | 5,499.22 | 5,501.32 |
+| Average bends | 3.8 | 3.8 | 3.8 |
+| Elapsed | 225.955 s | 240.726 s | 216.838 s |
+
+Distance 3 is the best of these three diagnostic settings, but it does not satisfy the zero-overlap acceptance criterion. Its overlap inventory still includes the dominant shared lanes near y≈5392.8 and y≈5899.604, including long same-lane segments in the `core → config` / `sorting → spreadsheet` and `performance/rankscroller/scenarios → config` corridors. The clean attachment and obstacle counters indicate that these are route-to-route lane conflicts rather than invalid proxy placement or wall/container collisions.
+
+**Decision:** keep distance 3 as the current best measured candidate, but do not accept it or promote it to production. Run one final bracket point at `idealNudgingDistance=1.5`, holding all other inputs fixed. If it does not eliminate the overlaps, stop global nudging-distance tuning and implement a targeted corridor lane-separation experiment using the exact conflicting edge pairs and lane coordinates. Stage A remains open; Stage B remains blocked.
+
+Artifacts: [distance 3 push run](https://github.com/brusvv/vt_sheets_filters/actions/runs/47644248182/artifacts/15985940440) · [distance 3 PR run](https://github.com/brusvv/vt_sheets_filters/actions/runs/47644241904/artifacts/15985392888).
