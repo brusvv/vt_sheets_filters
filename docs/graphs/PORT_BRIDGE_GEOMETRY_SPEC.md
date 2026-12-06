@@ -759,3 +759,10 @@ Acceptance is not inferred from removal of the target crossing alone. Inspect to
 The controlled 42 ↔ 831 experiment reproduces the accepted 40-route 683-top baseline (13 crossing pairs, 0 overlaps, 0 touchings). Extending edge 42's horizontal crossing segment by 1,000 units on both ends removes the target pair, but the complete route matrix rises to 16 crossing pairs (+3); the rerouted edge 831 gains 424.16 length units. Extensions of 500 units do not remove the target pair. Extending edge 831's vertical crossing segment by 500 or 1,000 units also leaves the target pair crossing, with 22 total crossing pairs. No candidate creates overlaps or touchings.
 
 The 1,000-unit edge-42 barrier spans x≈7,315.13–11,432.73 at y≈7,014.25. It is not accepted: eliminating one crossing while introducing three others and a substantial detour is not a net geometry improvement. A follow-up tests 1,500- and 2,000-unit extensions in both directions. Larger obstacle geometry must be checked against unrelated proxies, subsystem containers, and route corridors before any candidate can be considered. This remains diagnostic-only; Stage A is open and Stage B remains blocked.
+
+
+### Reservation barriers must preserve unrelated traffic
+
+A post-run geometry check of the 1,000-unit horizontal edge-42 barrier found that the barrier intersects unaffected baseline routes 564 (segment 2) and 815 (segment 0). Thus the barrier is not a valid isolated obstacle: even though the rerouted edge 831 avoids it and the target 42 ↔ 831 crossing disappears, other existing routes would be obstructed. The candidate is rejected independently of its +3 aggregate crossing regression.
+
+The reservation smoke now reports barrier collisions with unaffected baseline route segments, buffer-expanded subsystem containers, and outer proxies. A candidate is inadmissible if any such collision exists. The 1,500/2,000-unit extension variants are diagnostic only and must pass these side-effect checks in addition to route-pair metrics and attachment/orthogonality checks.
