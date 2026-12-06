@@ -1,6 +1,6 @@
 # Port-bridge routing: portal geometry specification
 
-**Status:** Inner-proxy placement and portal connectors are verified on the full graph. A diagnostic-only outer-proxy/corridor analysis is implemented; its exact-head CI and measurements are pending. Stage A is not yet accepted.  
+**Status:** Inner-proxy placement and portal connectors are verified on the full graph. A diagnostic-only outer-proxy/corridor analysis is implemented and measured on the full graph. It found a blocked bootstrap top-side exit and same-subsystem buffer-envelope contacts. Stage A is not yet accepted.  
 **Scope:** C.4.7.5 follow-up — isolate and verify subsystem-wall portal geometry before implementing the full port-bridge router.  
 **Production impact:** none. This experiment must not change the visualizer, graph generator, Apps Script files, or production dependencies.
 
@@ -417,3 +417,18 @@ For each real allocated boundary endpoint, it places a hypothetical outer proxy 
 The analysis reports raw rectangle intersections and buffer-envelope conflicts for foreign containers and proxy pairs, raw and buffer-aware minimum clearances, the tightest proxy/container and proxy/proxy pairs, and endpoint/side counts grouped by subsystem pair. Both compared rectangles are expanded by the configured Libavoid obstacle buffer for the buffer-aware check, so a pair can be flagged even when the unbuffered rectangles do not overlap. It is non-failing by design: this first pass measures corridor feasibility without changing meta-layout spacing or claiming that any route has been found.
 
 This diagnostic does not establish route clearance. Stage A still requires actual global route segments to be validated inside their assigned inter-subsystem corridors, while treating third-party subsystem containers as obstacles. Do not start Stage B or change production routing on the basis of proxy placement metrics alone.
+
+
+### Full-graph outer proxy diagnostic findings — 2026-12-06
+
+The diagnostic was run against all 4,808 allocated source/target endpoints from the 2,404 external edges.
+
+- No subsystem containers overlap; minimum container separation is 4 units.
+- 152 outer proxy rectangles intersect a foreign container. Every collision is between a `bootstrap` top-side proxy and the unrelated `experiments` container. Those proxies belong to `bootstrap` → `member-expression` routes.
+- No raw outer-proxy rectangles overlap each other.
+- 583 pairs of same-subsystem outer proxies have touching/overlapping buffer envelopes. There are zero cross-subsystem buffer-envelope conflicts.
+- Minimum raw proxy clearance is 2 units; minimum buffer-aware clearance is zero. Between different subsystems, minimum buffer-aware clearance is 63.9 units.
+
+The first issue is a local corridor obstruction: the `experiments` container sits within the outward reach of the `bootstrap` top-side proxies. The second issue is local proxy packing: a 4-unit proxy plus a 1-unit buffer on each compared shape consumes the full 6-unit minimum center spacing.
+
+These findings do not justify a global spacing increase. Evaluate a 3.5-unit proxy candidate and a local bootstrap exit solution (alternate portal side, local subsystem repositioning, or a reserved corridor) before changing the overall meta-layout. Keep Stage A open until the outer proxies and their eventual global route corridors are validated against all third-party containers.
