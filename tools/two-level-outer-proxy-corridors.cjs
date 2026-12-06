@@ -1,0 +1,185 @@
+'use strict';
+
+const SIDES = new Set(['left', 'right', 'top', 'bottom']);
+
+function finiteRect(rect) {
+  return rect && [rect.x, rect.y, rect.width, rect.height].every(Number.isFinite) &&
+    rect.width > 0 && rect.height > 0;
+}
+
+function rectanglesOverlap(a, b, epsilon = 1e-7) {
+  return a.x < b.x + b.width - epsilon &&
+    a.x + a.width > b.x + epsilon &&
+    a.y < b.y + b.height - epsilon &&
+    a.y + a.height > b.y + epsilon;
+}
+
+function rectClearance(a, b) {
+  const dx = Math.max(b.x - (a.x + a.width), a.x - (b.x + b.width), 0);
+  const dy = Math.max(b.y - (a.y + a.height), a.y - (b.y + b.height), 0);
+  return Math.hypot(dx, dy);
+}
+
+function pairKey(a, b) {
+  return [a, b].sort((x, y) => x.localeCompare(y)).join(' <-> ');
+}
+
+/**
+ * Diagnostic-only placement of one outer proxy per allocated endpoint.
+ * Proxies are placed outside their owning subsystem wall, at the same
+ * buffer-aware offset used by the inner proxy experiment.
+ *
+ * This function deliberately reports collisions instead of throwing for
+ * insufficient inter-container space. It does not route any edges.
+ */
+function analyzeOuterProxyCorridors(placement, ports, options = {}) {
+  if (!placement || !Array.isArray(placement.subsystemContainers) || !Array.isArray(ports)) {
+    throw new TypeError('placement containers and ports are required');
+  }
+  const proxySize = options.proxySize ?? 4;
+  const wallThickness = options.wallThickness ?? 2;
+  const obstacleBuffer = options.obstacleBuffer ?? 1;
+  const epsilon = options.epsilon ?? 0.05;
+  for (const [name, value] of Object.entries({proxySize, wallThickness, obstacleBuffer, epsilon})) {
+    if (!Number.isFinite(value) || value <= 0) throw new RangeError(name + ' must be positive and finite');
+  }
+
+  const containers = new Map();
+  for (const box of placement.subsystemContainers) {
+    if (!box || typeof box.subsystem !== 'string' || !finiteRect(box)) {
+      throw new TypeError('each subsystem container must have a subsystem and finite positive bounds');
+    }
+    if (containers.has(box.subsystem)) throw new Error('duplicate subsystem container: ' + box.subsystem);
+    containers.set(box.subsystem, box);
+  }
+
+  const offset = wallThickness + obstacleBuffer + epsilon;
+  const proxies = [];
+  const identities = new Set();
+  for (const port of ports) {
+    if (!port || typeof port.edgeRef !== 'string' ||
+        !['source', 'target'].includes(port.role) || !SIDES.has(port.side) ||
+        !Number.isFinite(port.x) || !Number.isFinite(port.y) ||
+        typeof port.subsystem !== 'string') {
+      throw new TypeError('each port must have edgeRef, role, subsystem, side, and finite coordinates');
+    }
+    const identity = port.edgeRef + '\u0000' + port.role;
+    if (identities.has(identity)) throw new Error('duplicate outer proxy identity: ' + identity);
+    identities.add(identity);
+    const box = containers.get(port.subsystem);
+    if (!box) throw new Error('missing subsystem container for outer proxy: ' + port.subsystem);
+    const right = box.x + box.width;
+    const bottom = box.y + box.height;
+    const onBoundary = port.side === 'left' ? Math.abs(port.x - box.x) <= epsilon :
+      port.side === 'right' ? Math.abs(port.x - right) <= epsilon :
+      port.side === 'top' ? Math.abs(port.y - box.y) <= epsilon :
+      Math.abs(port.y - bottom) <= epsilon;
+    if (!onBoundary) throw new Error('outer proxy port is not on its declared wall: ' + identity);
+
+    let x, y;
+    if (port.side === 'left') {
+      x = box.x - offset - proxySize;
+      y = port.y - proxySize / 2;
+    } else if (port.side === 'right') {
+      x = right + offset;
+      y = port.y - proxySize / 2;
+    } else if (port.side === 'top') {
+      x = port.x - proxySize / 2;
+      y = box.y - offset - proxySize;
+    } else {
+      x = port.x - proxySize / 2;
+      y = bottom + offset;
+    }
+    proxies.push({
+      id: 'outer-proxy:' + encodeURIComponent(port.edgeRef) + ':' + port.role,
+      edgeRef: port.edgeRef,
+      role: port.role,
+      subsystem: port.subsystem,
+      neighborSubsystem: port.neighborSubsystem || null,
+      side: port.side,
+      port: {x: port.x, y: port.y},
+      rect: {x, y, width: proxySize, height: proxySize}
+    });
+  }
+
+  let foreignContainerOverlapPairs = 0;
+  let minimumForeignContainerClearance = Infinity;
+  let tightestProxyContainer = null;
+  const proxyContainerCollisionsByPair = {};
+  for (const proxy of proxies) {
+    for (const box of containers.values()) {
+      if (box.subsystem === proxy.subsystem) continue;
+      const clearance = rectClearance(proxy.rect, box);
+      const key = pairKey(proxy.subsystem, box.subsystem);
+      if (clearance < minimumForeignContainerClearance) {
+        minimumForeignContainerClearance = clearance;
+        tightestProxyContainer = {subsystemPair: key, proxyId: proxy.id, foreignSubsystem: box.subsystem};
+      }
+      if (rectanglesOverlap(proxy.rect, box)) {
+        foreignContainerOverlapPairs++;
+        proxyContainerCollisionsByPair[key] = (proxyContainerCollisionsByPair[key] || 0) + 1;
+      }
+    }
+  }
+
+  let proxyOverlapPairs = 0;
+  let minimumProxyClearance = Infinity;
+  let minimumCrossSubsystemProxyClearance = Infinity;
+  let tightestProxyPair = null;
+  let tightestCrossSubsystemProxyPair = null;
+  for (let i = 0; i < proxies.length; i++) {
+    for (let j = i + 1; j < proxies.length; j++) {
+      const a = proxies[i], b = proxies[j];
+      const clearance = rectClearance(a.rect, b.rect);
+      if (clearance < minimumProxyClearance) {
+        minimumProxyClearance = clearance;
+        tightestProxyPair = {first: a.id, second: b.id, subsystemPair: pairKey(a.subsystem, b.subsystem)};
+      }
+      if (a.subsystem !== b.subsystem && clearance < minimumCrossSubsystemProxyClearance) {
+        minimumCrossSubsystemProxyClearance = clearance;
+        tightestCrossSubsystemProxyPair = {
+          first: a.id, second: b.id, subsystemPair: pairKey(a.subsystem, b.subsystem)
+        };
+      }
+      if (rectanglesOverlap(a.rect, b.rect)) proxyOverlapPairs++;
+    }
+  }
+
+  const corridorsBySubsystemPair = {};
+  for (const proxy of proxies) {
+    if (!proxy.neighborSubsystem) continue;
+    const key = pairKey(proxy.subsystem, proxy.neighborSubsystem);
+    if (!corridorsBySubsystemPair[key]) {
+      corridorsBySubsystemPair[key] = {endpointCount: 0, sideCounts: {}};
+    }
+    const corridor = corridorsBySubsystemPair[key];
+    corridor.endpointCount++;
+    corridor.sideCounts[proxy.subsystem + '/' + proxy.side] =
+      (corridor.sideCounts[proxy.subsystem + '/' + proxy.side] || 0) + 1;
+  }
+
+  return {
+    schemaVersion: 1,
+    diagnosticOnly: true,
+    completeOriginalEdgeRouting: false,
+    proxies,
+    metrics: {
+      outerProxyCount: proxies.length,
+      uniqueEndpointIdentities: identities.size,
+      foreignContainerOverlapPairs,
+      minimumForeignContainerClearance: Number.isFinite(minimumForeignContainerClearance)
+        ? minimumForeignContainerClearance : null,
+      tightestProxyContainer,
+      proxyOverlapPairs,
+      minimumProxyClearance: Number.isFinite(minimumProxyClearance) ? minimumProxyClearance : null,
+      tightestProxyPair,
+      minimumCrossSubsystemProxyClearance: Number.isFinite(minimumCrossSubsystemProxyClearance)
+        ? minimumCrossSubsystemProxyClearance : null,
+      tightestCrossSubsystemProxyPair
+    },
+    proxyContainerCollisionsByPair,
+    corridorsBySubsystemPair
+  };
+}
+
+module.exports = {analyzeOuterProxyCorridors, rectClearance, rectanglesOverlap};
