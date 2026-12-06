@@ -646,3 +646,32 @@ Both route the same 40 selected representatives / 40 bundles / 35 directed subsy
 **Decision:** do not adopt longest-first. It preserves the 683-top baseline but yields no geometric improvement. Treat route insertion order as a low-value control for this fixture and do not spend more matrix runs on permutations unless a smaller reproducible case demonstrates order sensitivity. The next useful work is to inspect the 13 remaining crossings as corridor-level conflicts and design a targeted lane reservation/nudging experiment, rather than changing endpoint sides or route order again.
 
 Stage A remains open; Stage B remains blocked. The result is diagnostic-only and does not constitute complete original-edge routing.
+
+## Geometric inventory of the 13 baseline crossings — 2026-12-06
+
+The 683-top baseline artifact [15996865804](https://github.com/brusvv/vt_sheets_filters/actions/runs/47669567291/artifacts/15996865804) was independently reprocessed from its orthogonal route point arrays. The 13 crossing pairs and representative intersection coordinates (graph coordinates) are:
+
+| Edge pair | Subsystem routes | Crossing coordinate(s) |
+|---|---|---|
+| 42 ↔ 831 | filtering → performance / scenarios → config | (9496.8, 7014.3) |
+| 121 ↔ 167 | rankscroller → performance / core → performance | (9514.8, 8210.0) |
+| 121 ↔ 292 | rankscroller → performance / sorting → performance | (9514.8, 8575.2) |
+| 141 ↔ 2901 | core → config / sorting → spreadsheet | (8691.8, 5392.3) |
+| 167 ↔ 292 | core → performance / sorting → performance | (7887.3, 8210.0) |
+| 564 ↔ 1090 | filtering → rankscroller / core → member-expression | (5998.3, 5427.5) |
+| 717 ↔ 2907 | filtering → config / filtering → spreadsheet | (9292.5, 1750.2); (9532.8, 3081.3) |
+| 831 ↔ 942 | scenarios → config / sorting → member-expression | (9496.8, 7015.3) |
+| 942 ↔ 944 | sorting → member-expression / performance → member-expression | (11484.2, 8063.9); (12336.3, 9111.6) |
+| 944 ↔ 1070 | performance → member-expression / rankscroller → member-expression | (12336.3, 9246.8) |
+| 1070 ↔ 1862 | rankscroller → member-expression / experiments → member-expression | (12334.8, 9246.8) |
+| 1090 ↔ 2912 | core → member-expression / rankscroller → spreadsheet | (9643.5, 4283.4) |
+| 1235 ↔ 1862 | scenarios → member-expression / experiments → member-expression | (12334.8, 11648.5) |
+
+This gives several spatially concentrated groups rather than 13 unrelated global problems:
+- **Sorting/config corridor:** 141 ↔ 2901 at y≈5392.3; nearby independent edge-pair pressure at 564 ↔ 1090 around y≈5427.5.
+- **Config/member-expression corridor:** 42 ↔ 831 and 831 ↔ 942 around x≈9497, y≈7014–7015.
+- **Performance/member-expression corridor:** 121 ↔ 167, 121 ↔ 292, 167 ↔ 292, and the 942/944/1070/1862 chain around y≈8064–9247.
+- **Filtering/spreadsheet corridor:** 717 ↔ 2907 has two separated intersections (y≈1750 and y≈3081).
+- **Spreadsheet/member-expression corridor:** 1090 ↔ 2912 around (9643.5, 4283.4), spatially separate from the sorting/config crossing.
+
+The coordinates are geometric observations from this specific 40-route diagnostic matrix, not a complete graph routing inventory. The next design should consider reserving independent horizontal/vertical corridor lanes for these clusters, with a local regression test for each cluster, rather than a blanket global penalty or more endpoint-side permutations.
