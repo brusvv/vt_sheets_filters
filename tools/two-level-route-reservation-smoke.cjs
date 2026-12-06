@@ -195,12 +195,12 @@ async function runRouteReservationSmoke(graph, elk, routeEdges, options = {}) {
   const proxyByIdentity = new Map(proxyDiagnostic.proxies.map(proxy => [
     proxy.edgeRef + '\u0000' + proxy.role, proxy
   ]));
-  async function runDirection(reservedRoute, rerouteRoute, rerouteItem, label, segmentIndices, reservationScope) {
+  async function runDirection(reservedRoute, rerouteRoute, rerouteItem, label, segmentIndices, reservationScope, endpointClearance = 0) {
     const effectiveSegmentIndices = segmentIndices || Array.from(
       {length: Math.max(0, reservedRoute.points.length - 3)}, (_, index) => index + 1
     );
     const reservationObstacles = buildReservationObstacles(
-      reservedRoute, 'reserved-route:' + label, 0.1, effectiveSegmentIndices
+      reservedRoute, 'reserved-route:' + label, 0.1, effectiveSegmentIndices, endpointClearance
     );
     const graphForReroute = buildCorridorMatrixRoutingGraph(
       placement, proxyDiagnostic.proxies, [rerouteItem]
@@ -230,6 +230,7 @@ async function runRouteReservationSmoke(graph, elk, routeEdges, options = {}) {
     return {
       direction: label,
       reservationScope,
+      endpointClearance,
       reservedOriginalIndex: reservedRoute.originalIndex,
       reroutedOriginalIndex: rerouteItem.originalIndex,
       reservedSegmentIndexes: effectiveSegmentIndices,
@@ -267,6 +268,22 @@ async function runRouteReservationSmoke(graph, elk, routeEdges, options = {}) {
     baselineRerouteRoute, baselineReservedRoute, reservedItem, 'reserve-831-full-interior-reroute-42',
     null, 'full-interior-route'
   );
+  const all42Segments = Array.from(
+    {length: baselineReservedRoute.points.length - 1}, (_, index) => index
+  );
+  const all831Segments = Array.from(
+    {length: baselineRerouteRoute.points.length - 1}, (_, index) => index
+  );
+  const reserve42Trimmed = await runDirection(
+    baselineReservedRoute, baselineRerouteRoute, rerouteItem,
+    'reserve-42-full-route-trim-10-reroute-831',
+    all42Segments, 'full-route-trimmed-endpoints', 10
+  );
+  const reserve831Trimmed = await runDirection(
+    baselineRerouteRoute, baselineReservedRoute, reservedItem,
+    'reserve-831-full-route-trim-10-reroute-42',
+    all831Segments, 'full-route-trimmed-endpoints', 10
+  );
 
   return {
     schemaVersion: 1,
@@ -287,7 +304,7 @@ async function runRouteReservationSmoke(graph, elk, routeEdges, options = {}) {
         points: baselineRerouteRoute.points}
     },
     routingParameters: ROUTING_PARAMETERS,
-    results: [reserve42Crossing, reserve831Crossing, reserve42Full, reserve831Full]
+    results: [reserve42Crossing, reserve831Crossing, reserve42Full, reserve831Full, reserve42Trimmed, reserve831Trimmed]
   };
 }
 
