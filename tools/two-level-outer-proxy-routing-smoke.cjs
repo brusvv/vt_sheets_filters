@@ -116,19 +116,33 @@ async function runOuterProxyRoutingSmoke(graph, elk, routeEdges, options = {}) {
   if (selectedEdgeRefs.length !== assignment.movedEndpointCount) {
     throw new Error('selected source endpoint inventory does not match moved endpoint count');
   }
-  const graphForRouting = buildCorridorRoutingGraph(
-    placement, proxyDiagnostic, selectedEdgeRefs
-  );
-  const routes = await routeEdges(graphForRouting, {
-    routingType: 'orthogonal',
-    shapeBufferDistance: options.obstacleBuffer ?? 1,
-    idealNudgingDistance: 2,
-    segmentPenalty: 10,
-    crossingPenalty: 0
-  });
-  if (!(routes instanceof Map) || routes.size !== selectedEdgeRefs.length) {
-    throw new Error('outer corridor route inventory mismatch: expected ' +
-      selectedEdgeRefs.length + ', received ' + (routes instanceof Map ? routes.size : 'non-Map'));
+  const maxBatchSize = options.maxBatchSize ?? 16;
+  if (!Number.isInteger(maxBatchSize) || maxBatchSize < 1) {
+    throw new RangeError('maxBatchSize must be a positive integer');
+  }
+  const routes = new Map();
+  let routingBatches = 0;
+  for (let offset = 0; offset < selectedEdgeRefs.length; offset += maxBatchSize) {
+    const batchRefs = selectedEdgeRefs.slice(offset, offset + maxBatchSize);
+    const graphForRouting = buildCorridorRoutingGraph(
+      placement, proxyDiagnostic, batchRefs
+    );
+    const batchRoutes = await routeEdges(graphForRouting, {
+      routingType: 'orthogonal',
+      shapeBufferDistance: options.obstacleBuffer ?? 1,
+      idealNudgingDistance: 2,
+      segmentPenalty: 10,
+      crossingPenalty: 0
+    });
+    if (!(batchRoutes instanceof Map) || batchRoutes.size !== batchRefs.length) {
+      throw new Error('outer corridor batch route inventory mismatch: expected ' +
+        batchRefs.length + ', received ' + (batchRoutes instanceof Map ? batchRoutes.size : 'non-Map'));
+    }
+    for (const [routeId, route] of batchRoutes) {
+      if (routes.has(routeId)) throw new Error('duplicate outer corridor route: ' + routeId);
+      routes.set(routeId, route);
+    }
+    routingBatches++;
   }
 
   const edgeRefSet = new Set(selectedEdgeRefs);
@@ -193,6 +207,8 @@ async function runOuterProxyRoutingSmoke(graph, elk, routeEdges, options = {}) {
     outerProxyCount: proxyDiagnostic.metrics.outerProxyCount,
     selectedExternalEdges: selectedEdgeRefs.length,
     routedExternalEdges: routes.size,
+    routingBatches,
+    maxBatchSize,
     attachmentFailures,
     nonFiniteRoutes,
     nonOrthogonalSegments,
