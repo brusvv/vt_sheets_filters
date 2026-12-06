@@ -510,3 +510,12 @@ The tested parameter set (`crossingPenalty=1000`, `idealNudgingDistance=6`, and 
 Segment inspection localizes the overlaps mainly to long shared horizontal lanes around y=5392.8 and y=5899.6, with smaller clusters around y=5392.35, y=5393.4, and y=3670.2. Some involve routes to/from `config` and `spreadsheet`. These are actual overlaps between route segments, not container collisions. Treat this as evidence for further local lane/bundle-order experiments, not as proof that global container spacing must change.
 
 **Specification status:** directional outward pins are validated for the representative sample; the tested nudging parameter set is not accepted. The bottom-side bootstrap placement remains a diagnostic candidate only. Do not promote these settings to production routing or mark Stage A complete. Stage B remains blocked until overlaps are eliminated with acceptable runtime, sample coverage is expanded, and complete original-edge paths are validated.
+
+
+### Detailed overlap diagnostics and controlled routing parameters — 2026-12-06
+
+The route validator now provides an optional diagnostic inventory of exact overlapping route pairs. Each record identifies both original edges, their bundle and subsystem metadata, overlapping segment indices, the shared segment endpoints, and overlap length. The corridor matrix smoke stores this under `routePairDiagnostics.overlapPairs`; aggregate `routePairMetrics` remain unchanged for compatibility.
+
+The matrix CLI supports `--nudging=on|off` to make the four orthogonal nudging switches explicit. CI adds a penalty-only comparison (`crossingPenalty=1000`, `idealNudgingDistance=2`, nudging disabled) and uploads its artifact separately from the combined nudging run. This comparison is intended to isolate the penalty effect and is not a production setting.
+
+No parameter combination is accepted until exact-head measurements show zero overlap pairs at acceptable runtime. Directional outward pins remain experimentally validated for the 40-route representative matrix; complete original-edge routing remains unproven.
