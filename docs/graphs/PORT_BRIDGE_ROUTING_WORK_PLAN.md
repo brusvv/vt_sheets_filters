@@ -417,3 +417,15 @@ The exact overlap inventory is now retained in each artifact under `routePairDia
 **Decision:** do not accept either parameter set. Do not raise global ELK spacing based on these results. The next controlled experiment changes only edge insertion order: route the longest Manhattan source-to-target proxy corridors first, while keeping the same 40-route inventory, obstacle inventory, one-batch transaction, and combined routing parameters. The new `--route-order=longest-first` mode is deterministic and has a unit test. CI publishes a separate artifact `two-level-outer-proxy-corridor-matrix-longest-first` for direct comparison against the original-order combined run.
 
 Latest experiment code and CI changes are on branch HEAD `38c85119ec8ff1030da0017f9824b713b09ae003`; exact-head CI is pending at the time of this documentation update. Keep Stage A open and Stage B blocked.
+
+
+### Route-order result and next isolated spacing test — 2026-12-06
+
+Exact revision: `b9c1c9600c839e852e495d649e6937adcc6281cb`. Node CI passed. Interactive graph CI failed only at the corridor-matrix geometry acceptance checks; artifacts were uploaded:
+- [Original-order combined matrix](https://github.com/brusvv/vt_sheets_filters/actions/runs/47631781446/artifacts/15980946293)
+- [Longest-first matrix](https://github.com/brusvv/vt_sheets_filters/actions/runs/47631781446/artifacts/15980428982)
+- [Penalty-only matrix](https://github.com/brusvv/vt_sheets_filters/actions/runs/47631781446/artifacts/15980771905)
+
+The longest-first and original-order runs both preserve all 40 routes, 40 bundles, and 35 directed subsystem pairs. Comparing the artifacts by `edgeRef`, all 40 route point arrays are byte-for-byte identical. The metrics are also identical: 28 crossing pairs, 13 overlap pairs, zero touching pairs, average route length 5,499.22, and average bends 3.8. Runtime was 230.437 s versus 240.726 s; this difference does not indicate a geometry improvement. Conclusion: Libavoid's output for this graph is insensitive to the tested edge insertion order. Do not retain route-order tuning as a proposed solution.
+
+Next, isolate the geometric separation parameter. A separate CI job now runs the same original-order, one-batch 40-route matrix with all nudging options enabled and `idealNudgingDistance=12` (baseline 6), leaving crossing penalty, route inventory, proxy placement, and obstacle inventory unchanged. It publishes `two-level-outer-proxy-corridor-matrix-nudging-12`. This is a diagnostic experiment only. Compare crossings, overlaps, total route length, and runtime; do not infer acceptance from crossing reduction alone. Stage A remains open and Stage B blocked.

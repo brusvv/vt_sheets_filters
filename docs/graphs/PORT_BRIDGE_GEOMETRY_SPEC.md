@@ -545,3 +545,12 @@ The overlap coordinates cluster around a few horizontal lanes, especially y≈53
 A diagnostic-only `longest-first` ordering has been added. It sorts selected original edges by descending Manhattan distance between their source and target outer-proxy centers; ties retain stable original-index and edge-reference ordering. The graph's full obstacle inventory and route identities are unchanged. The next CI run compares this ordering against the default original-index order using the same combined routing parameters. This is an experiment only; it does not change production layout or routing.
 
 Stage A remains open. Stage B remains blocked.
+
+
+## 11. Route-order invariance and nudging-distance experiment — 2026-12-06
+
+The original-order and longest-first experiments used identical geometry parameters and the same 40-route one-batch inventory. Comparing route records by original `edgeRef` shows that all 40 point arrays are identical. Both runs produce 28 crossing pairs, 13 overlap pairs, zero touching pairs, average route length 5,499.22, and 3.8 average bends. The runtime difference (240.726 s versus 230.437 s) is not evidence of a geometric improvement. Changing insertion order is therefore not a useful tuning lever for this graph.
+
+The next isolated test increases only `idealNudgingDistance` from 6 to 12, keeping the original route order, crossing penalty 1000, all nudging switches enabled, and the same full obstacle inventory. The experiment runs in its own CI job to avoid extending the main validation job's timeout. Artifact name: `two-level-outer-proxy-corridor-matrix-nudging-12`.
+
+Acceptance remains unchanged: no inter-route overlaps, no invalid/non-orthogonal routes, no attachment failures, and no obstacle obstructions. Stage A remains open; Stage B remains blocked.
