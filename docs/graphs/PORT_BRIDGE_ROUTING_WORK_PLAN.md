@@ -323,3 +323,49 @@ The smoke materialized the 152 selected `bootstrap` → `member-expression` sour
 **Interpretation:** the bottom-side candidate is now proven feasible for this 152-edge subset at the outer-proxy corridor level: all selected routes attach to their intended proxy boundaries, remain orthogonal, and avoid all checked buffered subsystem containers and unrelated proxies. This is stronger evidence than the previous placement-only diagnostic.
 
 **Still not proven:** routes were computed in separate batches, so global edge-edge crossing minimization across all 152 routes is not claimed. The smoke does not validate the remaining 2,252 cross-subsystem edges, local node-card-to-inner-proxy stubs, inner portal connectors as part of the same assembled path, or complete original-edge path continuity. The route-length average is recorded as a baseline, not an acceptance threshold. Stage A remains open; Stage B remains blocked.
+
+
+### Representative inter-subsystem corridor matrix — directional ports and nudging experiment — 2026-12-06
+
+Exact tested revision: `59d342ca7c4c5ffadc90d211a3ad9cfe53f79189`. The Node Push workflow [47629855267](https://github.com/brusvv/vt_sheets_filters/actions/runs/47629855267) completed successfully, including unit tests, AST inventory, deterministic graph generation, Mermaid validation, regression baseline, and committed-artifact verification. The Interactive graph Push [47629855186](https://github.com/brusvv/vt_sheets_filters/actions/runs/47629855186) and PR [47629858550](https://github.com/brusvv/vt_sheets_filters/actions/runs/47629858550) both completed with failure at the new representative corridor matrix; their JSON artifacts were retained for diagnosis. PR #21 remains Draft.
+
+The matrix routes one representative from each of the 40 edge-type bundles, covering all 35 directed subsystem pairs. It retains all 4,808 outer-proxy rectangles and all subsystem containers as obstacles, uses directional pins only on the 80 selected route endpoints, and routes all 40 edges in one Libavoid transaction.
+
+The tested Libavoid parameters were:
+- `crossingPenalty: 1000`;
+- `idealNudgingDistance: 6`;
+- `nudgeOrthogonalSegmentsConnectedToShapes: true`;
+- `nudgeOrthogonalTouchingColinearSegments: true`;
+- `performUnifyingNudgingPreprocessingStep: true`;
+- `nudgeSharedPathsWithCommonEndPoint: true`;
+- port-direction penalty left at the library default.
+
+| Metric | One-batch baseline (`3636cfb`) | Nudging experiment (`59d342c`) |
+|---|---:|---:|
+| Selected routes / covered bundles | 40 / 40 | 40 / 40 |
+| Directed subsystem pairs covered | 35 | 35 |
+| Routing batches | 1 | 1 |
+| Boundary attachment failures | 0 | 0 |
+| Outward-face attachment failures | 0 | 0 |
+| Non-finite / non-orthogonal routes | 0 / 0 | 0 / 0 |
+| Container / unrelated-proxy obstruction pairs | 0 / 0 | 0 / 0 |
+| Route crossing pairs | 73 | 28 |
+| Route overlap pairs | 15 | 13 |
+| Route touching pairs | not retained in baseline artifact | 0 |
+| Average route length | not retained in baseline artifact | 5,499.22 |
+| Average bends | not retained in baseline artifact | 3.8 |
+| Matrix elapsed time | about 9 s | 210.123 s |
+
+The nudging/penalty combination reduced measured crossing pairs by 45 (about 61.6%) and overlap pairs by 2 (about 13.3%), but increased elapsed time to about 23 times the baseline. It did not pass acceptance: the artifact reports `validation.passed=false` with `overlapping route pairs: 13`. The exact JSON is retained as workflow artifact [15978939267](https://github.com/brusvv/vt_sheets_filters/actions/runs/47629855186/artifacts/15978939267).
+
+A segment-level inspection of the 13 overlapping route pairs found that most overlap occurs on a small number of long horizontal lanes, notably around y=5392.8 and y=5899.6; additional clusters occur around y=5392.35, y=5393.4, and y=3670.2. These are actual collinear segment overlaps between different original routes, not merely route bounding-box collisions. Several involve routes to/from the shared `config` or `spreadsheet` subsystems. This points to shared corridor/lane assignment as the next diagnostic target; it does not yet prove that a particular subsystem container is misplaced.
+
+**Decision:** keep the bottom-side bootstrap assignment as the leading placement candidate; its 152-edge smoke remains valid for attachment and obstacle clearance only. Keep the nudging configuration experimental and do not promote it to production. The one-batch requirement is useful for detecting inter-route conflicts, but the current parameter combination is too slow and still leaves 13 overlaps.
+
+**Next work:**
+1. Extend the route-pair diagnostic artifact to emit exact conflicting original-edge pairs, segment indices, overlap coordinates/lengths, and corridor/bundle identities, so future runs do not require manual reconstruction from route points.
+2. Run a controlled parameter matrix that changes one factor at a time: (a) crossing penalty only, (b) each nudging option independently or in small justified combinations, and (c) a moderate ideal nudging distance. Record runtime and crossing/overlap counts for every candidate.
+3. Use the overlap clusters to test local lane separation / bundle ordering around the `config` and `spreadsheet` corridors. Do not increase global ELK spacing unless a measured local experiment demonstrates that container displacement is necessary and reports canvas-footprint impact.
+4. Only after a representative matrix has zero overlap pairs at acceptable runtime, expand sample density per bundle and then validate the complete external-edge inventory and assembled original-edge paths.
+
+Stage A remains open. Stage B remains blocked. No production renderer, production allocator, or Apps Script runtime changes are accepted by this experiment.
