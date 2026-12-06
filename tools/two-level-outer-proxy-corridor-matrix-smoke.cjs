@@ -254,10 +254,47 @@ async function runOuterProxyCorridorMatrixSmoke(graph, elk, routeEdges, options 
       expectedBootstrapMoves + ', received ' + assignment.movedEndpointCount);
   }
 
+  // Optional diagnostic-only lane experiment: move one exact original-edge
+  // endpoint to another wall side, re-slotting it with the destination side's
+  // existing ports. The production allocator and graph layout remain untouched.
+  let routePorts = assignment.ports;
+  let laneSeparation = null;
+  if (options.laneMove) {
+    const move = options.laneMove;
+    const port = routePorts.find(item =>
+      item.originalIndex === move.originalIndex && item.role === move.role
+    );
+    if (!port) throw new Error('targeted lane move did not match an allocated endpoint');
+    const laneAssignment = buildAlternateSideAssignment(placement, routePorts, {
+      subsystem: port.subsystem,
+      neighborSubsystem: port.neighborSubsystem,
+      currentSide: port.side,
+      role: port.role,
+      originalIndex: port.originalIndex
+    }, move.side, options);
+    if (laneAssignment.congested) {
+      throw new Error('targeted lane move would congest destination side: spacing ' +
+        laneAssignment.resultingPortSpacing);
+    }
+    routePorts = laneAssignment.ports;
+    laneSeparation = {
+      originalIndex: move.originalIndex,
+      role: move.role,
+      subsystem: port.subsystem,
+      neighborSubsystem: port.neighborSubsystem,
+      fromSide: port.side,
+      toSide: move.side,
+      movedEndpointCount: laneAssignment.movedEndpointCount,
+      resultingSidePortCount: laneAssignment.resultingSidePortCount,
+      availableSideLength: laneAssignment.availableSideLength,
+      resultingPortSpacing: laneAssignment.resultingPortSpacing
+    };
+  }
+
   const proxySize = options.proxySize ?? 3.5;
   const obstacleBuffer = options.obstacleBuffer ?? 1;
   const proxyDiagnostic = analyzeOuterProxyCorridors(
-    placement, assignment.ports, {...options, proxySize, obstacleBuffer}
+    placement, routePorts, {...options, proxySize, obstacleBuffer}
   );
   const expectedProxyCount = plan.inventory.crossSubsystemEdges * 2;
   if (proxyDiagnostic.metrics.outerProxyCount !== expectedProxyCount ||
@@ -535,6 +572,7 @@ async function runOuterProxyCorridorMatrixSmoke(graph, elk, routeEdges, options 
     outerProxies: proxyDiagnostic.metrics.outerProxyCount,
     bootstrapMovedEndpoints: assignment.movedEndpointCount,
     bootstrapCandidateSide: 'bottom',
+    laneSeparation,
     proxySize,
     selectedPerBundle: perBundle,
     selectedRoutes: selectedItems.length,
@@ -648,6 +686,15 @@ if (require.main === module) {
       options.idealNudgingDistance = Number(arg.slice('--ideal-nudging-distance='.length));
     } else if (arg.startsWith('--route-order=')) {
       options.routeOrder = arg.slice('--route-order='.length);
+    } else if (arg.startsWith('--lane-move-original-index=')) {
+      options.laneMove = options.laneMove || {};
+      options.laneMove.originalIndex = Number(arg.slice('--lane-move-original-index='.length));
+    } else if (arg.startsWith('--lane-move-role=')) {
+      options.laneMove = options.laneMove || {};
+      options.laneMove.role = arg.slice('--lane-move-role='.length);
+    } else if (arg.startsWith('--lane-move-side=')) {
+      options.laneMove = options.laneMove || {};
+      options.laneMove.side = arg.slice('--lane-move-side='.length);
     } else if (arg.startsWith('--nudging=')) {
       const mode = arg.slice('--nudging='.length);
       if (mode !== 'on' && mode !== 'off') {
@@ -665,6 +712,11 @@ if (require.main === module) {
     } else {
       throw new Error('Unknown argument: ' + arg);
     }
+  }
+  if (options.laneMove && (!Number.isInteger(options.laneMove.originalIndex) ||
+      !['source', 'target'].includes(options.laneMove.role) ||
+      !['left', 'right', 'top', 'bottom'].includes(options.laneMove.side))) {
+    throw new Error('lane move requires --lane-move-original-index, --lane-move-role, and --lane-move-side');
   }
   const graph = JSON.parse(fs.readFileSync(graphPath, 'utf8'));
   import('@mr_mint/elkjs-libavoid').then(({routeEdges}) =>

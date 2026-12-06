@@ -292,7 +292,8 @@ function buildAlternateSideAssignment(placement, ports, selector, side, options 
     port.subsystem === selector.subsystem &&
     port.neighborSubsystem === selector.neighborSubsystem &&
     port.side === selector.currentSide &&
-    (!selector.role || port.role === selector.role)
+    (!selector.role || port.role === selector.role) &&
+    (selector.originalIndex == null || port.originalIndex === selector.originalIndex)
   );
   if (!selected.length) throw new Error('alternate-side selector matched no ports');
 
@@ -357,7 +358,8 @@ function evaluateAlternateSideAssignments(placement, ports, selector, options = 
     port.subsystem === selector.subsystem &&
     port.neighborSubsystem === selector.neighborSubsystem &&
     port.side === selector.currentSide &&
-    (!selector.role || port.role === selector.role)
+    (!selector.role || port.role === selector.role) &&
+    (selector.originalIndex == null || port.originalIndex === selector.originalIndex)
   );
   if (!selected.length) throw new Error('alternate-side selector matched no ports');
 

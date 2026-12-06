@@ -198,3 +198,31 @@ test('alternate-side candidate rejects current or invalid side', () => {
   assert.throws(() => buildAlternateSideAssignment(placement, ports, selector, 'right'), /different valid wall side/);
   assert.throws(() => buildAlternateSideAssignment(placement, ports, selector, 'diagonal'), /different valid wall side/);
 });
+
+test('targeted alternate-side assignment moves only the selected original edge endpoint', () => {
+  const placement = {subsystemContainers: [
+    {subsystem: 'A', x: 0, y: 0, width: 100, height: 100},
+    {subsystem: 'B', x: 180, y: 0, width: 30, height: 30},
+    {subsystem: 'C', x: 0, y: 180, width: 30, height: 30}
+  ]};
+  const ports = [
+    {edgeRef: 'move-683', originalIndex: 683, role: 'target', subsystem: 'A',
+      neighborSubsystem: 'B', side: 'left', x: 0, y: 30},
+    {edgeRef: 'keep-684', originalIndex: 684, role: 'target', subsystem: 'A',
+      neighborSubsystem: 'B', side: 'left', x: 0, y: 70},
+    {edgeRef: 'existing-900', originalIndex: 900, role: 'source', subsystem: 'A',
+      neighborSubsystem: 'C', side: 'top', x: 50, y: 0}
+  ];
+  const before = JSON.stringify(ports);
+  const result = buildAlternateSideAssignment(placement, ports, {
+    subsystem: 'A', neighborSubsystem: 'B', currentSide: 'left',
+    role: 'target', originalIndex: 683
+  }, 'top', {inset: 12, minSpacing: 6});
+  assert.equal(result.movedEndpointCount, 1);
+  assert.equal(result.resultingSidePortCount, 2);
+  assert.equal(result.resultingPortSpacing, 38);
+  assert.equal(result.ports.find(port => port.originalIndex === 683).side, 'top');
+  assert.equal(result.ports.find(port => port.originalIndex === 684).side, 'left');
+  assert.equal(result.ports.find(port => port.originalIndex === 900).side, 'top');
+  assert.equal(JSON.stringify(ports), before);
+});

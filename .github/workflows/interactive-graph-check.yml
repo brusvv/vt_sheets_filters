@@ -105,6 +105,38 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
+  corridor-targeted-lane-separation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install Libavoid routing dependencies
+        run: npm install --no-save --package-lock=false elkjs@0.12.2 @mr_mint/elkjs-libavoid@0.5.0
+      - name: Route matrix with one exact endpoint moved to a separate lane
+        run: >-
+          node tools/two-level-outer-proxy-corridor-matrix-smoke.cjs
+          --crossing-penalty=1000
+          --ideal-nudging-distance=1.5
+          --nudging=on
+          --route-order=original
+          --lane-move-original-index=683
+          --lane-move-role=target
+          --lane-move-side=top
+          --write=artifacts/two-level-outer-proxy-corridor-matrix-lane-move-683.json
+      - name: Upload targeted lane-separation matrix artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: two-level-outer-proxy-corridor-matrix-lane-move-683
+          path: artifacts/two-level-outer-proxy-corridor-matrix-lane-move-683.json
+          if-no-files-found: warn
+          retention-days: 7
+
   validate:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
