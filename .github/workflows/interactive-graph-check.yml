@@ -42,6 +42,22 @@ jobs:
         run: node tools/two-level-outer-proxy-routing-smoke.cjs
       - name: Route one representative through every inter-subsystem corridor bundle
         run: node tools/two-level-outer-proxy-corridor-matrix-smoke.cjs --write=artifacts/two-level-outer-proxy-corridor-matrix.json
+      - name: Run crossing-penalty-only corridor matrix
+        if: always()
+        run: >-
+          node tools/two-level-outer-proxy-corridor-matrix-smoke.cjs
+          --crossing-penalty=1000
+          --ideal-nudging-distance=2
+          --nudging=off
+          --write=artifacts/two-level-outer-proxy-corridor-matrix-penalty-only.json
+      - name: Upload crossing-penalty-only matrix artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: two-level-outer-proxy-corridor-matrix-penalty-only
+          path: artifacts/two-level-outer-proxy-corridor-matrix-penalty-only.json
+          if-no-files-found: warn
+          retention-days: 7
       - name: Upload inter-subsystem corridor matrix artifact
         if: always()
         uses: actions/upload-artifact@v4
