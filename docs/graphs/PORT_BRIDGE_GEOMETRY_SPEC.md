@@ -677,3 +677,19 @@ At exact revision `8ea720f8b2b91246e0fa53e097207b8273a3ddf8`, the combined candi
 The 13 overlap pairs include a 6,635.992-unit shared segment between edges 141 and 683 and shared lanes around y≈5392.8 / 5393.4 involving 71, 1090, 2899, and 2901. Edge 2901's source endpoint is assigned to the sorting top wall, where it shares the wall with 18 other ports (19 total; center spacing 130.6). This candidate is rejected.
 
 Two new tests isolate the edge 2901 source-side assignment while leaving edge 141's target on its original left side: `683 target → top + 2901 source → top` and `683 target → top + 2901 source → bottom`. The tests use the same selected route set and routing parameters. They are diagnostic only; Stage A remains open and Stage B remains blocked.
+
+### Isolated edge 2901 source-side comparison — 2026-12-06
+
+On exact code/documentation HEAD `1a0c74be3805b7203af01ef7fb894123f01694b8`, two CI jobs isolated edge 2901's source-side assignment while leaving edge 141's target on its original left side. Both used the same 40-route diagnostic sample, 40 bundles, 35 directed subsystem pairs, one batch, full obstacle inventory, crossing penalty 1000, nudging distance 1.5, nudging enabled, and original route order.
+
+| Candidate | Crossings | Overlaps | Touchings | Average route length | Average bends |
+|---|---:|---:|---:|---:|---:|
+| 683 target → top baseline | 13 | 0 | 0 | 5,533.57 | 3.83 |
+| 683 target → top + 2901 source → top | 22 | 9 | 0 | 5,634.29 | 3.85 |
+| 683 target → top + 2901 source → bottom | 25 | 12 | 0 | 5,713.21 | 3.80 |
+
+The top-side candidate has nine overlaps. In addition to short sorting-lane overlaps (71 ↔ 2899 and 71 ↔ 2901, each 32.08 units; 2899 ↔ 2901, 755.835 units), it creates a separate long shared lane among route 119 and routes 145, 167, and 674 (approximately 4,267–4,273 units). The bottom-side candidate has 12 overlaps, including 1090 ↔ 2901 at 6,591.863 units and 71 ↔ 1090 / 2899 / 2901 at 562.601 units. Neither candidate passes geometry validation.
+
+Artifacts: [top source assignment](https://github.com/brusvv/vt_sheets_filters/actions/runs/47667604486/artifacts/15995478402) · [bottom source assignment](https://github.com/brusvv/vt_sheets_filters/actions/runs/47667604486/artifacts/15995144619).
+
+**Decision:** reject both assignments. Further top/bottom reassignment of edge 2901 is not justified under the current route-order and corridor strategy. A subsequent diagnostic should alter a distinct routing control and compare against the unchanged 683-top baseline. These measurements remain diagnostic-only; `completeOriginalEdgeRouting=false`, Stage A remains open, and Stage B remains blocked. No production routing or rendering code is changed.
