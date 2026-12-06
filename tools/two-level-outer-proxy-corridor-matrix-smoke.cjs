@@ -304,13 +304,22 @@ async function runOuterProxyCorridorMatrixSmoke(graph, elk, routeEdges, options 
         proxyDiagnostic.proxies.length) {
       throw new Error('routing obstacle inventory is incomplete');
     }
-    const batchRoutes = await routeEdges(routingGraph, {
+    const routingParameters = {
       routingType: 'orthogonal',
       shapeBufferDistance: obstacleBuffer,
-      idealNudgingDistance: 2,
+      idealNudgingDistance: options.idealNudgingDistance ?? 6,
       segmentPenalty: 10,
-      crossingPenalty: options.crossingPenalty ?? 0
-    });
+      crossingPenalty: options.crossingPenalty ?? 1000,
+      nudgeOrthogonalSegmentsConnectedToShapes:
+        options.nudgeOrthogonalSegmentsConnectedToShapes ?? true,
+      nudgeOrthogonalTouchingColinearSegments:
+        options.nudgeOrthogonalTouchingColinearSegments ?? true,
+      performUnifyingNudgingPreprocessingStep:
+        options.performUnifyingNudgingPreprocessingStep ?? true,
+      nudgeSharedPathsWithCommonEndPoint:
+        options.nudgeSharedPathsWithCommonEndPoint ?? true
+    };
+    const batchRoutes = await routeEdges(routingGraph, routingParameters);
     if (!(batchRoutes instanceof Map) || batchRoutes.size !== expectedIds.size) {
       throw new Error('corridor matrix batch inventory mismatch: expected ' +
         expectedIds.size + ', received ' +
@@ -502,7 +511,16 @@ async function runOuterProxyCorridorMatrixSmoke(graph, elk, routeEdges, options 
     routingBatches,
     maxBatchSize,
     routingParameters: {
-      crossingPenalty: options.crossingPenalty ?? 0,
+      crossingPenalty: options.crossingPenalty ?? 1000,
+      idealNudgingDistance: options.idealNudgingDistance ?? 6,
+      nudgeOrthogonalSegmentsConnectedToShapes:
+        options.nudgeOrthogonalSegmentsConnectedToShapes ?? true,
+      nudgeOrthogonalTouchingColinearSegments:
+        options.nudgeOrthogonalTouchingColinearSegments ?? true,
+      performUnifyingNudgingPreprocessingStep:
+        options.performUnifyingNudgingPreprocessingStep ?? true,
+      nudgeSharedPathsWithCommonEndPoint:
+        options.nudgeSharedPathsWithCommonEndPoint ?? true,
       portDirectionPenalty: 'library-default'
     },
     boundaryAttachmentFailures,
@@ -589,6 +607,10 @@ if (require.main === module) {
       options.perBundle = Number(arg.slice('--per-bundle='.length));
     } else if (arg.startsWith('--max-batch-size=')) {
       options.maxBatchSize = Number(arg.slice('--max-batch-size='.length));
+    } else if (arg.startsWith('--crossing-penalty=')) {
+      options.crossingPenalty = Number(arg.slice('--crossing-penalty='.length));
+    } else if (arg.startsWith('--ideal-nudging-distance=')) {
+      options.idealNudgingDistance = Number(arg.slice('--ideal-nudging-distance='.length));
     } else if (arg.startsWith('--write=')) {
       outputPath = path.resolve(arg.slice('--write='.length));
     } else if (!arg.startsWith('--')) {
