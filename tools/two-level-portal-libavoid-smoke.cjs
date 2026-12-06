@@ -191,7 +191,7 @@ async function runPortalLibavoidSmoke(routeEdges) {
     const diagnosticRoute = closedRoutes instanceof Map
       ? closedRoutes.get('portal-smoke-edge') : null;
     const diagnosticPoints = diagnosticRoute ? routePoints(diagnosticRoute) : [];
-    throw new Error('Libavoid found a path through a closed subsystem wall: ' +
+    throw new Error('Closed-wall route was not rejected by the geometry guard: ' +
       JSON.stringify({
         points: diagnosticPoints,
         wallObstructionPairs: diagnosticPoints.length
