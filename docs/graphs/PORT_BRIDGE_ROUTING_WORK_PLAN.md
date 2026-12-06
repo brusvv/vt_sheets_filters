@@ -836,3 +836,21 @@ The side-effect scan found an additional issue not captured by the earlier barri
 **Decision:** reject the entire finite-barrier reservation approach as currently modelled. The only cases that remove the target crossing (horizontal edge-42 extensions of 1,000 and 2,000) still add 3 and 10 crossing pairs respectively, collide with unrelated routes, and at 2,000 also obstruct a container and proxy. The vertical direction never removes the target crossing and has unrelated-route collisions even without extension. No reservation candidate meets the non-interference requirement.
 
 Exact-head CI status for `327d4fb`: Node push [47688550115](https://github.com/brusvv/vt_sheets_filters/actions/runs/47688550115) and Node PR [47688555476](https://github.com/brusvv/vt_sheets_filters/actions/runs/47688555476) succeeded. Interactive Graph push [47688550103](https://github.com/brusvv/vt_sheets_filters/actions/runs/47688550103) and PR [47688555473](https://github.com/brusvv/vt_sheets_filters/actions/runs/47688555473) completed with the main `validate` job failing the corridor-matrix acceptance gates. The push reservation job succeeded and produced the artifact above; the PR reservation job was cancelled by workflow concurrency, so the push artifact is the inspected evidence. PR #21 remains Draft; Stage A remains open; Stage B remains blocked. No production renderer, allocator, graph generator, Apps Script runtime, or production routing pipeline was modified.
+
+
+## Next diagnostic: Libavoid routing checkpoints — 2026-12-06
+
+The finite reservation-barrier experiment is rejected. The next isolated hypothesis uses a native Libavoid routing checkpoint instead of adding a synthetic obstacle. The target remains the baseline crossing pair 42 ↔ 831: edge 42 has a horizontal segment at y≈7,014.30 from x≈8,315.13 to x≈10,432.73, while edge 831 crosses it near x≈9,496.85.
+
+API inspection found an important distinction:
+- The high-level `@mr_mint/elkjs-libavoid@0.5.0` API documents router penalties, nudging options, and edge filtering, but does not expose a checkpoint option in its `routeEdges` options or `RouteResult` contract.
+- Its pinned transitive dependency is `libavoid-js@0.5.0-beta.5`. The low-level `ConnRef` API in that dependency exposes `setRoutingCheckpoints(checkpoints)` and `routingCheckpoints()`; checkpoint entries accept a point plus optional arrival/departure direction masks. This capability was added to libavoid-js before the beta.5 dependency used by the wrapper.
+- The new smoke therefore constructs the same 40-route ELK matrix directly with the low-level `AvoidLib` API, applies a checkpoint only to original edge 831, and passes the resulting route map back through the existing independent corridor-matrix validator. It does not patch the upstream wrapper or change production dependencies.
+
+Added diagnostic files/job:
+- `tools/two-level-route-checkpoint-smoke.cjs` — first verifies a no-checkpoint direct-API baseline, then tests checkpoints at x=10,600, 10,800, and 11,000 on y=7,014.30 for edge 831; edge 683 target → top and the bootstrap bottom-side assignment remain fixed.
+- `.github/workflows/interactive-graph-check.yml` — isolated `corridor-checkpoint-routing` job uploads `two-level-route-checkpoint-42-831` even when a candidate fails validation.
+
+The first gate is that the direct-API no-checkpoint run reproduces the accepted 40-route baseline (13 crossings, 0 overlaps, 0 touchings) and endpoint attachments. If it does not, checkpoint results are not comparable and must be discarded. A checkpoint candidate is not accepted merely because 42 ↔ 831 stops crossing: it must also avoid unrelated route crossings, overlaps/touchings, subsystem containers, outer proxies, non-orthogonal segments, and invalid endpoint attachment. All results remain diagnostic-only. No production renderer, allocator, graph generator, Apps Script runtime, or production routing pipeline is changed. Stage A remains open; Stage B remains blocked; PR #21 remains Draft.
+
+Exact-head CI for the new checkpoint experiment is pending at the time of this documentation update.
