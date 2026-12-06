@@ -151,8 +151,13 @@ async function runPortalLibavoidSmoke(routeEdges) {
         crossingPenalty: 0
       }
     );
-    const closedRoute = closedRoutes instanceof Map
-      ? closedRoutes.get('portal-smoke-edge') : null;
+  if (!(closedRoutes instanceof Map)) {
+    throw new TypeError('Libavoid closed-wall control must return a Map');
+  }
+  if (closedRoutes.size > 1 || (closedRoutes.size === 1 && !closedRoutes.has('portal-smoke-edge'))) {
+    throw new Error('Libavoid closed-wall control returned an unexpected route inventory');
+  }
+  const closedRoute = closedRoutes.get('portal-smoke-edge');
     if (!closedRoute) {
       closedWallRouteRejected = true;
     } else {
@@ -170,8 +175,7 @@ async function runPortalLibavoidSmoke(routeEdges) {
       closedWallRouteRejected = closedWallRouterReturnedInvalidRoute;
     }
   if (!closedWallRouteRejected) {
-    const diagnosticRoute = closedRoutes instanceof Map
-      ? closedRoutes.get('portal-smoke-edge') : null;
+    const diagnosticRoute = closedRoutes.get('portal-smoke-edge');
     const diagnosticPoints = diagnosticRoute ? routePoints(diagnosticRoute) : [];
     throw new Error('Closed-wall route was not rejected by the geometry guard: ' +
       JSON.stringify({
