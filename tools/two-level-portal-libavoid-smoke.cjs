@@ -33,6 +33,31 @@ function segmentHitsRectInterior(a, b, rect, epsilon = 1e-6) {
   return true;
 }
 
+function buildPortalSmokeGraph(geometry, suffix, proxyY = 48) {
+  return {
+    id: 'portal-libavoid-smoke:' + suffix,
+    children: [
+      {id: 'inner-proxy', x: 92, y: proxyY - 2, width: 4, height: 4},
+      {id: 'outer-proxy', x: 102, y: proxyY - 2, width: 4, height: 4},
+      ...geometry.wallObstacles.map(wall => ({
+        id: suffix + ':' + wall.id,
+        x: wall.x, y: wall.y, width: wall.width, height: wall.height
+      }))
+    ],
+    edges: [{id: 'portal-smoke-edge', source: 'inner-proxy', target: 'outer-proxy'}]
+  };
+}
+
+function countWallObstructionPairs(points, wallObstacles) {
+  let count = 0;
+  for (let index = 1; index < points.length; index++) {
+    for (const wall of wallObstacles) {
+      if (segmentHitsRectInterior(points[index - 1], points[index], wall)) count++;
+    }
+  }
+  return count;
+}
+
 async function runPortalLibavoidSmoke(routeEdges) {
   const container = {x: 0, y: 0, width: 100, height: 100};
   const portal = {
@@ -50,18 +75,7 @@ async function runPortalLibavoidSmoke(routeEdges) {
     epsilon: 0.05
   });
 
-  const graph = {
-    id: 'portal-libavoid-smoke',
-    children: [
-      {id: 'inner-proxy', x: 92, y: 48, width: 4, height: 4},
-      {id: 'outer-proxy', x: 102, y: 48, width: 4, height: 4},
-      ...geometry.wallObstacles.map(wall => ({
-        id: wall.id,
-        x: wall.x, y: wall.y, width: wall.width, height: wall.height
-      }))
-    ],
-    edges: [{id: 'portal-smoke-edge', source: 'inner-proxy', target: 'outer-proxy'}]
-  };
+  const graph = buildPortalSmokeGraph(geometry, 'single', 50);
 
   const routes = await routeEdges(graph, {
     routingType: 'orthogonal',
@@ -118,6 +132,113 @@ async function runPortalLibavoidSmoke(routeEdges) {
   if (wallObstructionPairs !== 0) throw new Error('portal route intersects a solid wall segment');
   if (!crossesWall) throw new Error('route did not cross the subsystem wall through the allocated portal');
 
+  // Negative control: with no portal, the closed subsystem frame must not
+  // admit a route from the inside proxy to the outside proxy.
+  const closedGeometry = buildSubsystemPortalGeometry(container, [], {
+    wallThickness: 2,
+    obstacleBuffer: 1,
+    epsilon: 0.05
+  });
+  let closedWallBlocked = false;
+  try {
+    const closedRoutes = await routeEdges(
+      buildPortalSmokeGraph(closedGeometry, 'closed-wall', 50),
+      {
+        routingType: 'orthogonal',
+        shapeBufferDistance: 1,
+        idealNudgingDistance: 2,
+        segmentPenalty: 10,
+        crossingPenalty: 0
+      }
+    );
+    const closedRoute = closedRoutes instanceof Map
+      ? closedRoutes.get('portal-smoke-edge') : null;
+    if (!closedRoute) {
+      closedWallBlocked = true;
+    } else {
+      const closedPoints = routePoints(closedRoute);
+      if (closedPoints.some(point => !point ||
+          !Number.isFinite(point.x) || !Number.isFinite(point.y))) {
+        throw new Error('closed-wall control returned non-finite route points');
+      }
+      closedWallBlocked = countWallObstructionPairs(
+        closedPoints, closedGeometry.wallObstacles
+      ) === 0 && !closedPoints.slice(1).some((point, index) => {
+        const a = closedPoints[index], b = point;
+        return Math.abs(a.y - b.y) <= 1e-6 &&
+          Math.min(a.x, b.x) <= 98 + 1e-6 &&
+          Math.max(a.x, b.x) >= 100 - 1e-6;
+      });
+    }
+  } catch (error) {
+    // Libavoid may reject an impossible endpoint pair instead of returning an
+    // empty route map. Both outcomes prove that the closed wall is impassable.
+    if (!/route|path|connection|orthogonal|obstacle|visibility/i.test(String(error.message))) {
+      throw error;
+    }
+    closedWallBlocked = true;
+  }
+  if (!closedWallBlocked) {
+    throw new Error('Libavoid found a path through a closed subsystem wall');
+  }
+
+  // Multi-portal control: the same wall has two independent openings. A route
+  // whose proxies are aligned with the first portal must use that opening and
+  // must not leak through the second one.
+  const multiPortals = [
+    {...portal, edgeRef: 'smoke-edge-a', originalIndex: 0,
+      center: {x: 100, y: 30}, width: 18},
+    {...portal, edgeRef: 'smoke-edge-b', originalIndex: 1,
+      center: {x: 100, y: 70}, width: 18}
+  ];
+  const multiGeometry = buildSubsystemPortalGeometry(container, multiPortals, {
+    wallThickness: 2,
+    obstacleBuffer: 1,
+    epsilon: 0.05
+  });
+  const multiRoutes = await routeEdges(
+    buildPortalSmokeGraph(multiGeometry, 'multi-portal', 30),
+    {
+      routingType: 'orthogonal',
+      shapeBufferDistance: 1,
+      idealNudgingDistance: 2,
+      segmentPenalty: 10,
+      crossingPenalty: 0
+    }
+  );
+  const multiRoute = multiRoutes instanceof Map
+    ? multiRoutes.get('portal-smoke-edge') : null;
+  if (!multiRoute) throw new Error('Libavoid did not route the multi-portal fixture');
+  const multiPoints = routePoints(multiRoute);
+  if (multiPoints.some(point => !point ||
+      !Number.isFinite(point.x) || !Number.isFinite(point.y))) {
+    throw new Error('multi-portal fixture returned non-finite route points');
+  }
+  const firstPortal = multiPortals[0];
+  const secondPortal = multiPortals[1];
+  const crossedFirstPortal = multiPoints.slice(1).some((point, index) => {
+    const a = multiPoints[index], b = point;
+    return Math.abs(a.y - b.y) <= 1e-6 &&
+      Math.min(a.x, b.x) <= 98 + 1e-6 &&
+      Math.max(a.x, b.x) >= 100 - 1e-6 &&
+      a.y >= firstPortal.center.y - firstPortal.width / 2 &&
+      a.y <= firstPortal.center.y + firstPortal.width / 2;
+  });
+  const crossedSecondPortal = multiPoints.slice(1).some((point, index) => {
+    const a = multiPoints[index], b = point;
+    return Math.abs(a.y - b.y) <= 1e-6 &&
+      Math.min(a.x, b.x) <= 98 + 1e-6 &&
+      Math.max(a.x, b.x) >= 100 - 1e-6 &&
+      a.y >= secondPortal.center.y - secondPortal.width / 2 &&
+      a.y <= secondPortal.center.y + secondPortal.width / 2;
+  });
+  const multiPortalWallObstructions = countWallObstructionPairs(
+    multiPoints, multiGeometry.wallObstacles
+  );
+  if (!crossedFirstPortal || crossedSecondPortal || multiPortalWallObstructions !== 0) {
+    throw new Error('multi-portal route did not use only its intended portal');
+  }
+
   return {
     routes: routes.size,
     points: points.length,
@@ -125,6 +246,10 @@ async function runPortalLibavoidSmoke(routeEdges) {
     nonOrthogonalSegments,
     wallObstructionPairs,
     proxyAttachmentFailures,
+    closedWallBlocked,
+    multiPortalCount: multiGeometry.portals.length,
+    multiPortalWallObstructions,
+    multiPortalUsedIntendedOpening: crossedFirstPortal && !crossedSecondPortal,
     portalCrossingY: points.find((point, index) => index > 0 &&
       Math.abs(point.y - points[index - 1].y) <= 1e-6 &&
       Math.min(point.x, points[index - 1].x) <= 98 + 1e-6 &&
