@@ -86,14 +86,16 @@ test('routing graph preserves all container and outer-proxy obstacles with exact
     {id: 'proxy:e2:source', edgeRef: 'e2', role: 'source', side: 'bottom',
       rect: {x: 13, y: 8, width: 3.5, height: 3.5}},
     {id: 'proxy:e2:target', edgeRef: 'e2', role: 'target', side: 'top',
-      rect: {x: 22, y: 8, width: 3.5, height: 3.5}}
+      rect: {x: 22, y: 8, width: 3.5, height: 3.5}},
+    {id: 'proxy:unselected:source', edgeRef: 'unselected', role: 'source', side: 'top',
+      rect: {x: 50, y: 20, width: 3.5, height: 3.5}}
   ];
   const selected = [
     {edgeRef: 'e1'},
     {edgeRef: 'e2'}
   ];
   const result = buildCorridorMatrixRoutingGraph(placement, proxies, selected);
-  assert.equal(result.children.length, 7);
+  assert.equal(result.children.length, 8);
   assert.equal(result.edges.length, 2);
   assert.equal(result.edges[0].source, 'proxy:e1:source');
   assert.equal(result.edges[0].sourcePort, 'proxy:e1:source:outward-port');
@@ -115,6 +117,10 @@ test('routing graph preserves all container and outer-proxy obstacles with exact
     x: 0, y: 1.75, width: 0, height: 0,
     properties: {'port.side': 'WEST'}
   });
+  const unselectedProxy = result.children.find(node => node.id === 'proxy:unselected:source');
+  assert.equal(unselectedProxy.width, 3.5);
+  assert.equal(unselectedProxy.height, 3.5);
+  assert.equal(unselectedProxy.ports, undefined);
 });
 
 test('routing graph rejects duplicate or missing endpoint proxy identities', () => {
