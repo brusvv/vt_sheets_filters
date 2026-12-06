@@ -616,3 +616,11 @@ Both variants fail the independent overlap validator. The top move produces nine
 **Decision:** reject both isolated 2901 source-side moves. The combined 141+2901 tests and the isolated 2901 tests now consistently show that moving this endpoint merely redistributes congestion or creates substantial overlaps. Stop testing top/bottom side reassignment for edge 2901 under the current global routing setup. The next experiment should change a different control variable (for example route ordering or corridor-specific reservation/nudging) and must preserve the same route inventory and obstacle set for a controlled comparison. Do not modify the production allocator or route pipeline based on these 40-route diagnostics.
 
 Stage A remains open; Stage B remains blocked; PR #21 remains Draft. No production renderer, allocator, graph generator, Apps Script runtime, or production route pipeline was modified.
+
+## Next controlled routing-order test — 2026-12-06
+
+The isolated edge 2901 source-side candidates both failed, so no further top/bottom assignment for that endpoint is planned under the current corridor strategy. The next diagnostic changes only route insertion order while retaining the best measured endpoint assignment (edge 683 target → top).
+
+New CI job: `corridor-targeted-lane-separation-683-top-longest-first`. It holds constant the 40-route sample, 40 bundles, 35 directed subsystem pairs, obstacle inventory, one routing batch, crossing penalty 1000, nudging distance 1.5, nudging enabled, and edge 683 target → top. The sole changed routing variable is `route-order=longest-first`, which orders selected routes by descending Manhattan distance between their outer proxy centers, with deterministic tie-breaks. The comparison baseline is the existing 683-top / original-order candidate (13 crossings, zero overlaps, zero touchings).
+
+This test is diagnostic only. It does not change the production allocator, layout, or route pipeline. If longest-first does not preserve zero overlaps and improve the crossing count, do not adopt it; move to an explicit corridor reservation / lane separation model rather than continuing to permute endpoint sides.
