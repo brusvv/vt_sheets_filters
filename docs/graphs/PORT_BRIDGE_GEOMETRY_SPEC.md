@@ -282,3 +282,27 @@ The above establishes that the current bounded implementation and its CI checks 
 - a broader assertion that all returned route segments remain within their permitted portal corridors.
 
 No production routing, renderer, graph generator, Apps Script, or dependency behavior was changed by this slice. Keep Stage A status as **not yet fully accepted** until the remaining matrix and metrics are implemented and pass. Do not start proxy routing (Stage B) yet.
+
+
+### All-side and corner-adjacent Libavoid integration — 2026-12-06
+
+The bounded Libavoid smoke fixture now exercises the installed router on all four subsystem wall sides and on two corner-adjacent positions per side (eight fixtures total). Each fixture creates an inner and outer proxy pair, routes between them through the generated wall geometry, and checks:
+- exactly one route with finite points;
+- route endpoints attached to the expected proxy boundaries;
+- no intersection with any solid wall rectangle, using the shared route validator;
+- an actual crossing through the fixture's only allocated portal.
+
+The integration matrix is in `tools/two-level-portal-libavoid-smoke.cjs`. The test is deliberately still bounded: it does not test proxy placement against real graph nodes, local stubs, multi-subsystem routing, or assembly of original-edge paths.
+
+Evidence for branch HEAD `607dced3b0b0dbce5666b32993d7049590e7dbb7`:
+- Interactive graph workflow run `47611783138`: syntax validation, interactive graph tests, placement/boundary-port experiment, portal smoke (including all eight new side/corner fixtures), and 64-edge Libavoid smoke have passed; Chromium installation and browser interaction tests were still in progress at the time of this note.
+- Node unit workflow run `47611783179`: unit tests, Apps Script AST inventory, graph artifact regeneration, and determinism checks have passed; Mermaid validation and later regression/artifact steps were still in progress at the time of this note.
+
+This advances the Libavoid geometry evidence but does not close Stage A. Still open:
+- confirm both complete CI workflows, including browser interaction tests and graph regression/artifact checks;
+- calibrate the effective obstacle buffer against the installed Libavoid wrapper rather than relying only on matching numeric settings;
+- clarify whether `wallCoverageGaps` should remain a binary area-conservation flag or become a geometric gap count;
+- broaden route-corridor validation beyond segment/solid-rectangle intersections, including exact portal identity and attachment semantics;
+- test proxy placement against actual graph nodes before beginning Stage B.
+
+No production routing, renderer, graph generator, Apps Script, or dependency behavior was changed. Stage A remains **not yet fully accepted**; do not begin Stage B until the remaining acceptance items are closed.
