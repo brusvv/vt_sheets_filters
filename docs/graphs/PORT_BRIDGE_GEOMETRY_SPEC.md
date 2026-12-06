@@ -497,3 +497,16 @@ Results from interactive graph workflow [47626652292](https://github.com/brusvv/
 - Elapsed time: 50.115 seconds.
 
 This validates the bottom-side candidate for the selected 152-edge outer-proxy corridor only. Because the edges are routed in independent batches, no global edge-edge crossing-minimization claim is made. Local card stubs, inner portal connectors within an assembled path, the remaining external edges, and original-edge path continuity remain unvalidated. Keep Stage A open and Stage B blocked.
+
+
+### Representative corridor matrix: directional pins and route-overlap diagnostics — 2026-12-06
+
+At revision `59d342ca7c4c5ffadc90d211a3ad9cfe53f79189`, the experimental matrix routes 40 representative external edges in one Libavoid transaction, one per edge-type bundle, covering all 35 directed subsystem pairs. All 4,808 outer proxies and every subsystem container remain obstacles; only the 80 selected endpoint proxies receive directional pins.
+
+The selected pins eliminate wrong-face attachment in the matrix: boundary attachment failures = 0 and outward-face attachment failures = 0. Route geometry is finite and orthogonal, and the independent obstacle validator reports zero subsystem-container and unrelated-proxy obstruction pairs.
+
+The tested parameter set (`crossingPenalty=1000`, `idealNudgingDistance=6`, and all four orthogonal nudging flags enabled) reduced route crossing pairs from 73 to 28 and overlap pairs from 15 to 13 versus the prior one-batch baseline. However, elapsed time increased from about 9 seconds to 210.123 seconds, and the 13 remaining collinear overlap pairs fail acceptance. The exact-head Interactive Push and PR runs therefore fail at this diagnostic gate; the Node Push workflow succeeds.
+
+Segment inspection localizes the overlaps mainly to long shared horizontal lanes around y=5392.8 and y=5899.6, with smaller clusters around y=5392.35, y=5393.4, and y=3670.2. Some involve routes to/from `config` and `spreadsheet`. These are actual overlaps between route segments, not container collisions. Treat this as evidence for further local lane/bundle-order experiments, not as proof that global container spacing must change.
+
+**Specification status:** directional outward pins are validated for the representative sample; the tested nudging parameter set is not accepted. The bottom-side bootstrap placement remains a diagnostic candidate only. Do not promote these settings to production routing or mark Stage A complete. Stage B remains blocked until overlaps are eliminated with acceptable runtime, sample coverage is expanded, and complete original-edge paths are validated.
