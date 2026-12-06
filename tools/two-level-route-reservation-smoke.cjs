@@ -30,6 +30,7 @@ const BOOTSTRAP_SELECTOR = Object.freeze({
   currentSide: 'top',
   role: 'source'
 });
+const EPSILON = 1e-6;
 const ROUTING_PARAMETERS = Object.freeze({
   routingType: 'orthogonal',
   shapeBufferDistance: 1,
@@ -70,8 +71,14 @@ function validateReroutedPath(route, sourceProxy, targetProxy, placement, proxie
   if (points.length < 2 || !points.every(point =>
     point && Number.isFinite(point.x) && Number.isFinite(point.y)
   )) throw new Error('reserved route contains non-finite points');
-  if (measureRoute(route).nonOrthogonalSegments) {
+  const routeMeasures = measureRoute(route);
+  if (routeMeasures.nonOrthogonalSegments) {
     throw new Error('reserved route contains non-orthogonal segments');
+  }
+  if (routeMeasures.length <= 0 || routeMeasures.segments < 1 ||
+      points.some((point, index) => index > 0 &&
+        Math.hypot(point.x - points[index - 1].x, point.y - points[index - 1].y) <= EPSILON)) {
+    throw new Error('reserved route contains a zero-length segment');
   }
   if (!pointOnRectBoundary(points[0], sourceProxy.rect) ||
       !pointOnRectBoundary(points[points.length - 1], targetProxy.rect) ||
@@ -137,6 +144,15 @@ async function runRouteReservationSmoke(graph, elk, routeEdges, options = {}) {
     obstacleBuffer: 1
   });
   const blockers = proxyDiagnostic.metrics;
+  const expectedProxyCount = plan.inventory.crossSubsystemEdges * 2;
+  if (blockers.outerProxyCount !== expectedProxyCount ||
+      blockers.uniqueEndpointIdentities !== expectedProxyCount) {
+    throw new Error('outer proxy inventory mismatch');
+  }
+  if (!(blockers.minimumBufferedForeignContainerClearance > 0) ||
+      !(blockers.minimumBufferedProxyClearance > 0)) {
+    throw new Error('baseline proxy placement has no positive buffer-aware clearance');
+  }
   if (blockers.containerOverlapPairs || blockers.foreignContainerOverlapPairs ||
       blockers.foreignContainerBufferConflictPairs || blockers.proxyOverlapPairs ||
       blockers.proxyBufferConflictPairs) {
