@@ -1,6 +1,6 @@
 # Port-bridge routing: portal geometry specification
 
-**Status:** Inner-proxy placement and portal connectors are verified on the full graph. A diagnostic-only outer-proxy/corridor analysis is implemented and measured on the full graph. It found a blocked bootstrap top-side exit and same-subsystem buffer-envelope contacts. Stage A is not yet accepted.  
+**Status:** Inner-proxy placement and portal connectors are verified on the full graph. A diagnostic-only outer-proxy/corridor matrix now verifies proxy attachment and obstacle clearance for 40 representatives, but both tested routing configurations still contain inter-route overlaps. Stage A is not yet accepted.  
 **Scope:** C.4.7.5 follow-up — isolate and verify subsystem-wall portal geometry before implementing the full port-bridge router.  
 **Production impact:** none. This experiment must not change the visualizer, graph generator, Apps Script files, or production dependencies.
 
@@ -519,3 +519,29 @@ The route validator now provides an optional diagnostic inventory of exact overl
 The matrix CLI supports `--nudging=on|off` to make the four orthogonal nudging switches explicit. CI adds a penalty-only comparison (`crossingPenalty=1000`, `idealNudgingDistance=2`, nudging disabled) and uploads its artifact separately from the combined nudging run. This comparison is intended to isolate the penalty effect and is not a production setting.
 
 No parameter combination is accepted until exact-head measurements show zero overlap pairs at acceptable runtime. Directional outward pins remain experimentally validated for the 40-route representative matrix; complete original-edge routing remains unproven.
+
+
+## 10. Representative corridor route-order comparison — 2026-12-06
+
+The 40-route, one-batch corridor matrix was measured with two parameter sets on exact revision `5e732dbd7b92a381c4c0548eb70538eba82376b8`:
+
+| Metric | Combined nudging | Penalty only |
+|---|---:|---:|
+| Crossing pairs | 28 | 25 |
+| Overlap pairs | 13 | 14 |
+| Touching pairs | 0 | 0 |
+| Boundary / outward-face attachment failures | 0 / 0 | 0 / 0 |
+| Container / unrelated-proxy obstruction pairs | 0 / 0 | 0 / 0 |
+| Elapsed | 242.201 s | 235.549 s |
+
+Both parameter sets preserve all 40 selected routes, all 40 bundles, and all 35 directed subsystem pairs, but both fail geometry acceptance due to collinear route overlaps. The combined setting is not a meaningful acceptance improvement over penalty-only and is far slower than the original-order baseline.
+
+The uploaded artifacts retain exact conflicting original edge references, bundle identities, segment indices, overlap coordinates, and overlap lengths:
+- [Combined configuration artifact](https://github.com/brusvv/vt_sheets_filters/actions/runs/47630662452/artifacts/15979564457)
+- [Penalty-only artifact](https://github.com/brusvv/vt_sheets_filters/actions/runs/47630662452/artifacts/15980096877)
+
+The overlap coordinates cluster around a few horizontal lanes, especially y≈5392.8 and y≈5899.6. Several routes share the `config` and `spreadsheet` corridor regions. This supports testing deterministic route insertion order before moving subsystem containers or changing global spacing.
+
+A diagnostic-only `longest-first` ordering has been added. It sorts selected original edges by descending Manhattan distance between their source and target outer-proxy centers; ties retain stable original-index and edge-reference ordering. The graph's full obstacle inventory and route identities are unchanged. The next CI run compares this ordering against the default original-index order using the same combined routing parameters. This is an experiment only; it does not change production layout or routing.
+
+Stage A remains open. Stage B remains blocked.

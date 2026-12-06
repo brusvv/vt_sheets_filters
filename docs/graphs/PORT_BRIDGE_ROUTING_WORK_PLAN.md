@@ -385,3 +385,35 @@ The matrix CLI now accepts `--nudging=on|off`. Interactive CI runs an additional
 This isolates the effect of crossing penalty from the expensive nudging preprocessing. Its JSON is uploaded separately as `two-level-outer-proxy-corridor-matrix-penalty-only`, even when the main diagnostic fails. The default combined-parameter result remains separately retained. Compare both against the earlier baseline; do not infer the result before the exact-head CI artifact is available.
 
 The next decision will use the exact conflict-pair inventory to determine whether remaining overlaps are concentrated in shared subsystem corridors and whether a local lane-ordering strategy is more appropriate than further global penalty increases.
+
+
+### Exact conflict-pair evidence and route-order experiment — 2026-12-06
+
+Exact tested revision for the two parameter comparisons: `5e732dbd7b92a381c4c0548eb70538eba82376b8`. The Node push and PR workflows completed successfully. The Interactive PR workflow [47630662452](https://github.com/brusvv/vt_sheets_filters/actions/runs/47630662452) failed at the representative corridor matrix and the isolated penalty-only matrix, while both JSON artifacts were uploaded successfully.
+
+The diagnostic artifacts are:
+- Combined nudging configuration: [artifact 15979564457](https://github.com/brusvv/vt_sheets_filters/actions/runs/47630662452/artifacts/15979564457).
+- Crossing-penalty-only configuration: [artifact 15980096877](https://github.com/brusvv/vt_sheets_filters/actions/runs/47630662452/artifacts/15980096877).
+
+| Metric | Combined nudging | Penalty only |
+|---|---:|---:|
+| Routes / bundles / directed pairs | 40 / 40 / 35 | 40 / 40 / 35 |
+| Routing batches | 1 | 1 |
+| Crossing pairs | 28 | 25 |
+| Overlap pairs | 13 | 14 |
+| Touching pairs | 0 | 0 |
+| Boundary / outward-face attachment failures | 0 / 0 | 0 / 0 |
+| Non-finite / non-orthogonal routes | 0 / 0 | 0 / 0 |
+| Container / unrelated-proxy obstruction pairs | 0 / 0 | 0 / 0 |
+| Average route length | 5,499.22 | 5,497.84 |
+| Average bends | 3.8 | 3.8 |
+| Elapsed | 242.201 s | 235.549 s |
+| Geometry validation | rejected: 13 overlaps | rejected: 14 overlaps |
+
+The penalty-only run used `crossingPenalty=1000`, `idealNudgingDistance=2`, and all four nudging switches disabled. The combined run used `crossingPenalty=1000`, `idealNudgingDistance=6`, and all four nudging switches enabled. Thus the current combined setup is marginally better on overlap count but worse on crossing count and is not acceptable. Both settings are slow relative to the roughly 9-second baseline.
+
+The exact overlap inventory is now retained in each artifact under `routePairDiagnostics.overlapPairs[]`. The 13 combined-setting overlaps cluster primarily around horizontal lanes y≈5392.8 (4 pairs) and y≈5899.6 (6 pairs), with isolated overlaps around y≈5392.35, y≈5393.4, and y≈3670.2. The 14 penalty-only overlaps show the same concentration. The involved routes repeatedly connect through the `config`, `spreadsheet`, `sorting`, and `filtering` regions. This is evidence of route-lane contention, not evidence that proxy placement or subsystem walls are invalid.
+
+**Decision:** do not accept either parameter set. Do not raise global ELK spacing based on these results. The next controlled experiment changes only edge insertion order: route the longest Manhattan source-to-target proxy corridors first, while keeping the same 40-route inventory, obstacle inventory, one-batch transaction, and combined routing parameters. The new `--route-order=longest-first` mode is deterministic and has a unit test. CI publishes a separate artifact `two-level-outer-proxy-corridor-matrix-longest-first` for direct comparison against the original-order combined run.
+
+Latest experiment code and CI changes are on branch HEAD `38c85119ec8ff1030da0017f9824b713b09ae003`; exact-head CI is pending at the time of this documentation update. Keep Stage A open and Stage B blocked.
