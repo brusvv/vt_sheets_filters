@@ -165,7 +165,7 @@ async function runPortalLibavoidSmoke(routeEdges) {
       nonOrthogonalSegments++;
     }
   }
-  const portalWallValidation = validateRouteAgainstWallGeometry(points, geometry);
+  const portalWallValidation = validateRouteAgainstWallGeometry(points, geometry, portal);
   wallObstructionPairs = portalWallValidation.wallObstructionPairs;
 
   const portalMin = portal.center.y - portal.width / 2;
@@ -266,7 +266,7 @@ async function runPortalLibavoidSmoke(routeEdges) {
         !Number.isFinite(point.x) || !Number.isFinite(point.y))) {
       throw new Error('outside-clearance control returned non-finite route points');
     }
-    const outsideValidation = validateRouteAgainstWallGeometry(outsidePoints, geometry);
+    const outsideValidation = validateRouteAgainstWallGeometry(outsidePoints, geometry, portal);
     outsideClearanceObstructionPairs = outsideValidation.wallObstructionPairs;
     outsideClearanceRouteRejected = !outsideValidation.valid;
     const crossesAllocatedPortal = outsidePoints.slice(1).some((point, index) => {
@@ -335,7 +335,7 @@ async function runPortalLibavoidSmoke(routeEdges) {
       a.y >= secondPortal.center.y - secondPortal.width / 2 &&
       a.y <= secondPortal.center.y + secondPortal.width / 2;
   });
-  const multiPortalValidation = validateRouteAgainstWallGeometry(multiPoints, multiGeometry);
+  const multiPortalValidation = validateRouteAgainstWallGeometry(multiPoints, multiGeometry, firstPortal);
   const multiPortalWallObstructions = multiPortalValidation.wallObstructionPairs;
   if (!crossedFirstPortal || crossedSecondPortal || !multiPortalValidation.valid) {
     throw new Error('multi-portal route did not use only its intended portal');
@@ -392,7 +392,7 @@ async function runPortalLibavoidSmoke(routeEdges) {
         !Number.isFinite(point.x) || !Number.isFinite(point.y))) {
       throw new Error('side/corner fixture returned non-finite route points');
     }
-    const sideValidation = validateRouteAgainstWallGeometry(sidePoints, sideGeometry);
+    const sideValidation = validateRouteAgainstWallGeometry(sidePoints, sideGeometry, sidePortal);
     sideIntegrationWallObstructions += sideValidation.wallObstructionPairs;
     if (!sideValidation.valid ||
         !routeCrossesPortal(sidePoints, sidePortal, container, 2)) {
@@ -432,7 +432,8 @@ async function runPortalLibavoidSmoke(routeEdges) {
     sideIntegrationFixtureCount: sideIntegrationFixtures.length,
     sideIntegrationRouteCount,
     sideIntegrationWallObstructions,
-    sideIntegrationPortalMisses
+    sideIntegrationPortalMisses,
+    portalIdentityMismatches: portalWallValidation.portalIdentityMismatches
   };
 }
 
