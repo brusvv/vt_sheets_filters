@@ -20,6 +20,10 @@ async function runPortalProxyPlacementSmoke(graph, elk, options = {}) {
   const outerProxyDiagnostic = analyzeOuterProxyCorridors(
     placement, allocation.ports, options
   );
+  const compactProxySize = options.compactProxySize ?? 3.5;
+  const compactOuterProxyDiagnostic = analyzeOuterProxyCorridors(
+    placement, allocation.ports, {...options, proxySize: compactProxySize}
+  );
   if (proxyResult.metrics.proxies !== plan.inventory.crossSubsystemEdges * 2) {
     throw new Error('inner proxy inventory does not contain one proxy per original edge endpoint');
   }
@@ -42,6 +46,11 @@ async function runPortalProxyPlacementSmoke(graph, elk, options = {}) {
       proxyContainerCollisionsByPair: outerProxyDiagnostic.proxyContainerCollisionsByPair,
       proxyContainerCollisionDetailsByPair: outerProxyDiagnostic.proxyContainerCollisionDetailsByPair,
       corridorsBySubsystemPair: outerProxyDiagnostic.corridorsBySubsystemPair
+    },
+    compactOuterProxyCandidate: {
+      proxySize: compactProxySize,
+      metrics: compactOuterProxyDiagnostic.metrics,
+      proxyContainerCollisionsByPair: compactOuterProxyDiagnostic.proxyContainerCollisionsByPair
     },
     elapsedMs: Date.now() - started
   };
