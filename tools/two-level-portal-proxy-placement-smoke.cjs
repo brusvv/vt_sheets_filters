@@ -1,0 +1,47 @@
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+const {layoutTwoLevelSubsystems} = require('./two-level-subsystem-layout.cjs');
+const {allocateBoundaryPorts} = require('./two-level-boundary-ports.cjs');
+const {buildInnerPortalProxies} = require('./two-level-portal-proxies.cjs');
+const {buildTwoLevelRoutingPlan} = require('./two-level-routing-plan.cjs');
+
+async function runPortalProxyPlacementSmoke(graph, elk, options = {}) {
+  const started = Date.now();
+  const plan = buildTwoLevelRoutingPlan(graph);
+  const placement = await layoutTwoLevelSubsystems(graph, elk);
+  const allocation = allocateBoundaryPorts(graph, placement, options);
+  const proxyResult = buildInnerPortalProxies(placement, allocation.ports, options);
+  if (proxyResult.metrics.proxies !== plan.inventory.crossSubsystemEdges * 2) {
+    throw new Error('inner proxy inventory does not contain one proxy per original edge endpoint');
+  }
+  if (proxyResult.metrics.nodeProxyOverlapPairs !== 0 ||
+      proxyResult.metrics.proxyOverlapPairs !== 0) {
+    throw new Error('inner proxy placement has node or proxy collisions');
+  }
+  return {
+    schemaVersion: 1,
+    experiment: 'real-graph-inner-portal-proxy-placement',
+    completeOriginalEdgeRouting: false,
+    graph: plan.inventory,
+    placement: placement.metrics,
+    boundaryPorts: allocation.metrics,
+    proxies: proxyResult.metrics,
+    elapsedMs: Date.now() - started
+  };
+}
+
+module.exports = {runPortalProxyPlacementSmoke};
+
+if (require.main === module) {
+  const ELK = require('elkjs');
+  const graphPath = process.argv[2] || path.join(__dirname, '../analysis/graph.json');
+  const graph = JSON.parse(fs.readFileSync(graphPath, 'utf8'));
+  runPortalProxyPlacementSmoke(graph, new ELK({algorithms: ['layered']})).then(result => {
+    console.log(JSON.stringify(result, null, 2));
+  }).catch(error => {
+    console.error(error);
+    process.exitCode = 1;
+  });
+}

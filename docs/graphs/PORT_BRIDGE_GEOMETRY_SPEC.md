@@ -366,3 +366,19 @@ The builder fails closed if either cell count is non-zero. Area conservation rem
 Regression tests deliberately remove a generated wall rectangle and deliberately insert an obstacle into a portal opening. Both mutations must be detected. This validates the coverage checker independently of the builder's normal output.
 
 This closes the metric-definition ambiguity, but does not close Stage A as a whole. Remaining gates are listed in `PORT_BRIDGE_ROUTING_WORK_PLAN.md`: proxy placement/attachment against actual graph nodes, end-to-end route-corridor checks for local stubs, and multi-subsystem interaction before original-edge route assembly.
+
+
+### Real-graph inner proxy placement — 2026-12-06
+
+The bounded synthetic proxy fixtures have been supplemented with a full-graph placement smoke. It reuses the actual ELK subsystem layout and boundary-port allocation, then creates one buffered inner proxy for every allocated source/target endpoint.
+
+The inner proxy is a non-zero rectangle placed inside the subsystem, beyond the wall thickness and configured Libavoid obstacle buffer. Its wall-facing boundary point is aligned to the port's tangent coordinate. Stable identity is derived from `edgeRef + role`.
+
+The smoke checks:
+- one inner proxy per original cross-subsystem endpoint;
+- unique endpoint identity;
+- proxy bounds inside the owning subsystem's buffered interior;
+- zero intersections between proxies and actual placed graph-node rectangles;
+- zero intersections between proxies.
+
+This closes only the **inner proxy placement** part of the graph-node gate. It does not test local stub routes from cards to proxies, outer proxies, the free corridor between subsystem containers, or complete source-to-target route assembly. Stage A remains open and Stage B must not begin yet.

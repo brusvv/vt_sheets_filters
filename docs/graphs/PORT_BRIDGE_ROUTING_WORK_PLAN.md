@@ -3,7 +3,7 @@
 **Updated:** 2026-12-06  
 **Branch:** `feat/interactive-project-graph`  
 **Specification:** [PORT_BRIDGE_GEOMETRY_SPEC.md](./PORT_BRIDGE_GEOMETRY_SPEC.md)  
-**Status:** Stage A prototype is implemented and CI-verified on HEAD `c95f513`; Stage A acceptance remains open. Stage B is not authorized yet.
+**Status:** Stage A prototype and real-graph inner-proxy placement smoke are implemented on HEAD `dd0f225`; Stage A acceptance remains open. Stage B is not authorized yet.
 
 ## Goal
 
@@ -22,7 +22,8 @@ The original-edge identity must remain stable throughout the process. The final 
 | All-side integration | Four sides and eight corner-adjacent Libavoid fixtures | CI verified |
 | Negative controls | Closed wall, outside-clearance, wrong portal, partial crossing, diagonal shortcut | Implemented / tested |
 | Wall coverage | Cell-partition gap and unexpected-block detection with mutation tests | Implemented in this update |
-| Real graph-node proxy placement | Current smoke uses synthetic proxy rectangles | Open |
+| Real graph-node inner-proxy placement | New full-graph smoke creates one buffered inner proxy for each of 4,808 real edge endpoints and checks node/proxy collisions | Implemented; exact-head CI pending |
+| Outer proxy corridor and inter-container clearance | Not implemented; current smoke proves only inner proxy placement | Open |
 | Local source/target stubs | Not implemented | Open |
 | Multi-subsystem wall interactions | Only isolated/same-wall multi-portal fixtures exist | Open |
 | Original-edge path assembly | Not implemented | Open |
@@ -40,7 +41,8 @@ The original-edge identity must remain stable throughout the process. The final 
 - [x] Closed-wall and outside-clearance negative controls.
 - [x] Safe/unsafe buffer-boundary integration controls.
 - [x] Geometric coverage checker with deliberate missing-wall and blocked-opening mutations.
-- [ ] Verify proxy placement and attachment against actual graph nodes and subsystem bounds.
+- [x] Place buffered inner proxies against actual full-graph node rectangles; verify boundary-face alignment, subsystem interior bounds, unique edge endpoint identity, and zero node/proxy or proxy/proxy overlaps.
+- [ ] Verify outer proxy placement and corridor clearance between adjacent subsystem containers.
 - [ ] Validate that every route segment remains in its assigned local/global corridor, not merely outside wall rectangles.
 - [ ] Record exact-head CI after this documentation/code update.
 
@@ -109,3 +111,20 @@ The current update changes geometry metrics/tests and documentation, so these ru
 3. Keep synthetic proxy smoke evidence distinct from evidence involving real graph nodes.
 4. Keep route inventory, wall obstruction, card obstruction, crossings, overlaps, canvas footprint, and runtime as separate measurements.
 5. Keep Stage B blocked until Stage A acceptance is explicit.
+
+
+## Real-graph inner proxy placement — 2026-12-06
+
+Added `tools/two-level-portal-proxies.cjs` and `tools/two-level-portal-proxy-placement-smoke.cjs`.
+
+The new smoke runs the existing full-graph two-level ELK placement, allocates the real 4,808 source/target boundary ports, then creates one deterministic inner proxy for every endpoint. Each proxy is:
+- inside the owning subsystem's wall-buffered interior;
+- offset from the wall by wall thickness + Libavoid obstacle buffer + epsilon;
+- aligned so its wall-facing proxy face has the same tangent coordinate as the allocated portal;
+- assigned a stable ID derived from original `edgeRef + role`.
+
+The validator checks exact endpoint identity, subsystem bounds, proxy dimensions, and intersections against all actual placed graph-node rectangles and other proxies. It fails closed on any collision or invalid placement.
+
+This is a full-graph **placement** check, not a local-stub route test. It does not prove that the node-to-proxy path is routable, does not create outer proxies in the inter-container corridor, and does not validate multi-subsystem corridor clearance. Those remain open and Stage B remains blocked.
+
+The smoke is added to the interactive graph CI workflow immediately after the existing full-graph placement/boundary-port experiment.
