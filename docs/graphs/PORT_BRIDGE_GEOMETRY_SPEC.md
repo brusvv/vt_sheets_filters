@@ -252,3 +252,33 @@ Files:
 - `.github/workflows/interactive-graph-check.yml`
 
 The latest Node unit-test step passed on commit `a30262b2f282d17277ab545d9c39e4710daf34cc`. The complete workflow and the new Libavoid smoke step were still pending/in progress when this note was added; do not mark the integration gate passed until the workflow reports success.
+
+### Negative-control and shared route-validator evidence — 2026-12-06
+
+The portal geometry slice now has a shared post-route geometry validator and bounded negative controls.
+
+Implementation:
+- `validateRouteAgainstWallGeometry(points, geometry)` is exported by `tools/two-level-portal-geometry.cjs`.
+- The pure unit test proves that a segment through a closed wall is rejected, while the corresponding segment through a declared portal is accepted.
+- `tools/two-level-portal-libavoid-smoke.cjs` uses the same validator for the closed-wall control and checks the multi-portal fixture.
+- The smoke still requires the single-portal route to cross only the intended opening, with finite orthogonal points, valid proxy-boundary attachments, and no solid-wall intersections.
+
+Important Libavoid observation:
+- In the closed-wall negative control, Libavoid can return a route directly through a wall obstacle instead of refusing to produce a route.
+- Therefore, the smoke does **not** claim that Libavoid itself enforces the wall restriction. It classifies the returned route with the shared geometry validator and rejects the invalid crossing.
+- This is a hard post-route geometry check in the experimental smoke path only. It has **not** been wired into `tools/two-level-libavoid-routing.cjs` or any production route pipeline.
+
+CI evidence for branch HEAD `778038c519a754d52e939395957a845baa4fa366`:
+- Node unit tests: workflow run `47603652852` — success.
+- Interactive graph prototype: workflow run `47603652827` — success.
+- The Node workflow completed unit tests, Apps Script AST inventory validation, graph artifact regeneration and determinism checks, Mermaid syntax validation, and graph regression baseline enforcement.
+- The interactive workflow completed interactive graph tests, placement/boundary-port experiment, single-portal Libavoid smoke, 64-edge Libavoid smoke, Chromium installation, and browser interaction tests.
+
+The above establishes that the current bounded implementation and its CI checks pass. It does **not** complete the full Stage A matrix. Still open:
+- a distinct Libavoid route aimed just outside a portal's clearance envelope;
+- integration coverage for portal placement on all four sides and near all four corners;
+- explicit Stage A metrics for `wallCoverageGaps`, `wallCoverageUnexpectedBlocks`, and `wallCrossingsOutsidePortals` as specified in section 6;
+- proof that the effective obstacle buffer is calibrated against the installed Libavoid wrapper;
+- a broader assertion that all returned route segments remain within their permitted portal corridors.
+
+No production routing, renderer, graph generator, Apps Script, or dependency behavior was changed by this slice. Keep Stage A status as **not yet fully accepted** until the remaining matrix and metrics are implemented and pass. Do not start proxy routing (Stage B) yet.
