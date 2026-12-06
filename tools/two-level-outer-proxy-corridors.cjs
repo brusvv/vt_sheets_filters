@@ -20,6 +20,12 @@ function rectClearance(a, b) {
   return Math.hypot(dx, dy);
 }
 
+function bufferedRectClearance(a, b, buffer) {
+  const dx = Math.max(b.x - (a.x + a.width), a.x - (b.x + b.width), 0);
+  const dy = Math.max(b.y - (a.y + a.height), a.y - (b.y + b.height), 0);
+  return Math.hypot(Math.max(0, dx - 2 * buffer), Math.max(0, dy - 2 * buffer));
+}
+
 function pairKey(a, b) {
   return [a, b].sort((x, y) => x.localeCompare(y)).join(' <-> ');
 }
@@ -103,18 +109,29 @@ function analyzeOuterProxyCorridors(placement, ports, options = {}) {
   }
 
   let foreignContainerOverlapPairs = 0;
+  let foreignContainerBufferConflictPairs = 0;
   let minimumForeignContainerClearance = Infinity;
+  let minimumBufferedForeignContainerClearance = Infinity;
   let tightestProxyContainer = null;
+  let tightestBufferedProxyContainer = null;
   const proxyContainerCollisionsByPair = {};
   for (const proxy of proxies) {
     for (const box of containers.values()) {
       if (box.subsystem === proxy.subsystem) continue;
       const clearance = rectClearance(proxy.rect, box);
+      const bufferedClearance = bufferedRectClearance(proxy.rect, box, obstacleBuffer);
       const key = pairKey(proxy.subsystem, box.subsystem);
       if (clearance < minimumForeignContainerClearance) {
         minimumForeignContainerClearance = clearance;
         tightestProxyContainer = {subsystemPair: key, proxyId: proxy.id, foreignSubsystem: box.subsystem};
       }
+      if (bufferedClearance < minimumBufferedForeignContainerClearance) {
+        minimumBufferedForeignContainerClearance = bufferedClearance;
+        tightestBufferedProxyContainer = {
+          subsystemPair: key, proxyId: proxy.id, foreignSubsystem: box.subsystem
+        };
+      }
+      if (bufferedClearance <= 1e-7) foreignContainerBufferConflictPairs++;
       if (rectanglesOverlap(proxy.rect, box)) {
         foreignContainerOverlapPairs++;
         proxyContainerCollisionsByPair[key] = (proxyContainerCollisionsByPair[key] || 0) + 1;
@@ -123,17 +140,29 @@ function analyzeOuterProxyCorridors(placement, ports, options = {}) {
   }
 
   let proxyOverlapPairs = 0;
+  let proxyBufferConflictPairs = 0;
   let minimumProxyClearance = Infinity;
+  let minimumBufferedProxyClearance = Infinity;
   let minimumCrossSubsystemProxyClearance = Infinity;
+  let minimumBufferedCrossSubsystemProxyClearance = Infinity;
   let tightestProxyPair = null;
+  let tightestBufferedProxyPair = null;
   let tightestCrossSubsystemProxyPair = null;
+  let tightestBufferedCrossSubsystemProxyPair = null;
   for (let i = 0; i < proxies.length; i++) {
     for (let j = i + 1; j < proxies.length; j++) {
       const a = proxies[i], b = proxies[j];
       const clearance = rectClearance(a.rect, b.rect);
+      const bufferedClearance = bufferedRectClearance(a.rect, b.rect, obstacleBuffer);
       if (clearance < minimumProxyClearance) {
         minimumProxyClearance = clearance;
         tightestProxyPair = {first: a.id, second: b.id, subsystemPair: pairKey(a.subsystem, b.subsystem)};
+      }
+      if (bufferedClearance < minimumBufferedProxyClearance) {
+        minimumBufferedProxyClearance = bufferedClearance;
+        tightestBufferedProxyPair = {
+          first: a.id, second: b.id, subsystemPair: pairKey(a.subsystem, b.subsystem)
+        };
       }
       if (a.subsystem !== b.subsystem && clearance < minimumCrossSubsystemProxyClearance) {
         minimumCrossSubsystemProxyClearance = clearance;
@@ -141,6 +170,14 @@ function analyzeOuterProxyCorridors(placement, ports, options = {}) {
           first: a.id, second: b.id, subsystemPair: pairKey(a.subsystem, b.subsystem)
         };
       }
+      if (a.subsystem !== b.subsystem &&
+          bufferedClearance < minimumBufferedCrossSubsystemProxyClearance) {
+        minimumBufferedCrossSubsystemProxyClearance = bufferedClearance;
+        tightestBufferedCrossSubsystemProxyPair = {
+          first: a.id, second: b.id, subsystemPair: pairKey(a.subsystem, b.subsystem)
+        };
+      }
+      if (bufferedClearance <= 1e-7) proxyBufferConflictPairs++;
       if (rectanglesOverlap(a.rect, b.rect)) proxyOverlapPairs++;
     }
   }
@@ -167,15 +204,27 @@ function analyzeOuterProxyCorridors(placement, ports, options = {}) {
       outerProxyCount: proxies.length,
       uniqueEndpointIdentities: identities.size,
       foreignContainerOverlapPairs,
+      foreignContainerBufferConflictPairs,
       minimumForeignContainerClearance: Number.isFinite(minimumForeignContainerClearance)
         ? minimumForeignContainerClearance : null,
+      minimumBufferedForeignContainerClearance: Number.isFinite(minimumBufferedForeignContainerClearance)
+        ? minimumBufferedForeignContainerClearance : null,
       tightestProxyContainer,
+      tightestBufferedProxyContainer,
       proxyOverlapPairs,
+      proxyBufferConflictPairs,
       minimumProxyClearance: Number.isFinite(minimumProxyClearance) ? minimumProxyClearance : null,
+      minimumBufferedProxyClearance: Number.isFinite(minimumBufferedProxyClearance)
+        ? minimumBufferedProxyClearance : null,
       tightestProxyPair,
+      tightestBufferedProxyPair,
       minimumCrossSubsystemProxyClearance: Number.isFinite(minimumCrossSubsystemProxyClearance)
         ? minimumCrossSubsystemProxyClearance : null,
-      tightestCrossSubsystemProxyPair
+      minimumBufferedCrossSubsystemProxyClearance:
+        Number.isFinite(minimumBufferedCrossSubsystemProxyClearance)
+          ? minimumBufferedCrossSubsystemProxyClearance : null,
+      tightestCrossSubsystemProxyPair,
+      tightestBufferedCrossSubsystemProxyPair
     },
     proxyContainerCollisionsByPair,
     corridorsBySubsystemPair
