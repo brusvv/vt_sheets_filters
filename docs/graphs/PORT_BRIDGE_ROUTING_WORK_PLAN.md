@@ -475,3 +475,27 @@ Distance 3 is the best of these three diagnostic settings, but it does not satis
 **Decision:** keep distance 3 as the current best measured candidate, but do not accept it or promote it to production. Run one final bracket point at `idealNudgingDistance=1.5`, holding all other inputs fixed. If it does not eliminate the overlaps, stop global nudging-distance tuning and implement a targeted corridor lane-separation experiment using the exact conflicting edge pairs and lane coordinates. Stage A remains open; Stage B remains blocked.
 
 Artifacts: [distance 3 push run](https://github.com/brusvv/vt_sheets_filters/actions/runs/47644248182/artifacts/15985940440) · [distance 3 PR run](https://github.com/brusvv/vt_sheets_filters/actions/runs/47644241904/artifacts/15985392888).
+
+### Targeted endpoint lane-separation experiment — 2026-12-06
+
+Exact experiment revision: `88c2cfe322d4efa16113581d6325703ab029e6c3`. The diagnostic moves only the target endpoint for original edge index 683 (`core → config`, `CONFIG`) from its allocated left side to one candidate side, then re-slots it with the destination side's existing ports. The route matrix retains the same 40 representative edges, 40 bundles, 35 directed subsystem pairs, one routing batch, obstacle inventory, crossing penalty 1000, and nudging distance 1.5.
+
+The exact-head push artifacts currently available show:
+
+| Candidate | Resulting side ports | Port spacing | Crossing pairs | Overlap pairs | Touching pairs | Average route length | Average bends | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Left → top | 1 | 468.8 | 13 | **0** | 0 | 5,533.57 | 3.83 | 169.468 s |
+| Left → right | 8 | 140.667 | 13 | **0** | 0 | 5,540.77 | 4.00 | 286.221 s |
+| Left → bottom | Pending | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
+
+Both completed candidates preserve 40 selected routes, all 40 bundles, and all 35 directed subsystem pairs. For both, boundary and outward-face attachment failures, non-finite routes, non-orthogonal and zero-length segments, subsystem-container obstructions, and unrelated-proxy obstructions are zero. The independent route validation reports no issues. The artifact's `geometryAccepted=false` flag is not a full-graph acceptance result: this matrix is explicitly diagnostic-only and routes 40 representative edges, not all 2,916 original edges.
+
+The top-side candidate is currently preferred over right: both have 13 crossing pairs and zero overlaps, but top has shorter average routes, fewer bends, fewer re-slotted side ports, and lower observed elapsed time. Do not treat runtime from a single CI run as a stable performance estimate. Await the bottom-side artifact before selecting the diagnostic candidate.
+
+Exact-head CI:
+- Node push [47652938157](https://github.com/brusvv/vt_sheets_filters/actions/runs/47652938157) — success.
+- Node PR [47652943286](https://github.com/brusvv/vt_sheets_filters/actions/runs/47652943286) — success.
+- Interactive graph push [47652938221](https://github.com/brusvv/vt_sheets_filters/actions/runs/47652938221) — still running at documentation time; targeted top and right jobs succeeded, bottom and main validation were still running.
+- Interactive graph PR [47652943332](https://github.com/brusvv/vt_sheets_filters/actions/runs/47652943332) — still running at documentation time.
+
+**Decision:** the isolated endpoint move proves that a single local lane reassignment can remove the 12 observed overlaps in this 40-route matrix without introducing attachment or obstacle failures. It does not eliminate all route crossings (13 remain), establish a general allocation rule, or validate complete original-edge paths. Keep the experiment diagnostic-only; Stage A remains open and Stage B remains blocked.
