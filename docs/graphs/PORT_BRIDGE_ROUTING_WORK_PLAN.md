@@ -726,3 +726,15 @@ The next useful experiment is therefore a **pair-isolated route reservation smok
 The reservation must be local and explicit: do not introduce a global crossing penalty, alter the production allocator, or change the production route pipeline. If the pair fixture is promising, extend it to one compact spatial cluster and add deterministic regression tests before attempting a larger sample.
 
 Stage A remains open. Stage B remains blocked. PR #21 remains Draft.
+
+
+### Reservation baseline correction — 2026-12-06
+
+The first reservation smoke artifact (run 47674376986, artifact 15998701507) used `idealNudgingDistance: 6`. This did **not** match the accepted 683-top candidate matrix, which uses `idealNudgingDistance: 1.5`. Its baseline counts (24 crossing pairs / 11 overlap pairs) and the two reroute deltas must therefore not be compared to the accepted 683-top matrix (13 / 0). The first run did confirm that the target 42 ↔ 831 crossing remained in both directions, but it is not a controlled comparison.
+
+Corrected at commit `fc48806c21d57c4f0461474ea04b6270726f6b56`:
+- Match the accepted candidate's routing parameters, including `idealNudgingDistance: 1.5`.
+- Fail fast unless the reproduced 40-route baseline has 13 crossing pairs, 0 overlaps, and 0 touchings.
+- Include all baseline route point arrays and each rerouted route's point array in the artifact, enabling exact baseline and reroute geometry review.
+
+Await the corrected run before drawing any conclusion about local route reservation. The earlier uncorrected reroute deltas are superseded.
