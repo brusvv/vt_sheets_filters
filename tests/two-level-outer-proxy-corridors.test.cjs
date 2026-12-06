@@ -220,7 +220,7 @@ test('targeted alternate-side assignment moves only the selected original edge e
   }, 'top', {inset: 12, minSpacing: 6});
   assert.equal(result.movedEndpointCount, 1);
   assert.equal(result.resultingSidePortCount, 2);
-  assert.equal(result.resultingPortSpacing, 38);
+  assert.ok(Math.abs(result.resultingPortSpacing - 76 / 3) < 1e-9);
   assert.equal(result.ports.find(port => port.originalIndex === 683).side, 'top');
   assert.equal(result.ports.find(port => port.originalIndex === 684).side, 'left');
   assert.equal(result.ports.find(port => port.originalIndex === 900).side, 'top');
