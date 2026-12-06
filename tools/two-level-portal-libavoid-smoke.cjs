@@ -179,7 +179,16 @@ async function runPortalLibavoidSmoke(routeEdges) {
     closedWallBlocked = true;
   }
   if (!closedWallBlocked) {
-    throw new Error('Libavoid found a path through a closed subsystem wall');
+    const diagnosticRoute = closedRoutes instanceof Map
+      ? closedRoutes.get('portal-smoke-edge') : null;
+    const diagnosticPoints = diagnosticRoute ? routePoints(diagnosticRoute) : [];
+    throw new Error('Libavoid found a path through a closed subsystem wall: ' +
+      JSON.stringify({
+        points: diagnosticPoints,
+        wallObstructionPairs: diagnosticPoints.length
+          ? countWallObstructionPairs(diagnosticPoints, closedGeometry.wallObstacles) : null,
+        wallObstacles: closedGeometry.wallObstacles
+      }));
   }
 
   // Multi-portal control: the same wall has two independent openings. A route
