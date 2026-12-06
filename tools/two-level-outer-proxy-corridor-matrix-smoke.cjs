@@ -283,14 +283,19 @@ async function runOuterProxyCorridorMatrixSmoke(graph, elk, routeEdges, options 
     }
   }
 
-  const maxBatchSize = options.maxBatchSize ?? 16;
+  // Route the whole representative matrix in one Libavoid transaction by
+  // default. Splitting it into independent batches prevents Libavoid from
+  // seeing previous routes and was the source of all measured route overlaps.
+  const maxBatchSize = options.maxBatchSize ?? selectedItems.length;
   if (!Number.isInteger(maxBatchSize) || maxBatchSize < 1) {
     throw new RangeError('maxBatchSize must be a positive integer');
   }
   const routesById = new Map();
+  const routingBatchByEdgeRef = new Map();
   let routingBatches = 0;
   for (let offset = 0; offset < selectedItems.length; offset += maxBatchSize) {
     const batch = selectedItems.slice(offset, offset + maxBatchSize);
+    for (const item of batch) routingBatchByEdgeRef.set(item.edgeRef, routingBatches);
     const expectedIds = new Set(batch.map(item => routeIdFor(item.edgeRef)));
     const routingGraph = buildCorridorMatrixRoutingGraph(
       placement, proxyDiagnostic.proxies, batch
@@ -450,6 +455,7 @@ async function runOuterProxyCorridorMatrixSmoke(graph, elk, routeEdges, options 
       routeTargetSide: route.targetSide || null,
       sourcePortId: buildOutwardProxyPort(sourceProxy).id,
       targetPortId: buildOutwardProxyPort(targetProxy).id,
+      routingBatch: routingBatchByEdgeRef.get(item.edgeRef),
       points,
       length: Number(routeLength.toFixed(2)),
       segments: routeSegments,
@@ -465,6 +471,7 @@ async function runOuterProxyCorridorMatrixSmoke(graph, elk, routeEdges, options 
       originalIndex: item.originalIndex,
       sourceSide: sourceProxy.side,
       targetSide: targetProxy.side,
+      routingBatch: record.routingBatch,
       length: record.length,
       segments: routeSegments,
       bends: record.bends
