@@ -166,14 +166,11 @@ function validateRouteAgainstWallGeometry(points, geometry, expectedPortal = nul
 
   for (let index = 1; index < points.length; index++) {
     const a = points[index - 1], b = points[index];
-    let segmentBlocked = false;
     for (const wall of geometry.wallObstacles) {
       if (segmentHitsRectInterior(a, b, wall)) {
         wallObstructionPairs++;
-        segmentBlocked = true;
       }
     }
-    if (segmentBlocked) wallCrossingsOutsidePortals++;
 
     for (const side of sides) {
       if (!segmentTouchesWallSlab(a, b, side, geometry.container, geometry.wallThickness)) {
