@@ -1,6 +1,6 @@
 # Port-bridge routing: portal geometry specification
 
-**Status:** Inner-proxy placement and portal connectors are verified on the full graph. A diagnostic-only outer-proxy/corridor matrix now verifies proxy attachment and obstacle clearance for 40 representatives, but both tested routing configurations still contain inter-route overlaps. Stage A is not yet accepted.  
+**Status:** Inner-proxy placement and portal connectors are verified on the full graph. The 40-route diagnostic outer-proxy/corridor matrix has a measured zero-overlap candidate after a targeted endpoint reassignment, but 13 crossings remain and complete original-edge paths are not assembled. Stage A is not yet accepted.  
 **Scope:** C.4.7.5 follow-up — isolate and verify subsystem-wall portal geometry before implementing the full port-bridge router.  
 **Production impact:** none. This experiment must not change the visualizer, graph generator, Apps Script files, or production dependencies.
 
@@ -634,3 +634,29 @@ Each variant routes the same 40 representative edges in one batch, covers all 40
 Top is preferred over right: same crossing/overlap counts, fewer bends, shorter mean route length, and far less destination-side port congestion. Bottom is rejected: three more crossings, more bends, 30 ports sharing the destination side, and much higher observed runtime. Its shorter mean route length alone is not sufficient to prefer it.
 
 The top-side artifact's route point arrays were independently checked for orthogonal segment intersections. The remaining 13 crossing pairs are recorded in the work plan. The next controlled diagnostic moves only the target endpoint of original edge 141 (`core → config`, CALL) from left to top, testing the crossing with edge 2901 (`sorting → spreadsheet`, READS). This does not change the production allocator and is not a full-graph routing acceptance result.
+
+
+## Combined endpoint lane experiments — 2026-12-06
+
+Exact-head PR evidence: revision `5072e62cdbbec539bab8bf1f0d904ab190f27e16`; Interactive Graph workflow [47657185442](https://github.com/brusvv/vt_sheets_filters/actions/runs/47657185442); Node workflow [47657185446](https://github.com/brusvv/vt_sheets_filters/actions/runs/47657185446). Node unit tests and graph-artifact checks completed successfully. The two combined endpoint-move jobs completed and their JSON artifacts were inspected.
+
+The comparison uses identical routing parameters and inventory: 40 routes, 40 bundles, 35 directed subsystem pairs, one batch, crossing penalty 1000, nudging distance 1.5, and the same obstacle set.
+
+| Endpoint assignments | Crossings | Overlaps | Touchings | Average length | Average bends | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|
+| Edge 683 target → top | **13** | 0 | 0 | 5,533.57 | 3.83 | 285.647 s |
+| Edge 683 target → top; edge 141 target → top | 15 | 0 | 0 | 5,585.67 | 3.70 | 402.111 s |
+| Edge 683 target → top; edge 141 target → right | 16 | 0 | 0 | 5,566.83 | 3.73 | 374.561 s |
+
+Both combined route validations passed with empty issue lists. All attachment, route-shape, container-obstruction, unrelated-proxy-obstruction, overlap, and touching counters are zero. However, the artifacts are diagnostic-only, contain only 40 of 2,916 original edges, and keep `completeOriginalEdgeRouting=false`. A successful route-level validator is not full-graph acceptance.
+
+Independent segment-pair inspection shows that edge 141 target → top removes the original crossing with edge 2901, but introduces five other crossing pairs: 34 ↔ 1090, 815 ↔ 831, 831 ↔ 1070, 844 ↔ 1090, and 1090 ↔ 2901. It also removes 42 ↔ 831 and 564 ↔ 1090, so the total rises from 13 to 15. Moving edge 141 target → right leaves 141 ↔ 2901 in place and introduces the same five pairs, resulting in 16 crossings. Both combined variants are rejected.
+
+The new dominant local conflict is edge 1090 (`core → member-expression`, MEMBER_CALL) against edge 2901 (`sorting → spreadsheet`, READS), in the shared horizontal corridor around y≈5392.4–5392.9. The next controlled diagnostic therefore keeps edge 683 target → top and edge 141 target → top, and moves edge 2901's **source** endpoint on `sorting` from right to bottom. The purpose is to test whether a different sorting-side entry lane removes 1090 ↔ 2901 without recreating 141 ↔ 2901. This remains an experimental lane move, not an allocator policy.
+
+Artifacts:
+- [683 top baseline](https://github.com/brusvv/vt_sheets_filters/actions/runs/47657185442/artifacts/15990718038)
+- [683 top + 141 top](https://github.com/brusvv/vt_sheets_filters/actions/runs/47657185442/artifacts/15990664523)
+- [683 top + 141 right](https://github.com/brusvv/vt_sheets_filters/actions/runs/47657185442/artifacts/15990608562)
+
+Stage A remains open; Stage B remains blocked. No production routing or rendering integration is authorized by these measurements.
