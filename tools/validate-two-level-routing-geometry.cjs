@@ -159,6 +159,71 @@ function measureRoutePairs(routes) {
   return metrics;
 }
 
+function measureRoutePairDetails(routes) {
+  if (!Array.isArray(routes)) throw new TypeError('routes must be an array');
+  const details = [];
+  for (let left = 0; left < routes.length; left++) {
+    const a = routes[left];
+    for (let right = left + 1; right < routes.length; right++) {
+      const b = routes[right];
+      const overlaps = [];
+      const crossings = [];
+      const touches = [];
+      for (let i = 1; i < a.points.length; i++) {
+        const a1 = a.points[i - 1], a2 = a.points[i];
+        for (let j = 1; j < b.points.length; j++) {
+          const b1 = b.points[j - 1], b2 = b.points[j];
+          const relation = segmentRelation(a1, a2, b1, b2);
+          if (!relation) continue;
+          if (relation === 'crossing') {
+            crossings.push({leftSegment: i, rightSegment: j});
+          } else if (relation === 'touch') {
+            const point = segmentTouchPoint(a1, a2, b1, b2);
+            if (point && isInteriorRoutePoint(point, a) && isInteriorRoutePoint(point, b)) {
+              crossings.push({leftSegment: i, rightSegment: j, at: point, kind: 'interior-touch'});
+            } else {
+              touches.push({leftSegment: i, rightSegment: j, at: point});
+            }
+          } else if (relation === 'overlap') {
+            const horizontal = Math.abs(a1.y - a2.y) <= EPSILON;
+            const start = horizontal
+              ? {x: Math.max(Math.min(a1.x, a2.x), Math.min(b1.x, b2.x)), y: a1.y}
+              : {x: a1.x, y: Math.max(Math.min(a1.y, a2.y), Math.min(b1.y, b2.y))};
+            const end = horizontal
+              ? {x: Math.min(Math.max(a1.x, a2.x), Math.max(b1.x, b2.x)), y: a1.y}
+              : {x: a1.x, y: Math.min(Math.max(a1.y, a2.y), Math.max(b1.y, b2.y))};
+            overlaps.push({
+              leftSegment: i,
+              rightSegment: j,
+              start,
+              end,
+              length: Number((horizontal ? end.x - start.x : end.y - start.y).toFixed(3))
+            });
+          }
+        }
+      }
+      if (overlaps.length) {
+        details.push({
+          leftRoute: {
+            edgeRef: a.edgeRef || null, originalIndex: a.originalIndex ?? null,
+            bundleId: a.bundleId || null, fromSubsystem: a.fromSubsystem || null,
+            toSubsystem: a.toSubsystem || null, edgeType: a.type || null
+          },
+          rightRoute: {
+            edgeRef: b.edgeRef || null, originalIndex: b.originalIndex ?? null,
+            bundleId: b.bundleId || null, fromSubsystem: b.fromSubsystem || null,
+            toSubsystem: b.toSubsystem || null, edgeType: b.type || null
+          },
+          overlapSegments: overlaps,
+          crossingSegmentPairs: crossings,
+          touchingSegmentPairs: touches
+        });
+      }
+    }
+  }
+  return details;
+}
+
 function validateGeometry(artifact, graph) {
   const plan = buildTwoLevelRoutingPlan(graph);
   const geometry = artifact.geometry;
@@ -327,7 +392,7 @@ function validateGeometry(artifact, graph) {
   return {schemaVersion: 1, geometryAccepted: accepted, metrics, issues, nodeCollisions};
 }
 
-module.exports = {validateGeometry, measureRoutePairs, segmentRelation, segmentTouchPoint, pointOnBoundary};
+module.exports = {validateGeometry, measureRoutePairs, measureRoutePairDetails, segmentRelation, segmentTouchPoint, pointOnBoundary};
 
 if (require.main === module) {
   const args = process.argv.slice(2);
