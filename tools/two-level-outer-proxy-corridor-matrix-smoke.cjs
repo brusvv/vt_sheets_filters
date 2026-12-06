@@ -692,7 +692,7 @@ if (require.main === module) {
       options.routeOrder = arg.slice('--route-order='.length);
     } else if (arg.startsWith('--lane-move=')) {
       const [originalIndex, role, side, ...extra] = arg.slice('--lane-move='.length).split(':');
-      if (extra.length || !/^\\d+$/.test(originalIndex)) {
+      if (extra.length || !/^\d+$/.test(originalIndex)) {
         throw new Error('--lane-move must use originalIndex:role:side');
       }
       options.laneMoves = options.laneMoves || [];
