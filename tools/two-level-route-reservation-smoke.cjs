@@ -46,6 +46,13 @@ function routeIdFor(edgeRef) {
   return 'outer-corridor-matrix-edge:' + encodeURIComponent(edgeRef);
 }
 
+function rectanglesOverlapInterior(left, right) {
+  return left.x < right.x + right.width - EPSILON &&
+    left.x + left.width > right.x + EPSILON &&
+    left.y < right.y + right.height - EPSILON &&
+    left.y + left.height > right.y + EPSILON;
+}
+
 function routePoints(route) {
   return [route && route.sourcePoint, ...((route && route.bendPoints) || []),
     route && route.targetPoint];
@@ -225,6 +232,35 @@ async function runRouteReservationSmoke(graph, elk, routeEdges, options = {}) {
       candidateRoutes.find(route => route.originalIndex === reservedRoute.originalIndex),
       candidateRoutes.find(route => route.originalIndex === rerouteItem.originalIndex)
     );
+    const reservationObstacleRouteConflicts = [];
+    for (const route of baselineRoutes) {
+      if (route.originalIndex === reservedRoute.originalIndex ||
+          route.originalIndex === rerouteItem.originalIndex) continue;
+      for (let index = 1; index < route.points.length; index++) {
+        if (reservationObstacles.some(obstacle => segmentHitsRectInterior(
+          route.points[index - 1], route.points[index], obstacle
+        ))) {
+          reservationObstacleRouteConflicts.push({
+            originalIndex: route.originalIndex,
+            segmentIndex: index - 1
+          });
+        }
+      }
+    }
+    const expandedContainers = placement.subsystemContainers.map(box => ({
+      x: box.x - 1, y: box.y - 1, width: box.width + 2, height: box.height + 2,
+      subsystem: box.subsystem
+    }));
+    const reservationObstacleContainerConflicts = reservationObstacles.flatMap(obstacle =>
+      expandedContainers.filter(box => rectanglesOverlapInterior(obstacle, box)).map(box => ({
+        obstacleId: obstacle.id, subsystem: box.subsystem
+      }))
+    );
+    const reservationObstacleProxyConflicts = reservationObstacles.flatMap(obstacle =>
+      proxies.filter(proxy => rectanglesOverlapInterior(obstacle, proxy.rect)).map(proxy => ({
+        obstacleId: obstacle.id, proxyId: proxy.id
+      }))
+    );
     const before = measureRoute(rerouteRoute);
     const after = measureRoute(rerouted);
     return {
@@ -237,6 +273,12 @@ async function runRouteReservationSmoke(graph, elk, routeEdges, options = {}) {
       reroutedOriginalIndex: rerouteItem.originalIndex,
       reservedSegmentIndexes: effectiveSegmentIndices,
       reservationObstacleCount: reservationObstacles.length,
+      reservationObstacleRouteConflicts,
+      reservationObstacleRouteConflictCount: reservationObstacleRouteConflicts.length,
+      reservationObstacleContainerConflicts,
+      reservationObstacleContainerConflictCount: reservationObstacleContainerConflicts.length,
+      reservationObstacleProxyConflicts,
+      reservationObstacleProxyConflictCount: reservationObstacleProxyConflicts.length,
       targetPairCrossingRemains: reservedPairCrossing,
       targetPairCrossingRemoved: !reservedPairCrossing,
       routeBefore: before,
