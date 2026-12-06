@@ -2,7 +2,7 @@
 
 const EPSILON = 1e-6;
 
-function buildReservationObstacles(route, reservationPrefix, thickness = 0.1, segmentIndices = null, endpointClearance = 0) {
+function buildReservationObstacles(route, reservationPrefix, thickness = 0.1, segmentIndices = null, endpointClearance = 0, segmentExtension = 0) {
   if (!route || !Array.isArray(route.points) || route.points.length < 3) {
     throw new TypeError('route with at least one interior segment is required');
   }
@@ -15,6 +15,9 @@ function buildReservationObstacles(route, reservationPrefix, thickness = 0.1, se
 
   if (!Number.isFinite(endpointClearance) || endpointClearance < 0) {
     throw new RangeError('endpoint clearance must be finite and non-negative');
+  }
+  if (!Number.isFinite(segmentExtension) || segmentExtension < 0) {
+    throw new RangeError('segment extension must be finite and non-negative');
   }
 
   const obstacles = [];
@@ -64,6 +67,14 @@ function buildReservationObstacles(route, reservationPrefix, thickness = 0.1, se
       const ratio = endpointClearance / segmentLength;
       b.x += (a.x - b.x) * ratio;
       b.y += (a.y - b.y) * ratio;
+    }
+    if (segmentExtension > 0) {
+      const dx = (b.x - a.x) / segmentLength;
+      const dy = (b.y - a.y) / segmentLength;
+      a.x -= dx * segmentExtension;
+      a.y -= dy * segmentExtension;
+      b.x += dx * segmentExtension;
+      b.y += dy * segmentExtension;
     }
     const rect = horizontal
       ? {
