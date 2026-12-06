@@ -3,7 +3,7 @@
 **Updated:** 2026-12-06  
 **Branch:** `feat/interactive-project-graph`  
 **Specification:** [PORT_BRIDGE_GEOMETRY_SPEC.md](./PORT_BRIDGE_GEOMETRY_SPEC.md)  
-**Status:** Stage A prototype and real-graph inner-proxy placement smoke are implemented on HEAD `dd0f225`; Stage A acceptance remains open. Stage B is not authorized yet.
+**Status:** Stage A prototype and full-graph inner-proxy placement smoke are implemented and push-CI-verified on HEAD `269788e`; Stage A acceptance remains open. Stage B is not authorized yet.
 
 ## Goal
 
@@ -22,7 +22,7 @@ The original-edge identity must remain stable throughout the process. The final 
 | All-side integration | Four sides and eight corner-adjacent Libavoid fixtures | CI verified |
 | Negative controls | Closed wall, outside-clearance, wrong portal, partial crossing, diagonal shortcut | Implemented / tested |
 | Wall coverage | Cell-partition gap and unexpected-block detection with mutation tests | Implemented in this update |
-| Real graph-node inner-proxy placement | New full-graph smoke creates one buffered inner proxy for each of 4,808 real edge endpoints and checks node/proxy collisions | Implemented; exact-head CI pending |
+| Real graph-node inner-proxy placement | Full-graph smoke creates 4,808 buffered inner proxies and checks actual node/proxy and proxy/proxy collisions | Implemented; CI verified |
 | Outer proxy corridor and inter-container clearance | Not implemented; current smoke proves only inner proxy placement | Open |
 | Local source/target stubs | Not implemented | Open |
 | Multi-subsystem wall interactions | Only isolated/same-wall multi-portal fixtures exist | Open |
@@ -44,7 +44,7 @@ The original-edge identity must remain stable throughout the process. The final 
 - [x] Place buffered inner proxies against actual full-graph node rectangles; verify boundary-face alignment, subsystem interior bounds, unique edge endpoint identity, and zero node/proxy or proxy/proxy overlaps.
 - [ ] Verify outer proxy placement and corridor clearance between adjacent subsystem containers.
 - [ ] Validate that every route segment remains in its assigned local/global corridor, not merely outside wall rectangles.
-- [ ] Record exact-head CI after this documentation/code update.
+- [x] Record exact-head push CI for the full-graph inner-proxy implementation.
 
 **Exit rule:** do not start Stage B until every Stage A item is checked, the full CI for one exact HEAD is green, and the spec plus this plan record the same evidence.
 
@@ -128,3 +128,22 @@ The validator checks exact endpoint identity, subsystem bounds, proxy dimensions
 This is a full-graph **placement** check, not a local-stub route test. It does not prove that the node-to-proxy path is routable, does not create outer proxies in the inter-container corridor, and does not validate multi-subsystem corridor clearance. Those remain open and Stage B remains blocked.
 
 The smoke is added to the interactive graph CI workflow immediately after the existing full-graph placement/boundary-port experiment.
+
+
+## Exact-head verification and CI publication guard — 2026-12-06
+
+HEAD `269788e0289a44f094d903144cea5215f9c1d7d4`:
+- Interactive graph push workflow [47617033209](https://github.com/brusvv/vt_sheets_filters/actions/runs/47617033209): success.
+- Node push workflow [47617033224](https://github.com/brusvv/vt_sheets_filters/actions/runs/47617033224): success, including unit tests, AST inventory, deterministic graph generation, all Mermaid diagrams, regression baseline, report, and committed-tree verification.
+- Interactive graph PR workflow [47617037512](https://github.com/brusvv/vt_sheets_filters/actions/runs/47617037512): success.
+
+The Node workflow publication step was narrowed to the feature-branch `push` event only. PR runs validate the generated artifacts but do not attempt to push from GitHub's detached PR checkout. This removes the previously observed detached-HEAD push failure. The exact-head push workflow confirms the branch-side artifact sync and verification path succeeds.
+
+Full-graph proxy placement metrics:
+- 1,310 graph nodes, 2,916 original edges, 2,404 cross-subsystem edges;
+- 4,808 allocated boundary ports and 4,808 unique inner proxies;
+- 25 subsystem-side groups, minimum port-center spacing 6;
+- zero proxy/node overlaps and zero proxy/proxy overlaps;
+- placement smoke elapsed approximately 970 ms in the recorded CI run.
+
+The proxy smoke does not validate local card-to-proxy stubs, outer proxy attachment, or inter-container global corridors. Stage A remains open.

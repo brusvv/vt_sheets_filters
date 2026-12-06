@@ -382,3 +382,16 @@ The smoke checks:
 - zero intersections between proxies.
 
 This closes only the **inner proxy placement** part of the graph-node gate. It does not test local stub routes from cards to proxies, outer proxies, the free corridor between subsystem containers, or complete source-to-target route assembly. Stage A remains open and Stage B must not begin yet.
+
+
+### Full-graph inner proxy placement evidence — 2026-12-06
+
+The full-graph smoke now places 4,808 unique inner proxies, one for each source/target endpoint of the 2,404 external edges, against the actual 1,310-node ELK subsystem placement. The run reports 25 side groups, minimum port spacing 6, zero proxy/node overlaps, and zero proxy/proxy overlaps. Each proxy is inside the wall-buffered subsystem interior and its wall-facing face is aligned to the allocated port's tangent coordinate.
+
+CI evidence on HEAD `269788e0289a44f094d903144cea5215f9c1d7d4`:
+- Interactive graph push run [47617033209](https://github.com/brusvv/vt_sheets_filters/actions/runs/47617033209): success, including the full-graph inner-proxy placement smoke, bounded Libavoid portal smoke, 64-edge sample, and browser interaction tests.
+- Node push run [47617033224](https://github.com/brusvv/vt_sheets_filters/actions/runs/47617033224): success, including unit tests, AST inventory, deterministic graph generation, Mermaid validation, regression baseline, diagnostics, and committed-tree verification.
+
+The Node workflow now publishes generated artifacts only from the feature-branch push workflow. Pull-request runs no longer attempt to push from detached HEAD.
+
+This closes the actual-node **inner proxy placement** check only. Router attachment to proxy boundaries, outer proxies, inter-container corridor clearance, local stubs, and complete route assembly remain open. Stage A is not yet accepted.
