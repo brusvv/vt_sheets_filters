@@ -6,6 +6,17 @@ function routePoints(route) {
   return [route.sourcePoint, ...(route.bendPoints || []), route.targetPoint];
 }
 
+function pointOnRectBoundary(point, rect, epsilon = 0.05) {
+  if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.y)) return false;
+  const withinX = point.x >= rect.x - epsilon && point.x <= rect.x + rect.width + epsilon;
+  const withinY = point.y >= rect.y - epsilon && point.y <= rect.y + rect.height + epsilon;
+  if (!withinX || !withinY) return false;
+  return Math.abs(point.x - rect.x) <= epsilon ||
+    Math.abs(point.x - (rect.x + rect.width)) <= epsilon ||
+    Math.abs(point.y - rect.y) <= epsilon ||
+    Math.abs(point.y - (rect.y + rect.height)) <= epsilon;
+}
+
 function segmentHitsRectInterior(a, b, rect, epsilon = 1e-6) {
   if (Math.abs(a.y - b.y) <= epsilon) {
     const y = (a.y + b.y) / 2;
@@ -70,6 +81,17 @@ async function runPortalLibavoidSmoke(routeEdges) {
     throw new Error('Libavoid returned non-finite or incomplete portal route points');
   }
 
+  const proxyRects = {
+    source: {x: 92, y: 48, width: 4, height: 4},
+    target: {x: 102, y: 48, width: 4, height: 4}
+  };
+  const proxyAttachmentFailures =
+    Number(!pointOnRectBoundary(route.sourcePoint, proxyRects.source)) +
+    Number(!pointOnRectBoundary(route.targetPoint, proxyRects.target));
+  if (proxyAttachmentFailures !== 0) {
+    throw new Error('Libavoid route endpoints are not attached to the expected proxy boundaries');
+  }
+
   let nonOrthogonalSegments = 0;
   let wallObstructionPairs = 0;
   for (let index = 1; index < points.length; index++) {
@@ -102,6 +124,7 @@ async function runPortalLibavoidSmoke(routeEdges) {
     bends: Math.max(0, points.length - 2),
     nonOrthogonalSegments,
     wallObstructionPairs,
+    proxyAttachmentFailures,
     portalCrossingY: points.find((point, index) => index > 0 &&
       Math.abs(point.y - points[index - 1].y) <= 1e-6 &&
       Math.min(point.x, points[index - 1].x) <= 98 + 1e-6 &&
