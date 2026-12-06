@@ -732,3 +732,14 @@ The next diagnostic compares two reservation scopes under the same geometry and 
 - `full-interior-route`: reserve every interior orthogonal segment of the selected route, excluding only the first and last endpoint-adjacent stubs.
 
 Each scope is tested in both directions. Acceptance requires the target route pair to have no proper crossing, no overlap, no touching, valid proxy attachment, orthogonality, no zero-length segments, and no collision with unrelated proxies or subsystem containers. Aggregate route-pair metrics must also be reported; eliminating the target pair while adding other conflicts is not sufficient. All runs are diagnostic only and do not establish full 2,404-edge routing.
+
+
+### Endpoint-adjacent reservation bypass — finding and next test
+
+The full-interior-route reservation experiment on exact HEAD `fff339ce2aa3837b1522d0601a6969f23c2caba1` did not eliminate the target 42 ↔ 831 crossing. Inspecting exact route point arrays shows why: Libavoid moved the conflict onto a first/last segment deliberately omitted from reservation obstacles to preserve proxy attachment.
+
+The observed post-reroute target crossings are:
+- reserve edge 42 / reroute 831: approximately (10432.73, 8007.58), on edge 42's final endpoint-adjacent segment;
+- reserve edge 831 / reroute 42: approximately (11185.75, 5529.22), on edge 831's final endpoint-adjacent segment.
+
+The next diagnostic extends reservation across every route segment while trimming only 10 units at each actual route endpoint. The 10-unit escape window is intended to preserve a short approach to the proxy while preventing a long endpoint-adjacent segment from becoming an unrestricted bypass. Both reservation directions are required. Acceptance still requires no target crossing, no new aggregate crossings/overlaps/touchings, exact proxy attachment, orthogonality, and obstacle clearance. This is diagnostic-only and does not establish full original-edge routing.
