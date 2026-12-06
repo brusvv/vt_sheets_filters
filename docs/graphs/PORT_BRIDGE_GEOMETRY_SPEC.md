@@ -1,6 +1,6 @@
 # Port-bridge routing: portal geometry specification
 
-**Status:** Stage A prototype implemented and CI-verified on the latest recorded head; Stage A is not yet accepted.  
+**Status:** Inner-proxy placement and portal connectors are verified on the full graph. A diagnostic-only outer-proxy/corridor analysis is implemented; its exact-head CI and measurements are pending. Stage A is not yet accepted.  
 **Scope:** C.4.7.5 follow-up — isolate and verify subsystem-wall portal geometry before implementing the full port-bridge router.  
 **Production impact:** none. This experiment must not change the visualizer, graph generator, Apps Script files, or production dependencies.
 
@@ -365,7 +365,7 @@ The builder fails closed if either cell count is non-zero. Area conservation rem
 
 Regression tests deliberately remove a generated wall rectangle and deliberately insert an obstacle into a portal opening. Both mutations must be detected. This validates the coverage checker independently of the builder's normal output.
 
-This closes the metric-definition ambiguity, but does not close Stage A as a whole. Remaining gates are listed in `PORT_BRIDGE_ROUTING_WORK_PLAN.md`: proxy placement/attachment against actual graph nodes, end-to-end route-corridor checks for local stubs, and multi-subsystem interaction before original-edge route assembly.
+This closes the metric-definition ambiguity, but does not close Stage A as a whole. Remaining gates are listed in `PORT_BRIDGE_ROUTING_WORK_PLAN.md`: outer-proxy placement and inter-container clearance, actual local-stub routing and validation, global corridor route validation, multi-subsystem wall interactions, and original-edge path assembly. Actual-node inner-proxy placement is now verified separately below.
 
 
 ### Real-graph inner proxy placement — 2026-12-06
@@ -406,3 +406,14 @@ The measured minimum center spacing is 6. With obstacle buffer 1 and epsilon 0.0
 Acceptance metrics across the full set of 4,808 connectors must all be zero: wall-obstacle intersections, crossings outside portals, portal identity mismatches, buffer-clearance failures, crossing-count mismatches, wall-coverage gaps, and unexpected blocks inside openings.
 
 This is still only the short inner-proxy-to-boundary connector. Node-card-to-proxy local stubs, outer proxies, inter-container global corridors, and complete route assembly remain unimplemented.
+
+
+### Outer proxy and inter-container corridor diagnostic — 2026-12-06
+
+The full-graph placement smoke now includes a diagnostic-only outer-proxy analysis in `tools/two-level-outer-proxy-corridors.cjs`.
+
+For each real allocated boundary endpoint, it places a hypothetical outer proxy outside the owning subsystem container. The proxy uses the same wall-normal offset as the inner proxy experiment (`wallThickness + obstacleBuffer + epsilon`) and preserves the portal's tangent coordinate.
+
+The analysis reports foreign-container intersections, proxy-to-proxy intersections, minimum geometric clearances, the tightest proxy/container and proxy/proxy pairs, and endpoint/side counts grouped by subsystem pair. It is non-failing by design: this first pass measures corridor feasibility without changing meta-layout spacing or claiming that any route has been found.
+
+This diagnostic does not establish route clearance. Stage A still requires actual global route segments to be validated inside their assigned inter-subsystem corridors, while treating third-party subsystem containers as obstacles. Do not start Stage B or change production routing on the basis of proxy placement metrics alone.
