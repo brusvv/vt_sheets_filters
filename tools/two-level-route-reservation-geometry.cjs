@@ -2,7 +2,7 @@
 
 const EPSILON = 1e-6;
 
-function buildReservationObstacles(route, reservationPrefix, thickness = 0.1, segmentIndices = null) {
+function buildReservationObstacles(route, reservationPrefix, thickness = 0.1, segmentIndices = null, endpointClearance = 0) {
   if (!route || !Array.isArray(route.points) || route.points.length < 3) {
     throw new TypeError('route with at least one interior segment is required');
   }
@@ -13,21 +13,32 @@ function buildReservationObstacles(route, reservationPrefix, thickness = 0.1, se
     throw new RangeError('reservation thickness must be positive and finite');
   }
 
+  if (!Number.isFinite(endpointClearance) || endpointClearance < 0) {
+    throw new RangeError('endpoint clearance must be finite and non-negative');
+  }
+
   const obstacles = [];
-  // Leave the first and last segments unreserved so the reservation does not
-  // cap the original endpoint proxies. Callers may select only the segment(s)
-  // participating in a measured crossing.
+  // By default, reserve only interior segments. An explicit segment list may
+  // include endpoint-adjacent segments; endpointClearance trims a small escape
+  // window at the actual proxy attachment point on the first/last segment.
   const indices = segmentIndices || Array.from(
     {length: Math.max(0, route.points.length - 3)}, (_, index) => index + 1
   );
+  const lastSegmentIndex = route.points.length - 2;
   if (!Array.isArray(indices) || !indices.length ||
-      indices.some(index => !Number.isInteger(index) || index < 1 ||
-        index > route.points.length - 3) || new Set(indices).size !== indices.length) {
-    throw new RangeError('reservation segment indices must be unique interior segment indexes');
+      indices.some(index => !Number.isInteger(index) || index < 0 ||
+        index > lastSegmentIndex) || new Set(indices).size !== indices.length) {
+    throw new RangeError('reservation segment indexes must be unique valid route segment indexes');
   }
   for (const index of indices) {
-    const a = route.points[index];
-    const b = route.points[index + 1];
+    const originalA = route.points[index];
+    const originalB = route.points[index + 1];
+    if (!originalA || !originalB ||
+        ![originalA.x, originalA.y, originalB.x, originalB.y].every(Number.isFinite)) {
+      throw new TypeError('reservation route contains a non-finite point');
+    }
+    const a = {...originalA};
+    const b = {...originalB};
     if (!a || !b || ![a.x, a.y, b.x, b.y].every(Number.isFinite)) {
       throw new TypeError('reservation route contains a non-finite point');
     }
@@ -38,6 +49,21 @@ function buildReservationObstacles(route, reservationPrefix, thickness = 0.1, se
     const vertical = Math.abs(a.x - b.x) <= EPSILON;
     if (horizontal === vertical) {
       throw new Error('reservation route must contain non-zero orthogonal segments');
+    }
+    const segmentLength = Math.hypot(b.x - a.x, b.y - a.y);
+    if ((index === 0 || index === lastSegmentIndex) &&
+        endpointClearance * (index === 0 && index === lastSegmentIndex ? 2 : 1) >= segmentLength) {
+      throw new RangeError('endpoint clearance consumes the reserved endpoint segment');
+    }
+    if (index === 0 && endpointClearance > 0) {
+      const ratio = endpointClearance / segmentLength;
+      a.x += (b.x - a.x) * ratio;
+      a.y += (b.y - a.y) * ratio;
+    }
+    if (index === lastSegmentIndex && endpointClearance > 0) {
+      const ratio = endpointClearance / segmentLength;
+      b.x += (a.x - b.x) * ratio;
+      b.y += (a.y - b.y) * ratio;
     }
     const rect = horizontal
       ? {
