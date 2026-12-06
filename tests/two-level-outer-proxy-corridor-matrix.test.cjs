@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
   selectBundleRepresentatives,
+  buildOutwardProxyPort,
   buildCorridorMatrixRoutingGraph,
   pointOnRectBoundary,
   pointOnOutwardFace
@@ -78,13 +79,13 @@ test('routing graph preserves all container and outer-proxy obstacles with exact
     ]
   };
   const proxies = [
-    {id: 'proxy:e1:source', edgeRef: 'e1', role: 'source',
+    {id: 'proxy:e1:source', edgeRef: 'e1', role: 'source', side: 'right',
       rect: {x: 13, y: 3, width: 3.5, height: 3.5}},
-    {id: 'proxy:e1:target', edgeRef: 'e1', role: 'target',
+    {id: 'proxy:e1:target', edgeRef: 'e1', role: 'target', side: 'left',
       rect: {x: 22, y: 3, width: 3.5, height: 3.5}},
-    {id: 'proxy:e2:source', edgeRef: 'e2', role: 'source',
+    {id: 'proxy:e2:source', edgeRef: 'e2', role: 'source', side: 'bottom',
       rect: {x: 13, y: 8, width: 3.5, height: 3.5}},
-    {id: 'proxy:e2:target', edgeRef: 'e2', role: 'target',
+    {id: 'proxy:e2:target', edgeRef: 'e2', role: 'target', side: 'top',
       rect: {x: 22, y: 8, width: 3.5, height: 3.5}}
   ];
   const selected = [
@@ -95,9 +96,25 @@ test('routing graph preserves all container and outer-proxy obstacles with exact
   assert.equal(result.children.length, 7);
   assert.equal(result.edges.length, 2);
   assert.equal(result.edges[0].source, 'proxy:e1:source');
+  assert.equal(result.edges[0].sourcePort, 'proxy:e1:source:outward-port');
   assert.equal(result.edges[0].target, 'proxy:e1:target');
+  assert.equal(result.edges[0].targetPort, 'proxy:e1:target:outward-port');
   assert.equal(result.edges[1].source, 'proxy:e2:source');
+  assert.equal(result.edges[1].sourcePort, 'proxy:e2:source:outward-port');
   assert.equal(result.edges[1].target, 'proxy:e2:target');
+  assert.equal(result.edges[1].targetPort, 'proxy:e2:target:outward-port');
+  const sourcePort = result.children.find(node => node.id === 'proxy:e1:source').ports[0];
+  const targetPort = result.children.find(node => node.id === 'proxy:e1:target').ports[0];
+  assert.deepEqual(sourcePort, {
+    id: 'proxy:e1:source:outward-port',
+    x: 3.5, y: 1.75, width: 0, height: 0,
+    properties: {'port.side': 'EAST'}
+  });
+  assert.deepEqual(targetPort, {
+    id: 'proxy:e1:target:outward-port',
+    x: 0, y: 1.75, width: 0, height: 0,
+    properties: {'port.side': 'WEST'}
+  });
 });
 
 test('routing graph rejects duplicate or missing endpoint proxy identities', () => {
@@ -132,4 +149,30 @@ test('outer proxy attachment can be constrained to the outward wall face', () =>
       wrongSide === 'top' ? {x: 2, y: 0} : {x: 2, y: 4};
     assert.equal(pointOnOutwardFace(wrongPoint, proxy), false);
   }
+});
+
+test('outward proxy ports pin exact side and boundary coordinates on all four sides', () => {
+  const cases = [
+    {side: 'left', x: 0, y: 1.75, expected: 'WEST'},
+    {side: 'right', x: 3.5, y: 1.75, expected: 'EAST'},
+    {side: 'top', x: 1.75, y: 0, expected: 'NORTH'},
+    {side: 'bottom', x: 1.75, y: 3.5, expected: 'SOUTH'}
+  ];
+  for (const item of cases) {
+    const port = buildOutwardProxyPort({
+      id: 'proxy:' + item.side,
+      side: item.side,
+      rect: {x: 10, y: 20, width: 3.5, height: 3.5}
+    });
+    assert.equal(port.x, item.x);
+    assert.equal(port.y, item.y);
+    assert.equal(port.width, 0);
+    assert.equal(port.height, 0);
+    assert.equal(port.properties['port.side'], item.expected);
+  }
+  assert.throws(() => buildOutwardProxyPort({
+    id: 'proxy:invalid',
+    side: 'diagonal',
+    rect: {x: 0, y: 0, width: 3.5, height: 3.5}
+  }), /unknown outer proxy side/);
 });
