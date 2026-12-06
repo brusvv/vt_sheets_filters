@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {analyzeOuterProxyCorridors, evaluateAlternateSideAssignments} = require('../tools/two-level-outer-proxy-corridors.cjs');
+const {analyzeOuterProxyCorridors, buildAlternateSideAssignment, evaluateAlternateSideAssignments} = require('../tools/two-level-outer-proxy-corridors.cjs');
 
 function fixture() {
   const placement = {subsystemContainers: [
@@ -160,4 +160,41 @@ test('alternate-side evaluation rejects selectors that match no endpoints', () =
   assert.throws(() => evaluateAlternateSideAssignments(placement, [], {
     subsystem: 'A', neighborSubsystem: 'B', currentSide: 'top'
   }), /matched no ports/);
+});
+
+
+test('alternate-side candidate materializes a separate port inventory without mutating production ports', () => {
+  const placement = {subsystemContainers: [
+    {subsystem: 'A', x: 0, y: 0, width: 100, height: 100},
+    {subsystem: 'B', x: 180, y: 0, width: 30, height: 30},
+    {subsystem: 'C', x: 0, y: 180, width: 30, height: 30}
+  ]};
+  const ports = [
+    {edgeRef: 'move-1', role: 'source', subsystem: 'A', neighborSubsystem: 'B',
+      side: 'top', x: 50, y: 0},
+    {edgeRef: 'stay-1', role: 'source', subsystem: 'A', neighborSubsystem: 'C',
+      side: 'right', x: 100, y: 50}
+  ];
+  const before = JSON.stringify(ports);
+  const candidate = buildAlternateSideAssignment(placement, ports, {
+    subsystem: 'A', neighborSubsystem: 'B', currentSide: 'top'
+  }, 'bottom', {inset: 12, minSpacing: 6});
+  assert.equal(candidate.movedEndpointCount, 1);
+  assert.equal(candidate.resultingSidePortCount, 1);
+  assert.equal(candidate.resultingPortSpacing, 38);
+  const moved = candidate.ports.find(port => port.edgeRef === 'move-1');
+  const unchanged = candidate.ports.find(port => port.edgeRef === 'stay-1');
+  assert.equal(moved.side, 'bottom');
+  assert.equal(moved.y, 100);
+  assert.equal(unchanged.side, 'right');
+  assert.equal(unchanged.x, 100);
+  assert.equal(JSON.stringify(ports), before);
+  assert.notEqual(candidate.ports, ports);
+});
+
+test('alternate-side candidate rejects current or invalid side', () => {
+  const {placement, ports} = fixture();
+  const selector = {subsystem: 'A', neighborSubsystem: 'B', currentSide: 'right'};
+  assert.throws(() => buildAlternateSideAssignment(placement, ports, selector, 'right'), /different valid wall side/);
+  assert.throws(() => buildAlternateSideAssignment(placement, ports, selector, 'diagonal'), /different valid wall side/);
 });
