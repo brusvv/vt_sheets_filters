@@ -177,12 +177,12 @@ and its tangent coordinate remains aligned with the allocated portal. The defaul
 
 The report includes:
 - outer proxy count and unique `edgeRef + role` inventory;
-- overlaps with every foreign subsystem container;
-- minimum outer-proxy-to-foreign-container clearance and the tightest pair;
-- outer-proxy/outer-proxy overlap count;
-- minimum proxy-to-proxy clearance, including cross-subsystem minimum and tightest pair;
+- raw rectangle overlaps and buffer-envelope conflicts with every foreign subsystem container;
+- raw and buffer-aware minimum outer-proxy-to-foreign-container clearance and the tightest pairs;
+- raw outer-proxy/outer-proxy overlap count and buffer-envelope conflict count;
+- raw and buffer-aware proxy-to-proxy clearance, including cross-subsystem minima and tightest pairs;
 - endpoint counts and side inventory grouped by subsystem pair.
 
-The diagnostic is intentionally non-accepting. A zero collision count would be necessary but not sufficient for Stage A: the subsequent step must validate actual global route segments inside the assigned corridors and against third-party subsystem containers. If collisions are reported, first quantify the affected subsystem pairs and canvas-footprint cost before changing meta-layout spacing.
+The diagnostic expands both compared rectangles by the configured Libavoid obstacle buffer when calculating buffer-envelope conflicts; a pair with no raw overlap can still be flagged if the two buffered envelopes touch or overlap. Raw geometric gaps and buffer-aware clearances are reported separately. The diagnostic is intentionally non-accepting. A zero collision count would be necessary but not sufficient for Stage A: the subsequent step must validate actual global route segments inside the assigned corridors and against third-party subsystem containers. If collisions are reported, first quantify the affected subsystem pairs and canvas-footprint cost before changing meta-layout spacing.
 
 Unit tests cover all four placement inputs through boundary validation, buffer-aware offset, foreign-container collisions, proxy collisions, and invalid/duplicate endpoint identities. The exact-head full-graph CI result and measured metrics must be recorded before deciding whether to increase spacing or introduce reserved corridor bands.
