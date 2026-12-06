@@ -289,3 +289,37 @@ This is the first actual Libavoid routing attempt in the global outer-proxy corr
 ### Outer-corridor routing execution strategy
 
 The initial 152-edge single-batch Libavoid invocation remained active unusually long in CI and was superseded before producing a completed route result. To bound per-call route complexity, the smoke now routes the same selected inventory in sequential batches of 16 edges. Every batch still includes the complete set of 4,808 outer proxies and all subsystem containers as obstacles; the batch outputs are merged and checked against the exact 152-edge route inventory. This changes execution granularity only, not the candidate geometry or obstacle model. Edge-edge crossing optimization across different batches is not claimed by this smoke.
+
+
+
+### Full-graph bottom-side corridor routing results — 2026-12-06
+
+Exact branch revision under test: `84515b9605480e418c73ad199e4c5ba5dfdd1959`. Interactive graph workflow [47626652292](https://github.com/brusvv/vt_sheets_filters/actions/runs/47626652292) completed successfully, including the new corridor smoke, the existing portal Libavoid smoke, the 64-edge routing sample, and browser interaction tests.
+
+The smoke materialized the 152 selected `bootstrap` → `member-expression` source endpoint moves on the bottom wall and routed all 152 original edge identities to their existing target-side outer proxies. It used 10 sequential Libavoid batches of at most 16 routes. Every batch included all 4,808 outer proxy shapes and all subsystem containers as obstacles.
+
+| Metric | Result |
+|---|---:|
+| Moved bootstrap endpoints | 152 |
+| Bottom-side port spacing | 7.699 |
+| Outer proxy count | 4,808 |
+| Selected / routed external edges | 152 / 152 |
+| Routing batches / maximum batch size | 10 / 16 |
+| Endpoint attachment failures | 0 |
+| Non-finite routes | 0 |
+| Non-orthogonal segments | 0 |
+| Buffer-expanded subsystem-container obstruction pairs | 0 |
+| Unrelated outer-proxy obstruction pairs | 0 |
+| Raw foreign-container overlaps | 0 |
+| Buffered foreign-container conflicts | 0 |
+| Outer-proxy buffer conflicts | 0 |
+| Minimum buffered foreign-container clearance | 39.236 |
+| Minimum buffered proxy-to-proxy clearance | 0.5 |
+| Total route length | 628,369.66 |
+| Average route length | 4,134.01 |
+| Average bends per route | 2 |
+| Smoke elapsed time | 50.115 s |
+
+**Interpretation:** the bottom-side candidate is now proven feasible for this 152-edge subset at the outer-proxy corridor level: all selected routes attach to their intended proxy boundaries, remain orthogonal, and avoid all checked buffered subsystem containers and unrelated proxies. This is stronger evidence than the previous placement-only diagnostic.
+
+**Still not proven:** routes were computed in separate batches, so global edge-edge crossing minimization across all 152 routes is not claimed. The smoke does not validate the remaining 2,252 cross-subsystem edges, local node-card-to-inner-proxy stubs, inner portal connectors as part of the same assembled path, or complete original-edge path continuity. The route-length average is recorded as a baseline, not an acceptance threshold. Stage A remains open; Stage B remains blocked.
