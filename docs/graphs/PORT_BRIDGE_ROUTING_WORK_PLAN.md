@@ -3,7 +3,7 @@
 **Updated:** 2026-12-06  
 **Branch:** `feat/interactive-project-graph`  
 **Specification:** [PORT_BRIDGE_GEOMETRY_SPEC.md](./PORT_BRIDGE_GEOMETRY_SPEC.md)  
-**Status:** Full-graph inner-proxy placement and portal-connector checks are CI-verified. The outer-proxy diagnostic is implemented and measured on the full graph; it found one foreign-container collision zone and same-subsystem buffer-envelope conflicts. Stage A acceptance remains open. Stage B is not authorized yet.
+**Status:** Full-graph inner-proxy placement and portal-connector checks are CI-verified. The 40-route outer-proxy corridor matrix now has a zero-overlap candidate after a diagnostic endpoint reassignment, but 13 route crossings remain and complete original-edge paths are not assembled. Stage A acceptance remains open. Stage B is not authorized yet.
 
 ## Goal
 
@@ -528,3 +528,34 @@ The top-side matrix still contains 13 crossing pairs. Recomputing orthogonal seg
 - 1235 ↔ 1862 (`scenarios → member-expression` / `experiments → member-expression`).
 
 Next isolated test: move only the target endpoint of original edge 141 (`core → config`, CALL) from left to top, holding the selected 40-route inventory, obstacle inventory, one-batch routing, crossing penalty, and nudging distance fixed. This directly probes the remaining 141 ↔ 2901 crossing near the config/spreadsheet corridor. It remains a diagnostic experiment; do not infer that this single adjustment resolves other crossings. Stage A remains open and Stage B blocked.
+
+
+## Targeted lane-separation follow-up: combined endpoint moves — 2026-12-06
+
+Exact-head evidence: revision `5072e62cdbbec539bab8bf1f0d904ab190f27e16`, Interactive Graph PR run [47657185442](https://github.com/brusvv/vt_sheets_filters/actions/runs/47657185442), Node PR run [47657185446](https://github.com/brusvv/vt_sheets_filters/actions/runs/47657185446). The Node workflow completed successfully. The two combined endpoint-move jobs completed successfully and their artifacts were independently inspected.
+
+The comparison keeps the same 40 representative routes, 40 bundles, 35 directed subsystem pairs, one routing batch, full obstacle inventory, crossing penalty 1000, and nudging distance 1.5. Only the exact endpoint assignments differ.
+
+| Candidate | Crossing pairs | Overlap pairs | Touching pairs | Average route length | Average bends | Elapsed | Edge 141 target side / ports / spacing |
+|---|---:|---:|---:|---:|---:|---:|---|
+| 683 target → top | **13** | 0 | 0 | 5,533.57 | 3.83 | 285.647 s | left / unchanged |
+| 683 target → top; 141 target → top | 15 | 0 | 0 | 5,585.67 | 3.70 | 402.111 s | top / 2 / 312.533 |
+| 683 target → top; 141 target → right | 16 | 0 | 0 | 5,566.83 | 3.73 | 374.561 s | right / 8 / 140.667 |
+
+The independent route validator passed for both combined candidates with no issues. Both preserve all 40 routes, all bundles and directed subsystem pairs, and report zero boundary/outward-face attachment failures, non-finite/non-orthogonal/zero-length segments, subsystem-container obstructions, unrelated-proxy obstructions, overlaps, and touchings. These are route-level diagnostic passes only: `completeOriginalEdgeRouting=false`, and the 40-route matrix is not a full-graph geometry acceptance result.
+
+An independent orthogonal-segment comparison of the route point arrays gives the exact pair changes relative to the 683-top baseline:
+
+- Moving edge 141's target to **top** removes crossings (42, 831), (141, 2901), and (564, 1090), but introduces (34, 1090), (815, 831), (831, 1070), (844, 1090), and (1090, 2901). Net result: 13 → 15.
+- Moving edge 141's target to **right** removes (42, 831) and (564, 1090), but introduces (34, 1090), (815, 831), (831, 1070), (844, 1090), and (1090, 2901). The original (141, 2901) crossing remains. Net result: 13 → 16.
+
+**Decision:** reject both combined variants. The top move does remove the original 141 ↔ 2901 conflict, but the new 1090 ↔ 2901 conflict and four other new pairs outweigh the removals. The right move is worse and does not remove 141 ↔ 2901. This indicates that simply changing edge 141's config-side target is not a sufficient local policy; it redistributes the route conflict into the shared sorting/spreadsheet/member-expression corridor.
+
+The next isolated diagnostic keeps 683 target → top and 141 target → top, and moves the **source** endpoint of edge 2901 (`sorting → spreadsheet`, READS) from its current right side to bottom. This specifically tests whether separating the sorting-side entry removes the newly introduced 1090 ↔ 2901 conflict. It is not a production allocator change.
+
+Artifacts from run 47657185442:
+- [683 top baseline](https://github.com/brusvv/vt_sheets_filters/actions/runs/47657185442/artifacts/15990718038)
+- [683 top + 141 top](https://github.com/brusvv/vt_sheets_filters/actions/runs/47657185442/artifacts/15990664523)
+- [683 top + 141 right](https://github.com/brusvv/vt_sheets_filters/actions/runs/47657185442/artifacts/15990608562)
+
+Stage A remains open; Stage B remains blocked. No production renderer, allocator, graph generator, Apps Script runtime, or production dependency was changed.
