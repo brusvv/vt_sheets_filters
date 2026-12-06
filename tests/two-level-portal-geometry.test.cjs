@@ -38,8 +38,8 @@ test('splits a wall around multiple separated portals deterministically', () => 
 
 test('allows minimum spacing only when both portal clearances fit', () => {
   const accepted = buildSubsystemPortalGeometry(box, [
-    portal('e1', 'left', {x: 0, y: 30}, 2),
-    portal('e2', 'left', {x: 0, y: 36}, 2, 'target', 1)
+    portal('e1', 'left', {x: 0, y: 30}, 3),
+    portal('e2', 'left', {x: 0, y: 36}, 3, 'target', 1)
   ], {wallThickness: 2, obstacleBuffer: 1, epsilon: 0.05});
   assert.equal(accepted.metrics.portalCount, 2);
   assert.throws(() => buildSubsystemPortalGeometry(box, [
@@ -185,6 +185,35 @@ test('route validator enforces the exact allocated portal identity', () => {
   assert.equal(wrongPortal.wallCrossingsOutsidePortals, 1);
   assert.equal(wrongPortal.portalIdentityMismatches, 1);
   assert.equal(wrongPortal.portalCrossings[0].edgeRef, 'edge-b');
+});
+
+test('rejects portal widths consumed by obstacle buffering', () => {
+  assert.throws(() => buildSubsystemPortalGeometry(
+    {x: 0, y: 0, width: 100, height: 100},
+    [portal('too-narrow', 'right', {x: 100, y: 50}, 2)],
+    {wallThickness: 2, obstacleBuffer: 1, epsilon: 0.05}
+  ), /leaves no usable opening after obstacle buffer/);
+});
+
+test('route validator enforces the buffered usable interval inside an opening', () => {
+  const geometry = buildSubsystemPortalGeometry(
+    {x: 0, y: 0, width: 100, height: 100},
+    [portal('buffered-edge', 'right', {x: 100, y: 50}, 12)],
+    {wallThickness: 2, obstacleBuffer: 1, epsilon: 0.05}
+  );
+  const insideUsableInterval = validateRouteAgainstWallGeometry(
+    [{x: 96, y: 40}, {x: 104, y: 40}], geometry,
+    {edgeRef: 'buffered-edge', role: 'source'}
+  );
+  assert.equal(insideUsableInterval.valid, true);
+  assert.equal(insideUsableInterval.portalCrossings[0].bufferClearanceSatisfied, true);
+
+  const insideRawButOutsideBufferedInterval = validateRouteAgainstWallGeometry(
+    [{x: 96, y: 35}, {x: 104, y: 35}], geometry,
+    {edgeRef: 'buffered-edge', role: 'source'}
+  );
+  assert.equal(insideRawButOutsideBufferedInterval.valid, false);
+  assert.equal(insideRawButOutsideBufferedInterval.portalBufferClearanceFailures, 1);
 });
 
 test('route validator requires exactly one crossing of the expected portal', () => {
