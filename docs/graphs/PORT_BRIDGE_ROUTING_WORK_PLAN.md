@@ -594,3 +594,25 @@ The overlap inventory includes a very long shared segment between routes 141 and
 To isolate the cause, two new diagnostic jobs are added with 141's target left at its baseline side: `683 target → top + 2901 source → top` and `683 target → top + 2901 source → bottom`. This separates the effect of the 141 endpoint reassignment from the 2901 source-side choice. Same 40-route matrix, obstacle inventory, one-batch routing, and routing parameters. No production code is changed.
 
 Workflow addition: `417f6bd7ddcddc8e5b85b01bc479294194aaf194`. Exact-head CI is pending; PR remains Draft, Stage A open, Stage B blocked.
+
+## Isolated edge 2901 source-side comparison — 2026-12-06
+
+Exact-head evidence: revision `1a0c74be3805b7203af01ef7fb894123f01694b8`. Interactive Graph push [47667604486](https://github.com/brusvv/vt_sheets_filters/actions/runs/47667604486) and PR [47667606939](https://github.com/brusvv/vt_sheets_filters/actions/runs/47667606939) both completed with failure at the corridor-matrix acceptance gates. Node unit tests and generated-graph checks succeeded on both push [47667604457](https://github.com/brusvv/vt_sheets_filters/actions/runs/47667604457) and PR [47667606951](https://github.com/brusvv/vt_sheets_filters/actions/runs/47667606951). The Node push did not create a new branch commit; HEAD remains `1a0c74b`.
+
+Two isolated jobs hold edge 141's target at its original left side and compare only edge 2901's source-side move. Both route the same 40 representative edges / 40 bundles / 35 directed subsystem pairs in one batch, with the same obstacle inventory, crossing penalty 1000, nudging distance 1.5, nudging enabled, and original route order.
+
+| Candidate | Crossings | Overlaps | Touchings | Average route length | Average bends | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|
+| 683 target → top baseline | 13 | 0 | 0 | 5,533.57 | 3.83 | 199.537 s |
+| 683 target → top + 2901 source → top | 22 | 9 | 0 | 5,634.29 | 3.85 | 257.029 s |
+| 683 target → top + 2901 source → bottom | 25 | 12 | 0 | 5,713.21 | 3.80 | 240.346 s |
+
+Artifacts:
+- [2901 source → top](https://github.com/brusvv/vt_sheets_filters/actions/runs/47667604486/artifacts/15995478402)
+- [2901 source → bottom](https://github.com/brusvv/vt_sheets_filters/actions/runs/47667604486/artifacts/15995144619)
+
+Both variants fail the independent overlap validator. The top move produces nine overlap pairs, including 71 ↔ 2899 and 71 ↔ 2901 (32.08 units), 2899 ↔ 2901 (755.835 units), and a separate congested horizontal lane shared by route 119 with 145, 167, and 674 (approximately 4,267–4,273 units). The bottom move produces 12 overlap pairs; the dominant sorting/member-expression conflict 1090 ↔ 2901 remains with a 6,591.863-unit shared segment, while 71 ↔ 1090 / 2899 / 2901 share another 562.601-unit lane. Neither side assignment is acceptable.
+
+**Decision:** reject both isolated 2901 source-side moves. The combined 141+2901 tests and the isolated 2901 tests now consistently show that moving this endpoint merely redistributes congestion or creates substantial overlaps. Stop testing top/bottom side reassignment for edge 2901 under the current global routing setup. The next experiment should change a different control variable (for example route ordering or corridor-specific reservation/nudging) and must preserve the same route inventory and obstacle set for a controlled comparison. Do not modify the production allocator or route pipeline based on these 40-route diagnostics.
+
+Stage A remains open; Stage B remains blocked; PR #21 remains Draft. No production renderer, allocator, graph generator, Apps Script runtime, or production route pipeline was modified.
