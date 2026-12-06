@@ -195,12 +195,12 @@ async function runRouteReservationSmoke(graph, elk, routeEdges, options = {}) {
   const proxyByIdentity = new Map(proxyDiagnostic.proxies.map(proxy => [
     proxy.edgeRef + '\u0000' + proxy.role, proxy
   ]));
-  async function runDirection(reservedRoute, rerouteRoute, rerouteItem, label, segmentIndices, reservationScope, endpointClearance = 0) {
+  async function runDirection(reservedRoute, rerouteRoute, rerouteItem, label, segmentIndices, reservationScope, endpointClearance = 0, segmentExtension = 0) {
     const effectiveSegmentIndices = segmentIndices || Array.from(
       {length: Math.max(0, reservedRoute.points.length - 3)}, (_, index) => index + 1
     );
     const reservationObstacles = buildReservationObstacles(
-      reservedRoute, 'reserved-route:' + label, 0.1, effectiveSegmentIndices, endpointClearance
+      reservedRoute, 'reserved-route:' + label, 0.1, effectiveSegmentIndices, endpointClearance, segmentExtension
     );
     const graphForReroute = buildCorridorMatrixRoutingGraph(
       placement, proxyDiagnostic.proxies, [rerouteItem]
@@ -231,6 +231,8 @@ async function runRouteReservationSmoke(graph, elk, routeEdges, options = {}) {
       direction: label,
       reservationScope,
       endpointClearance,
+      segmentExtension,
+      reservationObstacleGeometry: reservationObstacles.map(({id, x, y, width, height}) => ({id, x, y, width, height})),
       reservedOriginalIndex: reservedRoute.originalIndex,
       reroutedOriginalIndex: rerouteItem.originalIndex,
       reservedSegmentIndexes: effectiveSegmentIndices,
@@ -285,6 +287,24 @@ async function runRouteReservationSmoke(graph, elk, routeEdges, options = {}) {
     all831Segments, 'full-route-trimmed-endpoints', 10
   );
 
+  // Corridor-barrier experiment: extend only the measured crossing segment
+  // along its own axis. This tests whether the rerouted edge can still bypass
+  // the reservation around a finite segment endpoint.
+  const barrierExtensions = [500, 1000];
+  const corridorBarrierResults = [];
+  for (const extension of barrierExtensions) {
+    corridorBarrierResults.push(await runDirection(
+      baselineReservedRoute, baselineRerouteRoute, rerouteItem,
+      'corridor-barrier-42-segment-3-extend-' + extension,
+      crossingSegment42, 'crossing-segment-corridor-barrier', 0, extension
+    ));
+    corridorBarrierResults.push(await runDirection(
+      baselineRerouteRoute, baselineReservedRoute, reservedItem,
+      'corridor-barrier-831-segment-4-extend-' + extension,
+      crossingSegment831, 'crossing-segment-corridor-barrier', 0, extension
+    ));
+  }
+
   return {
     schemaVersion: 1,
     experiment: 'two-level-local-route-reservation-smoke',
@@ -304,7 +324,7 @@ async function runRouteReservationSmoke(graph, elk, routeEdges, options = {}) {
         points: baselineRerouteRoute.points}
     },
     routingParameters: ROUTING_PARAMETERS,
-    results: [reserve42Crossing, reserve831Crossing, reserve42Full, reserve831Full, reserve42Trimmed, reserve831Trimmed]
+    results: [reserve42Crossing, reserve831Crossing, reserve42Full, reserve831Full, reserve42Trimmed, reserve831Trimmed, ...corridorBarrierResults]
   };
 }
 
