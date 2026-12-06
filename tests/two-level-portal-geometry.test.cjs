@@ -187,6 +187,24 @@ test('route validator enforces the exact allocated portal identity', () => {
   assert.equal(wrongPortal.portalCrossings[0].edgeRef, 'edge-b');
 });
 
+test('route validator requires exactly one crossing of the expected portal', () => {
+  const expected = portal('required-edge', 'right', {x: 100, y: 50}, 20);
+  const geometry = buildSubsystemPortalGeometry(
+    {x: 0, y: 0, width: 100, height: 100}, [expected]
+  );
+  const noCrossing = validateRouteAgainstWallGeometry(
+    [{x: 90, y: 40}, {x: 90, y: 60}], geometry, expected
+  );
+  assert.equal(noCrossing.valid, false);
+  assert.equal(noCrossing.expectedPortalCrossingCount, 0);
+  assert.equal(noCrossing.portalCrossingCountMismatch, 1);
+
+  assert.throws(() => validateRouteAgainstWallGeometry(
+    [{x: 96, y: 50}, {x: 104, y: 50}], geometry,
+    portal('missing-edge', 'right', {x: 100, y: 50}, 20)
+  ), /not present in the geometry/);
+});
+
 test('route validator rejects partial wall entry and diagonal portal shortcuts', () => {
   const geometry = buildSubsystemPortalGeometry(
     {x: 0, y: 0, width: 100, height: 100},
