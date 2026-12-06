@@ -476,3 +476,24 @@ The leading bottom-side assignment is now materialized in a separate diagnostic 
 The Libavoid fixture treats all outer proxies and all subsystem containers as obstacles, then routes the 152 selected original edges between their source and target outer proxies. The independent validator checks exact proxy-boundary attachments, finite orthogonal routes, and clearance from buffer-expanded subsystem containers and all non-endpoint proxies. The smoke is CI-wired but is not yet accepted as a completed corridor gate until the new exact-head workflow succeeds and its route metrics are recorded.
 
 This fixture validates only the selected bootstrap corridor. It does not establish full-graph global routing, local node-card stubs, portal connector assembly, or complete original-edge routes.
+
+
+
+### Bottom-side outer-proxy corridor routing results — 2026-12-06
+
+The experimental bottom-side allocation has now been routed through Libavoid for all 152 selected `bootstrap` → `member-expression` edges. The run used 10 batches of at most 16 edges while retaining all 4,808 outer proxies and all subsystem containers as obstacles in every batch.
+
+Results from interactive graph workflow [47626652292](https://github.com/brusvv/vt_sheets_filters/actions/runs/47626652292), branch revision `84515b9605480e418c73ad199e4c5ba5dfdd1959`:
+
+- 152 of 152 selected edges routed.
+- Zero endpoint attachment failures, non-finite routes, or non-orthogonal segments.
+- Zero intersections with buffer-expanded subsystem containers.
+- Zero intersections with unrelated outer proxies.
+- Zero raw or buffered foreign-container conflicts and zero proxy buffer conflicts.
+- Minimum buffered clearance to foreign containers: 39.236 units.
+- Minimum buffered proxy-to-proxy clearance: 0.5 units.
+- Total / average route length: 628,369.66 / 4,134.01 units.
+- Average bends: 2 per route.
+- Elapsed time: 50.115 seconds.
+
+This validates the bottom-side candidate for the selected 152-edge outer-proxy corridor only. Because the edges are routed in independent batches, no global edge-edge crossing-minimization claim is made. Local card stubs, inner portal connectors within an assembled path, the remaining external edges, and original-edge path continuity remain unvalidated. Keep Stage A open and Stage B blocked.
