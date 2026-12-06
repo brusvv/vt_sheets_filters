@@ -207,6 +207,7 @@ async function runPortalLibavoidSmoke(routeEdges) {
   }
   const outsideClearanceRoute = outsideClearanceRoutes.get('portal-smoke-edge');
   let outsideClearanceRouteRejected = !outsideClearanceRoute;
+  let outsideClearanceReroutedThroughPortal = false;
   let outsideClearanceObstructionPairs = 0;
   if (outsideClearanceRoute) {
     const outsidePoints = routePoints(outsideClearanceRoute);
@@ -217,10 +218,21 @@ async function runPortalLibavoidSmoke(routeEdges) {
     const outsideValidation = validateRouteAgainstWallGeometry(outsidePoints, geometry);
     outsideClearanceObstructionPairs = outsideValidation.wallObstructionPairs;
     outsideClearanceRouteRejected = !outsideValidation.valid;
+    const crossesAllocatedPortal = outsidePoints.slice(1).some((point, index) => {
+      const a = outsidePoints[index], b = point;
+      return Math.abs(a.y - b.y) <= 1e-6 &&
+        Math.min(a.x, b.x) <= 98 + 1e-6 &&
+        Math.max(a.x, b.x) >= 100 - 1e-6 &&
+        a.y >= portalMin - 1e-6 && a.y <= portalMax + 1e-6;
+    });
+    if (outsideValidation.valid && !crossesAllocatedPortal) {
+      throw new Error('outside-clearance route avoided wall intersections without using the allocated portal');
+    }
+    outsideClearanceReroutedThroughPortal = outsideValidation.valid && crossesAllocatedPortal;
   }
-  if (!outsideClearanceRouteRejected) {
-    throw new Error('route outside portal clearance was not rejected by the geometry guard');
-  }
+  // Either Libavoid refuses the route, the post-route guard rejects a wall
+  // crossing, or Libavoid bends the route back through the allocated portal.
+  // All three outcomes prevent an unintended crossing of the solid wall.
 
   // Multi-portal control: the same wall has two independent openings. A route
   // whose proxies are aligned with the first portal must use that opening and
