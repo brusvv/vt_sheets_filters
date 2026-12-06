@@ -499,3 +499,32 @@ Exact-head CI:
 - Interactive graph PR [47652943332](https://github.com/brusvv/vt_sheets_filters/actions/runs/47652943332) — still running at documentation time.
 
 **Decision:** the isolated endpoint move proves that a single local lane reassignment can remove the 12 observed overlaps in this 40-route matrix without introducing attachment or obstacle failures. It does not eliminate all route crossings (13 remain), establish a general allocation rule, or validate complete original-edge paths. Keep the experiment diagnostic-only; Stage A remains open and Stage B remains blocked.
+
+### Three-side comparison and next crossing target — 2026-12-06
+
+The exact-head PR workflow for revision `193ae130858d85a2227deca7561ab4862010bf6b` completed all three endpoint-683 side experiments and uploaded the bottom-side artifact [15989448131](https://github.com/brusvv/vt_sheets_filters/actions/runs/47653770837/artifacts/15989448131). The bottom result is:
+
+- 40 routes, 40 bundles, all 35 directed subsystem pairs, one batch;
+- 16 crossing pairs, zero overlap pairs, zero touching pairs;
+- average route length 5,484.29; average bends 4.03; elapsed 460.590 s;
+- endpoint attachments, finite/orthogonal/zero-length checks, subsystem-container obstructions, and unrelated-proxy obstructions all zero;
+- the moved endpoint is re-slotted with 29 existing destination-side ports (30 total), leaving 30.245 units of center spacing.
+
+The comparable top and right artifacts from the same exact-head PR run report:
+- Top: 13 crossings, zero overlaps, average route length 5,533.57, 3.83 bends, 207.975 s; one port on destination side, spacing 468.8.
+- Right: 13 crossings, zero overlaps, average route length 5,540.77, 4.00 bends, 207.855 s; eight destination-side ports, spacing 140.667.
+
+All three route-level validations passed with no issues. Top is the preferred diagnostic assignment: it ties right on crossings and overlaps, but uses substantially fewer destination-side ports, has shorter average routes and fewer bends. Bottom is rejected despite its shorter mean route length because it has three additional crossing pairs, more bends, much tighter port packing, and more than twice the measured runtime. Runtime is a single-run observation, not a stable benchmark.
+
+The top-side matrix still contains 13 crossing pairs. Recomputing orthogonal segment intersections from the artifact's 40 route point arrays identifies these representative conflicts:
+- 42 ↔ 831 (`filtering → performance` CALL / `scenarios → config` CONFIG);
+- 121 ↔ 167 and 121 ↔ 292, plus 167 ↔ 292 (three routes into `performance`);
+- 141 ↔ 2901 (`core → config` CALL / `sorting → spreadsheet` READS);
+- 564 ↔ 1090 (`filtering → rankscroller` CALL / `core → member-expression` MEMBER_CALL);
+- 717 ↔ 2907 (`filtering → config` CONFIG / `filtering → spreadsheet` WRITES; two geometric intersections);
+- 831 ↔ 942 (`scenarios → config` CONFIG / `sorting → member-expression` MEMBER_CALL);
+- 942 ↔ 944, 944 ↔ 1070, and 1070 ↔ 1862 (member-expression corridors);
+- 1090 ↔ 2912 (`core → member-expression` / `rankscroller → spreadsheet`);
+- 1235 ↔ 1862 (`scenarios → member-expression` / `experiments → member-expression`).
+
+Next isolated test: move only the target endpoint of original edge 141 (`core → config`, CALL) from left to top, holding the selected 40-route inventory, obstacle inventory, one-batch routing, crossing penalty, and nudging distance fixed. This directly probes the remaining 141 ↔ 2901 crossing near the config/spreadsheet corridor. It remains a diagnostic experiment; do not infer that this single adjustment resolves other crossings. Stage A remains open and Stage B blocked.
