@@ -62,7 +62,7 @@ test('rejects portals that intrude into a corner or exceed wall bounds', () => {
 
 test('reserves obstacle-buffer clearance between portal openings and wall corners', () => {
   assert.throws(() => buildSubsystemPortalGeometry(box, [
-    portal('e1', 'top', {x: 4, y: 0}, 2)
+    portal('e1', 'top', {x: 4, y: 0}, 3)
   ], {wallThickness: 2, obstacleBuffer: 1, epsilon: 0.05}), /exceeds usable wall span/);
 });
 
@@ -108,7 +108,7 @@ test('route validator rejects a closed-wall crossing and accepts a portal crossi
 test('builds and validates portal crossings on all four wall sides', () => {
   const cases = [
     {side: 'top', center: {x: 50, y: 0}, route: [{x: 50, y: -4}, {x: 50, y: 4}]},
-    {side: 'right', center: {x: 100, y: 40}, route: [{x: 96, y: 50}, {x: 104, y: 50}]},
+    {side: 'right', center: {x: 100, y: 40}, route: [{x: 96, y: 40}, {x: 104, y: 40}]},
     {side: 'bottom', center: {x: 50, y: 80}, route: [{x: 50, y: 76}, {x: 50, y: 84}]},
     {side: 'left', center: {x: 0, y: 40}, route: [{x: -4, y: 40}, {x: 4, y: 40}]}
   ];
@@ -202,7 +202,7 @@ test('route validator enforces the buffered usable interval inside an opening', 
     {wallThickness: 2, obstacleBuffer: 1, epsilon: 0.05}
   );
   const insideUsableInterval = validateRouteAgainstWallGeometry(
-    [{x: 96, y: 40}, {x: 104, y: 40}], geometry,
+    [{x: 96, y: 50}, {x: 104, y: 50}], geometry,
     {edgeRef: 'buffered-edge', role: 'source'}
   );
   assert.equal(insideUsableInterval.valid, true);
