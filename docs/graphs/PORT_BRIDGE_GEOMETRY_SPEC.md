@@ -466,3 +466,13 @@ All three sides clear the previous 152 proxy/container intersections and preserv
 This is still a hypothetical placement diagnostic. It does not update the actual boundary-port allocator, create routed outer-proxy attachments, or validate global corridor paths. The bottom-side assignment is selected only for the next experimental routing fixture; it is not accepted as a production allocation or a completed Stage A gate.
 
 Exact-head CI for the experiment: interactive graph workflow [47623003879](https://github.com/brusvv/vt_sheets_filters/actions/runs/47623003879) and Node workflow [47623003920](https://github.com/brusvv/vt_sheets_filters/actions/runs/47623003920) both succeeded.
+
+
+
+### Bottom-side outer-proxy corridor routing fixture
+
+The leading bottom-side assignment is now materialized in a separate diagnostic smoke. It re-slots the 152 selected `bootstrap` → `member-expression` source endpoints, leaves the production boundary-port allocator untouched, and creates 3.5-unit outer proxy shapes for the full 4,808-endpoint inventory.
+
+The Libavoid fixture treats all outer proxies and all subsystem containers as obstacles, then routes the 152 selected original edges between their source and target outer proxies. The independent validator checks exact proxy-boundary attachments, finite orthogonal routes, and clearance from buffer-expanded subsystem containers and all non-endpoint proxies. The smoke is CI-wired but is not yet accepted as a completed corridor gate until the new exact-head workflow succeeds and its route metrics are recorded.
+
+This fixture validates only the selected bootstrap corridor. It does not establish full-graph global routing, local node-card stubs, portal connector assembly, or complete original-edge routes.
