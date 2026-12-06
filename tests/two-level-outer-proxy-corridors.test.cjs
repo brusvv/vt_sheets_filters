@@ -26,7 +26,7 @@ test('outer proxies are placed outside the declared wall with buffer-aware offse
   assert.deepEqual(result.proxies[1].rect, {x: 22.95, y: 3, width: 4, height: 4});
   assert.equal(result.metrics.foreignContainerOverlapPairs, 0);
   assert.equal(result.metrics.proxyOverlapPairs, 0);
-  assert.equal(result.metrics.minimumProxyClearance, 5.899999999999999);
+  assert.ok(Math.abs(result.metrics.minimumProxyClearance - 5.9) < 1e-9);
   assert.equal(result.diagnosticOnly, true);
 });
 
