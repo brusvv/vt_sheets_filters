@@ -429,3 +429,27 @@ Exact revision: `b9c1c9600c839e852e495d649e6937adcc6281cb`. Node CI passed. Inte
 The longest-first and original-order runs both preserve all 40 routes, 40 bundles, and 35 directed subsystem pairs. Comparing the artifacts by `edgeRef`, all 40 route point arrays are byte-for-byte identical. The metrics are also identical: 28 crossing pairs, 13 overlap pairs, zero touching pairs, average route length 5,499.22, and average bends 3.8. Runtime was 230.437 s versus 240.726 s; this difference does not indicate a geometry improvement. Conclusion: Libavoid's output for this graph is insensitive to the tested edge insertion order. Do not retain route-order tuning as a proposed solution.
 
 Next, isolate the geometric separation parameter. A separate CI job now runs the same original-order, one-batch 40-route matrix with all nudging options enabled and `idealNudgingDistance=12` (baseline 6), leaving crossing penalty, route inventory, proxy placement, and obstacle inventory unchanged. It publishes `two-level-outer-proxy-corridor-matrix-nudging-12`. This is a diagnostic experiment only. Compare crossings, overlaps, total route length, and runtime; do not infer acceptance from crossing reduction alone. Stage A remains open and Stage B blocked.
+
+
+### Wider nudging-distance result and local-lane diagnosis — 2026-12-06
+
+Exact revision: 18645c071dbfcdbb4dc24fb530764a0a841009c1. The Node workflow passed. The isolated idealNudgingDistance=12 job completed its route calculation and uploaded the artifact, but failed the geometry acceptance check. The same result was reproduced by both push and PR workflow events.
+
+The 40-route / 40-bundle / 35-directed-pair matrix retained all endpoint and obstacle invariants: zero boundary/outward-face attachment failures, zero non-finite or non-orthogonal routes, zero subsystem-container obstruction pairs, and zero unrelated-proxy obstruction pairs. Geometry acceptance failed only because of 16 overlapping route pairs.
+
+| Metric | Nudging 6 (original order) | Nudging 12 |
+|---|---:|---:|
+| Crossing pairs | 28 | 31 |
+| Overlap pairs | 13 | 16 |
+| Touching pairs | 0 | 0 |
+| Average route length | 5,499.22 | 5,501.32 |
+| Average bends | 3.8 | 3.8 |
+| Elapsed | 240.726 s | 216.838 s |
+
+The 12-unit run is strictly worse on the two geometry-conflict counters and does not materially change route length or bends. Its lower elapsed time is not a quality improvement. Do not increase the global nudging distance to 12.
+
+The 16 overlap diagnostics remain concentrated in the same corridors: six pairs at y≈5899.604, four at y≈5392.8, and smaller horizontal/vertical clusters around y≈5392.35, y≈5393.4, y≈3670.2, x≈9052.344, x≈9532.75, and x≈4737.275. The conflicts include shared config, spreadsheet, filtering, and sorting lanes. Proxy placement, wall/container clearance, and endpoint attachments remain clean. This further supports local lane contention rather than a global proxy-placement or wall-geometry defect.
+
+Decision: reject idealNudgingDistance=12. Keep the 6-unit combined configuration as the best current diagnostic candidate, not an accepted configuration. The next isolated bracket test uses idealNudgingDistance=3 with all other inputs fixed (crossing penalty 1000, nudging enabled, original route order, same one-batch route inventory and obstacle set). If the 3-unit result also fails, stop global-distance tuning and move to an explicit local lane-separation experiment based on the overlap-pair inventory. Stage A remains open; Stage B remains blocked.
+
+Artifacts: [push run](https://github.com/brusvv/vt_sheets_filters/actions/runs/47638706457/artifacts/15982359405) · [PR run](https://github.com/brusvv/vt_sheets_filters/actions/runs/47638711586/artifacts/15983595997).

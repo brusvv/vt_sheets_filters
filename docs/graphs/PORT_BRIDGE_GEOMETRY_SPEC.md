@@ -554,3 +554,27 @@ The original-order and longest-first experiments used identical geometry paramet
 The next isolated test increases only `idealNudgingDistance` from 6 to 12, keeping the original route order, crossing penalty 1000, all nudging switches enabled, and the same full obstacle inventory. The experiment runs in its own CI job to avoid extending the main validation job's timeout. Artifact name: `two-level-outer-proxy-corridor-matrix-nudging-12`.
 
 Acceptance remains unchanged: no inter-route overlaps, no invalid/non-orthogonal routes, no attachment failures, and no obstacle obstructions. Stage A remains open; Stage B remains blocked.
+
+
+### Wider nudging-distance result and local-lane diagnosis — 2026-12-06
+
+Exact revision: 18645c071dbfcdbb4dc24fb530764a0a841009c1. The Node workflow passed. The isolated idealNudgingDistance=12 job completed its route calculation and uploaded the artifact, but failed the geometry acceptance check. The same result was reproduced by both push and PR workflow events.
+
+The 40-route / 40-bundle / 35-directed-pair matrix retained all endpoint and obstacle invariants: zero boundary/outward-face attachment failures, zero non-finite or non-orthogonal routes, zero subsystem-container obstruction pairs, and zero unrelated-proxy obstruction pairs. Geometry acceptance failed only because of 16 overlapping route pairs.
+
+| Metric | Nudging 6 (original order) | Nudging 12 |
+|---|---:|---:|
+| Crossing pairs | 28 | 31 |
+| Overlap pairs | 13 | 16 |
+| Touching pairs | 0 | 0 |
+| Average route length | 5,499.22 | 5,501.32 |
+| Average bends | 3.8 | 3.8 |
+| Elapsed | 240.726 s | 216.838 s |
+
+The 12-unit run is strictly worse on the two geometry-conflict counters and does not materially change route length or bends. Its lower elapsed time is not a quality improvement. Do not increase the global nudging distance to 12.
+
+The 16 overlap diagnostics remain concentrated in the same corridors: six pairs at y≈5899.604, four at y≈5392.8, and smaller horizontal/vertical clusters around y≈5392.35, y≈5393.4, y≈3670.2, x≈9052.344, x≈9532.75, and x≈4737.275. The conflicts include shared config, spreadsheet, filtering, and sorting lanes. Proxy placement, wall/container clearance, and endpoint attachments remain clean. This further supports local lane contention rather than a global proxy-placement or wall-geometry defect.
+
+Decision: reject idealNudgingDistance=12. Keep the 6-unit combined configuration as the best current diagnostic candidate, not an accepted configuration. The next isolated bracket test uses idealNudgingDistance=3 with all other inputs fixed (crossing penalty 1000, nudging enabled, original route order, same one-batch route inventory and obstacle set). If the 3-unit result also fails, stop global-distance tuning and move to an explicit local lane-separation experiment based on the overlap-pair inventory. Stage A remains open; Stage B remains blocked.
+
+Artifacts: [push run](https://github.com/brusvv/vt_sheets_filters/actions/runs/47638706457/artifacts/15982359405) · [PR run](https://github.com/brusvv/vt_sheets_filters/actions/runs/47638711586/artifacts/15983595997).
