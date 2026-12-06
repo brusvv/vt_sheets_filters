@@ -1,6 +1,6 @@
 # Port-bridge routing: portal geometry specification
 
-**Status:** design / implementation task, not implemented or accepted.  
+**Status:** Stage A prototype implemented and CI-verified on the latest recorded head; Stage A is not yet accepted.  
 **Scope:** C.4.7.5 follow-up — isolate and verify subsystem-wall portal geometry before implementing the full port-bridge router.  
 **Production impact:** none. This experiment must not change the visualizer, graph generator, Apps Script files, or production dependencies.
 
@@ -343,3 +343,26 @@ Stage A is still not fully accepted. Remaining work:
 - validate full route corridors and subsystem-local stubs, then multi-subsystem wall interactions before assembling original-edge routes.
 
 No production routing, renderer, graph generator, Apps Script, or dependency behavior was changed. Do not start Stage B until the remaining Stage A acceptance items are closed.
+
+
+### Geometric wall-coverage validation — 2026-12-06
+
+The earlier `wallCoverageGaps` metric was a binary area-conservation flag. That was insufficient: equal total areas do not prove that the correct wall regions are covered, because a missing obstacle and an unexpected obstacle can offset each other.
+
+The geometry module now exports `measureWallCoverage(container, wallThickness, portals, wallObstacles)`. It partitions the wall frame using the container, inner-frame, obstacle-rectangle, and portal-interval boundaries, then classifies each resulting cell by its midpoint:
+- expected solid wall cell with no obstacle → coverage gap;
+- declared portal cell with an obstacle → unexpected block;
+- declared portal cell without an obstacle → valid opening;
+- expected solid wall cell with an obstacle → valid wall coverage.
+
+The partition boundaries ensure that each cell has uniform membership relative to all axis-aligned wall and portal boundaries. The metrics now report:
+- `wallCoverageGaps`: number of uncovered wall cells (zero is required);
+- `wallCoverageGapArea`: total uncovered wall area;
+- `wallCoverageUnexpectedBlocks`: number of blocked portal cells (zero is required);
+- `wallCoverageUnexpectedBlockArea`: total blocked portal area.
+
+The builder fails closed if either cell count is non-zero. Area conservation remains a diagnostic only; it is no longer the sole proof of coverage.
+
+Regression tests deliberately remove a generated wall rectangle and deliberately insert an obstacle into a portal opening. Both mutations must be detected. This validates the coverage checker independently of the builder's normal output.
+
+This closes the metric-definition ambiguity, but does not close Stage A as a whole. Remaining gates are listed in `PORT_BRIDGE_ROUTING_WORK_PLAN.md`: proxy placement/attachment against actual graph nodes, end-to-end route-corridor checks for local stubs, and multi-subsystem interaction before original-edge route assembly.

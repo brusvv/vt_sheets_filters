@@ -145,6 +145,77 @@ function segmentTouchesWallSlab(a, b, side, container, wallThickness) {
   return segmentHitsRectInterior(a, b, rect);
 }
 
+
+function measureWallCoverage(container, wallThickness, portals, wallObstacles) {
+  const inner = {
+    left: container.x + wallThickness,
+    right: container.x + container.width - wallThickness,
+    top: container.y + wallThickness,
+    bottom: container.y + container.height - wallThickness
+  };
+  const xs = new Set([container.x, container.x + container.width, inner.left, inner.right]);
+  const ys = new Set([container.y, container.y + container.height, inner.top, inner.bottom]);
+  for (const rect of wallObstacles) {
+    xs.add(rect.x); xs.add(rect.x + rect.width);
+    ys.add(rect.y); ys.add(rect.y + rect.height);
+  }
+  for (const portal of portals) {
+    if (portal.side === 'top' || portal.side === 'bottom') {
+      xs.add(portal.start); xs.add(portal.end);
+    } else {
+      ys.add(portal.start); ys.add(portal.end);
+    }
+  }
+  const x = [...xs].filter(Number.isFinite).sort((a, b) => a - b);
+  const y = [...ys].filter(Number.isFinite).sort((a, b) => a - b);
+  let gapCells = 0, gapArea = 0;
+  let unexpectedBlockCells = 0, unexpectedBlockArea = 0;
+
+  for (let xi = 1; xi < x.length; xi++) {
+    for (let yi = 1; yi < y.length; yi++) {
+      const width = x[xi] - x[xi - 1], height = y[yi] - y[yi - 1];
+      if (width <= EPSILON || height <= EPSILON) continue;
+      const px = (x[xi] + x[xi - 1]) / 2;
+      const py = (y[yi] + y[yi - 1]) / 2;
+      if (px < container.x || px > container.x + container.width ||
+          py < container.y || py > container.y + container.height) continue;
+      const inExpectedWall = px < inner.left || px > inner.right ||
+        py < inner.top || py > inner.bottom;
+      if (!inExpectedWall) continue;
+
+      const inPortalOpening = portals.some(portal => {
+        if (portal.side === 'top') {
+          return py >= container.y && py <= inner.top &&
+            px > portal.start && px < portal.end;
+        }
+        if (portal.side === 'bottom') {
+          return py >= inner.bottom && py <= container.y + container.height &&
+            px > portal.start && px < portal.end;
+        }
+        if (portal.side === 'left') {
+          return px >= container.x && px <= inner.left &&
+            py > portal.start && py < portal.end;
+        }
+        return px >= inner.right && px <= container.x + container.width &&
+          py > portal.start && py < portal.end;
+      });
+      const coveredByObstacle = wallObstacles.some(rect =>
+        px > rect.x - EPSILON && px < rect.x + rect.width + EPSILON &&
+        py > rect.y - EPSILON && py < rect.y + rect.height + EPSILON
+      );
+      const cellArea = width * height;
+      if (inPortalOpening && coveredByObstacle) {
+        unexpectedBlockCells++;
+        unexpectedBlockArea += cellArea;
+      } else if (!inPortalOpening && !coveredByObstacle) {
+        gapCells++;
+        gapArea += cellArea;
+      }
+    }
+  }
+  return {gapCells, gapArea, unexpectedBlockCells, unexpectedBlockArea};
+}
+
 function validateRouteAgainstWallGeometry(points, geometry, expectedPortal = null) {
   if (!Array.isArray(points) || points.length < 2) {
     throw new TypeError('route must contain at least two points');
@@ -324,16 +395,6 @@ function buildSubsystemPortalGeometry(container, inputPortals, options = {}) {
     });
   }
 
-  let wallCoverageUnexpectedBlocks = 0;
-  for (const portal of portals) {
-    const opening = portal.side === 'top' || portal.side === 'bottom'
-      ? makeWallRect(container, portal.side, portal.start, portal.end, wallThickness)
-      : makeWallRect(container, portal.side, portal.start, portal.end, wallThickness);
-    if (wallObstacles.some(wall => rectanglesOverlap(wall, opening))) {
-      wallCoverageUnexpectedBlocks++;
-    }
-  }
-
   const wallArea = 2 * wallThickness *
     (container.width + container.height - 2 * wallThickness);
   const openingArea = portals.reduce((sum, portal) => sum + portal.width * wallThickness, 0);
@@ -341,10 +402,11 @@ function buildSubsystemPortalGeometry(container, inputPortals, options = {}) {
   const wallRectangleOverlapPairs = wallObstacles.reduce((count, rect, index) =>
     count + wallObstacles.slice(index + 1).filter(other =>
       rectanglesOverlap(rect, other)).length, 0);
-  const wallCoverageGap = Math.abs(obstacleArea + openingArea - wallArea);
+  const wallCoverage = measureWallCoverage(container, wallThickness, portals, wallObstacles);
 
-  if (wallRectangleOverlapPairs !== 0 || wallCoverageGap > 1e-5) {
-    throw new Error('generated wall geometry has overlap or coverage gap');
+  if (wallRectangleOverlapPairs !== 0 || wallCoverage.gapCells !== 0 ||
+      wallCoverage.unexpectedBlockCells !== 0) {
+    throw new Error('generated wall geometry has overlap, uncovered wall cells, or blocked portal cells');
   }
 
   return {
@@ -364,8 +426,10 @@ function buildSubsystemPortalGeometry(container, inputPortals, options = {}) {
       portalOverlapPairs: 0,
       portalsOutsideWallBounds: 0,
       wallRectangleOverlapPairs,
-      wallCoverageGaps: wallCoverageGap <= 1e-5 ? 0 : 1,
-      wallCoverageUnexpectedBlocks,
+      wallCoverageGaps: wallCoverage.gapCells,
+      wallCoverageGapArea: wallCoverage.gapArea,
+      wallCoverageUnexpectedBlocks: wallCoverage.unexpectedBlockCells,
+      wallCoverageUnexpectedBlockArea: wallCoverage.unexpectedBlockArea,
       wallArea,
       openingArea,
       obstacleArea
@@ -373,4 +437,4 @@ function buildSubsystemPortalGeometry(container, inputPortals, options = {}) {
   };
 }
 
-module.exports = {buildSubsystemPortalGeometry, validateRouteAgainstWallGeometry};
+module.exports = {buildSubsystemPortalGeometry, validateRouteAgainstWallGeometry, measureWallCoverage};

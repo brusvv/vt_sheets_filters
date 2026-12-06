@@ -1,0 +1,111 @@
+# Port-bridge routing work plan
+
+**Updated:** 2026-12-06  
+**Branch:** `feat/interactive-project-graph`  
+**Specification:** [PORT_BRIDGE_GEOMETRY_SPEC.md](./PORT_BRIDGE_GEOMETRY_SPEC.md)  
+**Status:** Stage A prototype is implemented and CI-verified on HEAD `c95f513`; Stage A acceptance remains open. Stage B is not authorized yet.
+
+## Goal
+
+Replace point-only subsystem boundary ports with a verifiable wall-opening and route-assembly model without changing the production renderer or graph generator until the experimental pipeline demonstrates complete, deterministic, obstruction-free routes.
+
+The original-edge identity must remain stable throughout the process. The final acceptance target is all 2,916 graph edges represented exactly once, including all 2,404 external edges, with no malformed routes, node-card/container obstructions, or non-deterministic output. Crossings, overlaps, footprint, and runtime remain separate quality metrics.
+
+## Current implementation
+
+| Area | Implemented evidence | Status |
+|---|---|---|
+| Pure wall-frame builder | Deterministic wall rectangles, portal intervals, corner blocks, buffer-aware clearance | Implemented |
+| Portal identity | Unique `edgeRef + role`, exact expected-portal matching | Implemented |
+| Route geometry validator | Complete orthogonal wall crossing, exact portal identity, exactly one expected crossing | Implemented |
+| Buffer semantics | Geometry buffer matched to Libavoid `shapeBufferDistance`; safe/unsafe boundary controls | Bounded integration verified |
+| All-side integration | Four sides and eight corner-adjacent Libavoid fixtures | CI verified |
+| Negative controls | Closed wall, outside-clearance, wrong portal, partial crossing, diagonal shortcut | Implemented / tested |
+| Wall coverage | Cell-partition gap and unexpected-block detection with mutation tests | Implemented in this update |
+| Real graph-node proxy placement | Current smoke uses synthetic proxy rectangles | Open |
+| Local source/target stubs | Not implemented | Open |
+| Multi-subsystem wall interactions | Only isolated/same-wall multi-portal fixtures exist | Open |
+| Original-edge path assembly | Not implemented | Open |
+| Production integration | No production routing or renderer changes | Explicitly out of scope |
+
+## Stage A — portal geometry and its acceptance evidence
+
+- [x] Deterministic wall-frame construction and portal splitting.
+- [x] Corner-safe wall segmentation without overlapping wall rectangles.
+- [x] Unique portal identity and finite/in-bounds portal validation.
+- [x] Buffer-aware opening width and inter-portal clearance.
+- [x] Shared route validator for complete orthogonal wall crossings.
+- [x] Exact expected `edgeRef + role` validation and exactly-one-crossing rule.
+- [x] Libavoid smoke on all four sides and eight corner-adjacent positions.
+- [x] Closed-wall and outside-clearance negative controls.
+- [x] Safe/unsafe buffer-boundary integration controls.
+- [x] Geometric coverage checker with deliberate missing-wall and blocked-opening mutations.
+- [ ] Verify proxy placement and attachment against actual graph nodes and subsystem bounds.
+- [ ] Validate that every route segment remains in its assigned local/global corridor, not merely outside wall rectangles.
+- [ ] Record exact-head CI after this documentation/code update.
+
+**Exit rule:** do not start Stage B until every Stage A item is checked, the full CI for one exact HEAD is green, and the spec plus this plan record the same evidence.
+
+## Stage B — proxy routing
+
+Only after Stage A acceptance:
+- create deterministic inner/outer proxy shapes derived from original edge identity and endpoint role;
+- place proxies relative to actual graph nodes and allocated portal centers;
+- prove proxy dimensions, non-overlap, and wall-clearance constraints;
+- assert Libavoid source/target attachment points coincide with portal connector endpoints within epsilon;
+- test dense and corner-constrained node neighborhoods;
+- preserve stable route inventory and fail closed on missing/duplicate routes.
+
+## Stage C — local stubs
+
+- Route real source/target cards to inner proxies.
+- Measure card, sibling-node, and subsystem-wall obstruction separately.
+- Validate stub endpoint attachment and orthogonality.
+- Check that stubs remain inside their owning subsystem and do not cross unrelated portals.
+- Include isolated, dense, and boundary-adjacent node fixtures.
+
+## Stage D — portal connectors and path assembly
+
+- Build fixed axis-aligned connectors through the allocated openings.
+- Join source stub, source connector, global middle, target connector, and target stub.
+- Validate continuity, endpoint identity, no zero-length/duplicate segments, no gaps, and exact original-edge identity.
+- Re-run the shared route validator against both endpoint subsystems.
+
+## Stage E — multi-subsystem interactions
+
+- Add at least three subsystem containers with routes crossing different sides.
+- Keep third-party subsystem walls and interiors as obstacles.
+- Prove each route uses only its own source and target portals.
+- Cover adjacent, aligned, nested-looking, and congested placements.
+- Measure inter-route crossings and overlaps independently of wall obstruction.
+
+## Stage F — bounded graph samples
+
+- Start with 100 external edges, then 512.
+- Preserve dense member-expression traffic and original edge identity.
+- Compare route inventory, obstruction counts, crossings, footprint, and runtime against the current baseline.
+- Do not silently drop, merge, or simplify original edges.
+
+## Stage G — full graph
+
+- Route all 2,404 external edges.
+- Confirm all 2,916 original edges appear exactly once in the final graph artifact.
+- Require deterministic regeneration and zero malformed/non-finite routes, node-card obstructions, and container/wall obstructions.
+- Report crossings, overlaps, footprint, and runtime as separate metrics.
+- Only after acceptance consider production integration.
+
+## Latest CI evidence before this update
+
+On HEAD `c95f51386eb8851b85578ed43a43133fc6ef6c02`:
+- Node unit tests and graph validation: run [47613918654](https://github.com/brusvv/vt_sheets_filters/actions/runs/47613918654) — success.
+- Interactive graph and Libavoid smoke: run [47613918559](https://github.com/brusvv/vt_sheets_filters/actions/runs/47613918559) — success.
+
+The current update changes geometry metrics/tests and documentation, so these runs do not validate the new commit. New exact-head CI evidence must be recorded after the update.
+
+## Guardrails
+
+1. Do not modify Apps Script runtime files, graph generation, or production renderer as part of this experiment.
+2. Do not treat Libavoid returning a route as proof that the route respects walls; run the independent geometry validator.
+3. Keep synthetic proxy smoke evidence distinct from evidence involving real graph nodes.
+4. Keep route inventory, wall obstruction, card obstruction, crossings, overlaps, canvas footprint, and runtime as separate measurements.
+5. Keep Stage B blocked until Stage A acceptance is explicit.

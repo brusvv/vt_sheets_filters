@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {buildSubsystemPortalGeometry, validateRouteAgainstWallGeometry} = require('../tools/two-level-portal-geometry.cjs');
+const {buildSubsystemPortalGeometry, validateRouteAgainstWallGeometry, measureWallCoverage} = require('../tools/two-level-portal-geometry.cjs');
 
 const box = {x: 0, y: 0, width: 100, height: 80};
 
@@ -265,4 +265,36 @@ test('portal geometry reports zero unexpected blocks in every declared opening',
     ]);
     assert.equal(geometry.metrics.wallCoverageUnexpectedBlocks, 0);
   }
+});
+
+
+test('wall coverage validator detects a missing wall obstacle rectangle', () => {
+  const geometry = buildSubsystemPortalGeometry(box, [
+    portal('coverage-gap', 'right', {x: 100, y: 40}, 4)
+  ]);
+  const incomplete = geometry.wallObstacles.filter((wall, index) =>
+    !(wall.side === 'right' && index === geometry.wallObstacles.findIndex(item => item.side === 'right'))
+  );
+  const measured = measureWallCoverage(
+    geometry.container, geometry.wallThickness, geometry.portals, incomplete
+  );
+  assert.ok(measured.gapCells > 0);
+  assert.ok(measured.gapArea > 0);
+  assert.equal(measured.unexpectedBlockCells, 0);
+});
+
+test('wall coverage validator detects an obstacle placed inside a declared portal', () => {
+  const geometry = buildSubsystemPortalGeometry(box, [
+    portal('coverage-block', 'right', {x: 100, y: 40}, 4)
+  ]);
+  const blockedOpening = [
+    ...geometry.wallObstacles,
+    {id: 'unexpected-opening-block', side: 'right', x: 98, y: 38, width: 2, height: 4}
+  ];
+  const measured = measureWallCoverage(
+    geometry.container, geometry.wallThickness, geometry.portals, blockedOpening
+  );
+  assert.equal(measured.gapCells, 0);
+  assert.ok(measured.unexpectedBlockCells > 0);
+  assert.ok(measured.unexpectedBlockArea > 0);
 });
