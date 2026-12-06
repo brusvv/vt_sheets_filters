@@ -34,7 +34,7 @@ const EPSILON = 1e-6;
 const ROUTING_PARAMETERS = Object.freeze({
   routingType: 'orthogonal',
   shapeBufferDistance: 1,
-  idealNudgingDistance: 6,
+  idealNudgingDistance: 1.5,
   segmentPenalty: 10,
   crossingPenalty: 1000,
   nudgeOrthogonalSegmentsConnectedToShapes: true,
@@ -173,6 +173,11 @@ async function runRouteReservationSmoke(graph, elk, routeEdges, options = {}) {
     return toRouteRecord(item, route);
   });
   const baselineMetrics = measureRoutePairs(baselineRoutes);
+  if (baselineMetrics.crossingPairs !== 13 || baselineMetrics.overlapPairs !== 0 ||
+      baselineMetrics.touchingPairs !== 0) {
+    throw new Error('reservation baseline does not match the accepted 683-top geometry: ' +
+      JSON.stringify(baselineMetrics));
+  }
   const reservedItem = selectedItems.find(item => item.originalIndex === 42);
   const rerouteItem = selectedItems.find(item => item.originalIndex === 831);
   if (!reservedItem || !rerouteItem) {
@@ -228,6 +233,7 @@ async function runRouteReservationSmoke(graph, elk, routeEdges, options = {}) {
       targetPairCrossingRemoved: !reservedPairCrossing,
       routeBefore: before,
       routeAfter: after,
+      reroutedRoutePoints: rerouted.points,
       routeLengthDelta: Number((after.length - before.length).toFixed(2)),
       routeBendDelta: after.bends - before.bends,
       routePairMetricsBefore: baselineMetrics,
@@ -256,6 +262,7 @@ async function runRouteReservationSmoke(graph, elk, routeEdges, options = {}) {
       selectedRoutes: baselineRoutes.length,
       coveredBundles: new Set(baselineRoutes.map(route => route.bundleId)).size,
       routePairMetrics: baselineMetrics,
+      routeGeometry: baselineRoutes.map(route => ({originalIndex: route.originalIndex, points: route.points})),
       targetPair: [42, 831],
       targetPairCrossing: true,
       targetPairCrossingSegments: baselineCrossingSegments,
