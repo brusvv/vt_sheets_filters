@@ -743,3 +743,12 @@ The observed post-reroute target crossings are:
 - reserve edge 831 / reroute 42: approximately (11185.75, 5529.22), on edge 831's final endpoint-adjacent segment.
 
 The next diagnostic extends reservation across every route segment while trimming only 10 units at each actual route endpoint. The 10-unit escape window is intended to preserve a short approach to the proxy while preventing a long endpoint-adjacent segment from becoming an unrestricted bypass. Both reservation directions are required. Acceptance still requires no target crossing, no new aggregate crossings/overlaps/touchings, exact proxy attachment, orthogonality, and obstacle clearance. This is diagnostic-only and does not establish full original-edge routing.
+
+
+## Corridor-extended reservation barrier — 2026-12-06
+
+The route-reservation helper now supports extending a selected orthogonal segment along its own axis by a finite non-negative distance. Extension changes only the obstacle endpoints; it does not change the original route, proxy positions, or route attachment points.
+
+The controlled 42 ↔ 831 experiment uses the baseline crossing segments (edge 42 segment 3 and edge 831 segment 4) and tests 500-unit and 1,000-unit extensions in both reservation directions. The objective is to determine whether the rerouted edge is bypassing a finite reservation at its ends. The same 40-route baseline and Libavoid routing parameters are retained.
+
+Acceptance is not inferred from removal of the target crossing alone. Inspect total crossing pairs, overlaps, touchings, endpoint attachment, orthogonality, zero-length segments, subsystem-container and unrelated-proxy obstruction, and route length/bends. The candidate must not introduce new conflicts or obstruct unrelated routes. This is diagnostic-only; exact-head CI and artifact inspection are pending. It is not a production routing policy.
