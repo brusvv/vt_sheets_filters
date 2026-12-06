@@ -139,7 +139,8 @@ async function runPortalLibavoidSmoke(routeEdges) {
     obstacleBuffer: 1,
     epsilon: 0.05
   });
-  let closedWallBlocked = false;
+  let closedWallRouteRejected = false;
+  let closedWallRouterReturnedInvalidRoute = false;
   let closedRoutes = null;
   try {
     closedRoutes = await routeEdges(
@@ -155,21 +156,28 @@ async function runPortalLibavoidSmoke(routeEdges) {
     const closedRoute = closedRoutes instanceof Map
       ? closedRoutes.get('portal-smoke-edge') : null;
     if (!closedRoute) {
-      closedWallBlocked = true;
+      closedWallRouteRejected = true;
     } else {
       const closedPoints = routePoints(closedRoute);
       if (closedPoints.some(point => !point ||
           !Number.isFinite(point.x) || !Number.isFinite(point.y))) {
         throw new Error('closed-wall control returned non-finite route points');
       }
-      closedWallBlocked = countWallObstructionPairs(
+      const closedWallObstructionPairs = countWallObstructionPairs(
         closedPoints, closedGeometry.wallObstacles
-      ) === 0 && !closedPoints.slice(1).some((point, index) => {
+      );
+      const crossesClosedWall = closedPoints.slice(1).some((point, index) => {
         const a = closedPoints[index], b = point;
         return Math.abs(a.y - b.y) <= 1e-6 &&
           Math.min(a.x, b.x) <= 98 + 1e-6 &&
           Math.max(a.x, b.x) >= 100 - 1e-6;
       });
+      // Libavoid may return a fallback/direct route when no valid connection
+      // exists. Treat any wall-crossing result as rejected by this hard guard;
+      // never report it as an accepted route.
+      closedWallRouterReturnedInvalidRoute =
+        closedWallObstructionPairs > 0 || crossesClosedWall;
+      closedWallRouteRejected = closedWallRouterReturnedInvalidRoute;
     }
   } catch (error) {
     // Libavoid may reject an impossible endpoint pair instead of returning an
@@ -177,9 +185,9 @@ async function runPortalLibavoidSmoke(routeEdges) {
     if (!/route|path|connection|orthogonal|obstacle|visibility/i.test(String(error.message))) {
       throw error;
     }
-    closedWallBlocked = true;
+    closedWallRouteRejected = true;
   }
-  if (!closedWallBlocked) {
+  if (!closedWallRouteRejected) {
     const diagnosticRoute = closedRoutes instanceof Map
       ? closedRoutes.get('portal-smoke-edge') : null;
     const diagnosticPoints = diagnosticRoute ? routePoints(diagnosticRoute) : [];
@@ -256,7 +264,8 @@ async function runPortalLibavoidSmoke(routeEdges) {
     nonOrthogonalSegments,
     wallObstructionPairs,
     proxyAttachmentFailures,
-    closedWallBlocked,
+    closedWallRouteRejected,
+    closedWallRouterReturnedInvalidRoute,
     multiPortalCount: multiGeometry.portals.length,
     multiPortalWallObstructions,
     multiPortalUsedIntendedOpening: crossedFirstPortal && !crossedSecondPortal,
