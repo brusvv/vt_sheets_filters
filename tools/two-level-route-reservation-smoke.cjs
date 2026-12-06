@@ -76,7 +76,7 @@ function validateReroutedPath(route, sourceProxy, targetProxy, placement, proxie
     throw new Error('reserved route contains non-orthogonal segments');
   }
   if (!pointOnRectBoundary(points[0], sourceProxy.rect) ||
-      !pointOnBectBoundary(points[points.length - 1], targetProxy.rect) ||
+      !pointOnRectBoundary(points[points.length - 1], targetProxy.rect) ||
       !pointOnOutwardFace(points[0], sourceProxy) ||
       !pointOnOutwardFace(points[points.length - 1], targetProxy)) {
     throw new Error('reserved route lost its exact outward proxy attachment');
@@ -129,7 +129,7 @@ async function runRouteReservationSmoke(graph, elk, routeEdges, options = {}) {
     neighborSubsystem: edge683.neighborSubsystem,
     currentSide: edge683.side,
     role: edge683.role,
-    originalIndex: edge683
+    originalIndex: edge683.originalIndex
   }, 'top', options);
   if (top.congested) throw new Error('edge 683 top-side assignment is congested');
 
@@ -162,7 +162,7 @@ async function runRouteReservationSmoke(graph, elk, routeEdges, options = {}) {
   const reservedItem = selectedItems.find(item => item.originalIndex === 42);
   const rerouteItem = selectedItems.find(item => item.originalIndex === 831);
   if (!reservedItem || !rerouteItem) {
-    throw new Error('the selected corridor pair 42 • 831 is not present in the matrix');
+    throw new Error('the selected corridor pair 42 ↔ 831 is not present in the matrix');
   }
   const baselineReservedRoute = baselineRoutes.find(route => route.originalIndex === 42);
   const baselineRerouteRoute = baselineRoutes.find(route => route.originalIndex === 831);
@@ -170,7 +170,7 @@ async function runRouteReservationSmoke(graph, elk, routeEdges, options = {}) {
     baselineReservedRoute, baselineRerouteRoute
   );
   if (!baselineCrossingSegments.length) {
-    throw new Error('baseline no longer reproduces the 42 … 831 crossing');
+    throw new Error('baseline no longer reproduces the 42 ↔ 831 crossing');
   }
 
   const proxyByIdentity = new Map(proxyDiagnostic.proxies.map(proxy => [
@@ -184,7 +184,7 @@ async function runRouteReservationSmoke(graph, elk, routeEdges, options = {}) {
       placement, proxyDiagnostic.proxies, [rerouteItem]
     );
     graphForReroute.children.push(...reservationObstacles);
-    const resultMap = await routeEdges(graphForReroute, ROUTE_PARAMETERS);
+    const resultMap = await routeEdges(graphForReroute, ROUTING_PARAMETERS);
     const result = resultMap && resultMap.get(routeIdFor(rerouteItem.edgeRef));
     if (!result)  throw new Error('Libavoid did not return the reserved reroute for ' + label);
     const rerouted = toRouteRecord(rerouteItem, result);
@@ -241,7 +241,7 @@ async function runRouteReservationSmoke(graph, elk, routeEdges, options = {}) {
       routePairMetrics: baselineMetrics,
       targetPair: [42, 831],
       targetPairCrossing: true,
-      targetPair: baselineCrossingSegments,
+      targetPairCrossingSegments: baselineCrossingSegments,
       edge42: {from: baselineReservedRoute.fromSubsystem, to: baselineReservedRoute.toSubsystem,
         points: baselineReservedRoute.points},
       edge831: {from: baselineRerouteRoute.fromSubsystem, to: baselineRerouteRoute.toSubsystem,
@@ -272,7 +272,7 @@ if (require.main === module) {
   }
   const graph = JSON.parse(fs.readFileSync(graphPath, 'utf8'));
   import('@mr_mint/elkjs-libavoid').then(({ routeEdges }) =>
-    runRouteReservationSmoke(graph, new ELK-{ algorithms: ['layered'] }), routeEdges)
+    runRouteReservationSmoke(graph, new ELK({algorithms: ['layered']}), routeEdges)
   ).then(result => {
     if (outputPath) {
       fs.mkdirSync(path.dirname(outputPath), {recursive: true});
