@@ -283,3 +283,9 @@ The Libavoid graph contains:
 The post-route validator checks route inventory, finite points, orthogonal segments, exact source/target proxy-boundary attachments, and segment intersections against every buffer-expanded subsystem container and every non-endpoint proxy. It also fails on any raw/buffered proxy-placement conflict. The smoke is wired into the interactive graph workflow after the full-graph placement diagnostic.
 
 This is the first actual Libavoid routing attempt in the global outer-proxy corridor. It covers only the 152-edge bootstrap candidate group; it does not yet validate the remaining 2,252 external edges, local node-card stubs, source/target wall connectors, or complete original-edge path assembly. Stage A remains open and Stage B remains blocked until exact-head CI evidence is green and the broader corridor matrix is validated.
+
+
+
+### Outer-corridor routing execution strategy
+
+The initial 152-edge single-batch Libavoid invocation remained active unusually long in CI and was superseded before producing a completed route result. To bound per-call route complexity, the smoke now routes the same selected inventory in sequential batches of 16 edges. Every batch still includes the complete set of 4,808 outer proxies and all subsystem containers as obstacles; the batch outputs are merged and checked against the exact 152-edge route inventory. This changes execution granularity only, not the candidate geometry or obstacle model. Edge-edge crossing optimization across different batches is not claimed by this smoke.
