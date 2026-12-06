@@ -701,3 +701,16 @@ Exact-head revision: `e1474c84e3dd72adf85c2d4babc9cc81dfd51e6b`, Interactive Gra
 Compared with the same-run original-order baseline artifact [15996865804](https://github.com/brusvv/vt_sheets_filters/actions/runs/47669567291/artifacts/15996865804), all 40 route objects and their point arrays are exactly identical. Both report 13 crossing pairs, zero overlaps, zero touchings, average route length 5,533.57, and 3.83 average bends. The route-order change therefore has no geometric effect in this matrix.
 
 **Decision:** retain original order; reject longest-first as a useful optimization because it does not change geometry. Continue with corridor-level analysis of the 13 remaining crossings. This remains a 40-route diagnostic sample with `completeOriginalEdgeRouting=false`; Stage A remains open and Stage B blocked.
+
+
+## Exact-head corridor result and local reservation follow-up — 2026-12-06
+
+Tested HEAD: `075474fb8b8df8acc43dbfca9e125a89654ebda0`.
+
+Exact-head Node push [47670291361](https://github.com/brusvv/vt_sheets_filters/actions/runs/47670291361) and PR [47670299247](https://github.com/brusvv/vt_sheets_filters/actions/runs/47670299247) succeeded. Interactive graph push [47670291378](https://github.com/brusvv/vt_sheets_filters/actions/runs/47670291378) and PR [47670299203](https://github.com/brusvv/vt_sheets_filters/actions/runs/47670299203) failed in the corridor matrix portion of `validate`. The default matrix, which omits the accepted diagnostic move `683 target → top`, reports 13 overlap pairs; the crossing-penalty-only/no-nudging comparison reports 14. The separate 683-top candidate passes route-level validation with 13 crossings, zero overlaps, and zero touchings. Longest-first is exactly geometrically identical to original order. See the work plan for the complete candidate table and CI interpretation.
+
+The `geometryAccepted` field in this diagnostic artifact is intentionally always false. Route-level acceptance for this bounded experiment is represented by `validation.passed` and its counters; this does not mean complete original-edge routing.
+
+Code inspection found no route-specific corridor reservation in the current matrix harness. It performs endpoint-side reassignment, proxy/container clearance analysis, and one Libavoid transaction for the 40 selected representatives. The next experiment is a bounded route-as-obstacle proof for crossing pair 42 ↔ 831, whose baseline interior segments intersect near (9496.85, 7014.30). Reserve one route's interior segments as buffer-aware obstacles, re-route the other route, test both directions, and measure new conflicts plus detour cost. This is diagnostic only and must not change the production allocator, renderer, graph generator, Apps Script runtime, or production route pipeline.
+
+Stage A remains open; Stage B remains blocked; PR #21 remains Draft.
