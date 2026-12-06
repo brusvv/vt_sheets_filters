@@ -1,6 +1,6 @@
 'use strict';
 
-const {buildSubsystemPortalGeometry} = require('./two-level-portal-geometry.cjs');
+const {buildSubsystemPortalGeometry, validateRouteAgainstWallGeometry} = require('./two-level-portal-geometry.cjs');
 
 function routePoints(route) {
   return [route.sourcePoint, ...(route.bendPoints || []), route.targetPoint];
@@ -113,10 +113,9 @@ async function runPortalLibavoidSmoke(routeEdges) {
     if (Math.abs(a.x - b.x) > 1e-6 && Math.abs(a.y - b.y) > 1e-6) {
       nonOrthogonalSegments++;
     }
-    for (const wall of geometry.wallObstacles) {
-      if (segmentHitsRectInterior(a, b, wall)) wallObstructionPairs++;
-    }
   }
+  const portalWallValidation = validateRouteAgainstWallGeometry(points, geometry);
+  wallObstructionPairs = portalWallValidation.wallObstructionPairs;
 
   const portalMin = portal.center.y - portal.width / 2;
   const portalMax = portal.center.y + portal.width / 2;
@@ -162,20 +161,12 @@ async function runPortalLibavoidSmoke(routeEdges) {
           !Number.isFinite(point.x) || !Number.isFinite(point.y))) {
         throw new Error('closed-wall control returned non-finite route points');
       }
-      const closedWallObstructionPairs = countWallObstructionPairs(
-        closedPoints, closedGeometry.wallObstacles
+      const closedValidation = validateRouteAgainstWallGeometry(
+        closedPoints, closedGeometry
       );
-      const crossesClosedWall = closedPoints.slice(1).some((point, index) => {
-        const a = closedPoints[index], b = point;
-        return Math.abs(a.y - b.y) <= 1e-6 &&
-          Math.min(a.x, b.x) <= 98 + 1e-6 &&
-          Math.max(a.x, b.x) >= 100 - 1e-6;
-      });
-      // Libavoid may return a fallback/direct route when no valid connection
-      // exists. Treat any wall-crossing result as rejected by this hard guard;
-      // never report it as an accepted route.
-      closedWallRouterReturnedInvalidRoute =
-        closedWallObstructionPairs > 0 || crossesClosedWall;
+      // Libavoid can return a direct fallback through an obstacle when the
+      // endpoint pair is impossible. The geometry validator must reject it.
+      closedWallRouterReturnedInvalidRoute = !closedValidation.valid;
       closedWallRouteRejected = closedWallRouterReturnedInvalidRoute;
     }
   if (!closedWallRouteRejected) {
@@ -241,10 +232,9 @@ async function runPortalLibavoidSmoke(routeEdges) {
       a.y >= secondPortal.center.y - secondPortal.width / 2 &&
       a.y <= secondPortal.center.y + secondPortal.width / 2;
   });
-  const multiPortalWallObstructions = countWallObstructionPairs(
-    multiPoints, multiGeometry.wallObstacles
-  );
-  if (!crossedFirstPortal || crossedSecondPortal || multiPortalWallObstructions !== 0) {
+  const multiPortalValidation = validateRouteAgainstWallGeometry(multiPoints, multiGeometry);
+  const multiPortalWallObstructions = multiPortalValidation.wallObstructionPairs;
+  if (!crossedFirstPortal || crossedSecondPortal || !multiPortalValidation.valid) {
     throw new Error('multi-portal route did not use only its intended portal');
   }
 
