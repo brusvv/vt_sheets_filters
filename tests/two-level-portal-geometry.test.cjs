@@ -150,3 +150,28 @@ test('portals near each of the four corners preserve corner wall coverage', () =
     );
   }
 });
+
+test('route just outside portal clearance is counted as a solid-wall crossing', () => {
+  const geometry = buildSubsystemPortalGeometry(box, [
+    portal('edge-clearance', 'right', {x: 100, y: 40}, 12)
+  ], {wallThickness: 2, obstacleBuffer: 1, epsilon: 0.05});
+  const route = [{x: 96, y: 47}, {x: 104, y: 47}];
+  const result = validateRouteAgainstWallGeometry(route, geometry);
+  assert.equal(result.valid, false);
+  assert.ok(result.wallObstructionPairs > 0);
+  assert.equal(result.wallCrossingsOutsidePortals, 1);
+});
+
+test('portal geometry reports zero unexpected blocks in every declared opening', () => {
+  for (const fixture of [
+    {side: 'top', center: {x: 50, y: 0}},
+    {side: 'right', center: {x: 100, y: 40}},
+    {side: 'bottom', center: {x: 50, y: 80}},
+    {side: 'left', center: {x: 0, y: 40}}
+  ]) {
+    const geometry = buildSubsystemPortalGeometry(box, [
+      portal('metric-' + fixture.side, fixture.side, fixture.center, 12)
+    ]);
+    assert.equal(geometry.metrics.wallCoverageUnexpectedBlocks, 0);
+  }
+});
