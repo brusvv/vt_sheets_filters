@@ -768,3 +768,20 @@ Exact tested HEAD: `fff339ce2aa3837b1522d0601a6969f23c2caba1`. Interactive graph
 Coordinate inspection shows that all four reroutes exploit an endpoint-adjacent segment left unreserved for proxy attachment. In the 42-reserved cases the crossing moves to edge 42's final segment at approximately (10432.73, 8007.58). In the 831-reserved/full-interior case it moves to edge 831's final segment at approximately (11185.75, 5529.22). The full-interior reservation therefore does not constitute a full route separation constraint. The best of these four still adds three crossings and a 1,508.04-unit detour.
 
 **Decision:** reject both crossing-segment and full-interior-only reservation. The next bounded test reserves every route segment, including endpoint-adjacent segments, but trims a 10-unit escape window at each actual proxy attachment point. This tests whether the remaining endpoint corridor is the sole bypass while retaining a small attachment clearance. The smoke will continue to check exact proxy attachment, route orthogonality, container/proxy obstacles, reservation obstacles, and aggregate route-pair metrics. Diagnostic-only; no production routing changes. Stage A remains open; Stage B remains blocked; PR #21 remains Draft.
+
+
+## Corridor-extended reservation barrier experiment — 2026-12-06
+
+The six local route-reservation variants did not remove the 42 ↔ 831 crossing. Coordinate inspection of the accepted 683-top baseline identifies the exact conflict:
+
+- Edge 42 segment 3: horizontal, from approximately (8315.13, 7014.30) to (10432.73, 7014.30).
+- Edge 831 segment 4: vertical, at x≈9496.85, crossing y≈7014.30.
+- The crossing lies in the interior of both segments.
+
+The next diagnostic extends only the measured crossing segment along its own axis, creating a longer thin reservation barrier rather than reserving more of the complete route. It compares 500-unit and 1,000-unit extensions in both directions:
+- reserve edge 42 segment 3 and reroute edge 831;
+- reserve edge 831 segment 4 and reroute edge 42.
+
+The 40-route 683-top baseline, routing parameters, full obstacle inventory, and exact endpoint attachments remain unchanged. The output retains the exact barrier rectangle, target-pair crossing result, aggregate crossing/overlap/touching deltas, and route length/bend deltas. The helper has unit coverage for horizontal and vertical extensions and invalid extension values.
+
+This remains a diagnostic-only hypothesis. A longer finite barrier may still be bypassed around its ends, or may force a detour that creates other conflicts. No production allocator, renderer, graph generator, Apps Script runtime, or route pipeline is changed. The new exact-head CI result and artifact must be inspected before accepting or rejecting the barrier approach. Stage A remains open; Stage B remains blocked; PR #21 remains Draft.
