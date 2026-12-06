@@ -248,3 +248,23 @@ For each candidate side, the diagnostic:
 - reports candidate endpoint collisions and the full-graph collision inventory.
 
 This is a placement diagnostic, not a port-allocation change. Original allocation remains untouched. The comparison uses the 3.5-unit compact proxy candidate and is intended to identify whether any alternate side clears the `experiments` obstruction without introducing a different container collision or side congestion. No production layout or router settings are changed.
+
+
+
+### Full-graph alternate bootstrap exit-side results — 2026-12-06
+
+Exact-head evidence: branch HEAD `aff792c860db523ee2fa3d6b0789b4da301c1cea`; interactive graph workflow [47623003879](https://github.com/brusvv/vt_sheets_filters/actions/runs/47623003879) and Node workflow [47623003920](https://github.com/brusvv/vt_sheets_filters/actions/runs/47623003920) both completed successfully. The interactive run includes the full-graph alternate-side experiment and browser interaction tests; the Node run includes unit tests, Mermaid validation, regression baseline, and committed-tree verification.
+
+The experiment selected all 152 affected `bootstrap` → `member-expression` endpoints currently assigned to the top side and evaluated left, right, and bottom assignments with 3.5-unit outer proxies. Each candidate re-slotted the selected endpoints with the existing ports on that side and re-ran the complete 4,808-proxy analysis.
+
+| Candidate side | Moved endpoints | Resulting side ports | Available side length | Port spacing | Foreign-container overlaps | Buffered foreign-container conflicts | Minimum foreign-container clearance | Minimum buffered foreign-container clearance | Proxy buffer conflicts |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Left | 152 | 152 | 918 | 6.0 | 0 | 0 | 20.25 | 18.25 | 0 |
+| Right | 152 | 152 | 918 | 6.0 | 0 | 0 | 20.478 | 18.280 | 0 |
+| Bottom | 152 | 152 | 1,178 | 7.699 | 0 | 0 | 42.037 | 39.236 | 0 |
+
+All three alternatives remove the 152 `bootstrap` / `experiments` collisions without creating foreign-container buffer conflicts, raw proxy overlaps, or proxy buffer-envelope conflicts. None is congested at the 6-unit minimum spacing threshold. The bottom side is the strongest geometric candidate: it provides the largest spacing (7.699) and the largest minimum buffered clearance from any foreign container (39.236), while retaining zero collision counts. Left and bottom also retain a minimum buffered cross-subsystem proxy clearance of approximately 64.824; right's corresponding minimum is approximately 44.900.
+
+**Decision:** carry the bottom-side assignment forward as the leading diagnostic candidate. Do not yet change the production boundary-port allocator or declare outer-corridor acceptance. This experiment proves only hypothetical proxy placement feasibility. The next gate is to materialize the candidate assignment in a separate experimental allocation/fixture and validate actual outer-proxy attachment plus global route segments through the inter-subsystem corridor, including third-party containers. Also measure canvas footprint before considering any subsystem movement or global spacing change.
+
+The full-graph smoke completed in approximately 4.9 seconds. The original top-side allocation and all production code remain unchanged.
