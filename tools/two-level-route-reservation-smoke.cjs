@@ -33,7 +33,7 @@ const BOOTSTRAP_SELECTOR = Object.freeze({
 const ROUTING_PARAMETERS = Object.freeze({
   routingType: 'orthogonal',
   shapeBufferDistance: 1,
-  idealNudgingDistance: 1.5,
+  idealNudgingDistance: 6,
   segmentPenalty: 10,
   crossingPenalty: 1000,
   nudgeOrthogonalSegmentsConnectedToShapes: true,
