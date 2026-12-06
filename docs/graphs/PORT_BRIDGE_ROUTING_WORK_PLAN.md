@@ -576,3 +576,21 @@ The 40-route / 40-bundle / 35-directed-pair sample used the same obstacle invent
 Independent orthogonal segment inspection confirms the third candidate removes baseline pairs (42,831), (141,2901), and (564,1090), but adds (34,1090), (34,2901), (815,831), (831,1070), (844,1090), and (1090,2901). Relative to the 683+141-top candidate it adds (34,2901) and removes no crossing pair. The source-bottom move is rejected: it does not resolve 1090 ↔ 2901 and worsens the count and route length.
 
 The next controlled diagnostic retains 683 target → top and 141 target → top, but moves edge 2901 source → top instead of bottom. This tests a different sorting-side entry corridor while holding all other inputs fixed. It is an experiment only; do not infer a production allocator policy. Stage A remains open and Stage B remains blocked.
+
+## Isolating edge 2901 source-side moves — 2026-12-06
+
+Exact-head evidence: revision `8ea720f8b2b91246e0fa53e097207b8273a3ddf8`, Interactive Graph push run [47666198039](https://github.com/brusvv/vt_sheets_filters/actions/runs/47666198039), artifact [15995166796](https://github.com/brusvv/vt_sheets_filters/actions/runs/47666198039/artifacts/15995166796). The candidate `683 target → top + 141 target → top + 2901 source → top` failed route-matrix geometry acceptance because it produced 13 overlap pairs and 25 crossing pairs. It still routes 40 representatives / 40 bundles / 35 directed subsystem pairs in one batch; endpoint attachments, orthogonality, zero-length checks, subsystem-container obstructions, and unrelated-proxy obstructions are all clean.
+
+| Metric | 683 target → top | 683 top + 141 top + 2901 source → top |
+|---|---:|---:|
+| Crossing pairs | 13 | 25 |
+| Overlap pairs | 0 | 13 |
+| Touching pairs | 0 | 0 |
+| Average route length | 5,533.57 | 5,688.36 |
+| Average bends | 3.83 | 3.77 |
+
+The overlap inventory includes a very long shared segment between routes 141 and 683 (6,635.992 units), plus collisions around y≈5392.8 and y≈5393.4 involving routes 71, 1090, 2899, and 2901. This is a material regression, not a viable candidate. The source endpoint of 2901 moving to top also places 19 sorting-side ports on that wall with center spacing 130.6.
+
+To isolate the cause, two new diagnostic jobs are added with 141's target left at its baseline side: `683 target → top + 2901 source → top` and `683 target → top + 2901 source → bottom`. This separates the effect of the 141 endpoint reassignment from the 2901 source-side choice. Same 40-route matrix, obstacle inventory, one-batch routing, and routing parameters. No production code is changed.
+
+Workflow addition: `417f6bd7ddcddc8e5b85b01bc479294194aaf194`. Exact-head CI is pending; PR remains Draft, Stage A open, Stage B blocked.
