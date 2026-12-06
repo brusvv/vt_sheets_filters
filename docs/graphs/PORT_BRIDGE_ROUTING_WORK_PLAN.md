@@ -268,3 +268,18 @@ All three alternatives remove the 152 `bootstrap` / `experiments` collisions wit
 **Decision:** carry the bottom-side assignment forward as the leading diagnostic candidate. Do not yet change the production boundary-port allocator or declare outer-corridor acceptance. This experiment proves only hypothetical proxy placement feasibility. The next gate is to materialize the candidate assignment in a separate experimental allocation/fixture and validate actual outer-proxy attachment plus global route segments through the inter-subsystem corridor, including third-party containers. Also measure canvas footprint before considering any subsystem movement or global spacing change.
 
 The full-graph smoke completed in approximately 4.9 seconds. The original top-side allocation and all production code remain unchanged.
+
+
+
+## Bottom-side outer-proxy corridor routing smoke — 2026-12-06
+
+A separate experimental smoke now materializes the bottom-side candidate allocation without changing `allocateBoundaryPorts` or any production code. It selects the 152 `bootstrap` → `member-expression` source endpoints, re-slots them on the bottom wall, keeps all other allocated ports unchanged, and creates the compact 3.5-unit outer proxies.
+
+The Libavoid graph contains:
+- all 4,808 outer-proxy rectangles as shapes, so unrelated endpoints remain obstacles;
+- all subsystem containers as obstacle shapes, including the two endpoint containers;
+- 152 original-edge-preserving connections from each selected source proxy to its corresponding target proxy.
+
+The post-route validator checks route inventory, finite points, orthogonal segments, exact source/target proxy-boundary attachments, and segment intersections against every buffer-expanded subsystem container and every non-endpoint proxy. It also fails on any raw/buffered proxy-placement conflict. The smoke is wired into the interactive graph workflow after the full-graph placement diagnostic.
+
+This is the first actual Libavoid routing attempt in the global outer-proxy corridor. It covers only the 152-edge bootstrap candidate group; it does not yet validate the remaining 2,252 external edges, local node-card stubs, source/target wall connectors, or complete original-edge path assembly. Stage A remains open and Stage B remains blocked until exact-head CI evidence is green and the broader corridor matrix is validated.
