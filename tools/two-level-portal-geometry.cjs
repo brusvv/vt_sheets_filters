@@ -110,29 +110,108 @@ function segmentHitsRectInterior(a, b, rect, epsilon = 1e-6) {
     Math.min(a.y, b.y) < rect.y + rect.height - epsilon;
 }
 
-function validateRouteAgainstWallGeometry(points, geometry) {
+function segmentCrossesWallSlab(a, b, side, container, wallThickness, epsilon = 1e-6) {
+  const right = container.x + container.width;
+  const bottom = container.y + container.height;
+  if (side === 'top' || side === 'bottom') {
+    if (Math.abs(a.x - b.x) > epsilon ||
+        a.x < container.x - epsilon || a.x > right + epsilon) return false;
+    const slabMin = side === 'top' ? container.y : bottom - wallThickness;
+    const slabMax = slabMin + wallThickness;
+    return Math.min(a.y, b.y) <= slabMin + epsilon &&
+      Math.max(a.y, b.y) >= slabMax - epsilon;
+  }
+  if (Math.abs(a.y - b.y) > epsilon ||
+      a.y < container.y + wallThickness - epsilon ||
+      a.y > bottom - wallThickness + epsilon) return false;
+  const slabMin = side === 'left' ? container.x : right - wallThickness;
+  const slabMax = slabMin + wallThickness;
+  return Math.min(a.x, b.x) <= slabMin + epsilon &&
+    Math.max(a.x, b.x) >= slabMax - epsilon;
+}
+
+function segmentTouchesWallSlab(a, b, side, container, wallThickness) {
+  const right = container.x + container.width;
+  const bottom = container.y + container.height;
+  const rect = side === 'top'
+    ? {x: container.x, y: container.y, width: container.width, height: wallThickness}
+    : side === 'bottom'
+      ? {x: container.x, y: bottom - wallThickness, width: container.width, height: wallThickness}
+      : side === 'left'
+        ? {x: container.x, y: container.y + wallThickness, width: wallThickness,
+          height: container.height - 2 * wallThickness}
+        : {x: right - wallThickness, y: container.y + wallThickness, width: wallThickness,
+          height: container.height - 2 * wallThickness};
+  return segmentHitsRectInterior(a, b, rect);
+}
+
+function validateRouteAgainstWallGeometry(points, geometry, expectedPortal = null) {
   if (!Array.isArray(points) || points.length < 2) {
     throw new TypeError('route must contain at least two points');
   }
-  if (!geometry || !Array.isArray(geometry.wallObstacles)) {
+  if (!geometry || !Array.isArray(geometry.wallObstacles) ||
+      !finiteRect(geometry.container) || !Number.isFinite(geometry.wallThickness)) {
     throw new TypeError('portal wall geometry is required');
   }
+  if (expectedPortal && (!expectedPortal.edgeRef ||
+      !['source', 'target'].includes(expectedPortal.role))) {
+    throw new TypeError('expected portal identity must include edgeRef and role');
+  }
+
   let wallObstructionPairs = 0;
   let wallCrossingsOutsidePortals = 0;
+  let portalIdentityMismatches = 0;
+  const portalCrossings = [];
+  const sides = ['top', 'right', 'bottom', 'left'];
+
   for (let index = 1; index < points.length; index++) {
+    const a = points[index - 1], b = points[index];
     let segmentBlocked = false;
     for (const wall of geometry.wallObstacles) {
-      if (segmentHitsRectInterior(points[index - 1], points[index], wall)) {
+      if (segmentHitsRectInterior(a, b, wall)) {
         wallObstructionPairs++;
         segmentBlocked = true;
       }
     }
     if (segmentBlocked) wallCrossingsOutsidePortals++;
+
+    for (const side of sides) {
+      if (!segmentTouchesWallSlab(a, b, side, geometry.container, geometry.wallThickness)) {
+        continue;
+      }
+      const completeCrossing = segmentCrossesWallSlab(
+        a, b, side, geometry.container, geometry.wallThickness
+      );
+      const horizontalWall = side === 'top' || side === 'bottom';
+      const coordinate = horizontalWall ? (a.x + b.x) / 2 : (a.y + b.y) / 2;
+      const matchingPortal = completeCrossing && geometry.portals.find(portal =>
+        portal.side === side && coordinate >= portal.start - 1e-6 &&
+        coordinate <= portal.end + 1e-6);
+      const identityMatches = matchingPortal && (!expectedPortal ||
+        (matchingPortal.edgeRef === expectedPortal.edgeRef &&
+          matchingPortal.role === expectedPortal.role));
+      portalCrossings.push({
+        segmentIndex: index - 1,
+        side,
+        coordinate,
+        edgeRef: matchingPortal?.edgeRef ?? null,
+        role: matchingPortal?.role ?? null,
+        complete: completeCrossing,
+        allowed: Boolean(identityMatches)
+      });
+      if (!identityMatches) {
+        wallCrossingsOutsidePortals++;
+        if (matchingPortal && expectedPortal) portalIdentityMismatches++;
+      }
+    }
   }
+
   return {
-    valid: wallObstructionPairs === 0,
+    valid: wallObstructionPairs === 0 && wallCrossingsOutsidePortals === 0,
     wallObstructionPairs,
-    wallCrossingsOutsidePortals
+    wallCrossingsOutsidePortals,
+    portalIdentityMismatches,
+    portalCrossings
   };
 }
 
