@@ -87,3 +87,19 @@ test('buffer-aware diagnostic detects clearance conflicts without raw rectangle 
   assert.equal(result.metrics.proxyBufferConflictPairs, 1);
   assert.equal(result.metrics.minimumBufferedProxyClearance, 0);
 });
+
+test('foreign-container buffer conflict is reported before raw overlap', () => {
+  const placement = {subsystemContainers: [
+    {subsystem: 'A', x: 0, y: 0, width: 10, height: 10},
+    {subsystem: 'C', x: 18, y: 0, width: 5, height: 10}
+  ]};
+  const ports = [{
+    edgeRef: 'e1', role: 'source', subsystem: 'A', neighborSubsystem: 'C',
+    side: 'right', x: 10, y: 5
+  }];
+  const result = analyzeOuterProxyCorridors(placement, ports);
+  assert.equal(result.metrics.foreignContainerOverlapPairs, 0);
+  assert.equal(result.metrics.foreignContainerBufferConflictPairs, 1);
+  assert.ok(result.metrics.minimumForeignContainerClearance > 0);
+  assert.equal(result.metrics.minimumBufferedForeignContainerClearance, 0);
+});
