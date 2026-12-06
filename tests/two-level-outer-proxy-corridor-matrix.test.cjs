@@ -91,8 +91,9 @@ test('route ordering is deterministic and can prioritize longer corridors withou
     ['short', 'long', 'middle']);
   assert.deepEqual(orderRouteItems(selected, proxies, 'longest-first').map(item => item.edgeRef),
     ['long', 'middle', 'short']);
-  assert.deepEqual(orderRouteItems(selected, proxies, 'longest-first').map(item => item.edgeRef),
-    orderRouteItems(selected, proxies, 'longest-first').map(item => item.edgeRef));
+  const firstLongest = orderRouteItems(selected, proxies, 'longest-first');
+  const secondLongest = orderRouteItems(selected, proxies, 'longest-first');
+  assert.deepEqual(firstLongest, secondLongest);
   assert.throws(() => orderRouteItems(selected, proxies, 'random'), /route order/);
 });
 
