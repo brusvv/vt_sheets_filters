@@ -258,9 +258,9 @@ async function runOuterProxyCorridorMatrixSmoke(graph, elk, routeEdges, options 
   // endpoint to another wall side, re-slotting it with the destination side's
   // existing ports. The production allocator and graph layout remain untouched.
   let routePorts = assignment.ports;
-  let laneSeparation = null;
-  if (options.laneMove) {
-    const move = options.laneMove;
+  const laneMoves = options.laneMoves || (options.laneMove ? [options.laneMove] : []);
+  const laneSeparations = [];
+  for (const move of laneMoves) {
     const port = routePorts.find(item =>
       item.originalIndex === move.originalIndex && item.role === move.role
     );
@@ -277,7 +277,7 @@ async function runOuterProxyCorridorMatrixSmoke(graph, elk, routeEdges, options 
         laneAssignment.resultingPortSpacing);
     }
     routePorts = laneAssignment.ports;
-    laneSeparation = {
+    laneSeparations.push({
       originalIndex: move.originalIndex,
       role: move.role,
       subsystem: port.subsystem,
@@ -288,8 +288,11 @@ async function runOuterProxyCorridorMatrixSmoke(graph, elk, routeEdges, options 
       resultingSidePortCount: laneAssignment.resultingSidePortCount,
       availableSideLength: laneAssignment.availableSideLength,
       resultingPortSpacing: laneAssignment.resultingPortSpacing
-    };
+    });
   }
+  // Keep the singular field for existing artifact consumers; expose the full
+  // ordered sequence separately when multiple diagnostic moves are applied.
+  const laneSeparation = laneSeparations.length === 1 ? laneSeparations[0] : null;
 
   const proxySize = options.proxySize ?? 3.5;
   const obstacleBuffer = options.obstacleBuffer ?? 1;
@@ -573,6 +576,7 @@ async function runOuterProxyCorridorMatrixSmoke(graph, elk, routeEdges, options 
     bootstrapMovedEndpoints: assignment.movedEndpointCount,
     bootstrapCandidateSide: 'bottom',
     laneSeparation,
+    laneSeparations,
     proxySize,
     selectedPerBundle: perBundle,
     selectedRoutes: selectedItems.length,
@@ -686,6 +690,13 @@ if (require.main === module) {
       options.idealNudgingDistance = Number(arg.slice('--ideal-nudging-distance='.length));
     } else if (arg.startsWith('--route-order=')) {
       options.routeOrder = arg.slice('--route-order='.length);
+    } else if (arg.startsWith('--lane-move=')) {
+      const [originalIndex, role, side, ...extra] = arg.slice('--lane-move='.length).split(':');
+      if (extra.length || !/^\\d+$/.test(originalIndex)) {
+        throw new Error('--lane-move must use originalIndex:role:side');
+      }
+      options.laneMoves = options.laneMoves || [];
+      options.laneMoves.push({originalIndex: Number(originalIndex), role, side});
     } else if (arg.startsWith('--lane-move-original-index=')) {
       options.laneMove = options.laneMove || {};
       options.laneMove.originalIndex = Number(arg.slice('--lane-move-original-index='.length));
@@ -713,10 +724,18 @@ if (require.main === module) {
       throw new Error('Unknown argument: ' + arg);
     }
   }
-  if (options.laneMove && (!Number.isInteger(options.laneMove.originalIndex) ||
-      !['source', 'target'].includes(options.laneMove.role) ||
-      !['left', 'right', 'top', 'bottom'].includes(options.laneMove.side))) {
-    throw new Error('lane move requires --lane-move-original-index, --lane-move-role, and --lane-move-side');
+  const requestedLaneMoves = [
+    ...(options.laneMoves || []),
+    ...(options.laneMove ? [options.laneMove] : [])
+  ];
+  if (requestedLaneMoves.some(move => !Number.isInteger(move.originalIndex) ||
+      !['source', 'target'].includes(move.role) ||
+      !['left', 'right', 'top', 'bottom'].includes(move.side))) {
+    throw new Error('lane moves require valid originalIndex, role, and side values');
+  }
+  if (new Set(requestedLaneMoves.map(move => move.originalIndex + ':' + move.role)).size !==
+      requestedLaneMoves.length) {
+    throw new Error('lane moves must target unique originalIndex + role endpoints');
   }
   const graph = JSON.parse(fs.readFileSync(graphPath, 'utf8'));
   import('@mr_mint/elkjs-libavoid').then(({routeEdges}) =>
