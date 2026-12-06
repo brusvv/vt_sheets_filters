@@ -274,4 +274,87 @@ function analyzeOuterProxyCorridors(placement, ports, options = {}) {
   };
 }
 
-module.exports = {analyzeOuterProxyCorridors, rectClearance, rectanglesOverlap};
+
+/**
+ * Compare alternate wall-side assignments for a narrowly selected endpoint set.
+ * Existing ports on each candidate side are re-slotted together with moved
+ * endpoints so spacing and outer-proxy collisions are measured on one layout.
+ */
+function evaluateAlternateSideAssignments(placement, ports, selector, options = {}) {
+  if (!selector || typeof selector.subsystem !== 'string' ||
+      typeof selector.neighborSubsystem !== 'string' ||
+      !SIDES.has(selector.currentSide)) {
+    throw new TypeError('selector requires subsystem, neighborSubsystem, and currentSide');
+  }
+  const selected = ports.filter(port =>
+    port.subsystem === selector.subsystem &&
+    port.neighborSubsystem === selector.neighborSubsystem &&
+    port.side === selector.currentSide &&
+    (!selector.role || port.role === selector.role)
+  );
+  if (!selected.length) throw new Error('alternate-side selector matched no ports');
+
+  const container = placement.subsystemContainers.find(box => box.subsystem === selector.subsystem);
+  if (!container) throw new Error('missing selected subsystem container');
+  const inset = options.inset ?? 12;
+  const minSpacing = options.minSpacing ?? 6;
+  const candidates = [];
+  for (const side of ['left', 'right', 'top', 'bottom']) {
+    if (side === selector.currentSide) continue;
+    const candidateIds = new Set(selected.map(port => port.edgeRef + '\\u0000' + port.role));
+    const affected = ports.filter(port =>
+      (port.subsystem === selector.subsystem && port.side === side) ||
+      candidateIds.has(port.edgeRef + '\\u0000' + port.role)
+    );
+    const sidePorts = affected.slice().sort((a, b) =>
+      a.neighborSubsystem.localeCompare(b.neighborSubsystem) ||
+      a.edgeRef.localeCompare(b.edgeRef) || a.role.localeCompare(b.role)
+    );
+    const vertical = side === 'left' || side === 'right';
+    const length = vertical ? container.height : container.width;
+    const available = Math.max(0, length - 2 * inset);
+    const spacing = available / (sidePorts.length + 1);
+    const replacements = new Map();
+    sidePorts.forEach((port, index) => {
+      const moved = candidateIds.has(port.edgeRef + '\\u0000' + port.role);
+      if (!moved && port.side !== side) return;
+      const coordinate = inset + available * (index + 1) / (sidePorts.length + 1);
+      const x = vertical ? (side === 'left' ? container.x : container.x + container.width)
+        : container.x + coordinate;
+      const y = vertical ? container.y + coordinate
+        : (side === 'top' ? container.y : container.y + container.height);
+      replacements.set(port.edgeRef + '\\u0000' + port.role, {
+        ...port, side, x, y,
+        slot: index + 1,
+        sidePortCount: sidePorts.length
+      });
+    });
+    const candidatePorts = ports.map(port =>
+      replacements.get(port.edgeRef + '\\u0000' + port.role) || port
+    );
+    const diagnostic = analyzeOuterProxyCorridors(placement, candidatePorts, options);
+    candidates.push({
+      side,
+      movedEndpointCount: selected.length,
+      resultingSidePortCount: sidePorts.length,
+      availableSideLength: available,
+      resultingPortSpacing: spacing,
+      congested: spacing < minSpacing,
+      metrics: diagnostic.metrics,
+      proxyContainerCollisionsByPair: diagnostic.proxyContainerCollisionsByPair,
+      selectedEndpointCollisions: diagnostic.proxies.filter(proxy =>
+        candidateIds.has(proxy.edgeRef + '\\u0000' + proxy.role) &&
+        placement.subsystemContainers.some(box =>
+          box.subsystem !== proxy.subsystem && rectanglesOverlap(proxy.rect, box)
+        )
+      ).length
+    });
+  }
+  return {
+    selector: {...selector},
+    selectedEndpointCount: selected.length,
+    candidates
+  };
+}
+
+module.exports = {analyzeOuterProxyCorridors, evaluateAlternateSideAssignments, rectClearance, rectanglesOverlap};
