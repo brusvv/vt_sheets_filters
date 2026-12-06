@@ -74,6 +74,27 @@ function routeIdFor(edgeRef) {
   return ROUTE_PREFIX + encodeURIComponent(edgeRef);
 }
 
+function buildOutwardProxyPort(proxy) {
+  const size = proxy.rect.width;
+  const height = proxy.rect.height;
+  const sides = {
+    left: {x: 0, y: height / 2, side: 'WEST'},
+    right: {x: size, y: height / 2, side: 'EAST'},
+    top: {x: size / 2, y: 0, side: 'NORTH'},
+    bottom: {x: size / 2, y: height, side: 'SOUTH'}
+  };
+  const position = sides[proxy.side];
+  if (!position) throw new Error('unknown outer proxy side: ' + proxy.side);
+  return {
+    id: proxy.id + ':outward-port',
+    x: position.x,
+    y: position.y,
+    width: 0,
+    height: 0,
+    properties: {'port.side': position.side}
+  };
+}
+
 function buildCorridorMatrixRoutingGraph(placement, proxies, selectedItems) {
   if (!placement || !Array.isArray(placement.subsystemContainers) ||
       !Array.isArray(proxies) || !Array.isArray(selectedItems)) {
@@ -96,7 +117,8 @@ function buildCorridorMatrixRoutingGraph(placement, proxies, selectedItems) {
     ...proxies.map(proxy => ({
       id: proxy.id,
       x: proxy.rect.x, y: proxy.rect.y,
-      width: proxy.rect.width, height: proxy.rect.height
+      width: proxy.rect.width, height: proxy.rect.height,
+      ports: [buildOutwardProxyPort(proxy)]
     }))
   ];
   const edges = [];
@@ -114,7 +136,9 @@ function buildCorridorMatrixRoutingGraph(placement, proxies, selectedItems) {
     edges.push({
       id: routeIdFor(item.edgeRef),
       source: source.id,
-      target: target.id
+      sourcePort: buildOutwardProxyPort(source).id,
+      target: target.id,
+      targetPort: buildOutwardProxyPort(target).id
     });
   }
   return {id: 'inter-subsystem-corridor-matrix', children, edges};
@@ -272,7 +296,8 @@ async function runOuterProxyCorridorMatrixSmoke(graph, elk, routeEdges, options 
       shapeBufferDistance: obstacleBuffer,
       idealNudgingDistance: 2,
       segmentPenalty: 10,
-      crossingPenalty: 0
+      crossingPenalty: options.crossingPenalty ?? 1000,
+      portDirectionPenalty: options.portDirectionPenalty ?? 1000
     });
     if (!(batchRoutes instanceof Map) || batchRoutes.size !== expectedIds.size) {
       throw new Error('corridor matrix batch inventory mismatch: expected ' +
@@ -334,7 +359,18 @@ async function runOuterProxyCorridorMatrixSmoke(graph, elk, routeEdges, options 
     }
     const sourceOutwardFaceOk = pointOnOutwardFace(route.sourcePoint, sourceProxy);
     const targetOutwardFaceOk = pointOnOutwardFace(route.targetPoint, targetProxy);
-    if (!sourceOutwardFaceOk || !targetOutwardFaceOk) {
+    const expectedRouteSourceSide = {
+      left: 'west', right: 'east', top: 'north', bottom: 'south'
+    }[sourceProxy.side];
+    const expectedRouteTargetSide = {
+      left: 'west', right: 'east', top: 'north', bottom: 'south'
+    }[targetProxy.side];
+    const sourceSideMatches = !route.sourceSide ||
+      route.sourceSide === expectedRouteSourceSide;
+    const targetSideMatches = !route.targetSide ||
+      route.targetSide === expectedRouteTargetSide;
+    if (!sourceOutwardFaceOk || !targetOutwardFaceOk ||
+        !sourceSideMatches || !targetSideMatches) {
       outwardFaceAttachmentFailures++;
       outwardFaceAttachmentIssues.push({
         edgeRef: item.edgeRef,
@@ -344,12 +380,18 @@ async function runOuterProxyCorridorMatrixSmoke(graph, elk, routeEdges, options 
         edgeType: item.edgeType,
         source: {
           outwardFaceOk: sourceOutwardFaceOk,
+          routeSide: route.sourceSide || null,
+          routeSideMatches: sourceSideMatches,
+          expectedRouteSide: expectedRouteSourceSide,
           expectedSide: sourceProxy.side,
           attachmentPoint: route.sourcePoint,
           proxyRect: sourceProxy.rect
         },
         target: {
           outwardFaceOk: targetOutwardFaceOk,
+          routeSide: route.targetSide || null,
+          routeSideMatches: targetSideMatches,
+          expectedRouteSide: expectedRouteTargetSide,
           expectedSide: targetProxy.side,
           attachmentPoint: route.targetPoint,
           proxyRect: targetProxy.rect
@@ -397,6 +439,10 @@ async function runOuterProxyCorridorMatrixSmoke(graph, elk, routeEdges, options 
       bundleId: item.bundleId,
       sourceProxySide: sourceProxy.side,
       targetProxySide: targetProxy.side,
+      routeSourceSide: route.sourceSide || null,
+      routeTargetSide: route.targetSide || null,
+      sourcePortId: buildOutwardProxyPort(sourceProxy).id,
+      targetPortId: buildOutwardProxyPort(targetProxy).id,
       points,
       length: Number(routeLength.toFixed(2)),
       segments: routeSegments,
@@ -506,6 +552,7 @@ async function runOuterProxyCorridorMatrixSmoke(graph, elk, routeEdges, options 
 
 module.exports = {
   selectBundleRepresentatives,
+  buildOutwardProxyPort,
   buildCorridorMatrixRoutingGraph,
   pointOnRectBoundary,
   pointOnOutwardFace,
