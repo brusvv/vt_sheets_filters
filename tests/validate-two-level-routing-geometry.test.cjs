@@ -6,6 +6,7 @@ const {stableEdgeKey} = require('../tools/two-level-routing-plan.cjs');
 const {
   validateGeometry,
   measureRoutePairs,
+  measureRoutePairDetails,
   segmentRelation
 } = require('../tools/validate-two-level-routing-geometry.cjs');
 
@@ -180,4 +181,36 @@ test('route-pair metrics exclude only the shared endpoint touch, not unrelated c
     {from: 'x', to: 'y', points: [{x: 5, y: 0}, {x: 5, y: 10}]}
   ]);
   assert.equal(metrics.crossingPairs, 1);
+});
+
+
+test('route-pair diagnostics identify exact overlapping edge pairs and segment geometry', () => {
+  const routes = [
+    {
+      edgeRef: 'edge-a', originalIndex: 7, bundleId: 'bundle:a:b:CALL',
+      fromSubsystem: 'a', toSubsystem: 'b', type: 'CALL',
+      points: [{x: 0, y: 5}, {x: 10, y: 5}]
+    },
+    {
+      edgeRef: 'edge-b', originalIndex: 9, bundleId: 'bundle:c:d:READS',
+      fromSubsystem: 'c', toSubsystem: 'd', type: 'READS',
+      points: [{x: 4, y: 5}, {x: 14, y: 5}]
+    },
+    {
+      edgeRef: 'edge-c', originalIndex: 11,
+      points: [{x: 0, y: 20}, {x: 10, y: 20}]
+    }
+  ];
+  const details = measureRoutePairDetails(routes);
+  assert.equal(details.length, 1);
+  assert.equal(details[0].leftRoute.edgeRef, 'edge-a');
+  assert.equal(details[0].rightRoute.edgeRef, 'edge-b');
+  assert.equal(details[0].leftRoute.bundleId, 'bundle:a:b:CALL');
+  assert.deepEqual(details[0].overlapSegments, [{
+    leftSegment: 1,
+    rightSegment: 1,
+    start: {x: 4, y: 5},
+    end: {x: 10, y: 5},
+    length: 6
+  }]);
 });
