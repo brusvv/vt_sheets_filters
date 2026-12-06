@@ -618,3 +618,19 @@ The top and right candidates each preserve 40 routes, 40 bundles, and all 35 dir
 These artifacts are not complete-graph acceptance evidence. The matrix is diagnostic-only, represents 40 of 2,916 original edges, and deliberately leaves `completeOriginalEdgeRouting=false`. The diagnostic `geometryAccepted` flag therefore must not be interpreted as a full graph pass; route-level validation is separately reported as passed with no issues.
 
 The bottom-side variant is still running in the exact-head push and PR workflows. Do not select the final side until its artifact has been inspected. This experiment demonstrates one targeted way to remove the previously measured 12 overlap pairs; 13 crossing pairs remain, and the result does not establish a general lane-allocation policy or complete route assembly. Stage A remains open; Stage B remains blocked.
+
+## Three-side endpoint reassignment comparison — 2026-12-06
+
+The exact-head PR workflow on revision `193ae130858d85a2227deca7561ab4862010bf6b` completed the three isolated side assignments for target endpoint 683 (`core → config`, CONFIG). The bottom artifact is [15989448131](https://github.com/brusvv/vt_sheets_filters/actions/runs/47653770837/artifacts/15989448131); top and right were inspected from the same run.
+
+| Side | Crossing pairs | Overlap pairs | Touching pairs | Average route length | Average bends | Destination-side ports | Center spacing | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Top | **13** | 0 | 0 | 5,533.57 | **3.83** | 1 | 468.8 | 207.975 s |
+| Right | 13 | 0 | 0 | 5,540.77 | 4.00 | 8 | 140.667 | 207.855 s |
+| Bottom | 16 | 0 | 0 | 5,484.29 | 4.03 | 30 | 30.245 | 460.590 s |
+
+Each variant routes the same 40 representative edges in one batch, covers all 40 bundles and 35 directed subsystem pairs, and reports zero boundary/outward-face attachment failures, non-finite/non-orthogonal/zero-length routes, subsystem-container obstructions, and unrelated-proxy obstructions. Each independent route validation passes without issues.
+
+Top is preferred over right: same crossing/overlap counts, fewer bends, shorter mean route length, and far less destination-side port congestion. Bottom is rejected: three more crossings, more bends, 30 ports sharing the destination side, and much higher observed runtime. Its shorter mean route length alone is not sufficient to prefer it.
+
+The top-side artifact's route point arrays were independently checked for orthogonal segment intersections. The remaining 13 crossing pairs are recorded in the work plan. The next controlled diagnostic moves only the target endpoint of original edge 141 (`core → config`, CALL) from left to top, testing the crossing with edge 2901 (`sorting → spreadsheet`, READS). This does not change the production allocator and is not a full-graph routing acceptance result.
