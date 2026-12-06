@@ -152,6 +152,34 @@ function buildCorridorMatrixRoutingGraph(placement, proxies, selectedItems) {
   return {id: 'inter-subsystem-corridor-matrix', children, edges};
 }
 
+function orderRouteItems(selectedItems, proxyByIdentity, order = 'original') {
+  if (!Array.isArray(selectedItems) || !(proxyByIdentity instanceof Map)) {
+    throw new TypeError('selectedItems and proxyByIdentity are required');
+  }
+  if (!['original', 'longest-first'].includes(order)) {
+    throw new RangeError('route order must be original or longest-first');
+  }
+  const result = selectedItems.slice();
+  if (order === 'original') return result;
+  const distance = item => {
+    const source = proxyByIdentity.get(item.edgeRef + '\u0000source');
+    const target = proxyByIdentity.get(item.edgeRef + '\u0000target');
+    if (!source || !target) throw new Error('missing proxy for route-order item: ' + item.edgeRef);
+    const sx = source.rect.x + source.rect.width / 2;
+    const sy = source.rect.y + source.rect.height / 2;
+    const tx = target.rect.x + target.rect.width / 2;
+    const ty = target.rect.y + target.rect.height / 2;
+    return Math.abs(tx - sx) + Math.abs(ty - sy);
+  };
+  const distances = new Map(result.map(item => [item.edgeRef, distance(item)]));
+  result.sort((a, b) =>
+    distances.get(b.edgeRef) - distances.get(a.edgeRef) ||
+    a.originalIndex - b.originalIndex ||
+    a.edgeRef.localeCompare(b.edgeRef)
+  );
+  return result;
+}
+
 function routePoints(route) {
   return [route && route.sourcePoint, ...((route && route.bendPoints) || []),
     route && route.targetPoint];
@@ -269,6 +297,9 @@ async function runOuterProxyCorridorMatrixSmoke(graph, elk, routeEdges, options 
   const proxyByIdentity = new Map(proxyDiagnostic.proxies.map(proxy => [
     proxy.edgeRef + '\u0000' + proxy.role, proxy
   ]));
+  const routeOrder = options.routeOrder || 'original';
+  const routeItems = orderRouteItems(selectedItems, proxyByIdentity, routeOrder);
+
   const bootstrapSamples = selectedItems.filter(item =>
     item.fromSubsystem === selector.subsystem &&
     item.toSubsystem === selector.neighborSubsystem
@@ -293,8 +324,8 @@ async function runOuterProxyCorridorMatrixSmoke(graph, elk, routeEdges, options 
   const routesById = new Map();
   const routingBatchByEdgeRef = new Map();
   let routingBatches = 0;
-  for (let offset = 0; offset < selectedItems.length; offset += maxBatchSize) {
-    const batch = selectedItems.slice(offset, offset + maxBatchSize);
+  for (let offset = 0; offset < routeItems.length; offset += maxBatchSize) {
+    const batch = routeItems.slice(offset, offset + maxBatchSize);
     for (const item of batch) routingBatchByEdgeRef.set(item.edgeRef, routingBatches);
     const expectedIds = new Set(batch.map(item => routeIdFor(item.edgeRef)));
     const routingGraph = buildCorridorMatrixRoutingGraph(
@@ -359,7 +390,7 @@ async function runOuterProxyCorridorMatrixSmoke(graph, elk, routeEdges, options 
   let totalSegments = 0;
   let totalBends = 0;
 
-  for (const item of selectedItems) {
+  for (const item of routeItems) {
     const route = routesById.get(routeIdFor(item.edgeRef));
     const sourceProxy = proxyByIdentity.get(item.edgeRef + '\u0000source');
     const targetProxy = proxyByIdentity.get(item.edgeRef + '\u0000target');
@@ -507,6 +538,7 @@ async function runOuterProxyCorridorMatrixSmoke(graph, elk, routeEdges, options 
     proxySize,
     selectedPerBundle: perBundle,
     selectedRoutes: selectedItems.length,
+    routeOrder,
     coveredBundles: selectedBundleCount,
     coveredDirectedSubsystemPairs: selectedPairCount,
     routingBatches,
@@ -590,6 +622,7 @@ async function runOuterProxyCorridorMatrixSmoke(graph, elk, routeEdges, options 
 
 module.exports = {
   selectBundleRepresentatives,
+  orderRouteItems,
   buildOutwardProxyPort,
   buildCorridorMatrixRoutingGraph,
   pointOnRectBoundary,
@@ -613,6 +646,8 @@ if (require.main === module) {
       options.crossingPenalty = Number(arg.slice('--crossing-penalty='.length));
     } else if (arg.startsWith('--ideal-nudging-distance=')) {
       options.idealNudgingDistance = Number(arg.slice('--ideal-nudging-distance='.length));
+    } else if (arg.startsWith('--route-order=')) {
+      options.routeOrder = arg.slice('--route-order='.length);
     } else if (arg.startsWith('--nudging=')) {
       const mode = arg.slice('--nudging='.length);
       if (mode !== 'on' && mode !== 'off') {
