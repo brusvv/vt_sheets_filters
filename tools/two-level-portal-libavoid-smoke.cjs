@@ -186,6 +186,42 @@ async function runPortalLibavoidSmoke(routeEdges) {
       }));
   }
 
+  // Clearance negative control: align both proxies just outside the opening.
+  // A direct fallback through the adjacent wall is acceptable only if the
+  // shared geometry validator classifies it as invalid; a missing route is
+  // also a valid fail-closed outcome.
+  const outsideClearanceY = portalMax + 1;
+  const outsideClearanceRoutes = await routeEdges(
+    buildPortalSmokeGraph(geometry, 'outside-clearance', outsideClearanceY),
+    {
+      routingType: 'orthogonal',
+      shapeBufferDistance: 1,
+      idealNudgingDistance: 2,
+      segmentPenalty: 10,
+      crossingPenalty: 0
+    }
+  );
+  if (!(outsideClearanceRoutes instanceof Map) || outsideClearanceRoutes.size > 1 ||
+      (outsideClearanceRoutes.size === 1 && !outsideClearanceRoutes.has('portal-smoke-edge'))) {
+    throw new Error('outside-clearance control returned an unexpected route inventory');
+  }
+  const outsideClearanceRoute = outsideClearanceRoutes.get('portal-smoke-edge');
+  let outsideClearanceRouteRejected = !outsideClearanceRoute;
+  let outsideClearanceObstructionPairs = 0;
+  if (outsideClearanceRoute) {
+    const outsidePoints = routePoints(outsideClearanceRoute);
+    if (outsidePoints.some(point => !point ||
+        !Number.isFinite(point.x) || !Number.isFinite(point.y))) {
+      throw new Error('outside-clearance control returned non-finite route points');
+    }
+    const outsideValidation = validateRouteAgainstWallGeometry(outsidePoints, geometry);
+    outsideClearanceObstructionPairs = outsideValidation.wallObstructionPairs;
+    outsideClearanceRouteRejected = !outsideValidation.valid;
+  }
+  if (!outsideClearanceRouteRejected) {
+    throw new Error('route outside portal clearance was not rejected by the geometry guard');
+  }
+
   // Multi-portal control: the same wall has two independent openings. A route
   // whose proxies are aligned with the first portal must use that opening and
   // must not leak through the second one.
