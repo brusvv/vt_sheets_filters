@@ -3,7 +3,7 @@
 **Updated:** 2026-12-06  
 **Branch:** `feat/interactive-project-graph`  
 **Specification:** [PORT_BRIDGE_GEOMETRY_SPEC.md](./PORT_BRIDGE_GEOMETRY_SPEC.md)  
-**Status:** Full-graph inner-proxy placement and portal-connector checks are CI-verified. A diagnostic-only full-graph outer-proxy/corridor analysis has been added; its exact-head CI and measurements are pending. Stage A acceptance remains open. Stage B is not authorized yet.
+**Status:** Full-graph inner-proxy placement and portal-connector checks are CI-verified. The outer-proxy diagnostic is implemented and measured on the full graph; it found one foreign-container collision zone and same-subsystem buffer-envelope conflicts. Stage A acceptance remains open. Stage B is not authorized yet.
 
 ## Goal
 
@@ -23,7 +23,7 @@ The original-edge identity must remain stable throughout the process. The final 
 | Negative controls | Closed wall, outside-clearance, wrong portal, partial crossing, diagonal shortcut | Implemented / tested |
 | Wall coverage | Cell-partition gap and unexpected-block detection with mutation tests | Implemented in this update |
 | Real graph-node inner-proxy placement and wall connectors | Full-graph smoke creates 4,808 inner proxies and validates each wall-facing connector against its exact buffered portal | Implemented; CI pending |
-| Outer proxy corridor and inter-container clearance | Diagnostic-only outer proxy placement against real allocated ports; reports foreign-container and proxy collisions, minimum clearances, and subsystem-pair corridor inventory | Implemented; full-graph measurement pending |
+| Outer proxy corridor and inter-container clearance | Diagnostic-only placement against real allocated ports; reports raw and buffer-aware collisions, clearances, and subsystem-pair inventory | Implemented; measurement exposes blockers; acceptance open |
 | Local source/target stubs | Not implemented | Open |
 | Multi-subsystem wall interactions | Only isolated/same-wall multi-portal fixtures exist | Open |
 | Original-edge path assembly | Not implemented | Open |
@@ -186,3 +186,33 @@ The report includes:
 The diagnostic expands both compared rectangles by the configured Libavoid obstacle buffer when calculating buffer-envelope conflicts; a pair with no raw overlap can still be flagged if the two buffered envelopes touch or overlap. Raw geometric gaps and buffer-aware clearances are reported separately. The diagnostic is intentionally non-accepting. A zero collision count would be necessary but not sufficient for Stage A: the subsequent step must validate actual global route segments inside the assigned corridors and against third-party subsystem containers. If collisions are reported, first quantify the affected subsystem pairs and canvas-footprint cost before changing meta-layout spacing.
 
 Unit tests cover all four placement inputs through boundary validation, buffer-aware offset, foreign-container collisions, proxy collisions, and invalid/duplicate endpoint identities. The exact-head full-graph CI result and measured metrics must be recorded before deciding whether to increase spacing or introduce reserved corridor bands.
+
+
+### Full-graph outer proxy diagnostic results — 2026-12-06
+
+Exact diagnostic input: the real 1,310-node / 2,916-edge graph, 2,404 cross-subsystem edges, and 4,808 allocated source/target endpoints. The smoke completed in approximately 3.3 seconds.
+
+| Metric | Result |
+|---|---:|
+| Subsystem-container overlap pairs | 0 |
+| Minimum container-to-container clearance | 4 |
+| Outer proxies / unique endpoint identities | 4,808 / 4,808 |
+| Outer proxy rectangles overlapping foreign containers | 152 |
+| Raw outer-proxy / outer-proxy overlaps | 0 |
+| Buffer-envelope conflicts between outer proxies | 583 |
+| Same-subsystem buffer conflicts | 583 |
+| Cross-subsystem buffer conflicts | 0 |
+| Minimum raw proxy-to-proxy clearance | 2 |
+| Minimum buffer-aware proxy-to-proxy clearance | 0 |
+| Minimum raw cross-subsystem proxy clearance | 65.9 |
+| Minimum buffer-aware cross-subsystem proxy clearance | 63.9 |
+
+All 152 foreign-container collisions are isolated to the `bootstrap <-> experiments` pair. They are `bootstrap` outer proxies on the **top** side, all serving routes whose neighbor subsystem is `member-expression`. The `experiments` container is a third-party obstacle in that outbound direction. The containers themselves do not overlap; their minimum separation is 4 units, which is insufficient for the current 7.05-unit outer-proxy reach.
+
+The 583 buffer-envelope conflicts are all between proxies belonging to the same subsystem; none are between different subsystems. With 4-unit proxy rectangles and a 1-unit buffer on each compared shape, the effective buffered width is 6 units. The measured minimum center spacing is also 6, so the envelopes touch and have zero residual clearance even though the raw proxy rectangles do not overlap.
+
+**Decision:** do not increase global meta-layout spacing yet. The evidence points to two local constraints:
+1. the `bootstrap` top-side exit corridor is blocked by the unrelated `experiments` container;
+2. same-subsystem proxy packing needs either a smaller proxy footprint or additional local separation.
+
+Next, compare a 3.5-unit outer-proxy candidate against the current 4-unit geometry, then evaluate an obstacle-aware side assignment or a local repositioning/reserved corridor for the `bootstrap` → `member-expression` routes. Measure canvas-footprint impact before changing global ELK spacing. These diagnostics are placement-only and do not establish that global routes are valid.
