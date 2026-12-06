@@ -104,3 +104,49 @@ test('route validator rejects a closed-wall crossing and accepts a portal crossi
   assert.equal(openResult.valid, true);
   assert.equal(openResult.wallObstructionPairs, 0);
 });
+
+test('builds and validates portal crossings on all four wall sides', () => {
+  const cases = [
+    {side: 'top', center: {x: 50, y: 0}, route: [{x: 50, y: -4}, {x: 50, y: 4}]},
+    {side: 'right', center: {x: 100, y: 40}, route: [{x: 96, y: 40}, {x: 104, y: 40}]},
+    {side: 'bottom', center: {x: 50, y: 80}, route: [{x: 50, y: 76}, {x: 50, y: 84}]},
+    {side: 'left', center: {x: 0, y: 40}, route: [{x: -4, y: 40}, {x: 4, y: 40}]}
+  ];
+  for (const [index, fixture] of cases.entries()) {
+    const geometry = buildSubsystemPortalGeometry(box, [
+      portal('side-' + fixture.side, fixture.side, fixture.center, 12)
+    ]);
+    const result = validateRouteAgainstWallGeometry(fixture.route, geometry);
+    assert.equal(result.valid, true, fixture.side + ' portal should permit its crossing');
+    assert.equal(result.wallObstructionPairs, 0, fixture.side + ' crossing must not hit solid wall');
+    assert.equal(geometry.metrics.wallRectangleOverlapPairs, 0);
+    assert.equal(geometry.metrics.wallCoverageGaps, 0);
+  }
+});
+
+test('portals near each of the four corners preserve corner wall coverage', () => {
+  const fixtures = [
+    {side: 'top', center: {x: 6, y: 0}},
+    {side: 'top', center: {x: 94, y: 0}},
+    {side: 'bottom', center: {x: 6, y: 80}},
+    {side: 'bottom', center: {x: 94, y: 80}},
+    {side: 'left', center: {x: 0, y: 6}},
+    {side: 'left', center: {x: 0, y: 74}},
+    {side: 'right', center: {x: 100, y: 6}},
+    {side: 'right', center: {x: 100, y: 74}}
+  ];
+  for (const fixture of fixtures) {
+    const geometry = buildSubsystemPortalGeometry(box, [
+      portal('corner-' + fixture.side + '-' + fixture.center.x + '-' + fixture.center.y,
+        fixture.side, fixture.center, 4)
+    ]);
+    assert.equal(geometry.metrics.wallRectangleOverlapPairs, 0,
+      fixture.side + ' portal must not overlap corner wall pieces');
+    assert.equal(geometry.metrics.wallCoverageGaps, 0,
+      fixture.side + ' portal must preserve wall coverage');
+    assert.equal(
+      geometry.metrics.obstacleArea + geometry.metrics.openingArea,
+      geometry.metrics.wallArea
+    );
+  }
+});
