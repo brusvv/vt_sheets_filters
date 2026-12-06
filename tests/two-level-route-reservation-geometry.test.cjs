@@ -77,3 +77,29 @@ test('route measurement reports length, segment count, bends, and orthogonality'
     nonOrthogonalSegments: 0
   });
 });
+
+
+test('full-route reservation includes endpoint segments but preserves a trimmed proxy escape', () => {
+  const obstacles = buildReservationObstacles({
+    points: [
+      {x: 0, y: 0},
+      {x: 10, y: 0},
+      {x: 10, y: 20},
+      {x: 30, y: 20},
+      {x: 30, y: 40}
+    ]
+  }, 'full', 0.2, [0, 1, 2, 3], 2);
+
+  assert.deepEqual(obstacles.map(({id, x, y, width, height}) => ({id, x, y, width, height})), [
+    {id: 'full:0', x: 2, y: -0.1, width: 8, height: 0.2},
+    {id: 'full:1', x: 9.9, y: 0, width: 0.2, height: 20},
+    {id: 'full:2', x: 10, y: 19.9, width: 20, height: 0.2},
+    {id: 'full:3', x: 29.9, y: 20, width: 0.2, height: 18}
+  ]);
+});
+
+test('endpoint-trimmed reservation rejects a clearance that consumes an endpoint segment', () => {
+  assert.throws(() => buildReservationObstacles({
+    points: [{x: 0, y: 0}, {x: 5, y: 0}, {x: 5, y: 10}]
+  }, 'too-large', 0.1, [0, 1], 5), /consumes/);
+});
