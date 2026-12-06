@@ -120,9 +120,9 @@ test('routing graph preserves all container and outer-proxy obstacles with exact
 test('routing graph rejects duplicate or missing endpoint proxy identities', () => {
   const placement = {subsystemContainers: []};
   const item = {edgeRef: 'e1'};
-  const source = {id: 'source', edgeRef: 'e1', role: 'source',
+  const source = {id: 'source', edgeRef: 'e1', role: 'source', side: 'right',
     rect: {x: 0, y: 0, width: 2, height: 2}};
-  const target = {id: 'target', edgeRef: 'e1', role: 'target',
+  const target = {id: 'target', edgeRef: 'e1', role: 'target', side: 'left',
     rect: {x: 3, y: 0, width: 2, height: 2}};
   assert.throws(() => buildCorridorMatrixRoutingGraph(
     placement, [source, source, target], [item]
