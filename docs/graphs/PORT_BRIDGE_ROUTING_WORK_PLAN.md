@@ -752,3 +752,19 @@ Exact tested run: [Interactive graph push 47676066007](https://github.com/brusvv
 The reservation removes neither the route-pair conflict nor the global conflict burden. In both directions Libavoid moves the same pair's crossing to a different segment: approximately (10432.73, 8007.58) when rerouting 831, and approximately (9532.75, 8007.58) when rerouting 42. The first reroute is shorter and has fewer bends, but creates five additional route crossings; the reverse direction creates nine.
 
 **Decision:** reject crossing-segment-only reservation. The next controlled diagnostic adds two full-interior-route reservations: reserve all interior segments of edge 42 and reroute 831, then reserve all interior segments of 831 and reroute 42. Endpoint-adjacent stubs remain unreserved to avoid blocking proxy attachment. The two existing segment-only cases remain as controls. This tests whether the conflict is merely displaced along the reserved route or whether Libavoid can find a genuinely separate corridor. No production allocator, renderer, graph generator, Apps Script runtime, or production route pipeline is changed. Stage A remains open; Stage B remains blocked; PR #21 remains Draft.
+
+
+### Full-interior-route reservation result — 2026-12-06
+
+Exact tested HEAD: `fff339ce2aa3837b1522d0601a6969f23c2caba1`. Interactive graph PR run [47679003660](https://github.com/brusvv/vt_sheets_filters/actions/runs/47679003660), reservation artifact [16000058958](https://github.com/brusvv/vt_sheets_filters/actions/runs/47679003660/artifacts/16000058958). The corrected baseline reproduced 13 crossing pairs, 0 overlaps, and 0 touchings across the 40-route diagnostic sample.
+
+| Reservation scope | Direction | Crossings after | New crossings | Overlaps | Touchings | Route length delta | Bend delta | Target 42 ↔ 831 crossing |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| Crossing segment | Reserve 42, reroute 831 | 18 | +5 | 0 | 0 | -71.80 | -4 | Remains |
+| Crossing segment | Reserve 831, reroute 42 | 22 | +9 | 0 | 0 | 0.00 | -2 | Remains |
+| Full interior route | Reserve 42, reroute 831 | 18 | +5 | 0 | 0 | -71.80 | -4 | Remains |
+| Full interior route | Reserve 831, reroute 42 | 16 | +3 | 0 | 0 | +1,508.04 | 0 | Remains |
+
+Coordinate inspection shows that all four reroutes exploit an endpoint-adjacent segment left unreserved for proxy attachment. In the 42-reserved cases the crossing moves to edge 42's final segment at approximately (10432.73, 8007.58). In the 831-reserved/full-interior case it moves to edge 831's final segment at approximately (11185.75, 5529.22). The full-interior reservation therefore does not constitute a full route separation constraint. The best of these four still adds three crossings and a 1,508.04-unit detour.
+
+**Decision:** reject both crossing-segment and full-interior-only reservation. The next bounded test reserves every route segment, including endpoint-adjacent segments, but trims a 10-unit escape window at each actual proxy attachment point. This tests whether the remaining endpoint corridor is the sole bypass while retaining a small attachment clearance. The smoke will continue to check exact proxy attachment, route orthogonality, container/proxy obstacles, reservation obstacles, and aggregate route-pair metrics. Diagnostic-only; no production routing changes. Stage A remains open; Stage B remains blocked; PR #21 remains Draft.
