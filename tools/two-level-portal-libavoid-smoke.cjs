@@ -33,12 +33,16 @@ function segmentHitsRectInterior(a, b, rect, epsilon = 1e-6) {
   return true;
 }
 
-function buildPortalSmokeGraph(geometry, suffix, proxyY = 48) {
+function buildPortalSmokeGraph(geometry, suffix, proxyY = 48, proxyRects = null) {
+  const proxies = proxyRects || {
+    inner: {x: 92, y: proxyY - 2, width: 4, height: 4},
+    outer: {x: 102, y: proxyY - 2, width: 4, height: 4}
+  };
   return {
     id: 'portal-libavoid-smoke:' + suffix,
     children: [
-      {id: 'inner-proxy', x: 92, y: proxyY - 2, width: 4, height: 4},
-      {id: 'outer-proxy', x: 102, y: proxyY - 2, width: 4, height: 4},
+      {id: 'inner-proxy', ...proxies.inner},
+      {id: 'outer-proxy', ...proxies.outer},
       ...geometry.wallObstacles.map(wall => ({
         id: suffix + ':' + wall.id,
         x: wall.x, y: wall.y, width: wall.width, height: wall.height
@@ -46,6 +50,53 @@ function buildPortalSmokeGraph(geometry, suffix, proxyY = 48) {
     ],
     edges: [{id: 'portal-smoke-edge', source: 'inner-proxy', target: 'outer-proxy'}]
   };
+}
+
+function sideProxyRects(side, coordinate) {
+  if (side === 'top') return {
+    inner: {x: coordinate - 2, y: 4, width: 4, height: 4},
+    outer: {x: coordinate - 2, y: -6, width: 4, height: 4}
+  };
+  if (side === 'bottom') return {
+    inner: {x: coordinate - 2, y: 92, width: 4, height: 4},
+    outer: {x: coordinate - 2, y: 102, width: 4, height: 4}
+  };
+  if (side === 'left') return {
+    inner: {x: 4, y: coordinate - 2, width: 4, height: 4},
+    outer: {x: -6, y: coordinate - 2, width: 4, height: 4}
+  };
+  return {
+    inner: {x: 92, y: coordinate - 2, width: 4, height: 4},
+    outer: {x: 102, y: coordinate - 2, width: 4, height: 4}
+  };
+}
+
+function routeCrossesPortal(points, portal, container, wallThickness) {
+  const horizontalWall = portal.side === 'top' || portal.side === 'bottom';
+  const coordinate = horizontalWall ? portal.center.x : portal.center.y;
+  const boundary = portal.side === 'top' ? container.y :
+    portal.side === 'bottom' ? container.y + container.height :
+    portal.side === 'left' ? container.x : container.x + container.width;
+  const slabMin = portal.side === 'top' || portal.side === 'left'
+    ? boundary : boundary - wallThickness;
+  const slabMax = slabMin + wallThickness;
+  return points.slice(1).some((point, index) => {
+    const a = points[index], b = point;
+    if (horizontalWall) {
+      return Math.abs(a.x - b.x) <= 1e-6 &&
+        Math.min(a.x, b.x) <= portal.center.x + portal.width / 2 &&
+        Math.max(a.x, b.x) >= portal.center.x - portal.width / 2 &&
+        Math.min(a.y, b.y) <= slabMin + wallThickness + 1e-6 &&
+        Math.max(a.y, b.y) >= slabMin - 1e-6 &&
+        a.x >= portal.center.x - portal.width / 2 - 1e-6 &&
+        a.x <= portal.center.x + portal.width / 2 + 1e-6;
+    }
+    return Math.abs(a.y - b.y) <= 1e-6 &&
+      Math.min(a.x, b.x) <= slabMax + 1e-6 &&
+      Math.max(a.x, b.x) >= slabMin - 1e-6 &&
+      a.y >= portal.center.y - portal.width / 2 - 1e-6 &&
+      a.y <= portal.center.y + portal.width / 2 + 1e-6;
+  });
 }
 
 function countWallObstructionPairs(points, wallObstacles) {
@@ -290,6 +341,76 @@ async function runPortalLibavoidSmoke(routeEdges) {
     throw new Error('multi-portal route did not use only its intended portal');
   }
 
+  // Exercise the real Libavoid wrapper on every wall side and at both
+  // corner-adjacent portal positions on each side. These are integration
+  // fixtures, not only pure geometry/validator assertions.
+  const sideIntegrationFixtures = [
+    {side: 'top', coordinate: 6}, {side: 'top', coordinate: 94},
+    {side: 'right', coordinate: 6}, {side: 'right', coordinate: 94},
+    {side: 'bottom', coordinate: 6}, {side: 'bottom', coordinate: 94},
+    {side: 'left', coordinate: 6}, {side: 'left', coordinate: 74}
+  ];
+  let sideIntegrationRouteCount = 0;
+  let sideIntegrationWallObstructions = 0;
+  let sideIntegrationPortalMisses = 0;
+  for (const [index, fixture] of sideIntegrationFixtures.entries()) {
+    const center = fixture.side === 'top' ? {x: fixture.coordinate, y: 0} :
+      fixture.side === 'bottom' ? {x: fixture.coordinate, y: 100} :
+      fixture.side === 'left' ? {x: 0, y: fixture.coordinate} :
+      {x: 100, y: fixture.coordinate};
+    const sidePortal = {
+      edgeRef: 'side-integration-' + index,
+      originalIndex: index,
+      role: 'source',
+      subsystem: 'smoke',
+      side: fixture.side,
+      center,
+      width: 4
+    };
+    const sideGeometry = buildSubsystemPortalGeometry(container, [sidePortal], {
+      wallThickness: 2, obstacleBuffer: 1, epsilon: 0.05
+    });
+    const proxies = sideProxyRects(fixture.side, fixture.coordinate);
+    const sideRoutes = await routeEdges(
+      buildPortalSmokeGraph(sideGeometry, 'side-' + index, 48, proxies),
+      {
+        routingType: 'orthogonal',
+        shapeBufferDistance: 1,
+        idealNudgingDistance: 2,
+        segmentPenalty: 10,
+        crossingPenalty: 0
+      }
+    );
+    if (!(sideRoutes instanceof Map) || sideRoutes.size !== 1 ||
+        !sideRoutes.has('portal-smoke-edge')) {
+      throw new Error('Libavoid did not route side/corner fixture ' +
+        fixture.side + ':' + fixture.coordinate);
+    }
+    const sideRoute = sideRoutes.get('portal-smoke-edge');
+    const sidePoints = routePoints(sideRoute);
+    if (sidePoints.some(point => !point ||
+        !Number.isFinite(point.x) || !Number.isFinite(point.y))) {
+      throw new Error('side/corner fixture returned non-finite route points');
+    }
+    const sideValidation = validateRouteAgainstWallGeometry(sidePoints, sideGeometry);
+    sideIntegrationWallObstructions += sideValidation.wallObstructionPairs;
+    if (!sideValidation.valid ||
+        !routeCrossesPortal(sidePoints, sidePortal, container, 2)) {
+      sideIntegrationPortalMisses++;
+      throw new Error('Libavoid route did not use its sole allocated ' +
+        fixture.side + ' portal at ' + fixture.coordinate + ': ' +
+        JSON.stringify({points: sidePoints, validation: sideValidation}));
+    }
+    const attachmentFailures =
+      Number(!pointOnRectBoundary(sideRoute.sourcePoint, proxies.inner)) +
+      Number(!pointOnRectBoundary(sideRoute.targetPoint, proxies.outer));
+    if (attachmentFailures !== 0) {
+      throw new Error('side/corner fixture proxy attachment failed: ' +
+        fixture.side + ':' + fixture.coordinate);
+    }
+    sideIntegrationRouteCount++;
+  }
+
   return {
     routes: routes.size,
     points: points.length,
@@ -307,7 +428,11 @@ async function runPortalLibavoidSmoke(routeEdges) {
       Math.min(point.x, points[index - 1].x) <= 98 + 1e-6 &&
       Math.max(point.x, points[index - 1].x) >= 100 - 1e-6)?.y ?? null,
     portalWidth: portal.width,
-    wallSegments: geometry.wallObstacles.length
+    wallSegments: geometry.wallObstacles.length,
+    sideIntegrationFixtureCount: sideIntegrationFixtures.length,
+    sideIntegrationRouteCount,
+    sideIntegrationWallObstructions,
+    sideIntegrationPortalMisses
   };
 }
 
