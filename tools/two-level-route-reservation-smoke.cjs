@@ -41,8 +41,6 @@ const ROUTING_PARAMETERS = Object.freeze({
   performUnifyingNudgingPreprocessingStep: true,
   nudgeSharedPathsWithCommonEndPoint: true
 });
-const EPSILON = 1e-6;
-
 function routeIdFor(edgeRef) {
   return 'outer-corridor-matrix-edge:' + encodeURIComponent(edgeRef);
 }
@@ -185,8 +183,11 @@ async function runRouteReservationSmoke(graph, elk, routeEdges, options = {}) {
     );
     graphForReroute.children.push(...reservationObstacles);
     const resultMap = await routeEdges(graphForReroute, ROUTING_PARAMETERS);
-    const result = resultMap && resultMap.get(routeIdFor(rerouteItem.edgeRef));
-    if (!result)  throw new Error('Libavoid did not return the reserved reroute for ' + label);
+    if (!(resultMap instanceof Map) || resultMap.size !== 1) {
+      throw new Error('reserved reroute inventory mismatch for ' + label);
+    }
+    const result = resultMap.get(routeIdFor(rerouteItem.edgeRef));
+    if (!result) throw new Error('Libavoid did not return the reserved reroute for ' + label);
     const rerouted = toRouteRecord(rerouteItem, result);
     const sourceProxy = proxyByIdentity.get(rerouteItem.edgeRef + '\u0000source');
     const targetProxy = proxyByIdentity.get(rerouteItem.edgeRef + '\u0000target');
