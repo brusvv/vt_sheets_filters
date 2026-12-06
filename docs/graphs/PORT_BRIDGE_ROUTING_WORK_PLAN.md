@@ -785,3 +785,19 @@ The next diagnostic extends only the measured crossing segment along its own axi
 The 40-route 683-top baseline, routing parameters, full obstacle inventory, and exact endpoint attachments remain unchanged. The output retains the exact barrier rectangle, target-pair crossing result, aggregate crossing/overlap/touching deltas, and route length/bend deltas. The helper has unit coverage for horizontal and vertical extensions and invalid extension values.
 
 This remains a diagnostic-only hypothesis. A longer finite barrier may still be bypassed around its ends, or may force a detour that creates other conflicts. No production allocator, renderer, graph generator, Apps Script runtime, or route pipeline is changed. The new exact-head CI result and artifact must be inspected before accepting or rejecting the barrier approach. Stage A remains open; Stage B remains blocked; PR #21 remains Draft.
+
+
+### Corridor-barrier reservation results — 2026-12-06
+
+The exact-head reservation artifact from Interactive Graph PR run [47685839728](https://github.com/brusvv/vt_sheets_filters/actions/runs/47685839728/artifacts/16002714213) reproduces the accepted 40-route 683-top baseline: 13 crossing pairs, zero overlaps, and zero touchings. The four segment-extension variants were measured against that same baseline:
+
+| Reserved route / rerouted route | Extension | Target 42 ↔ 831 | Total crossings | Overlaps | Touchings | Route length delta | Bend delta |
+|---|---:|---|---:|---:|---:|---:|---:|
+| 42 / 831 | 500 | remains | 18 (+5) | 0 | 0 | −71.80 | −4 |
+| 831 / 42 | 500 | remains | 22 (+9) | 0 | 0 | 0 | −2 |
+| 42 / 831 | 1,000 | removed | 16 (+3) | 0 | 0 | +424.16 | −2 |
+| 831 / 42 | 1,000 | remains | 22 (+9) | 0 | 0 | +234.98 | 0 |
+
+Only the 1,000-unit horizontal barrier on edge 42 removes the target crossing. Its obstacle spans approximately x=7,315.13–11,432.73 at y=7,014.25, and the rerouted edge 831 takes a substantially longer detour. The candidate still adds three other route-pair crossings, so it is rejected as a geometry improvement. The vertical edge-831 barriers do not remove the target crossing. All four variants retain zero overlap and touching pairs.
+
+The follow-up extends the same measured crossing segment in both directions by 1,500 and 2,000 units. This is a bounded diagnostic to determine whether a longer horizontal barrier can reduce the three residual new crossings; it is not an invitation to accept a barrier that blocks unrelated proxies, containers, or routes. Exact-head results remain pending. No production allocator, renderer, graph generator, Apps Script runtime, or production routing pipeline is changed. Stage A remains open, Stage B remains blocked, and PR #21 remains Draft.
