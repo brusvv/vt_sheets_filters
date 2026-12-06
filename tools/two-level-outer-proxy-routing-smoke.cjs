@@ -131,15 +131,7 @@ async function runOuterProxyRoutingSmoke(graph, elk, routeEdges, options = {}) {
       selectedEdgeRefs.length + ', received ' + (routes instanceof Map ? routes.size : 'non-Map'));
   }
 
-  const proxyById = new Map(proxyDiagnostic.proxies.map(proxy => [proxy.id, proxy]));
   const edgeRefSet = new Set(selectedEdgeRefs);
-  const selectedProxyIds = new Set();
-  for (const edgeRef of edgeRefSet) {
-    selectedProxyIds.add(proxyDiagnostic.proxies.find(proxy =>
-      proxy.edgeRef === edgeRef && proxy.role === 'source').id);
-    selectedProxyIds.add(proxyDiagnostic.proxies.find(proxy =>
-      proxy.edgeRef === edgeRef && proxy.role === 'target').id);
-  }
   const obstacleBuffer = options.obstacleBuffer ?? 1;
   let attachmentFailures = 0;
   let nonFiniteRoutes = 0;
@@ -157,6 +149,7 @@ async function runOuterProxyRoutingSmoke(graph, elk, routeEdges, options = {}) {
       proxy.edgeRef === edgeRef && proxy.role === 'source');
     const targetProxy = proxyDiagnostic.proxies.find(proxy =>
       proxy.edgeRef === edgeRef && proxy.role === 'target');
+    const endpointProxyIds = new Set([sourceProxy.id, targetProxy.id]);
     const points = routePoints(route);
     const finite = points.length >= 2 && points.every(point =>
       point && Number.isFinite(point.x) && Number.isFinite(point.y));
@@ -181,7 +174,7 @@ async function runOuterProxyRoutingSmoke(graph, elk, routeEdges, options = {}) {
         }
       }
       for (const proxy of proxyDiagnostic.proxies) {
-        if (selectedProxyIds.has(proxy.id)) continue;
+        if (endpointProxyIds.has(proxy.id)) continue;
         if (segmentHitsRectInterior(a, b, expandRect(proxy.rect, obstacleBuffer))) {
           unrelatedProxyObstructionPairs++;
         }
