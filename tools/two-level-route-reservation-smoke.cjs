@@ -290,7 +290,7 @@ async function runRouteReservationSmoke(graph, elk, routeEdges, options = {}) {
   // Corridor-barrier experiment: extend only the measured crossing segment
   // along its own axis. This tests whether the rerouted edge can still bypass
   // the reservation around a finite segment endpoint.
-  const barrierExtensions = [500, 1000];
+  const barrierExtensions = [500, 1000, 1500, 2000];
   const corridorBarrierResults = [];
   for (const extension of barrierExtensions) {
     corridorBarrierResults.push(await runDirection(
