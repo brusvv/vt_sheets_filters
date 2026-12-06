@@ -40,6 +40,7 @@ async function runPortalProxyPlacementSmoke(graph, elk, options = {}) {
       diagnosticOnly: true,
       metrics: outerProxyDiagnostic.metrics,
       proxyContainerCollisionsByPair: outerProxyDiagnostic.proxyContainerCollisionsByPair,
+      proxyContainerCollisionDetailsByPair: outerProxyDiagnostic.proxyContainerCollisionDetailsByPair,
       corridorsBySubsystemPair: outerProxyDiagnostic.corridorsBySubsystemPair
     },
     elapsedMs: Date.now() - started
