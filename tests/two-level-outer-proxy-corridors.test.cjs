@@ -27,6 +27,8 @@ test('outer proxies are placed outside the declared wall with buffer-aware offse
   assert.equal(result.metrics.foreignContainerOverlapPairs, 0);
   assert.equal(result.metrics.proxyOverlapPairs, 0);
   assert.ok(Math.abs(result.metrics.minimumProxyClearance - 5.9) < 1e-9);
+  assert.ok(Math.abs(result.metrics.minimumBufferedProxyClearance - 3.9) < 1e-9);
+  assert.equal(result.metrics.proxyBufferConflictPairs, 0);
   assert.equal(result.diagnosticOnly, true);
 });
 
@@ -72,4 +74,16 @@ test('outer proxy offsets are correct on all four subsystem sides', () => {
       assert.ok(Math.abs(actual[key] - item.expected[key]) < 1e-9, item.side + ' ' + key);
     }
   }
+});
+
+test('buffer-aware diagnostic detects clearance conflicts without raw rectangle overlap', () => {
+  const box = {subsystem: 'S', x: 0, y: 0, width: 40, height: 20};
+  const ports = [
+    {edgeRef: 'e1', role: 'source', subsystem: 'S', side: 'right', x: 40, y: 7},
+    {edgeRef: 'e2', role: 'source', subsystem: 'S', side: 'right', x: 40, y: 13}
+  ];
+  const result = analyzeOuterProxyCorridors({subsystemContainers: [box]}, ports);
+  assert.equal(result.metrics.proxyOverlapPairs, 0);
+  assert.equal(result.metrics.proxyBufferConflictPairs, 1);
+  assert.equal(result.metrics.minimumBufferedProxyClearance, 0);
 });
