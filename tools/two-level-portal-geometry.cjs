@@ -118,16 +118,21 @@ function validateRouteAgainstWallGeometry(points, geometry) {
     throw new TypeError('portal wall geometry is required');
   }
   let wallObstructionPairs = 0;
+  let wallCrossingsOutsidePortals = 0;
   for (let index = 1; index < points.length; index++) {
+    let segmentBlocked = false;
     for (const wall of geometry.wallObstacles) {
       if (segmentHitsRectInterior(points[index - 1], points[index], wall)) {
         wallObstructionPairs++;
+        segmentBlocked = true;
       }
     }
+    if (segmentBlocked) wallCrossingsOutsidePortals++;
   }
   return {
     valid: wallObstructionPairs === 0,
-    wallObstructionPairs
+    wallObstructionPairs,
+    wallCrossingsOutsidePortals
   };
 }
 
@@ -221,6 +226,16 @@ function buildSubsystemPortalGeometry(container, inputPortals, options = {}) {
     });
   }
 
+  let wallCoverageUnexpectedBlocks = 0;
+  for (const portal of portals) {
+    const opening = portal.side === 'top' || portal.side === 'bottom'
+      ? makeWallRect(container, portal.side, portal.start, portal.end, wallThickness)
+      : makeWallRect(container, portal.side, portal.start, portal.end, wallThickness);
+    if (wallObstacles.some(wall => rectanglesOverlap(wall, opening))) {
+      wallCoverageUnexpectedBlocks++;
+    }
+  }
+
   const wallArea = 2 * wallThickness *
     (container.width + container.height - 2 * wallThickness);
   const openingArea = portals.reduce((sum, portal) => sum + portal.width * wallThickness, 0);
@@ -252,6 +267,7 @@ function buildSubsystemPortalGeometry(container, inputPortals, options = {}) {
       portalsOutsideWallBounds: 0,
       wallRectangleOverlapPairs,
       wallCoverageGaps: wallCoverageGap <= 1e-5 ? 0 : 1,
+      wallCoverageUnexpectedBlocks,
       wallArea,
       openingArea,
       obstacleArea
