@@ -432,3 +432,12 @@ The diagnostic was run against all 4,808 allocated source/target endpoints from 
 The first issue is a local corridor obstruction: the `experiments` container sits within the outward reach of the `bootstrap` top-side proxies. The second issue is local proxy packing: a 4-unit proxy plus a 1-unit buffer on each compared shape consumes the full 6-unit minimum center spacing.
 
 These findings do not justify a global spacing increase. Evaluate a 3.5-unit proxy candidate and a local bootstrap exit solution (alternate portal side, local subsystem repositioning, or a reserved corridor) before changing the overall meta-layout. Keep Stage A open until the outer proxies and their eventual global route corridors are validated against all third-party containers.
+
+
+### Compact outer-proxy candidate — 2026-12-06
+
+A second full-graph diagnostic compares 4-unit outer proxies with 3.5-unit proxies, using the same real endpoint inventory.
+
+The 3.5-unit candidate reduces same-subsystem buffer-envelope conflicts from 583 to zero. Its minimum buffer-aware proxy clearance is 0.5 units, and its minimum buffer-aware clearance between different subsystem proxies is 64.824 units. It does not change the 152 proxy/container intersections between `bootstrap` top-side exits and the `experiments` container.
+
+The compact candidate is therefore a promising proxy-size choice for further experiments, but it does not resolve the remaining foreign-container obstruction and is not accepted for routing yet. The next geometry experiment should compare an alternate clear portal side for the affected bootstrap endpoints with a local displacement/reserved corridor for `experiments`. Any layout adjustment must report canvas-footprint change and rerun the complete full-graph collision analysis.
