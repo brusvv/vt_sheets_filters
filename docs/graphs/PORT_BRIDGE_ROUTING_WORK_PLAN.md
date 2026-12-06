@@ -369,3 +369,19 @@ A segment-level inspection of the 13 overlapping route pairs found that most ove
 4. Only after a representative matrix has zero overlap pairs at acceptable runtime, expand sample density per bundle and then validate the complete external-edge inventory and assembled original-edge paths.
 
 Stage A remains open. Stage B remains blocked. No production renderer, production allocator, or Apps Script runtime changes are accepted by this experiment.
+
+
+### Route-overlap diagnostics and isolated penalty experiment — implementation queued in CI — 2026-12-06
+
+Following the `59d342c` result, the independent route validator now exposes `measureRoutePairDetails`. The matrix artifact includes `routePairDiagnostics.overlapPairs[]`, with both original edge identities, subsystem direction, edge type, bundle identity, segment indices, overlap endpoints, and overlap length. This preserves actionable evidence in CI artifacts rather than only aggregate counters.
+
+A focused unit test verifies that the diagnostic identifies the exact pair of original routes and the shared segment coordinates/length.
+
+The matrix CLI now accepts `--nudging=on|off`. Interactive CI runs an additional controlled candidate after the default combined-parameter experiment:
+- `crossingPenalty=1000`;
+- `idealNudgingDistance=2`;
+- all four nudging options disabled.
+
+This isolates the effect of crossing penalty from the expensive nudging preprocessing. Its JSON is uploaded separately as `two-level-outer-proxy-corridor-matrix-penalty-only`, even when the main diagnostic fails. The default combined-parameter result remains separately retained. Compare both against the earlier baseline; do not infer the result before the exact-head CI artifact is available.
+
+The next decision will use the exact conflict-pair inventory to determine whether remaining overlaps are concentrated in shared subsystem corridors and whether a local lane-ordering strategy is more appropriate than further global penalty increases.
