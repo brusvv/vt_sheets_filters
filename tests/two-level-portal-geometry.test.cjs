@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {buildSubsystemPortalGeometry} = require('../tools/two-level-portal-geometry.cjs');
+const {buildSubsystemPortalGeometry, validateRouteAgainstWallGeometry} = require('../tools/two-level-portal-geometry.cjs');
 
 const box = {x: 0, y: 0, width: 100, height: 80};
 
@@ -86,4 +86,21 @@ test('frame corners remain covered and wall strips do not overlap', () => {
 test('rejects invalid containers and wall thickness', () => {
   assert.throws(() => buildSubsystemPortalGeometry({...box, width: 0}, []), /container/);
   assert.throws(() => buildSubsystemPortalGeometry(box, [], {wallThickness: 50}), /wallThickness/);
+});
+
+
+test('route validator rejects a closed-wall crossing and accepts a portal crossing', () => {
+  const closed = buildSubsystemPortalGeometry(box, [], {
+    wallThickness: 2, obstacleBuffer: 1, epsilon: 0.05
+  });
+  const open = buildSubsystemPortalGeometry(box, [
+    portal('e1', 'right', {x: 100, y: 40}, 12)
+  ], {wallThickness: 2, obstacleBuffer: 1, epsilon: 0.05});
+  const crossing = [{x: 94, y: 40}, {x: 104, y: 40}];
+  const closedResult = validateRouteAgainstWallGeometry(crossing, closed);
+  const openResult = validateRouteAgainstWallGeometry(crossing, open);
+  assert.equal(closedResult.valid, false);
+  assert.ok(closedResult.wallObstructionPairs > 0);
+  assert.equal(openResult.valid, true);
+  assert.equal(openResult.wallObstructionPairs, 0);
 });
