@@ -624,3 +624,25 @@ The isolated edge 2901 source-side candidates both failed, so no further top/bot
 New CI job: `corridor-targeted-lane-separation-683-top-longest-first`. It holds constant the 40-route sample, 40 bundles, 35 directed subsystem pairs, obstacle inventory, one routing batch, crossing penalty 1000, nudging distance 1.5, nudging enabled, and edge 683 target → top. The sole changed routing variable is `route-order=longest-first`, which orders selected routes by descending Manhattan distance between their outer proxy centers, with deterministic tie-breaks. The comparison baseline is the existing 683-top / original-order candidate (13 crossings, zero overlaps, zero touchings).
 
 This test is diagnostic only. It does not change the production allocator, layout, or route pipeline. If longest-first does not preserve zero overlaps and improve the crossing count, do not adopt it; move to an explicit corridor reservation / lane separation model rather than continuing to permute endpoint sides.
+
+## Longest-first route-order experiment — 2026-12-06
+
+Exact-head evidence: revision `e1474c84e3dd72adf85c2d4babc9cc81dfd51e6b`, Interactive Graph PR run [47669567291](https://github.com/brusvv/vt_sheets_filters/actions/runs/47669567291), job `corridor-targeted-lane-separation-683-top-longest-first`, artifact [15996152362](https://github.com/brusvv/vt_sheets_filters/actions/runs/47669567291/artifacts/15996152362). The job completed successfully and its artifact passed route-level geometry validation with no issues.
+
+The baseline artifact from the same exact-head PR run is [15996865804](https://github.com/brusvv/vt_sheets_filters/actions/runs/47669567291/artifacts/15996865804). Both artifacts were compared programmatically by edge reference and route payload: all 40 route records are byte-for-byte-equivalent JSON objects (same edge references and identical route point arrays). The metrics are also identical:
+
+| Metric | Original order | Longest-first |
+|---|---:|---:|
+| Crossing pairs | 13 | 13 |
+| Overlap pairs | 0 | 0 |
+| Touching pairs | 0 | 0 |
+| Average route length | 5,533.57 | 5,533.57 |
+| Average bends | 3.83 | 3.83 |
+| Route validation | Pass | Pass |
+| Elapsed | 199.537 s | 285.136 s |
+
+Both route the same 40 selected representatives / 40 bundles / 35 directed subsystem pairs in one batch, with identical obstacle inventory and routing parameters. The only configured difference is the selected route insertion order. Because every route object is identical, longest-first does not alter the routing geometry in this fixture; its higher measured runtime is a single-run observation and not a stable benchmark.
+
+**Decision:** do not adopt longest-first. It preserves the 683-top baseline but yields no geometric improvement. Treat route insertion order as a low-value control for this fixture and do not spend more matrix runs on permutations unless a smaller reproducible case demonstrates order sensitivity. The next useful work is to inspect the 13 remaining crossings as corridor-level conflicts and design a targeted lane reservation/nudging experiment, rather than changing endpoint sides or route order again.
+
+Stage A remains open; Stage B remains blocked. The result is diagnostic-only and does not constitute complete original-edge routing.
