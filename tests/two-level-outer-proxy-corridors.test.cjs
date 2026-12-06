@@ -53,3 +53,23 @@ test('diagnostic validates port identity, wall side, and geometry inputs', () =>
   assert.throws(() => analyzeOuterProxyCorridors(placement, [{...ports[0], x: 9}]), /not on its declared wall/);
   assert.throws(() => analyzeOuterProxyCorridors(placement, ports, {proxySize: 0}), /proxySize must be positive/);
 });
+
+test('outer proxy offsets are correct on all four subsystem sides', () => {
+  const box = {subsystem: 'S', x: 10, y: 20, width: 30, height: 40};
+  const cases = [
+    {side: 'left', x: 10, y: 40, expected: {x: 2.95, y: 38, width: 4, height: 4}},
+    {side: 'right', x: 40, y: 40, expected: {x: 43.05, y: 38, width: 4, height: 4}},
+    {side: 'top', x: 25, y: 20, expected: {x: 23, y: 12.95, width: 4, height: 4}},
+    {side: 'bottom', x: 25, y: 60, expected: {x: 23, y: 63.05, width: 4, height: 4}}
+  ];
+  for (const [index, item] of cases.entries()) {
+    const result = analyzeOuterProxyCorridors({subsystemContainers: [box]}, [{
+      edgeRef: 'side-' + index, role: 'source', subsystem: 'S',
+      side: item.side, x: item.x, y: item.y
+    }]);
+    const actual = result.proxies[0].rect;
+    for (const key of ['x', 'y', 'width', 'height']) {
+      assert.ok(Math.abs(actual[key] - item.expected[key]) < 1e-9, item.side + ' ' + key);
+    }
+  }
+});
