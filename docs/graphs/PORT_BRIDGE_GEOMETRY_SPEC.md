@@ -306,3 +306,40 @@ This advances the Libavoid geometry evidence but does not close Stage A. Still o
 - test proxy placement against actual graph nodes before beginning Stage B.
 
 No production routing, renderer, graph generator, Apps Script, or dependency behavior was changed. Stage A remains **not yet fully accepted**; do not begin Stage B until the remaining acceptance items are closed.
+
+
+### Exact portal identity and Libavoid buffer-boundary validation — 2026-12-06
+
+The route validator now checks the wall crossing itself, not only intersections with the wall rectangles.
+
+Implementation in `tools/two-level-portal-geometry.cjs`:
+- `validateRouteAgainstWallGeometry(points, geometry, expectedPortal)` detects route segments that touch a subsystem wall slab and requires a complete orthogonal crossing.
+- When `expectedPortal` is supplied, the expected `edgeRef + role` must exist in the geometry and the route must cross that exact portal exactly once.
+- A crossing through another portal, a partial entry into a wall slab, a diagonal shortcut, or a route that never crosses the expected portal is invalid.
+- The validator checks the *usable* interval after obstacle buffering, not just the raw opening interval. It reports `portalIdentityMismatches`, `portalBufferClearanceFailures`, and `portalCrossingCountMismatch` separately.
+- The geometry builder rejects a portal whose width is not greater than `2 * (obstacleBuffer + epsilon)`, because the configured obstacle buffer would otherwise consume the entire opening.
+
+Buffer semantics:
+- The `@mr_mint/elkjs-libavoid` README documents `shapeBufferDistance` as padding around obstacles: https://github.com/MrMint/elkjs-libavoid
+- The underlying Adaptagrams Libavoid documentation describes `shapeBufferDistance` as spacing added to the sides of each shape when determining obstacle sizes: https://www.adaptagrams.org/documentation/namespaceAvoid.html
+- Therefore, the geometry option `obstacleBuffer` must match the `shapeBufferDistance` passed to Libavoid. The effective portal interval is inset by `obstacleBuffer + epsilon` at both ends.
+
+Tests added:
+- exact edgeRef/role identity, including a route that uses a different portal on the same wall;
+- exactly one expected crossing and rejection when the route never crosses;
+- partial wall entry and diagonal shortcut rejection;
+- rejection of openings consumed by the configured buffer;
+- acceptance inside the buffered usable interval and rejection inside the raw interval but outside the usable interval.
+
+The Libavoid smoke now also exercises a safe buffer-boundary route and an unsafe raw-opening route with the installed wrapper, in addition to the eight side/corner fixtures, closed-wall control, outside-clearance control, and multi-portal control.
+
+CI evidence for branch HEAD `b3cbd277b1006cb65d9447baa362b234ee341fe2`:
+- Interactive graph prototype, workflow run `47613762353`: **success**. Syntax checks, interactive graph tests, placement/boundary-port experiment, portal integration smoke (including exact identity and buffer-boundary controls), 64-edge Libavoid smoke, Chromium installation, and browser interaction tests all passed.
+- Node unit tests, workflow runs `47613758784` and `47613762347`: unit tests, Apps Script AST inventory, graph artifact regeneration, upload, and determinism checks passed. Mermaid syntax validation and later graph-regression/artifact steps were still running when this note was written; do not mark the complete Node workflow green until it finishes.
+
+Stage A is still not fully accepted. Remaining work:
+- define whether `wallCoverageGaps` remains a binary area-conservation flag or becomes a geometric gap count;
+- test proxy placement and attachment against actual graph nodes, not only isolated synthetic proxy rectangles;
+- validate full route corridors and subsystem-local stubs, then multi-subsystem wall interactions before assembling original-edge routes.
+
+No production routing, renderer, graph generator, Apps Script, or dependency behavior was changed. Do not start Stage B until the remaining Stage A acceptance items are closed.
