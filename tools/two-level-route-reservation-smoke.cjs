@@ -195,9 +195,12 @@ async function runRouteReservationSmoke(graph, elk, routeEdges, options = {}) {
   const proxyByIdentity = new Map(proxyDiagnostic.proxies.map(proxy => [
     proxy.edgeRef + '\u0000' + proxy.role, proxy
   ]));
-  async function runDirection(reservedRoute, rerouteRoute, rerouteItem, label, segmentIndices) {
+  async function runDirection(reservedRoute, rerouteRoute, rerouteItem, label, segmentIndices, reservationScope) {
+    const effectiveSegmentIndices = segmentIndices || Array.from(
+      {length: Math.max(0, reservedRoute.points.length - 3)}, (_, index) => index + 1
+    );
     const reservationObstacles = buildReservationObstacles(
-      reservedRoute, 'reserved-route:' + label, 0.1, segmentIndices
+      reservedRoute, 'reserved-route:' + label, 0.1, effectiveSegmentIndices
     );
     const graphForReroute = buildCorridorMatrixRoutingGraph(
       placement, proxyDiagnostic.proxies, [rerouteItem]
@@ -226,8 +229,10 @@ async function runRouteReservationSmoke(graph, elk, routeEdges, options = {}) {
     const after = measureRoute(rerouted);
     return {
       direction: label,
+      reservationScope,
       reservedOriginalIndex: reservedRoute.originalIndex,
       reroutedOriginalIndex: rerouteItem.originalIndex,
+      reservedSegmentIndexes: effectiveSegmentIndices,
       reservationObstacleCount: reservationObstacles.length,
       targetPairCrossingRemains: reservedPairCrossing,
       targetPairCrossingRemoved: !reservedPairCrossing,
@@ -244,13 +249,23 @@ async function runRouteReservationSmoke(graph, elk, routeEdges, options = {}) {
     };
   }
 
-  const reserve42 = await runDirection(
-    baselineReservedRoute, baselineRerouteRoute, rerouteItem, 'reserve-42-reroute-831',
-    baselineCrossingSegments.map(item => item.leftSegmentIndex)
+  const crossingSegment42 = baselineCrossingSegments.map(item => item.leftSegmentIndex);
+  const crossingSegment831 = baselineCrossingSegments.map(item => item.rightSegmentIndex);
+  const reserve42Crossing = await runDirection(
+    baselineReservedRoute, baselineRerouteRoute, rerouteItem, 'reserve-42-crossing-segment-reroute-831',
+    crossingSegment42, 'crossing-segment'
   );
-  const reserve831 = await runDirection(
-    baselineRerouteRoute, baselineReservedRoute, reservedItem, 'reserve-831-reroute-42',
-    baselineCrossingSegments.map(item => item.rightSegmentIndex)
+  const reserve831Crossing = await runDirection(
+    baselineRerouteRoute, baselineReservedRoute, reservedItem, 'reserve-831-crossing-segment-reroute-42',
+    crossingSegment831, 'crossing-segment'
+  );
+  const reserve42Full = await runDirection(
+    baselineReservedRoute, baselineRerouteRoute, rerouteItem, 'reserve-42-full-interior-reroute-831',
+    null, 'full-interior-route'
+  );
+  const reserve831Full = await runDirection(
+    baselineRerouteRoute, baselineReservedRoute, reservedItem, 'reserve-831-full-interior-reroute-42',
+    null, 'full-interior-route'
   );
 
   return {
@@ -272,7 +287,7 @@ async function runRouteReservationSmoke(graph, elk, routeEdges, options = {}) {
         points: baselineRerouteRoute.points}
     },
     routingParameters: ROUTING_PARAMETERS,
-    results: [reserve42, reserve831]
+    results: [reserve42Crossing, reserve831Crossing, reserve42Full, reserve831Full]
   };
 }
 
