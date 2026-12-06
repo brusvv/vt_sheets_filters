@@ -389,6 +389,36 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
+  corridor-targeted-lane-separation-683-top-longest-first:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install Libavoid routing dependencies
+        run: npm install --no-save --package-lock=false elkjs@0.12.2 @mr_mint/elkjs-libavoid@0.5.0
+      - name: Route 683-top matrix with longest-first order
+        run: >-
+          node tools/two-level-outer-proxy-corridor-matrix-smoke.cjs
+          --crossing-penalty=1000
+          --ideal-nudging-distance=1.5
+          --nudging=on
+          --route-order=longest-first
+          --lane-move=683:target:top
+          --write=artifacts/two-level-outer-proxy-corridor-matrix-lane-move-683-top-longest-first.json
+      - name: Upload 683-top longest-first matrix artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: two-level-outer-proxy-corridor-matrix-lane-move-683-top-longest-first
+          path: artifacts/two-level-outer-proxy-corridor-matrix-lane-move-683-top-longest-first.json
+          if-no-files-found: warn
+          retention-days: 7
+
   validate:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
