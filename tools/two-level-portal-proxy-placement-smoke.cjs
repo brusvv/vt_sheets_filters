@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {layoutTwoLevelSubsystems} = require('./two-level-subsystem-layout.cjs');
 const {allocateBoundaryPorts} = require('./two-level-boundary-ports.cjs');
-const {buildInnerPortalProxies} = require('./two-level-portal-proxies.cjs');
+const {buildInnerPortalProxies, validateInnerPortalConnectors} = require('./two-level-portal-proxies.cjs');
 const {buildTwoLevelRoutingPlan} = require('./two-level-routing-plan.cjs');
 
 async function runPortalProxyPlacementSmoke(graph, elk, options = {}) {
@@ -13,6 +13,9 @@ async function runPortalProxyPlacementSmoke(graph, elk, options = {}) {
   const placement = await layoutTwoLevelSubsystems(graph, elk);
   const allocation = allocateBoundaryPorts(graph, placement, options);
   const proxyResult = buildInnerPortalProxies(placement, allocation.ports, options);
+  const connectorValidation = validateInnerPortalConnectors(
+    placement, allocation.ports, proxyResult.proxies, options
+  );
   if (proxyResult.metrics.proxies !== plan.inventory.crossSubsystemEdges * 2) {
     throw new Error('inner proxy inventory does not contain one proxy per original edge endpoint');
   }
@@ -28,6 +31,7 @@ async function runPortalProxyPlacementSmoke(graph, elk, options = {}) {
     placement: placement.metrics,
     boundaryPorts: allocation.metrics,
     proxies: proxyResult.metrics,
+    portalConnectors: connectorValidation,
     elapsedMs: Date.now() - started
   };
 }

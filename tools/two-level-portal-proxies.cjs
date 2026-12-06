@@ -1,5 +1,11 @@
 'use strict';
 
+const {
+  buildSubsystemPortalGeometry,
+  validateRouteAgainstWallGeometry
+} = require('./two-level-portal-geometry.cjs');
+
+
 const SIDES = new Set(['left', 'right', 'top', 'bottom']);
 
 function finiteRect(rect) {
@@ -160,4 +166,98 @@ function buildInnerPortalProxies(placement, ports, options = {}) {
   };
 }
 
-module.exports = {buildInnerPortalProxies, overlaps};
+
+function validateInnerPortalConnectors(placement, ports, proxies, options = {}) {
+  if (!placement || !Array.isArray(placement.subsystemContainers) ||
+      !Array.isArray(ports) || !Array.isArray(proxies)) {
+    throw new TypeError('placement containers, ports, and proxies are required');
+  }
+  const portalWidth = options.portalWidth ?? 3.5;
+  if (!Number.isFinite(portalWidth) || portalWidth <= 0) {
+    throw new RangeError('portalWidth must be a positive finite number');
+  }
+  const proxyByIdentity = new Map(proxies.map(proxy =>
+    [proxy.edgeRef + '\u0000' + proxy.role, proxy]));
+  if (proxyByIdentity.size !== proxies.length || proxies.length !== ports.length) {
+    throw new Error('inner proxy inventory does not match portal endpoint inventory');
+  }
+  const portsBySubsystem = new Map();
+  for (const port of ports) {
+    if (!portsBySubsystem.has(port.subsystem)) portsBySubsystem.set(port.subsystem, []);
+    portsBySubsystem.get(port.subsystem).push(port);
+  }
+  const containerBySubsystem = new Map(
+    placement.subsystemContainers.map(box => [box.subsystem, box])
+  );
+  let connectorCount = 0;
+  let wallObstructionPairs = 0;
+  let wallCrossingsOutsidePortals = 0;
+  let portalIdentityMismatches = 0;
+  let portalBufferClearanceFailures = 0;
+  let portalCrossingCountMismatch = 0;
+  let wallCoverageGaps = 0;
+  let wallCoverageUnexpectedBlocks = 0;
+  let portalGeometryCount = 0;
+
+  for (const [subsystem, subsystemPorts] of portsBySubsystem) {
+    const container = containerBySubsystem.get(subsystem);
+    if (!container) throw new Error('missing subsystem container for connector geometry: ' + subsystem);
+    const portalInputs = subsystemPorts.map(port => ({
+      edgeRef: port.edgeRef,
+      originalIndex: port.originalIndex,
+      role: port.role,
+      subsystem,
+      side: port.side,
+      center: {x: port.x, y: port.y},
+      width: portalWidth
+    }));
+    const geometry = buildSubsystemPortalGeometry(container, portalInputs, options);
+    portalGeometryCount++;
+    wallCoverageGaps += geometry.metrics.wallCoverageGaps;
+    wallCoverageUnexpectedBlocks += geometry.metrics.wallCoverageUnexpectedBlocks;
+    const geometryPortalByIdentity = new Map(geometry.portals.map(portal =>
+      [portal.edgeRef + '\u0000' + portal.role, portal]));
+
+    for (const port of subsystemPorts) {
+      const identity = port.edgeRef + '\u0000' + port.role;
+      const proxy = proxyByIdentity.get(identity);
+      const expectedPortal = geometryPortalByIdentity.get(identity);
+      if (!proxy || !expectedPortal) throw new Error('missing proxy or portal geometry for ' + identity);
+      const validation = validateRouteAgainstWallGeometry(
+        [proxy.facePoint, proxy.port], geometry, expectedPortal
+      );
+      wallObstructionPairs += validation.wallObstructionPairs;
+      wallCrossingsOutsidePortals += validation.wallCrossingsOutsidePortals;
+      portalIdentityMismatches += validation.portalIdentityMismatches;
+      portalBufferClearanceFailures += validation.portalBufferClearanceFailures;
+      portalCrossingCountMismatch += validation.portalCrossingCountMismatch;
+      if (!validation.valid) {
+        throw new Error('inner proxy portal connector failed geometry validation for ' +
+          identity + ': ' + JSON.stringify(validation));
+      }
+      connectorCount++;
+    }
+  }
+
+  const metrics = {
+    connectorCount,
+    portalGeometryCount,
+    portalWidth,
+    wallObstructionPairs,
+    wallCrossingsOutsidePortals,
+    portalIdentityMismatches,
+    portalBufferClearanceFailures,
+    portalCrossingCountMismatch,
+    wallCoverageGaps,
+    wallCoverageUnexpectedBlocks
+  };
+  if (connectorCount !== ports.length || wallObstructionPairs ||
+      wallCrossingsOutsidePortals || portalIdentityMismatches ||
+      portalBufferClearanceFailures || portalCrossingCountMismatch ||
+      wallCoverageGaps || wallCoverageUnexpectedBlocks) {
+    throw new Error('inner portal connector acceptance failed: ' + JSON.stringify(metrics));
+  }
+  return metrics;
+}
+
+module.exports = {buildInnerPortalProxies, validateInnerPortalConnectors, overlaps};

@@ -395,3 +395,14 @@ CI evidence on HEAD `269788e0289a44f094d903144cea5215f9c1d7d4`:
 The Node workflow now publishes generated artifacts only from the feature-branch push workflow. Pull-request runs no longer attempt to push from detached HEAD.
 
 This closes the actual-node **inner proxy placement** check only. Router attachment to proxy boundaries, outer proxies, inter-container corridor clearance, local stubs, and complete route assembly remain open. Stage A is not yet accepted.
+
+
+### Inner proxy-to-portal connector validation — 2026-12-06
+
+The full-graph inner-proxy smoke now validates the direct connector from each proxy's wall-facing face point to the allocated boundary point. It builds wall geometry per subsystem using 3.5-unit openings and runs the shared route validator with the exact `edgeRef + role` identity for every connector.
+
+The measured minimum center spacing is 6. With obstacle buffer 1 and epsilon 0.05, the 3.5-unit portal width leaves a 5.6-unit required center spacing. Any side that cannot satisfy the buffer-aware clearance fails closed during geometry construction.
+
+Acceptance metrics across the full set of 4,808 connectors must all be zero: wall-obstacle intersections, crossings outside portals, portal identity mismatches, buffer-clearance failures, crossing-count mismatches, wall-coverage gaps, and unexpected blocks inside openings.
+
+This is still only the short inner-proxy-to-boundary connector. Node-card-to-proxy local stubs, outer proxies, inter-container global corridors, and complete route assembly remain unimplemented.

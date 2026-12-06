@@ -3,7 +3,7 @@
 **Updated:** 2026-12-06  
 **Branch:** `feat/interactive-project-graph`  
 **Specification:** [PORT_BRIDGE_GEOMETRY_SPEC.md](./PORT_BRIDGE_GEOMETRY_SPEC.md)  
-**Status:** Stage A prototype and full-graph inner-proxy placement smoke are implemented and push-CI-verified on HEAD `269788e`; Stage A acceptance remains open. Stage B is not authorized yet.
+**Status:** Full-graph inner-proxy placement and portal-connector geometry checks are implemented; the latest exact-head CI is pending. Stage A acceptance remains open. Stage B is not authorized yet.
 
 ## Goal
 
@@ -22,7 +22,7 @@ The original-edge identity must remain stable throughout the process. The final 
 | All-side integration | Four sides and eight corner-adjacent Libavoid fixtures | CI verified |
 | Negative controls | Closed wall, outside-clearance, wrong portal, partial crossing, diagonal shortcut | Implemented / tested |
 | Wall coverage | Cell-partition gap and unexpected-block detection with mutation tests | Implemented in this update |
-| Real graph-node inner-proxy placement | Full-graph smoke creates 4,808 buffered inner proxies and checks actual node/proxy and proxy/proxy collisions | Implemented; CI verified |
+| Real graph-node inner-proxy placement and wall connectors | Full-graph smoke creates 4,808 inner proxies and validates each wall-facing connector against its exact buffered portal | Implemented; CI pending |
 | Outer proxy corridor and inter-container clearance | Not implemented; current smoke proves only inner proxy placement | Open |
 | Local source/target stubs | Not implemented | Open |
 | Multi-subsystem wall interactions | Only isolated/same-wall multi-portal fixtures exist | Open |
@@ -43,7 +43,7 @@ The original-edge identity must remain stable throughout the process. The final 
 - [x] Geometric coverage checker with deliberate missing-wall and blocked-opening mutations.
 - [x] Place buffered inner proxies against actual full-graph node rectangles; verify boundary-face alignment, subsystem interior bounds, unique edge endpoint identity, and zero node/proxy or proxy/proxy overlaps.
 - [ ] Verify outer proxy placement and corridor clearance between adjacent subsystem containers.
-- [ ] Validate that every route segment remains in its assigned local/global corridor, not merely outside wall rectangles.
+- [ ] Validate outer/global route segments inside assigned inter-subsystem corridors, not merely outside wall rectangles.
 - [x] Record exact-head push CI for the full-graph inner-proxy implementation.
 
 **Exit rule:** do not start Stage B until every Stage A item is checked, the full CI for one exact HEAD is green, and the spec plus this plan record the same evidence.
@@ -147,3 +147,19 @@ Full-graph proxy placement metrics:
 - placement smoke elapsed approximately 970 ms in the recorded CI run.
 
 The proxy smoke does not validate local card-to-proxy stubs, outer proxy attachment, or inter-container global corridors. Stage A remains open.
+
+
+## Inner proxy-to-portal connector validation — 2026-12-06
+
+The real-graph proxy smoke now also validates the short orthogonal connector from each inner proxy's wall-facing boundary point to its allocated subsystem boundary point.
+
+For every subsystem, the smoke constructs the actual wall geometry using one opening per allocated endpoint. The portal width is 3.5 units; with the current obstacle buffer of 1 and epsilon of 0.05, adjacent opening envelopes require 5.6 units of center spacing, within the measured minimum 6-unit spacing. The geometry builder rejects any side group that cannot satisfy this clearance.
+
+Each connector is passed through `validateRouteAgainstWallGeometry` with its exact `edgeRef + role`. Acceptance requires:
+- one complete orthogonal wall crossing through the expected portal;
+- zero wall-obstacle intersections;
+- zero crossings outside allocated openings;
+- zero identity, buffer-clearance, or crossing-count mismatches;
+- zero wall coverage gaps or unexpected opening blocks.
+
+This proves the inner proxy's short portal connector against the generated geometry for the full graph. It does not route from the actual node card to the inner proxy, does not create outer proxies, and does not prove a global inter-subsystem corridor. Those remain open.

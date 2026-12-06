@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {buildInnerPortalProxies} = require('../tools/two-level-portal-proxies.cjs');
+const {buildInnerPortalProxies, validateInnerPortalConnectors} = require('../tools/two-level-portal-proxies.cjs');
 
 function placement() {
   return {
@@ -69,4 +69,34 @@ test('inner proxy placement fails closed when the buffered interior is too small
   assert.throws(() => buildInnerPortalProxies(small, [{
     edgeRef: 'e', role: 'source', subsystem: 'alpha', side: 'right', x: 8, y: 4
   }]), /does not fit inside the buffered subsystem interior/);
+});
+
+
+test('inner proxy connectors cross only their exact buffered portal', () => {
+  const placed = placement();
+  const proxies = buildInnerPortalProxies(placed, ports);
+  const result = validateInnerPortalConnectors(placed, ports, proxies.proxies);
+  assert.equal(result.connectorCount, 2);
+  assert.equal(result.portalGeometryCount, 2);
+  assert.equal(result.wallObstructionPairs, 0);
+  assert.equal(result.wallCrossingsOutsidePortals, 0);
+  assert.equal(result.portalIdentityMismatches, 0);
+  assert.equal(result.portalBufferClearanceFailures, 0);
+  assert.equal(result.portalCrossingCountMismatch, 0);
+  assert.equal(result.wallCoverageGaps, 0);
+  assert.equal(result.wallCoverageUnexpectedBlocks, 0);
+});
+
+test('inner proxy connector geometry rejects openings that violate adjacent-port clearance', () => {
+  const placed = placement();
+  const crowdedPorts = [
+    {...ports[0], edgeRef: 'e1', y: 47},
+    {...ports[0], edgeRef: 'e2', originalIndex: 1, y: 53},
+    ports[1]
+  ];
+  const proxies = buildInnerPortalProxies(placed, crowdedPorts);
+  assert.throws(
+    () => validateInnerPortalConnectors(placed, crowdedPorts, proxies.proxies, {portalWidth: 5}),
+    /portal clearance envelopes overlap/
+  );
 });
