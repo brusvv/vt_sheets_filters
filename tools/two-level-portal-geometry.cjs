@@ -157,11 +157,16 @@ function validateRouteAgainstWallGeometry(points, geometry, expectedPortal = nul
       !['source', 'target'].includes(expectedPortal.role))) {
     throw new TypeError('expected portal identity must include edgeRef and role');
   }
+  if (expectedPortal && !geometry.portals?.some(portal =>
+      portal.edgeRef === expectedPortal.edgeRef && portal.role === expectedPortal.role)) {
+    throw new RangeError('expected portal identity is not present in the geometry');
+  }
 
   let wallObstructionPairs = 0;
   let wallCrossingsOutsidePortals = 0;
   let portalIdentityMismatches = 0;
   const portalCrossings = [];
+  let expectedPortalCrossingCount = 0;
   const sides = ['top', 'right', 'bottom', 'left'];
 
   for (let index = 1; index < points.length; index++) {
@@ -187,6 +192,7 @@ function validateRouteAgainstWallGeometry(points, geometry, expectedPortal = nul
       const identityMatches = matchingPortal && (!expectedPortal ||
         (matchingPortal.edgeRef === expectedPortal.edgeRef &&
           matchingPortal.role === expectedPortal.role));
+      if (identityMatches && expectedPortal) expectedPortalCrossingCount++;
       portalCrossings.push({
         segmentIndex: index - 1,
         side,
@@ -203,11 +209,15 @@ function validateRouteAgainstWallGeometry(points, geometry, expectedPortal = nul
     }
   }
 
+  const portalCrossingCountMismatch = expectedPortal && expectedPortalCrossingCount !== 1 ? 1 : 0;
   return {
-    valid: wallObstructionPairs === 0 && wallCrossingsOutsidePortals === 0,
+    valid: wallObstructionPairs === 0 && wallCrossingsOutsidePortals === 0 &&
+      portalCrossingCountMismatch === 0,
     wallObstructionPairs,
     wallCrossingsOutsidePortals,
     portalIdentityMismatches,
+    portalCrossingCountMismatch,
+    expectedPortalCrossingCount,
     portalCrossings
   };
 }
