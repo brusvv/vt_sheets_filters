@@ -5,7 +5,7 @@ const path = require('node:path');
 const {layoutTwoLevelSubsystems} = require('./two-level-subsystem-layout.cjs');
 const {allocateBoundaryPorts} = require('./two-level-boundary-ports.cjs');
 const {buildInnerPortalProxies, validateInnerPortalConnectors} = require('./two-level-portal-proxies.cjs');
-const {analyzeOuterProxyCorridors} = require('./two-level-outer-proxy-corridors.cjs');
+const {analyzeOuterProxyCorridors, evaluateAlternateSideAssignments} = require('./two-level-outer-proxy-corridors.cjs');
 const {buildTwoLevelRoutingPlan} = require('./two-level-routing-plan.cjs');
 
 async function runPortalProxyPlacementSmoke(graph, elk, options = {}) {
@@ -23,6 +23,11 @@ async function runPortalProxyPlacementSmoke(graph, elk, options = {}) {
   const compactProxySize = options.compactProxySize ?? 3.5;
   const compactOuterProxyDiagnostic = analyzeOuterProxyCorridors(
     placement, allocation.ports, {...options, proxySize: compactProxySize}
+  );
+  const bootstrapExitAlternatives = evaluateAlternateSideAssignments(
+    placement, allocation.ports,
+    {subsystem: 'bootstrap', neighborSubsystem: 'member-expression', currentSide: 'top'},
+    {...options, proxySize: compactProxySize}
   );
   if (proxyResult.metrics.proxies !== plan.inventory.crossSubsystemEdges * 2) {
     throw new Error('inner proxy inventory does not contain one proxy per original edge endpoint');
@@ -52,6 +57,7 @@ async function runPortalProxyPlacementSmoke(graph, elk, options = {}) {
       metrics: compactOuterProxyDiagnostic.metrics,
       proxyContainerCollisionsByPair: compactOuterProxyDiagnostic.proxyContainerCollisionsByPair
     },
+    bootstrapExitAlternatives,
     elapsedMs: Date.now() - started
   };
 }
