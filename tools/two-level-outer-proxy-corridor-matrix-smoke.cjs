@@ -9,7 +9,7 @@ const {
   analyzeOuterProxyCorridors,
   buildAlternateSideAssignment
 } = require('./two-level-outer-proxy-corridors.cjs');
-const {measureRoutePairs} = require('./validate-two-level-routing-geometry.cjs');
+const {measureRoutePairs, measureRoutePairDetails} = require('./validate-two-level-routing-geometry.cjs');
 
 const BOOTSTRAP_SELECTOR = Object.freeze({
   subsystem: 'bootstrap',
@@ -488,6 +488,7 @@ async function runOuterProxyCorridorMatrixSmoke(graph, elk, routeEdges, options 
   }
 
   const routePairMetrics = measureRoutePairs(routeRecords);
+  const routePairOverlapDetails = measureRoutePairDetails(routeRecords);
   const expectedRouteCount = selectedItems.length;
   if (routesById.size !== expectedRouteCount || routeRecords.length !== expectedRouteCount) {
     throw new Error('corridor matrix route inventory is incomplete');
@@ -581,6 +582,7 @@ async function runOuterProxyCorridorMatrixSmoke(graph, elk, routeEdges, options 
     validation: {passed: validationIssues.length === 0, issues: validationIssues},
     metrics,
     outwardFaceAttachmentIssues,
+    routePairDiagnostics: {overlapPairs: routePairOverlapDetails},
     corridors: corridorResults,
     routes: routeRecords
   };
