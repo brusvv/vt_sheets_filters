@@ -38,6 +38,8 @@ test('diagnostic reports outer proxy collisions with foreign subsystem container
   const result = analyzeOuterProxyCorridors(placement, ports);
   assert.ok(result.metrics.foreignContainerOverlapPairs > 0);
   assert.ok(result.proxyContainerCollisionsByPair['A <-> C'] > 0);
+  assert.ok(result.proxyContainerCollisionDetailsByPair['A <-> C'].proxySideCounts.right > 0);
+  assert.equal(result.metrics.containerOverlapPairs, 0);
 });
 
 test('diagnostic reports proxy-to-proxy collisions and tightest subsystem pair', () => {
@@ -85,6 +87,8 @@ test('buffer-aware diagnostic detects clearance conflicts without raw rectangle 
   const result = analyzeOuterProxyCorridors({subsystemContainers: [box]}, ports);
   assert.equal(result.metrics.proxyOverlapPairs, 0);
   assert.equal(result.metrics.proxyBufferConflictPairs, 1);
+  assert.equal(result.metrics.sameSubsystemProxyBufferConflictPairs, 1);
+  assert.equal(result.metrics.crossSubsystemProxyBufferConflictPairs, 0);
   assert.equal(result.metrics.minimumBufferedProxyClearance, 0);
 });
 
@@ -102,4 +106,15 @@ test('foreign-container buffer conflict is reported before raw overlap', () => {
   assert.equal(result.metrics.foreignContainerBufferConflictPairs, 1);
   assert.ok(result.metrics.minimumForeignContainerClearance > 0);
   assert.equal(result.metrics.minimumBufferedForeignContainerClearance, 0);
+});
+
+test('container overlaps and the tightest container pair are reported', () => {
+  const placement = {subsystemContainers: [
+    {subsystem: 'A', x: 0, y: 0, width: 10, height: 10},
+    {subsystem: 'B', x: 9, y: 0, width: 10, height: 10}
+  ]};
+  const result = analyzeOuterProxyCorridors(placement, []);
+  assert.equal(result.metrics.containerOverlapPairs, 1);
+  assert.equal(result.metrics.minimumContainerClearance, 0);
+  assert.equal(result.metrics.tightestContainerPair, 'A <-> B');
 });
