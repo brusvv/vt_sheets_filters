@@ -184,7 +184,7 @@ async function runCheckpointMatrix(graph, elk, checkpoint) {
 }
 
 async function main() {
-  const graphPath = process.argv.find(arg => !arg.startsWith('--')) ||
+  const graphPath = process.argv.slice(2).find(arg => !arg.startsWith('--')) ||
     path.join(__dirname, '../analysis/graph.json');
   const outputArg = process.argv.find(arg => arg.startsWith('--write='));
   const outputPath = outputArg ? path.resolve(outputArg.slice('--write='.length)) : null;
@@ -227,7 +227,7 @@ async function main() {
       subsystemContainerObstructionPairs: metrics.subsystemContainerObstructionPairs
     }))
   }, null, 2));
-  if (results.some(result => !result.validation.passed)) process.exitCode = 1;
+  if (!baselineMatchesExpected || results.some(result => !result.validation.passed)) process.exitCode = 1;
 }
 
 main().catch(error => {
