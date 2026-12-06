@@ -669,3 +669,11 @@ On exact revision `c6e0d529d2dfe16058ae2a5ef3223bac9d5c0cfe`, the isolated CI jo
 The candidate has 16 crossing pairs, 5,768.54 average route length, and 3.83 average bends (410.853 s). Compared with the 683-top-only baseline it removes three pairs but adds six, including the still-present 1090 ↔ 2901 and a new 34 ↔ 2901. Compared with 683-top + 141-top it adds 34 ↔ 2901 and removes none. Therefore moving edge 2901's sorting source to the bottom is rejected.
 
 The next isolated test moves that same source endpoint to the top while keeping 683 target → top and 141 target → top. No production allocator, renderer, graph generator, Apps Script runtime, or route pipeline is changed. Stage A remains open; Stage B remains blocked.
+
+### Edge 2901 source → top: rejected; isolate its effect from edge 141 — 2026-12-06
+
+At exact revision `8ea720f8b2b91246e0fa53e097207b8273a3ddf8`, the combined candidate `683 target → top + 141 target → top + 2901 source → top` produced 25 crossing pairs and 13 overlap pairs. Average route length is 5,688.36 and average bends 3.77. The 40-route diagnostic matrix still has zero endpoint attachment failures, non-orthogonal or zero-length segments, subsystem-container obstructions, or unrelated-proxy obstructions, but the overlap validator fails.
+
+The 13 overlap pairs include a 6,635.992-unit shared segment between edges 141 and 683 and shared lanes around y≈5392.8 / 5393.4 involving 71, 1090, 2899, and 2901. Edge 2901's source endpoint is assigned to the sorting top wall, where it shares the wall with 18 other ports (19 total; center spacing 130.6). This candidate is rejected.
+
+Two new tests isolate the edge 2901 source-side assignment while leaving edge 141's target on its original left side: `683 target → top + 2901 source → top` and `683 target → top + 2901 source → bottom`. The tests use the same selected route set and routing parameters. They are diagnostic only; Stage A remains open and Stage B remains blocked.
