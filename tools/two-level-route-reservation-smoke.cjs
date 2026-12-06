@@ -257,7 +257,7 @@ async function runRouteReservationSmoke(graph, elk, routeEdges, options = {}) {
       }))
     );
     const reservationObstacleProxyConflicts = reservationObstacles.flatMap(obstacle =>
-      proxies.filter(proxy => rectanglesOverlapInterior(obstacle, proxy.rect)).map(proxy => ({
+      proxyDiagnostic.proxies.filter(proxy => rectanglesOverlapInterior(obstacle, proxy.rect)).map(proxy => ({
         obstacleId: obstacle.id, proxyId: proxy.id
       }))
     );
