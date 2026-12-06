@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {analyzeOuterProxyCorridors} = require('../tools/two-level-outer-proxy-corridors.cjs');
+const {analyzeOuterProxyCorridors, evaluateAlternateSideAssignments} = require('../tools/two-level-outer-proxy-corridors.cjs');
 
 function fixture() {
   const placement = {subsystemContainers: [
@@ -128,4 +128,36 @@ test('3.5-unit outer proxies retain positive buffered spacing at six-unit center
   const result = analyzeOuterProxyCorridors({subsystemContainers: [box]}, ports, {proxySize: 3.5});
   assert.equal(result.metrics.proxyBufferConflictPairs, 0);
   assert.ok(Math.abs(result.metrics.minimumBufferedProxyClearance - 0.5) < 1e-9);
+});
+
+test('alternate-side evaluation re-slots moved and existing endpoints without mutating input', () => {
+  const placement = {subsystemContainers: [
+    {subsystem: 'A', x: 0, y: 0, width: 100, height: 100},
+    {subsystem: 'B', x: 180, y: 0, width: 30, height: 30},
+    {subsystem: 'C', x: 0, y: 180, width: 30, height: 30}
+  ]};
+  const ports = [
+    {edgeRef: 'move-1', role: 'source', subsystem: 'A', neighborSubsystem: 'B',
+      side: 'top', x: 50, y: 0},
+    {edgeRef: 'stay-1', role: 'source', subsystem: 'A', neighborSubsystem: 'C',
+      side: 'right', x: 100, y: 50}
+  ];
+  const before = JSON.stringify(ports);
+  const result = evaluateAlternateSideAssignments(placement, ports, {
+    subsystem: 'A', neighborSubsystem: 'B', currentSide: 'top'
+  }, {proxySize: 3.5});
+  assert.equal(result.selectedEndpointCount, 1);
+  assert.deepEqual(result.candidates.map(item => item.side), ['left', 'right', 'bottom']);
+  assert.equal(result.candidates.find(item => item.side === 'right').resultingSidePortCount, 2);
+  assert.ok(result.candidates.every(item => item.movedEndpointCount === 1));
+  assert.equal(JSON.stringify(ports), before);
+});
+
+test('alternate-side evaluation rejects selectors that match no endpoints', () => {
+  const placement = {subsystemContainers: [
+    {subsystem: 'A', x: 0, y: 0, width: 100, height: 100}
+  ]};
+  assert.throws(() => evaluateAlternateSideAssignments(placement, [], {
+    subsystem: 'A', neighborSubsystem: 'B', currentSide: 'top'
+  }), /matched no ports/);
 });
