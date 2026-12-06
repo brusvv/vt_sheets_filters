@@ -693,3 +693,11 @@ The top-side candidate has nine overlaps. In addition to short sorting-lane over
 Artifacts: [top source assignment](https://github.com/brusvv/vt_sheets_filters/actions/runs/47667604486/artifacts/15995478402) · [bottom source assignment](https://github.com/brusvv/vt_sheets_filters/actions/runs/47667604486/artifacts/15995144619).
 
 **Decision:** reject both assignments. Further top/bottom reassignment of edge 2901 is not justified under the current route-order and corridor strategy. A subsequent diagnostic should alter a distinct routing control and compare against the unchanged 683-top baseline. These measurements remain diagnostic-only; `completeOriginalEdgeRouting=false`, Stage A remains open, and Stage B remains blocked. No production routing or rendering code is changed.
+
+### Longest-first route-order experiment — 2026-12-06
+
+Exact-head revision: `e1474c84e3dd72adf85c2d4babc9cc81dfd51e6b`, Interactive Graph PR run [47669567291](https://github.com/brusvv/vt_sheets_filters/actions/runs/47669567291), artifact [15996152362](https://github.com/brusvv/vt_sheets_filters/actions/runs/47669567291/artifacts/15996152362). The candidate keeps edge 683 target → top and changes only the diagnostic route order to `longest-first`. It passes route-level validation with an empty issue list.
+
+Compared with the same-run original-order baseline artifact [15996865804](https://github.com/brusvv/vt_sheets_filters/actions/runs/47669567291/artifacts/15996865804), all 40 route objects and their point arrays are exactly identical. Both report 13 crossing pairs, zero overlaps, zero touchings, average route length 5,533.57, and 3.83 average bends. The route-order change therefore has no geometric effect in this matrix.
+
+**Decision:** retain original order; reject longest-first as a useful optimization because it does not change geometry. Continue with corridor-level analysis of the 13 remaining crossings. This remains a 40-route diagnostic sample with `completeOriginalEdgeRouting=false`; Stage A remains open and Stage B blocked.
