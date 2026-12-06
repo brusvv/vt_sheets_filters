@@ -613,6 +613,16 @@ if (require.main === module) {
       options.crossingPenalty = Number(arg.slice('--crossing-penalty='.length));
     } else if (arg.startsWith('--ideal-nudging-distance=')) {
       options.idealNudgingDistance = Number(arg.slice('--ideal-nudging-distance='.length));
+    } else if (arg.startsWith('--nudging=')) {
+      const mode = arg.slice('--nudging='.length);
+      if (mode !== 'on' && mode !== 'off') {
+        throw new Error('--nudging must be on or off');
+      }
+      const enabled = mode === 'on';
+      options.nudgeOrthogonalSegmentsConnectedToShapes = enabled;
+      options.nudgeOrthogonalTouchingColinearSegments = enabled;
+      options.performUnifyingNudgingPreprocessingStep = enabled;
+      options.nudgeSharedPathsWithCommonEndPoint = enabled;
     } else if (arg.startsWith('--write=')) {
       outputPath = path.resolve(arg.slice('--write='.length));
     } else if (!arg.startsWith('--')) {
