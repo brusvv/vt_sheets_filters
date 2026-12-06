@@ -448,3 +448,21 @@ The compact candidate is therefore a promising proxy-size choice for further exp
 The outer-proxy placement smoke also evaluates alternative sides for the currently obstructed `bootstrap` → `member-expression` endpoint group. It reassigns only the selected endpoints, re-slots them with existing ports on each candidate side, and checks resulting side spacing and all outer-proxy collisions against foreign subsystem containers and other proxies.
 
 The candidates are left, right, and bottom (the current top assignment is the obstructed baseline). This is an analysis-only transformation: it does not modify the production boundary-port allocator, subsystem placement, or routing. A candidate is viable only if it clears the foreign-container obstruction, introduces no new buffer-envelope conflicts, and leaves sufficient port spacing. Full-graph candidate metrics are required before choosing a side.
+
+
+
+### Full-graph alternate bootstrap exit-side results — 2026-12-06
+
+On branch HEAD `aff792c860db523ee2fa3d6b0789b4da301c1cea`, the full-graph smoke evaluated the 152 `bootstrap` → `member-expression` endpoints currently assigned to the top wall. It hypothetically re-slotted those endpoints on each alternate side, together with the existing ports on that side, and rebuilt all 4,808 outer proxies using the 3.5-unit compact candidate.
+
+| Side | Port spacing | Foreign-container overlaps | Buffered foreign-container conflicts | Minimum buffered foreign-container clearance | Proxy buffer conflicts |
+|---|---:|---:|---:|---:|---:|
+| Left | 6.0 | 0 | 0 | 18.25 | 0 |
+| Right | 6.0 | 0 | 0 | 18.280 | 0 |
+| Bottom | 7.699 | 0 | 0 | 39.236 | 0 |
+
+All three sides clear the previous 152 proxy/container intersections and preserve the 6-unit minimum port-spacing requirement. The bottom side is the leading candidate because it has the greatest port spacing and the greatest minimum buffered clearance from foreign containers. The minimum buffered cross-subsystem proxy clearance remains approximately 64.824 for the left and bottom alternatives and 44.900 for the right alternative.
+
+This is still a hypothetical placement diagnostic. It does not update the actual boundary-port allocator, create routed outer-proxy attachments, or validate global corridor paths. The bottom-side assignment is selected only for the next experimental routing fixture; it is not accepted as a production allocation or a completed Stage A gate.
+
+Exact-head CI for the experiment: interactive graph workflow [47623003879](https://github.com/brusvv/vt_sheets_filters/actions/runs/47623003879) and Node workflow [47623003920](https://github.com/brusvv/vt_sheets_filters/actions/runs/47623003920) both succeeded.
