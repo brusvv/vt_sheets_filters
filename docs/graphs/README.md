@@ -43,14 +43,6 @@ Markdown hosts without Mermaid support can still use the table and the complete 
 |READS|11|
 |WRITES|9|
 
-## Experimental routing work
-
-The bounded subsystem-wall portal geometry experiment is documented separately:
-- [Portal geometry specification](./PORT_BRIDGE_GEOMETRY_SPEC.md)
-- [Port-bridge routing work plan and acceptance gates](./PORT_BRIDGE_ROUTING_WORK_PLAN.md)
-
-The experiment is not production routing. Stage A currently has pure geometry, route validation, and bounded Libavoid smoke coverage; it remains unaccepted until the remaining graph-node, local-stub, and multi-subsystem gates are closed.
-
 ## Interpretation notes
 
 - CALL represents resolved direct Identifier calls only.
