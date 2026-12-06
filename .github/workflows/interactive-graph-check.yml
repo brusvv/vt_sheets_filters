@@ -419,6 +419,29 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
+  corridor-local-route-reservation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install Libavoid route reservation dependencies
+        run: npm install --no-save --package-lock=false elkjs@0.12.2 @mr_mint/elkjs-libavoid@0.5.0
+      - name: Run bounded 42-831 local route reservation comparison
+        run: node tools/two-level-route-reservation-smoke.cjs --write=artifacts/two-level-route-reservation-smoke.json
+      - name: Upload local route reservation artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: two-level-local-route-reservation-42-831
+          path: artifacts/two-level-route-reservation-smoke.json
+          if-no-files-found: warn
+          retention-days: 7
+
   validate:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
