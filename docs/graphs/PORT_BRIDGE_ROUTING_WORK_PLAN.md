@@ -1014,3 +1014,22 @@ The 48-edge overlap inventory is not random: it includes long shared horizontal 
 Decision: accept 40/41 only as structurally valid diagnostic samples; reject 48. Do not test 56/64/100/512 on this unchanged setup. Next investigate the 48-edge conflicting edge groups and corridor allocation, then design a targeted experiment that changes one factor at a time and preserves full route-pair validation. A zero-overlap 40-route matrix is still only a representative diagnostic, not Stage A exit evidence.
 
 Stage A remains open. The remaining explicit Stage A blockers are outer-proxy placement/clearance between adjacent subsystem containers and validation of actual outer/global route segments within assigned corridors. The 48-edge rejection reinforces that the latter is not yet solved. Stage B remains blocked; PR #21 remains Draft. No production renderer, allocator, graph generator, Apps Script runtime, or production routing pipeline was modified.
+
+
+## 48-edge conflict isolation checkpoint — 2026-12-07
+
+The isolated 48-edge diagnostic completed in push run [47888155481](https://github.com/brusvv/vt_sheets_filters/actions/runs/47888155481), artifact [16094115641](https://github.com/brusvv/vt_sheets_filters/actions/runs/47888155481/artifacts/16094115641). The full validate job, Node tests, and PR Interactive Graph checks passed on HEAD `ff5c885286b8589d1399607f6ba63539324aba03`.
+
+Two 48-edge variants were compared:
+
+| Variant | Crossings | Overlaps | Touchings | Route validation | Elapsed |
+|---|---:|---:|---:|---|---:|
+| Original order, baseline 48 (previous sequential series) | 31 | 16 | 0 | fail | 677,399 ms |
+| Longest-first, same 48 set | 31 | 16 | 0 | fail | 478,184 ms |
+| Original order + move edge 1091 target to top | 24 | 12 | 0 | fail | 334,380 ms |
+
+Longest-first did not change the overlap inventory. Moving only edge 1091 target from the left to the top side removed the long 1090/1091 shared segment and reduced crossings by 7 and overlap pairs by 4. It did not solve the sample: 12 overlap pairs remain. The moved route length increased from 12,397 to 17,789.75 layout units, showing that the conflict was avoided by a substantial detour rather than by a free local adjustment. No endpoint attachment, orthogonality, zero-length, container obstruction, or unrelated proxy obstruction failures were reported.
+
+The remaining overlap inventory still includes the core→config group 141/142/684 sharing a ~5,385-unit segment around y=5392.35; 1090/2899 and 1090/71 interactions around y=5392.8; 42/259 and 815/818/2912 around y=5798.96 (or 6104.16 in the unmodified baseline); 831/942 around y=8013.3; and 844/2901 around y=5393.4. This confirms several independent corridor congestion groups, not a single 1091-only defect.
+
+A follow-up diagnostic job now tests three independent variants: move only edge 141 target to top, only edge 142 target to top, or only edge 684 target to top (each retains the baseline 683 move). No production allocator or renderer change is made. Do not advance to 56/64 until at least one 48-edge configuration is geometrically accepted and all remaining conflicts are explained. Stage A remains open; Stage B remains blocked; PR #21 remains Draft.
