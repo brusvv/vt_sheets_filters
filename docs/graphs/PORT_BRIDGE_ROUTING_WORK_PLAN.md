@@ -942,3 +942,8 @@ The retried validate job completed every required step, including the portal rou
 The main PR workflow still reports failure because the separate experimental matrix jobs include intentionally rejected nudging and endpoint-side candidates whose strict geometry commands return non-zero (and one bottom-side experiment was cancelled). Those are exploratory comparisons, not required acceptance gates. The canonical 683-top baseline and the main validate job pass. The workflow is being adjusted so expected-negative diagnostic candidate steps do not mark the entire PR workflow red; their artifacts and logs remain uploaded for review. The gating validate job remains strict.
 
 The 40-route acceptance matrix still covers only 40 of 2,916 original edges. Do not mark Stage A complete, do not unblock Stage B, and do not promote any reservation/checkpoint/alternate-lane candidate into production routing. PR #21 remains Draft.
+
+
+### PR/push separation for diagnostic routing experiments — 2026-12-07
+
+The corridor lane, nudging, checkpoint, and local-reservation jobs are research/diagnostic comparisons, not PR acceptance gates. They now run only for branch push events. Pull-request validation retains the gating `validate` job (including the canonical 40-route matrix, portal Libavoid smoke, 64-edge sample, and browser suite) plus the separate Node unit-test workflow. On push, exploratory candidate steps keep `continue-on-error: true` and upload their artifacts, so expected-negative geometry candidates remain inspectable without turning a successful required PR validation into a red check. This is CI scheduling/status semantics only; it does not change routing code or acceptance criteria.
