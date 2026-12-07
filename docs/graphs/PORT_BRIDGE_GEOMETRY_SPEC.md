@@ -924,3 +924,18 @@ A same-runner sequential series (40 → 41 → 48) completed in push run [478647
 The 41-edge addition changes one of 40 common route geometries. At 48 routes, 24 of 41 common routes change, seven routes are added, and 16 overlap pairs appear. The overlap set includes several long co-linear segments around y≈5392.8, especially among edges 141, 142, 684 and 1090, 1091, 2899. The 48-edge run is therefore rejected. The near-2.39x runtime versus the 40-route control also makes a blind increase to 56/64 unjustified.
 
 The 40-edge matrix remains a representative diagnostic only: it is not complete original-edge routing, and its remaining 13 crossings are not zero. Neither it nor the clean 41-edge result closes Stage A. The outstanding Stage A acceptance items remain outer proxy placement/corridor clearance between adjacent subsystem containers and actual global route-segment validation inside assigned corridors. Stage B remains blocked; PR #21 remains Draft. No production routing behavior is changed by this experiment.
+
+
+### 48-edge conflict isolation evidence — 2026-12-07
+
+Run [47888155481](https://github.com/brusvv/vt_sheets_filters/actions/runs/47888155481), artifact [16094115641](https://github.com/brusvv/vt_sheets_filters/actions/runs/47888155481/artifacts/16094115641), tested route order and one endpoint-side change against the same 48-edge sample.
+
+| Variant | Crossings | Overlaps | Touchings |
+|---|---:|---:|---:|
+| Baseline 48 | 31 | 16 | 0 |
+| Longest-first | 31 | 16 | 0 |
+| Edge 1091 target moved to top | 24 | 12 | 0 |
+
+Longest-first does not improve the overlap set. Moving edge 1091 target to the top removes its long overlap with edge 1090 and reduces the number of overlap pairs from 16 to 12, but creates a substantial detour (route length 17,789.75 versus 12,397). The sample still fails geometry acceptance. Proxy placement and attachment checks remain clean.
+
+The outstanding congestion includes the core→config routes 141/142/684, the sorting/filtering routes around 1090/1091/2899, and several independent route pairs/groups in the 5798.96 and 8013.3 corridors. Follow-up tests isolate target-side changes for 141, 142, and 684 individually. These are diagnostic experiments only; production routing behavior remains unchanged.
