@@ -617,7 +617,7 @@ jobs:
 
 
   corridor-matrix-48-isolation:
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[routing-48-research]')
+    if: github.event_name == 'push'
     needs: validate
     runs-on: ubuntu-24.04
     timeout-minutes: 45
