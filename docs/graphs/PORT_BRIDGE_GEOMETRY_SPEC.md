@@ -939,3 +939,23 @@ Run [47888155481](https://github.com/brusvv/vt_sheets_filters/actions/runs/47888
 Longest-first does not improve the overlap set. Moving edge 1091 target to the top removes its long overlap with edge 1090 and reduces the number of overlap pairs from 16 to 12, but creates a substantial detour (route length 17,789.75 versus 12,397). The sample still fails geometry acceptance. Proxy placement and attachment checks remain clean.
 
 The outstanding congestion includes the core→config routes 141/142/684, the sorting/filtering routes around 1090/1091/2899, and several independent route pairs/groups in the 5798.96 and 8013.3 corridors. Follow-up tests isolate target-side changes for 141, 142, and 684 individually. These are diagnostic experiments only; production routing behavior remains unchanged.
+
+
+### Exact-head sequential and endpoint-isolation results — 2026-12-08
+
+The exact-head push run [47924588484](https://github.com/brusvv/vt_sheets_filters/actions/runs/47924588484) passed full validation, including Chromium/browser interaction tests, and completed the sequential 40/41/48 series plus both 48-edge isolation jobs. Artifacts: [series 16109456882](https://github.com/brusvv/vt_sheets_filters/actions/runs/47924588484/artifacts/16109456882), [endpoint isolation 16109601360](https://github.com/brusvv/vt_sheets_filters/actions/runs/47924588484/artifacts/16109601360), [core-config isolation 16107789926](https://github.com/brusvv/vt_sheets_filters/actions/runs/47924588484/artifacts/16107789926).
+
+| Sample / variant | Runtime | Crossings | Overlaps | Touchings |
+|---|---:|---:|---:|---:|
+| 40, sequential control | 206,289 ms | 13 | 0 | 0 |
+| 41, incremental | 222,721 ms | 13 | 0 | 0 |
+| 48, baseline | 493,899 ms | 31 | 16 | 0 |
+| 48, longest-first | 526,637 ms | 31 | 16 | 0 |
+| 48, edge 1091 target top | 369,121 ms | 24 | 12 | 0 |
+| 48, edge 141 target top | 441,794 ms | 32 | 15 | 0 |
+| 48, edge 142 target top | 445,424 ms | 32 | 15 | 0 |
+| 48, edge 684 target top | 464,927 ms | 32 | 15 | 0 |
+
+All six 48-edge variants pass the non-pair structural checks: no boundary or outward-face attachment failures, non-finite or non-orthogonal routes, zero-length segments, subsystem-container obstruction pairs, or unrelated-proxy obstruction pairs. Their geometry validation still fails exclusively on route overlaps. The best current variant is edge 1091 target → top (24 crossings, 12 overlaps); longest-first is identical to baseline. Moving any one of 141/142/684 target sides to top leaves 15 overlaps and increases crossings to 32. These variants redistribute the core→config overlap group rather than eliminate it.
+
+The sequential 48-edge baseline remains rejected. Do not treat successful workflow/job completion as geometry acceptance: routing commands are diagnostic and artifacts must be checked for `validation.passed`. No production routing behavior or acceptance threshold changed.
