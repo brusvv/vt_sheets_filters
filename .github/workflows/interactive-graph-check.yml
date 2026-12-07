@@ -531,24 +531,6 @@ jobs:
           --ideal-nudging-distance=2
           --nudging=off
           --write=artifacts/two-level-outer-proxy-corridor-matrix-penalty-only.json
-      - name: Run longest-first corridor route-order experiment
-        if: always()
-        continue-on-error: true
-        run: >-
-          node tools/two-level-outer-proxy-corridor-matrix-smoke.cjs
-          --crossing-penalty=1000
-          --ideal-nudging-distance=6
-          --nudging=on
-          --route-order=longest-first
-          --write=artifacts/two-level-outer-proxy-corridor-matrix-longest-first.json
-      - name: Upload longest-first corridor matrix artifact
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: two-level-outer-proxy-corridor-matrix-longest-first
-          path: artifacts/two-level-outer-proxy-corridor-matrix-longest-first.json
-          if-no-files-found: warn
-          retention-days: 7
       - name: Upload crossing-penalty-only matrix artifact
         if: always()
         uses: actions/upload-artifact@v4
