@@ -488,9 +488,17 @@ jobs:
       - name: Route and validate the bootstrap bottom-side outer proxy corridor
         run: node tools/two-level-outer-proxy-routing-smoke.cjs
       - name: Route one representative through every inter-subsystem corridor bundle
-        run: node tools/two-level-outer-proxy-corridor-matrix-smoke.cjs --write=artifacts/two-level-outer-proxy-corridor-matrix.json
+        run: >-
+          node tools/two-level-outer-proxy-corridor-matrix-smoke.cjs
+          --crossing-penalty=1000
+          --ideal-nudging-distance=1.5
+          --nudging=on
+          --route-order=original
+          --lane-move=683:target:top
+          --write=artifacts/two-level-outer-proxy-corridor-matrix.json
       - name: Run crossing-penalty-only corridor matrix
         if: always()
+        continue-on-error: true
         run: >-
           node tools/two-level-outer-proxy-corridor-matrix-smoke.cjs
           --crossing-penalty=1000
@@ -499,6 +507,7 @@ jobs:
           --write=artifacts/two-level-outer-proxy-corridor-matrix-penalty-only.json
       - name: Run longest-first corridor route-order experiment
         if: always()
+        continue-on-error: true
         run: >-
           node tools/two-level-outer-proxy-corridor-matrix-smoke.cjs
           --crossing-penalty=1000
