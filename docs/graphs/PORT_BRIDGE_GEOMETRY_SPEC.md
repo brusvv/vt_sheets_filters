@@ -812,3 +812,10 @@ Added diagnostic files/job:
 The first gate is that the direct-API no-checkpoint run reproduces the accepted 40-route baseline (13 crossings, 0 overlaps, 0 touchings) and endpoint attachments. If it does not, checkpoint results are not comparable and must be discarded. A checkpoint candidate is not accepted merely because 42 ↔ 831 stops crossing: it must also avoid unrelated route crossings, overlaps/touchings, subsystem containers, outer proxies, non-orthogonal segments, and invalid endpoint attachment. All results remain diagnostic-only. No production renderer, allocator, graph generator, Apps Script runtime, or production routing pipeline is changed. Stage A remains open; Stage B remains blocked; PR #21 remains Draft.
 
 Exact-head CI for the new checkpoint experiment is pending at the time of this documentation update.
+
+
+### Checkpoint binding compatibility correction
+
+The first checkpoint CI run reached the direct Libavoid router and successfully routed the no-checkpoint control, but failed when applying the first actual checkpoint: in the pinned `libavoid-js@0.5.0-beta.5` build, `ConnRef.setRoutingCheckpoints()` resolves to the generated embind method and expects a native `CheckpointVector`; passing a JavaScript object array raises `BindingError: Cannot pass "[object Object]" as a CheckpointVector`. The convenience JavaScript adapter visible in the upstream current source is not present as an effective override in this installed beta build.
+
+The smoke now calls the generated bridge `ConnRef._setCheckpoints(packed)` directly. Its packed layout is `[x, y, arrivalDirections, departureDirections, ...]`; direction mask `15` is `ConnDirAll`, matching the adapter default. This is diagnostic compatibility code only. The exact-head rerun must still prove that the no-checkpoint baseline is 40 routes / 13 crossings / 0 overlaps / 0 touchings before checkpoint candidates are evaluated.
