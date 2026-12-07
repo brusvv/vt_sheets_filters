@@ -909,3 +909,18 @@ A point-by-point comparison with the 40-edge artifact from the same workflow run
 The 41-edge job's wall time (309,306 ms) cannot be compared directly with the concurrent 40-edge job (207,489 ms), because both ran while many other Libavoid research jobs were active. The 64-edge result from the same run failed global route-pair validation (71 crossing pairs, 46 overlaps; 35 of the 40 baseline route geometries changed). Treat the 64-edge sample as rejected, not as evidence for increasing the timeout or proceeding to larger samples.
 
 The next controlled experiment runs 40, 41, and 48 samples sequentially on one runner with the same canonical parameters, obstacle inventory, and validation logic. This is intended to separate genuine Libavoid scaling/reflow behavior from CI contention. Legacy research jobs are opt-in via `[routing-research]`; the sequential series is opt-in via `[routing-series]` and runs after the required validation job. No production routing behavior or acceptance threshold is changed.
+
+
+### Sequential corridor scaling evidence — 2026-12-07
+
+A same-runner sequential series (40 → 41 → 48) completed in push run [47864709491](https://github.com/brusvv/vt_sheets_filters/actions/runs/47864709491), artifact [16083385749](https://github.com/brusvv/vt_sheets_filters/actions/runs/47864709491/artifacts/16083385749). Parameters and obstacle inventory were held constant; each sample was routed in one Libavoid transaction.
+
+| External routes | Runtime | Crossings | Overlaps | Touchings |
+|---:|---:|---:|---:|---:|
+| 40 | 282,977 ms | 13 | 0 | 0 |
+| 41 | 301,645 ms | 13 | 0 | 0 |
+| 48 | 677,399 ms | 31 | 16 | 0 |
+
+The 41-edge addition changes one of 40 common route geometries. At 48 routes, 24 of 41 common routes change, seven routes are added, and 16 overlap pairs appear. The overlap set includes several long co-linear segments around y≈5392.8, especially among edges 141, 142, 684 and 1090, 1091, 2899. The 48-edge run is therefore rejected. The near-2.39x runtime versus the 40-route control also makes a blind increase to 56/64 unjustified.
+
+The 40-edge matrix remains a representative diagnostic only: it is not complete original-edge routing, and its remaining 13 crossings are not zero. Neither it nor the clean 41-edge result closes Stage A. The outstanding Stage A acceptance items remain outer proxy placement/corridor clearance between adjacent subsystem containers and actual global route-segment validation inside assigned corridors. Stage B remains blocked; PR #21 remains Draft. No production routing behavior is changed by this experiment.
