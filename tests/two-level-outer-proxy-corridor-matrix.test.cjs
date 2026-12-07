@@ -65,6 +65,38 @@ test('corridor representative selection is deterministic and supports multiple s
   assert.deepEqual(first.map(item => item.edgeRef), ['edge-1', 'edge-2', 'edge-3', 'edge-4']);
 });
 
+test('balanced external-edge limit selects an exact deterministic round-robin sample across all bundles', () => {
+  const plan = {
+    bundles: Array.from({length: 40}, (_, bundleIndex) => ({
+      id: 'bundle-' + bundleIndex,
+      fromSubsystem: 'source-' + bundleIndex,
+      toSubsystem: 'target-' + bundleIndex,
+      type: 'CALL',
+      edges: Array.from({length: 5}, (_, depth) => ({
+        edgeRef: 'edge-' + bundleIndex + '-' + depth,
+        originalIndex: bundleIndex * 10 + depth,
+        edge: {from: 's' + bundleIndex, to: 't' + bundleIndex, type: 'CALL'}
+      }))
+    }))
+  };
+  const first = selectBundleRepresentatives(plan, {maxExternalEdges: 100});
+  const second = selectBundleRepresentatives(plan, {maxExternalEdges: 100});
+  assert.equal(first.length, 100);
+  assert.deepEqual(first, second);
+  assert.equal(new Set(first.map(item => item.bundleId)).size, 40);
+  assert.equal(first.filter(item => item.edgeRef.endsWith('-0')).length, 40);
+  assert.equal(first.filter(item => item.edgeRef.endsWith('-1')).length, 40);
+  assert.equal(first.filter(item => item.edgeRef.endsWith('-2')).length, 20);
+  assert.equal(new Set(first.map(item => item.edgeRef)).size, 100);
+});
+
+test('balanced external-edge limit validates bundle coverage and conflicting selectors', () => {
+  const plan = samplePlan();
+  assert.throws(() => selectBundleRepresentatives(plan, {maxExternalEdges: 2}), /at least equal to bundle count/);
+  assert.throws(() => selectBundleRepresentatives(plan, {maxExternalEdges: 3, perBundle: 1}), /mutually exclusive/);
+  assert.throws(() => selectBundleRepresentatives(plan, {maxExternalEdges: 3.5}), /at least equal to bundle count/);
+});
+
 test('corridor representative selection rejects invalid plans and sample sizes', () => {
   assert.throws(() => selectBundleRepresentatives(null), /bundles/);
   assert.throws(() => selectBundleRepresentatives(samplePlan(), {perBundle: 0}), /positive integer/);
