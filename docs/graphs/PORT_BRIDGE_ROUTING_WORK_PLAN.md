@@ -866,3 +866,25 @@ The updated direct router uses the stable API for shapes, pins, connectors, and 
 
 
 The checkpoint CI job timeout is set to 30 minutes: its control and three independent checkpoint candidates each require a full 40-route matrix, so a 15-minute budget could truncate the comparison before all candidates finish. This changes only the diagnostic job budget.
+
+
+### Checkpoint experiment results — 2026-12-07
+
+The stable-API checkpoint smoke completed successfully at HEAD `737e0b761f7d5cc28ba5da4979ebeb3a282536c1`. Its no-checkpoint direct-API control reproduced the required baseline exactly: 40 selected routes, 13 crossing pairs, 0 overlap pairs, 0 touching pairs; validation passed with no issues. The control confirms the direct stable-API router is comparable to the prior accepted matrix.
+
+All three checkpoint candidates passed structural validation (no boundary/outward-face attachment failures, non-finite routes, non-orthogonal segments, zero-length segments, subsystem-container obstruction, or unrelated proxy obstruction), and all three removed the target 42 ↔ 831 crossing. However, none improved the global route-pair result:
+
+| Edge 831 checkpoint | Total crossing pairs | Overlaps | Touchings | Target 42 ↔ 831 |
+|---|---:|---:|---:|---:|
+| None (control) | 13 | 0 | 0 | 1 |
+| (10,600; 7,014.30) | 17 | 0 | 0 | 0 |
+| (10,800; 7,014.30) | 15 | 0 | 0 | 0 |
+| (11,000; 7,014.30) | 15 | 0 | 0 | 0 |
+
+New crossing pairs relative to control:
+- Checkpoint x=10,600: (34,1090), (42,942), (815,831), (831,1070), (844,1090), (1090,2901). This candidate also removes the pre-existing pair (564,1090), so the net increase is four.
+- Checkpoints x=10,800 and x=11,000: (42,942), (815,831), (831,1070). The net increase is two.
+
+Decision: reject all three checkpoint placements. The checkpoint API and smoke are now technically validated, but the routing hypothesis fails the global non-interference/quality gate. Do not promote any candidate or change production routing. The artifact is `two-level-route-checkpoint-42-831` (workflow run 47754449324, artifact ID 16031977377).
+
+The same exact-head CI run confirms Node unit tests and generated graph checks passed. The main `validate` job remains blocked: its representative inter-subsystem corridor matrix reports 28 crossing pairs and 13 overlap pairs, then exits with code 1. Several exploratory nudging and endpoint combinations also fail their strict geometry gates. PR #21 remains Draft; Stage A remains open and Stage B remains blocked.
