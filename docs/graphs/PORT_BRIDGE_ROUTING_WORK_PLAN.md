@@ -1054,3 +1054,40 @@ For commit `dea6e873acad0c7d0c75e9ef0ded4af3d1052f60`:
 - Therefore the base graph validation has PR-level success, but no new sequential corridor matrix or 141/142/684 isolation measurements exist for this exact head.
 
 Next action: obtain a fresh push run and verify that the research jobs complete and upload their JSON artifacts. Do not infer the geometry result from skipped jobs. Stage A remains open; Stage B remains blocked; PR #21 remains Draft. Production routing behavior remains unchanged.
+
+
+### Exact-head sequential scaling and core-config isolation — 2026-12-08
+
+The fresh push run [47924588484](https://github.com/brusvv/vt_sheets_filters/actions/runs/47924588484) completed on the then-current branch HEAD `deb05d6ad71b96a656969781551b7a45c7f3441c`. The complete `validate` job passed, including Chromium installation and browser interaction tests. The 40/41/48 sequential series, 48-edge endpoint isolation, and 48-edge core-config isolation jobs all completed and uploaded artifacts. Push Node tests [47924588448](https://github.com/brusvv/vt_sheets_filters/actions/runs/47924588448), PR Interactive Graph [47924602596](https://github.com/brusvv/vt_sheets_filters/actions/runs/47924602596), and PR Node tests [47924602610](https://github.com/brusvv/vt_sheets_filters/actions/runs/47924602610) also passed. The PR-triggered workflow correctly skipped push-only research jobs.
+
+Same-runner sequential series artifact [16109456882](https://github.com/brusvv/vt_sheets_filters/actions/runs/47924588484/artifacts/16109456882):
+
+| Routes | Runtime | Crossings | Overlaps | Touchings | Route validation |
+|---:|---:|---:|---:|---:|---|
+| 40 | 206,289 ms | 13 | 0 | 0 | pass |
+| 41 | 222,721 ms | 13 | 0 | 0 | pass |
+| 48 | 493,899 ms | 31 | 16 | 0 | fail |
+
+The 48-edge sequential run retains 40 bundles and 35 directed subsystem pairs, but remains diagnostic-only, with `geometryAccepted=false` and incomplete original-edge routing. Its structural checks are all clean: boundary/outward-face attachment failures, non-finite routes, non-orthogonal segments, zero-length segments, subsystem-container obstructions, and unrelated-proxy obstructions are all zero.
+
+The additional isolation results:
+
+| 48-edge variant (base edge 683 target → top retained) | Crossings | Overlaps | Touchings | Runtime | Validation |
+|---|---:|---:|---:|---:|---|
+| Baseline / original order | 31 | 16 | 0 | 493,899 ms | fail |
+| Longest-first | 31 | 16 | 0 | 526,637 ms | fail |
+| Edge 1091 target → top | 24 | 12 | 0 | 369,121 ms | fail |
+| Edge 141 target → top | 32 | 15 | 0 | 441,794 ms | fail |
+| Edge 142 target → top | 32 | 15 | 0 | 445,424 ms | fail |
+| Edge 684 target → top | 32 | 15 | 0 | 464,927 ms | fail |
+
+Artifacts: [48-edge endpoint isolation 16109601360](https://github.com/brusvv/vt_sheets_filters/actions/runs/47924588484/artifacts/16109601360), [core-config isolation 16107789926](https://github.com/brusvv/vt_sheets_filters/actions/runs/47924588484/artifacts/16107789926).
+
+Longest-first reproduces the baseline overlap inventory exactly. Moving edge 1091 to the top remains the best tested candidate: it reduces crossings by 7 and overlap pairs by 4, but still fails with 12 overlaps and increases the 1091 route detour. The three isolated core-config changes do not solve the 141/142/684 congestion: each retains 15 overlap pairs and raises crossings to 32. They merely exchange which member of the three-route conflict group overlaps the retained edge 683 route or another member:
+- 141 target top: (141,683) and (142,684);
+- 142 target top: (141,684) and (142,683);
+- 684 target top: (683,684).
+
+Decision: do not promote any 48-edge variant to accepted geometry and do not increase the sample size to 56/64/100. The evidence now points to interacting shared-lane allocation across the core→config and sorting/filtering corridor groups; single endpoint-side moves are insufficient. Next experiment should isolate corridor/lane allocation for the whole conflict group, not continue one-edge-at-a-time endpoint moves. Keep full route-pair validation and the structural checks as hard gates.
+
+Stage A remains open; Stage B remains blocked; PR #21 remains Draft. These remain diagnostic-only experiments. No production renderer, allocator, graph generator, Apps Script runtime, or production routing pipeline was modified.
