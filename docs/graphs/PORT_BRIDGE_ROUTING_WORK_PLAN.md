@@ -924,3 +924,21 @@ The same run confirmed that the main `validate` job was not exercising the accep
 The workflow now configures the main acceptance step with crossing penalty 1000, ideal nudging distance 1.5, nudging on, original route order, and `--lane-move=683:target:top`. The legacy crossing-penalty-only and longest-first experiments remain diagnostic and are marked `continue-on-error`, so their known negative outcomes cannot suppress the subsequent portal, 64-edge, and browser checks. The dedicated 683-top-longest-first job remains the controlled route-order comparison. This is a CI acceptance-harness correction only; no production renderer, allocator, graph generator, Apps Script runtime, or production routing pipeline was modified.
 
 Exact-head workflow change: `dfd92055fcaac35ee5af4bcd728ce6549162e49f`. Await exact-head push and PR CI before treating the correction as verified. PR #21 remains Draft; Stage A remains open and Stage B remains blocked.
+
+
+## Exact-head PR retry results — 2026-12-07
+
+The cancelled PR validate job was rerun on code HEAD c05babcc0d8547e089ad6acaecf35227278cf266. The retry completed successfully (workflow run [47790849614](https://github.com/brusvv/vt_sheets_filters/actions/runs/47790849614), validate job attempt ID 146571637109). The separate Node unit-test PR run [47790849674](https://github.com/brusvv/vt_sheets_filters/actions/runs/47790849674) also succeeded.
+
+The retried validate job completed every required step, including the portal routing smoke, 64-edge sample, Chromium installation, and browser suite:
+- Interactive graph syntax validation and Node tests passed.
+- Two-level placement and real-graph portal-proxy placement checks completed.
+- Bootstrap bottom-side outer-proxy corridor and the representative 40-route inter-subsystem corridor matrix completed.
+- The 40-route matrix reproduced the accepted diagnostic baseline: 13 crossing pairs, 0 overlaps, 0 touchings; structural validation passed with no issues. It remains diagnostic-only, with geometryAccepted=false and completeOriginalEdgeRouting=false.
+- The independent portal Libavoid smoke passed: 1 routed connector, 0 wall obstructions, 0 proxy attachment failures; the multi-portal and eight-route side-integration fixtures used the intended openings with zero wall obstructions or portal misses. A buffer-unsafe route was rerouted into a safe opening.
+- The 64-edge routing smoke passed as an execution/structural smoke: 64 external routes plus 512 internal routes in its reported inventory; 0 endpoint attachment failures, non-finite routes, non-orthogonal segments, or node-obstruction pairs. Crossing metrics were not measured, the route inventory is incomplete, and geometryAccepted=false; this is not full-graph acceptance.
+- Browser tests: 21 passed, 1 skipped. The skipped case is the full port-bridged compound ELK benchmark, explicitly skipped in CI because it exceeds the CI time budget and reserved for local research runs.
+
+The main PR workflow still reports failure because the separate experimental matrix jobs include intentionally rejected nudging and endpoint-side candidates whose strict geometry commands return non-zero (and one bottom-side experiment was cancelled). Those are exploratory comparisons, not required acceptance gates. The canonical 683-top baseline and the main validate job pass. The workflow is being adjusted so expected-negative diagnostic candidate steps do not mark the entire PR workflow red; their artifacts and logs remain uploaded for review. The gating validate job remains strict.
+
+The 40-route acceptance matrix still covers only 40 of 2,916 original edges. Do not mark Stage A complete, do not unblock Stage B, and do not promote any reservation/checkpoint/alternate-lane candidate into production routing. PR #21 remains Draft.
