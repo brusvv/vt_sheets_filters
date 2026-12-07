@@ -106,10 +106,15 @@ async function routeEdgesWithCheckpoints(graph, options, targetRouteId, checkpoi
         dispose(targetEnd);
       }
       if (edge.id === targetRouteId && checkpoint) {
-        if (typeof connector.setRoutingCheckpoints !== 'function') {
-          throw new Error('installed libavoid-js ConnRef does not expose setRoutingCheckpoints');
+        // libavoid-js@0.5.0-beta.5 exposes the generated embind method
+        // _setCheckpoints(packedVector), while the ergonomic JS adapter
+        // setRoutingCheckpoints([...]) is not installed in this pinned build.
+        if (typeof connector._setCheckpoints !== 'function') {
+          throw new Error('installed libavoid-js ConnRef does not expose _setCheckpoints');
         }
-        connector.setRoutingCheckpoints([{x: checkpoint.x, y: checkpoint.y}]);
+        // Packed layout: [x, y, arrivalDirections, departureDirections].
+        // 15 is ConnDirAll, matching the adapter's default for both directions.
+        connector._setCheckpoints([checkpoint.x, checkpoint.y, 15, 15]);
       }
       connectors.set(edge.id, connector);
     }
