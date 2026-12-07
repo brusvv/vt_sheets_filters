@@ -1033,3 +1033,12 @@ Longest-first did not change the overlap inventory. Moving only edge 1091 target
 The remaining overlap inventory still includes the core→config group 141/142/684 sharing a ~5,385-unit segment around y=5392.35; 1090/2899 and 1090/71 interactions around y=5392.8; 42/259 and 815/818/2912 around y=5798.96 (or 6104.16 in the unmodified baseline); 831/942 around y=8013.3; and 844/2901 around y=5393.4. This confirms several independent corridor congestion groups, not a single 1091-only defect.
 
 A follow-up diagnostic job now tests three independent variants: move only edge 141 target to top, only edge 142 target to top, or only edge 684 target to top (each retains the baseline 683 move). No production allocator or renderer change is made. Do not advance to 56/64 until at least one 48-edge configuration is geometrically accepted and all remaining conflicts are explained. Stage A remains open; Stage B remains blocked; PR #21 remains Draft.
+
+
+### CI dispatch gap for 48-edge core-config isolation — 2026-12-07
+
+The workflow definition at this revision contains the push-only job `corridor-matrix-48-core-config-isolation`, with three independent 48-edge candidates (edge 141, 142, or 684 target → top, each retaining edge 683 target → top). However, the job has not produced an artifact and must not be treated as executed.
+
+The only workflow run registered for the workflow-change commit `72c66ef03714968e7030b5eec9f3c53068200335` is Node unit tests run [47899891709](https://github.com/brusvv/vt_sheets_filters/actions/runs/47899891709), which ended with `startup_failure` before any job was created. No Interactive Graph push run was registered for that commit, and the current documentation HEAD `bbbf257881feb9589e4d82155dbea52c04cf85dd` has no check runs. The previous green Interactive Graph and Node PR runs tested `ff5c885286b8589d1399607f6ba63539324aba03`, not the current HEAD.
+
+Next action: obtain a fresh push-triggered exact-head run and inspect the three candidate JSON artifacts before interpreting any geometry. Until then, the 48-edge core-config isolation result is pending. Stage A remains open, Stage B remains blocked, and PR #21 remains Draft. No production routing behavior has changed.
