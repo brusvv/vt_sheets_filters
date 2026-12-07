@@ -873,3 +873,8 @@ The PR workflow's red conclusion is currently attributable to exploratory strict
 ### PR/push separation for diagnostic routing experiments — 2026-12-07
 
 The corridor lane, nudging, checkpoint, and local-reservation jobs are research/diagnostic comparisons, not PR acceptance gates. They now run only for branch push events. Pull-request validation retains the gating `validate` job (including the canonical 40-route matrix, portal Libavoid smoke, 64-edge sample, and browser suite) plus the separate Node unit-test workflow. On push, exploratory candidate steps keep `continue-on-error: true` and upload their artifacts, so expected-negative geometry candidates remain inspectable without turning a successful required PR validation into a red check. This is CI scheduling/status semantics only; it does not change routing code or acceptance criteria.
+
+
+### Remove duplicate route-order experiment from the PR gate — 2026-12-07
+
+The exact-head PR run showed that the main `validate` job still executed the longest-first matrix after its required checks, even though a dedicated `corridor-targeted-lane-separation-683-top-longest-first` diagnostic job already exists. The redundant longest-first execution and its duplicate artifact upload have therefore been removed from the PR `validate` job. The dedicated push-only diagnostic job remains the source of that experiment and its artifact. The strict canonical 683-top matrix remains the acceptance baseline; the crossing-penalty-only comparison remains non-gating. This shortens PR feedback without weakening required validation or changing routing behavior.
