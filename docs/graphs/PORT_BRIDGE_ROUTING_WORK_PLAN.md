@@ -995,3 +995,22 @@ Recorded elapsed times were 207,489 ms for 40 routes and 309,306 ms for 41 route
 Next experiment: run 40, 41, and 48 route matrices sequentially on one runner with identical parameters and obstacle inventory. This isolates sample-size effects from parallel CI contention and reveals whether local reflow remains bounded as the second round-robin representatives are added. The series must retain full route-pair validation and upload each JSON independently. Do not advance to 64/100/512 based on runtime alone; the 64-edge geometry failure remains a rejection.
 
 To prevent competing exploratory jobs from contaminating the timing series, legacy push-only route experiments are now opt-in via commit message marker `[routing-research]`. The sequential 40/41/48 series runs via `[routing-series]` after the required `validate` job. This is CI scheduling only; production routing code and acceptance criteria are unchanged. Stage A remains open, Stage B remains blocked, and PR #21 remains Draft.
+
+
+## Sequential 40/41/48 corridor scaling result — 2026-12-07
+
+The isolated series completed on one runner in push run [47864709491](https://github.com/brusvv/vt_sheets_filters/actions/runs/47864709491), artifact [16083385749](https://github.com/brusvv/vt_sheets_filters/actions/runs/47864709491/artifacts/16083385749). All three samples used the same canonical routing parameters, obstacle inventory (4,808 outer proxies plus subsystem containers), original route order, and one Libavoid transaction. This is the first controlled timing comparison in this series.
+
+| Sample | Elapsed | Crossings | Overlaps | Touchings | Route-level validation |
+|---|---:|---:|---:|---:|---|
+| 40 | 282,977 ms | 13 | 0 | 0 | pass |
+| 41 | 301,645 ms | 13 | 0 | 0 | pass |
+| 48 | 677,399 ms | 31 | 16 | 0 | fail: 16 overlapping route pairs |
+
+The 41-edge sample adds original edge 2274 and changes only one of the 40 common routes (edge 2273); 39 baseline routes remain coordinate-identical. Runtime rises by about 6.6% versus 40. The 48-edge sample adds seven routes (original indices 142, 162, 168, 680, 684, 1091, 1118) but changes the geometry of 24 of the 41 common routes. It introduces 16 overlap pairs and raises crossings from 13 to 31. Runtime is about 2.39x the 40-edge control despite only 20% more routes. This is a material scaling and stability cliff, not a candidate for progression to 56.
+
+The 48-edge overlap inventory is not random: it includes long shared horizontal segments in the y≈5392.8 corridor, including route pairs 141/142, 141/684, 142/684 and interactions involving 1090/1091/2899, as well as conflicts 42/259, 815/818, 818/2912, 831/942 and 844/2901. The repeated corridor coordinate and widespread reflow indicate that adding second representatives changes Libavoid's global lane solution; the 41-edge local-reflow behavior does not generalize to the next sample tier.
+
+Decision: accept 40/41 only as structurally valid diagnostic samples; reject 48. Do not test 56/64/100/512 on this unchanged setup. Next investigate the 48-edge conflicting edge groups and corridor allocation, then design a targeted experiment that changes one factor at a time and preserves full route-pair validation. A zero-overlap 40-route matrix is still only a representative diagnostic, not Stage A exit evidence.
+
+Stage A remains open. The remaining explicit Stage A blockers are outer-proxy placement/clearance between adjacent subsystem containers and validation of actual outer/global route segments within assigned corridors. The 48-edge rejection reinforces that the latter is not yet solved. Stage B remains blocked; PR #21 remains Draft. No production renderer, allocator, graph generator, Apps Script runtime, or production routing pipeline was modified.
