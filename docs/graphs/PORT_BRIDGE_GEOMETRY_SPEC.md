@@ -843,3 +843,12 @@ New crossing pairs relative to control:
 Decision: reject all three checkpoint placements. The checkpoint API and smoke are now technically validated, but the routing hypothesis fails the global non-interference/quality gate. Do not promote any candidate or change production routing. The artifact is `two-level-route-checkpoint-42-831` (workflow run 47754449324, artifact ID 16031977377).
 
 The same exact-head CI run confirms Node unit tests and generated graph checks passed. The main `validate` job remains blocked: its representative inter-subsystem corridor matrix reports 28 crossing pairs and 13 overlap pairs, then exits with code 1. Several exploratory nudging and endpoint combinations also fail their strict geometry gates. PR #21 remains Draft; Stage A remains open and Stage B remains blocked.
+
+
+### Interpretation limit: stable Libavoid control is not route-identical to wrapper output
+
+Although the direct `libavoid-js@0.5.0` control reproduces the accepted aggregate signature (40 routes / 13 crossings / 0 overlaps / 0 touchings), its actual route geometry is not identical to the `@mr_mint/elkjs-libavoid@0.5.0` wrapper path, which uses transitive `libavoid-js@0.5.0-beta.5`. For example, control edge 42 uses a horizontal segment at y≈7,014.30 in the stable direct router, while the wrapper corridor-matrix artifact at the same HEAD routes that part at y≈5,899.60; edge 831 also differs in its vertical detour. The stable direct control therefore matches only the aggregate metrics, not the exact accepted route set or coordinates.
+
+Consequently, the checkpoint result is evidence that the stable 0.5.0 API can steer a route and that these three placements introduce additional crossings in that engine. It is not evidence that the production wrapper can consume these checkpoints, nor a drop-in comparison against the wrapper's exact baseline. Keep the experiment diagnostic-only and do not use its coordinates as production geometry. A future integration attempt must first establish a checkpoint-capable adapter on the exact beta.5 engine (or deliberately validate a wrapper/dependency upgrade against the full matrix), then compare candidate and control routes from the same engine build.
+
+The main wrapper-based `validate` run at this HEAD independently failed its representative corridor matrix with 28 crossing pairs and 13 overlap pairs. This is a separate unresolved acceptance failure and must not be conflated with the direct stable-API checkpoint metrics.
