@@ -19,6 +19,7 @@ permissions:
 
 jobs:
   corridor-nudging-distance:
+    if: github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -49,6 +50,7 @@ jobs:
           retention-days: 7
 
   corridor-nudging-distance-3:
+    if: github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -79,6 +81,7 @@ jobs:
           retention-days: 7
 
   corridor-nudging-distance-1-5:
+    if: github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -109,6 +112,7 @@ jobs:
           retention-days: 7
 
   corridor-targeted-lane-separation:
+    if: github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -141,6 +145,7 @@ jobs:
           retention-days: 7
 
   corridor-targeted-lane-separation-bottom:
+    if: github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -174,6 +179,7 @@ jobs:
           retention-days: 7
 
   corridor-targeted-lane-separation-right:
+    if: github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -207,6 +213,7 @@ jobs:
           retention-days: 7
 
   corridor-targeted-lane-separation-683-top-141-top:
+    if: github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -239,6 +246,7 @@ jobs:
           retention-days: 7
 
   corridor-targeted-lane-separation-683-top-141-right:
+    if: github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -271,6 +279,7 @@ jobs:
           retention-days: 7
 
   corridor-targeted-lane-separation-683-top-141-top-2901-bottom:
+    if: github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -304,6 +313,7 @@ jobs:
           retention-days: 7
 
   corridor-targeted-lane-separation-683-top-141-top-2901-top:
+    if: github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -337,6 +347,7 @@ jobs:
           retention-days: 7
 
   corridor-targeted-lane-separation-683-top-2901-top:
+    if: github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -369,6 +380,7 @@ jobs:
           retention-days: 7
 
   corridor-targeted-lane-separation-683-top-2901-bottom:
+    if: github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -401,6 +413,7 @@ jobs:
           retention-days: 7
 
   corridor-targeted-lane-separation-683-top-longest-first:
+    if: github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -431,6 +444,7 @@ jobs:
           retention-days: 7
 
   corridor-local-route-reservation:
+    if: github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -454,6 +468,7 @@ jobs:
           retention-days: 7
 
   corridor-checkpoint-routing:
+    if: github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
