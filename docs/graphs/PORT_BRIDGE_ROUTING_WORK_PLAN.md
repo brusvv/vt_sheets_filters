@@ -897,3 +897,30 @@ A subsequent coordinate-by-coordinate comparison of all 40 routes in the direct 
 This establishes a valid A/B comparison for the three checkpoint candidates against the accepted `683-top` baseline. The checkpoint candidates do change geometry and remove 42 ↔ 831, but introduce the additional crossing pairs listed above; all three remain rejected by the global crossing-count/non-interference gate.
 
 The main wrapper-based `validate` run at this HEAD independently failed its default representative corridor matrix with 28 crossing pairs and 13 overlap pairs. That default matrix omits the accepted endpoint-683 top-side lane adjustment; it is a separate unresolved integration/acceptance issue and must not be conflated with the successful `683-top` baseline or the checkpoint A/B comparison. The stable direct API proves checkpoint steering in the diagnostic engine; production integration still requires a checkpoint-capable adapter on the exact dependency/runtime path, or a separately validated wrapper/dependency upgrade.
+
+
+### Follow-up checkpoint placements and acceptance-matrix correction — 2026-12-07
+
+The next bounded checkpoint run at HEAD `a71e6bdca4d09a0bc9d4d91854fb3723d8853c0a` tested edge 831 checkpoints immediately beyond edge 42's horizontal segment endpoint, at x=10,450 and x=10,500 (y=7,014.30). The direct stable-API no-checkpoint control again reproduced the accepted 683-top baseline exactly at the metric level: 40 routes, 13 crossing pairs, 0 overlaps, 0 touchings; structural validation passed.
+
+Both candidates removed target crossing 42 ↔ 831 and passed structural validation, but worsened the global crossing count:
+
+| Edge 831 checkpoint | Crossing pairs | Overlaps | Touchings | Target 42 ↔ 831 |
+|---|---:|---:|---:|---:|
+| None (control) | 13 | 0 | 0 | 1 |
+| (10,450; 7,014.30) | 16 | 0 | 0 | 0 |
+| (10,500; 7,014.30) | 17 | 0 | 0 | 0 |
+
+Both candidates also remove pre-existing pair (564,1090), but introduce new pairs. At x=10,450 the new pairs are (34,1090), (42,942), (831,1070), (844,1090), and (1090,2901), for a net increase of three. At x=10,500 the same five pairs plus (815,831) are introduced, for a net increase of four. Nine route geometries change in either candidate: 34, 564, 831, 844, 942, 1070, 1090, 2901, and 2912.
+
+**Decision:** reject both closer checkpoint placements. They confirm that moving the crossing off the target pair simply redistributes interference to nearby routes; neither candidate satisfies global non-interference. Together with the previous three checkpoint positions, all five tested positions are rejected. No production routing changes are justified.
+
+Artifact: `two-level-route-checkpoint-42-831`, workflow run [47772575064](https://github.com/brusvv/vt_sheets_filters/actions/runs/47772575064), artifact ID `16039861652`.
+
+### Main validate acceptance matrix aligned to the measured baseline
+
+The same run confirmed that the main `validate` job was not exercising the accepted baseline: it invoked the wrapper matrix with defaults, omitting the edge 683 target → top lane move and using the default nudging distance rather than 1.5. That produced 28 crossings and 13 overlaps, then prevented later smoke/browser checks from running. The isolated 683-top baseline is the only currently measured accepted 40-route matrix (13 crossings, 0 overlaps, 0 touchings).
+
+The workflow now configures the main acceptance step with crossing penalty 1000, ideal nudging distance 1.5, nudging on, original route order, and `--lane-move=683:target:top`. The legacy crossing-penalty-only and longest-first experiments remain diagnostic and are marked `continue-on-error`, so their known negative outcomes cannot suppress the subsequent portal, 64-edge, and browser checks. The dedicated 683-top-longest-first job remains the controlled route-order comparison. This is a CI acceptance-harness correction only; no production renderer, allocator, graph generator, Apps Script runtime, or production routing pipeline was modified.
+
+Exact-head workflow change: `dfd92055fcaac35ee5af4bcd728ce6549162e49f`. Await exact-head push and PR CI before treating the correction as verified. PR #21 remains Draft; Stage A remains open and Stage B remains blocked.
