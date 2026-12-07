@@ -664,6 +664,69 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
+
+  corridor-matrix-48-core-config-isolation:
+    if: github.event_name == 'push'
+    needs: validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install Libavoid routing dependencies
+        run: npm install --no-save --package-lock=false elkjs@0.12.2 @mr_mint/elkjs-libavoid@0.5.0
+      - name: Route 48-edge sample with only edge 141 target moved to top
+        continue-on-error: true
+        run: >-
+          node tools/two-level-outer-proxy-corridor-matrix-smoke.cjs
+          --max-external-edges=48
+          --crossing-penalty=1000
+          --ideal-nudging-distance=1.5
+          --nudging=on
+          --route-order=original
+          --lane-move=683:target:top
+          --lane-move=141:target:top
+          --write=artifacts/two-level-outer-proxy-corridor-matrix-48-edge-141-target-top.json
+      - name: Route 48-edge sample with only edge 142 target moved to top
+        continue-on-error: true
+        run: >-
+          node tools/two-level-outer-proxy-corridor-matrix-smoke.cjs
+          --max-external-edges=48
+          --crossing-penalty=1000
+          --ideal-nudging-distance=1.5
+          --nudging=on
+          --route-order=original
+          --lane-move=683:target:top
+          --lane-move=142:target:top
+          --write=artifacts/two-level-outer-proxy-corridor-matrix-48-edge-142-target-top.json
+      - name: Route 48-edge sample with only edge 684 target moved to top
+        continue-on-error: true
+        run: >-
+          node tools/two-level-outer-proxy-corridor-matrix-smoke.cjs
+          --max-external-edges=48
+          --crossing-penalty=1000
+          --ideal-nudging-distance=1.5
+          --nudging=on
+          --route-order=original
+          --lane-move=683:target:top
+          --lane-move=684:target:top
+          --write=artifacts/two-level-outer-proxy-corridor-matrix-48-edge-684-target-top.json
+      - name: Upload core-config isolation artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: two-level-outer-proxy-corridor-matrix-48-core-config-isolation
+          path: |
+            artifacts/two-level-outer-proxy-corridor-matrix-48-edge-141-target-top.json
+            artifacts/two-level-outer-proxy-corridor-matrix-48-edge-142-target-top.json
+            artifacts/two-level-outer-proxy-corridor-matrix-48-edge-684-target-top.json
+          if-no-files-found: warn
+          retention-days: 7
+
   validate:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
