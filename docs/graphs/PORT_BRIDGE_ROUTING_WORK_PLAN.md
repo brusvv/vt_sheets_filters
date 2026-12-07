@@ -980,3 +980,18 @@ This is diagnostic tooling and CI only. No production renderer, allocator, graph
 Important scope distinction: `.github/workflows/interactive-graph-full-routing.yml` is a separate manual direct node-to-node Libavoid benchmark. It does not assemble local stubs, inner portal connectors, outer proxies, and global corridor segments into complete portal-bridged original-edge paths; its `completeOriginalEdgeRouting` result must not be used as Stage G acceptance for the portal-bridge architecture.
 
 This is diagnostic tooling and CI only. No production renderer, allocator, graph generator, Apps Script runtime, or production routing pipeline is changed. Stage A remains open and Stage B remains blocked.
+
+
+## Incremental 41-edge result and isolated series checkpoint — 2026-12-07
+
+The 41-edge incremental artifact from push run [47842823107](https://github.com/brusvv/vt_sheets_filters/actions/runs/47842823107), artifact `two-level-outer-proxy-corridor-matrix-41-edge-incremental` (ID `16070981462`), completed and contains 41 unique external routes across all 40 bundles and 35 directed subsystem pairs. The exact selector adds original edge index 2274 (`bootstrap → member-expression`, `MEMBER_CALL`) as the second representative in its bundle.
+
+The 41-edge result passes its structural route validation: 13 crossing pairs, zero overlaps, zero touchings, zero endpoint attachment failures, zero non-finite/non-orthogonal/zero-length route issues, and zero subsystem/proxy obstruction pairs. It remains diagnostic-only: `geometryAccepted=false`, `completeOriginalEdgeRouting=false`, and only 41 of 2,916 original edges are routed.
+
+Comparing route points by original index against the 40-edge artifact from the same push run, 39 of the 40 baseline routes are byte-for-byte coordinate-identical. Only original edge 2273 (the adjacent `bootstrap → member-expression` `MEMBER_CALL`) moves: its shared horizontal corridor shifts by 1.5 layout units and its length increases by 3.0. The added edge 2274 is routed without adding a crossing, overlap, or touching pair. This is a useful local-reflow result: the first extra representative changes only its immediate neighboring route in the measured sample.
+
+Recorded elapsed times were 207,489 ms for 40 routes and 309,306 ms for 41 routes. These are not a controlled performance comparison: the 41-edge job ran concurrently with the 64-edge matrix and numerous other Libavoid research jobs. Do not infer a 49% intrinsic cost increase from these wall-clock values. The 64-edge result in the same run took 605,391 ms and failed geometry validation with 71 crossing pairs and 46 overlap pairs; 35 of the 40 baseline route geometries changed relative to the 40-edge artifact.
+
+Next experiment: run 40, 41, and 48 route matrices sequentially on one runner with identical parameters and obstacle inventory. This isolates sample-size effects from parallel CI contention and reveals whether local reflow remains bounded as the second round-robin representatives are added. The series must retain full route-pair validation and upload each JSON independently. Do not advance to 64/100/512 based on runtime alone; the 64-edge geometry failure remains a rejection.
+
+To prevent competing exploratory jobs from contaminating the timing series, legacy push-only route experiments are now opt-in via commit message marker `[routing-research]`. The sequential 40/41/48 series runs via `[routing-series]` after the required `validate` job. This is CI scheduling only; production routing code and acceptance criteria are unchanged. Stage A remains open, Stage B remains blocked, and PR #21 remains Draft.

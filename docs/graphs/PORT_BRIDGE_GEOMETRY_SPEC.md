@@ -898,3 +898,14 @@ The first 100-edge run used the same canonical parameters, all 4,808 outer proxi
 The next controlled push-only run is reduced to 64 external edges. Round-robin selection retains all 40 bundles and adds a second representative to 24 bundles. It uses the same canonical routing parameters and full obstacle inventory, with a 45-minute ceiling. Inspect the 64-edge runtime and geometry before attempting 100 again or expanding to 512. The 100-edge selector and its unit coverage remain available; only the scheduled diagnostic job is reduced.
 
 The separate manual `interactive-graph-full-routing.yml` workflow exercises a direct node-to-node two-level Libavoid benchmark. It does not yet validate the portal-bridged path assembly (node stub → inner proxy → portal connector → outer proxy → global corridor → target-side assembly), so it is not evidence that Stage G is complete.
+
+
+## Incremental 41-edge sample and controlled scaling follow-up — 2026-12-07
+
+The 41-edge round-robin sample selected all 40 directed subsystem/type bundles and added original edge index 2274 (`bootstrap → member-expression`, `MEMBER_CALL`). Its route validation passed with 13 crossing pairs, zero overlaps, zero touchings, and no structural or obstacle issues. It remains diagnostic-only; it does not establish `geometryAccepted` or complete original-edge routing.
+
+A point-by-point comparison with the 40-edge artifact from the same workflow run found 39 unchanged baseline routes. Only original edge 2273, the adjacent `bootstrap → member-expression` `MEMBER_CALL`, shifted its shared horizontal segment by 1.5 units (route length +3.0). The additional route did not increase the aggregate crossing count or introduce overlaps/touchings.
+
+The 41-edge job's wall time (309,306 ms) cannot be compared directly with the concurrent 40-edge job (207,489 ms), because both ran while many other Libavoid research jobs were active. The 64-edge result from the same run failed global route-pair validation (71 crossing pairs, 46 overlaps; 35 of the 40 baseline route geometries changed). Treat the 64-edge sample as rejected, not as evidence for increasing the timeout or proceeding to larger samples.
+
+The next controlled experiment runs 40, 41, and 48 samples sequentially on one runner with the same canonical parameters, obstacle inventory, and validation logic. This is intended to separate genuine Libavoid scaling/reflow behavior from CI contention. Legacy research jobs are opt-in via `[routing-research]`; the sequential series is opt-in via `[routing-series]` and runs after the required validation job. No production routing behavior or acceptance threshold is changed.

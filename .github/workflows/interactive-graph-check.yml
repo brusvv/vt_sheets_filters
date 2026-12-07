@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   corridor-nudging-distance:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[routing-research]')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -50,7 +50,7 @@ jobs:
           retention-days: 7
 
   corridor-nudging-distance-3:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[routing-research]')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -81,7 +81,7 @@ jobs:
           retention-days: 7
 
   corridor-nudging-distance-1-5:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[routing-research]')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -112,7 +112,7 @@ jobs:
           retention-days: 7
 
   corridor-targeted-lane-separation:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[routing-research]')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -145,7 +145,7 @@ jobs:
           retention-days: 7
 
   corridor-targeted-lane-separation-bottom:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[routing-research]')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -179,7 +179,7 @@ jobs:
           retention-days: 7
 
   corridor-targeted-lane-separation-right:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[routing-research]')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -213,7 +213,7 @@ jobs:
           retention-days: 7
 
   corridor-targeted-lane-separation-683-top-141-top:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[routing-research]')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -246,7 +246,7 @@ jobs:
           retention-days: 7
 
   corridor-targeted-lane-separation-683-top-141-right:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[routing-research]')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -279,7 +279,7 @@ jobs:
           retention-days: 7
 
   corridor-targeted-lane-separation-683-top-141-top-2901-bottom:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[routing-research]')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -313,7 +313,7 @@ jobs:
           retention-days: 7
 
   corridor-targeted-lane-separation-683-top-141-top-2901-top:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[routing-research]')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -347,7 +347,7 @@ jobs:
           retention-days: 7
 
   corridor-targeted-lane-separation-683-top-2901-top:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[routing-research]')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -380,7 +380,7 @@ jobs:
           retention-days: 7
 
   corridor-targeted-lane-separation-683-top-2901-bottom:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[routing-research]')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -413,7 +413,7 @@ jobs:
           retention-days: 7
 
   corridor-targeted-lane-separation-683-top-longest-first:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[routing-research]')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -444,7 +444,7 @@ jobs:
           retention-days: 7
 
   corridor-local-route-reservation:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[routing-research]')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -468,7 +468,7 @@ jobs:
           retention-days: 7
 
   corridor-checkpoint-routing:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[routing-research]')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -492,7 +492,7 @@ jobs:
           retention-days: 7
 
   corridor-matrix-64-edge:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[routing-research]')
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -525,7 +525,7 @@ jobs:
           retention-days: 7
 
   corridor-matrix-41-edge-incremental:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[routing-research]')
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -554,6 +554,64 @@ jobs:
         with:
           name: two-level-outer-proxy-corridor-matrix-41-edge-incremental
           path: artifacts/two-level-outer-proxy-corridor-matrix-41-edge-incremental.json
+          if-no-files-found: warn
+          retention-days: 7
+
+  corridor-matrix-40-41-48-series:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[routing-series]')
+    needs: validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install Libavoid routing dependencies
+        run: npm install --no-save --package-lock=false elkjs@0.12.2 @mr_mint/elkjs-libavoid@0.5.0
+      - name: Route the canonical 40-edge control
+        continue-on-error: true
+        run: >-
+          node tools/two-level-outer-proxy-corridor-matrix-smoke.cjs
+          --crossing-penalty=1000
+          --ideal-nudging-distance=1.5
+          --nudging=on
+          --route-order=original
+          --lane-move=683:target:top
+          --write=artifacts/two-level-outer-proxy-corridor-matrix-series-40.json
+      - name: Route the incremental 41-edge sample
+        continue-on-error: true
+        run: >-
+          node tools/two-level-outer-proxy-corridor-matrix-smoke.cjs
+          --max-external-edges=41
+          --crossing-penalty=1000
+          --ideal-nudging-distance=1.5
+          --nudging=on
+          --route-order=original
+          --lane-move=683:target:top
+          --write=artifacts/two-level-outer-proxy-corridor-matrix-series-41.json
+      - name: Route the incremental 48-edge sample
+        continue-on-error: true
+        run: >-
+          node tools/two-level-outer-proxy-corridor-matrix-smoke.cjs
+          --max-external-edges=48
+          --crossing-penalty=1000
+          --ideal-nudging-distance=1.5
+          --nudging=on
+          --route-order=original
+          --lane-move=683:target:top
+          --write=artifacts/two-level-outer-proxy-corridor-matrix-series-48.json
+      - name: Upload sequential scaling series
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: two-level-outer-proxy-corridor-matrix-40-41-48-series
+          path: |
+            artifacts/two-level-outer-proxy-corridor-matrix-series-40.json
+            artifacts/two-level-outer-proxy-corridor-matrix-series-41.json
+            artifacts/two-level-outer-proxy-corridor-matrix-series-48.json
           if-no-files-found: warn
           retention-days: 7
 
