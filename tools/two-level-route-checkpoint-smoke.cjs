@@ -10,7 +10,7 @@ const {
 const {findProperCrossingSegments} = require('./two-level-route-reservation-geometry.cjs');
 
 const ROUTE_PREFIX = 'outer-corridor-matrix-edge:';
-const CHECKPOINT_X_VALUES = [10600, 10800, 11000];
+const CHECKPOINT_X_VALUES = [10450, 10500];
 const CHECKPOINT_Y = 7014.3;
 const ROUTING_PARAMETER_KEYS = [
   'segmentPenalty', 'anglePenalty', 'crossingPenalty', 'clusterCrossingPenalty',
