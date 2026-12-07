@@ -24,13 +24,23 @@ function selectBundleRepresentatives(plan, options = {}) {
   if (!plan || !Array.isArray(plan.bundles)) {
     throw new TypeError('routing plan must contain bundles[]');
   }
+  const hasPerBundle = options.perBundle !== undefined && options.perBundle !== null;
+  const hasMaxExternalEdges = options.maxExternalEdges !== undefined &&
+    options.maxExternalEdges !== null;
+  if (hasPerBundle && hasMaxExternalEdges) {
+    throw new Error('perBundle and maxExternalEdges are mutually exclusive');
+  }
   const perBundle = options.perBundle ?? 1;
-  if (!Number.isInteger(perBundle) || perBundle < 1) {
+  const maxExternalEdges = hasMaxExternalEdges ? options.maxExternalEdges : null;
+  if (maxExternalEdges !== null &&
+      (!Number.isInteger(maxExternalEdges) || maxExternalEdges < plan.bundles.length)) {
+    throw new RangeError('maxExternalEdges must be an integer at least equal to bundle count');
+  }
+  if (!hasMaxExternalEdges && (!Number.isInteger(perBundle) || perBundle < 1)) {
     throw new RangeError('perBundle must be a positive integer');
   }
 
-  const selected = [];
-  for (const bundle of plan.bundles) {
+  const orderedBundles = plan.bundles.map(bundle => {
     if (!bundle || typeof bundle.id !== 'string' ||
         typeof bundle.fromSubsystem !== 'string' ||
         typeof bundle.toSubsystem !== 'string' ||
@@ -41,22 +51,43 @@ function selectBundleRepresentatives(plan, options = {}) {
     const ordered = bundle.edges.slice().sort((a, b) =>
       a.originalIndex - b.originalIndex || a.edgeRef.localeCompare(b.edgeRef)
     );
-    for (const item of ordered.slice(0, perBundle)) {
+    for (const item of ordered) {
       if (!item || typeof item.edgeRef !== 'string' ||
           !Number.isInteger(item.originalIndex) || !item.edge ||
           item.edge.type !== bundle.type ||
           item.edge.from == null || item.edge.to == null) {
         throw new TypeError('bundle contains an invalid original edge reference');
       }
-      selected.push({
-        bundleId: bundle.id,
-        fromSubsystem: bundle.fromSubsystem,
-        toSubsystem: bundle.toSubsystem,
-        edgeType: bundle.type,
-        edgeRef: item.edgeRef,
-        originalIndex: item.originalIndex,
-        edge: item.edge
-      });
+    }
+    return {bundle, ordered};
+  });
+
+  const selected = [];
+  const append = (bundle, item) => selected.push({
+    bundleId: bundle.id,
+    fromSubsystem: bundle.fromSubsystem,
+    toSubsystem: bundle.toSubsystem,
+    edgeType: bundle.type,
+    edgeRef: item.edgeRef,
+    originalIndex: item.originalIndex,
+    edge: item.edge
+  });
+  if (maxExternalEdges !== null) {
+    // Deterministic round-robin sampling retains at least one edge from every
+    // directed subsystem/type bundle before deepening any bundle's sample.
+    for (let depth = 0; selected.length < maxExternalEdges; depth++) {
+      let added = false;
+      for (const {bundle, ordered} of orderedBundles) {
+        if (ordered[depth] && selected.length < maxExternalEdges) {
+          append(bundle, ordered[depth]);
+          added = true;
+        }
+      }
+      if (!added) break;
+    }
+  } else {
+    for (const {bundle, ordered} of orderedBundles) {
+      for (const item of ordered.slice(0, perBundle)) append(bundle, item);
     }
   }
 
@@ -324,7 +355,8 @@ async function runOuterProxyCorridorMatrixSmoke(graph, elk, routeEdges, options 
   }
 
   const perBundle = options.perBundle ?? 1;
-  const selectedItems = selectBundleRepresentatives(plan, {perBundle});
+  const selectedItems = selectBundleRepresentatives(plan, options.maxExternalEdges !== undefined
+    ? {maxExternalEdges: options.maxExternalEdges} : {perBundle});
   const selectedBundleCount = new Set(selectedItems.map(item => item.bundleId)).size;
   const selectedPairCount = new Set(selectedItems.map(item =>
     JSON.stringify([item.fromSubsystem, item.toSubsystem])
@@ -578,7 +610,9 @@ async function runOuterProxyCorridorMatrixSmoke(graph, elk, routeEdges, options 
     laneSeparation,
     laneSeparations,
     proxySize,
-    selectedPerBundle: perBundle,
+    selectionStrategy: options.maxExternalEdges !== undefined ? 'round-robin-max-external-edges' : 'per-bundle',
+    selectedPerBundle: options.maxExternalEdges !== undefined ? null : perBundle,
+    requestedExternalEdgeLimit: options.maxExternalEdges ?? null,
     selectedRoutes: selectedItems.length,
     routeOrder,
     coveredBundles: selectedBundleCount,
@@ -680,7 +714,9 @@ if (require.main === module) {
   let outputPath = null;
   const options = {};
   for (const arg of args) {
-    if (arg.startsWith('--per-bundle=')) {
+    if (arg.startsWith('--max-external-edges=')) {
+      options.maxExternalEdges = Number(arg.slice('--max-external-edges='.length));
+    } else if (arg.startsWith('--per-bundle=')) {
       options.perBundle = Number(arg.slice('--per-bundle='.length));
     } else if (arg.startsWith('--max-batch-size=')) {
       options.maxBatchSize = Number(arg.slice('--max-batch-size='.length));
