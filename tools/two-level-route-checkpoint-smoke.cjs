@@ -46,10 +46,13 @@ function applyOptions(router, Avoid, options) {
 }
 
 async function routeEdgesWithCheckpoints(graph, options, targetRouteId, checkpoint) {
-  const {AvoidLib} = await import('libavoid-js');
+  // Use the stable 0.5.0 public JS API through an npm alias. The wrapper's
+  // transitive beta.5 build does not expose the generated checkpoint bridge
+  // consistently across Node builds.
+  const {AvoidLib} = await import('libavoid-js-checkpoint');
   await AvoidLib.load();
   const Avoid = AvoidLib.getInstance();
-  const router = new Avoid.Router(Avoid.RouterFlag.OrthogonalRouting.value);
+  const router = new Avoid.Router(Avoid.RouterFlag.OrthogonalRouting);
   const shapes = new Map();
   const pinClasses = new Map();
   const portSides = new Map();
@@ -59,17 +62,12 @@ async function routeEdgesWithCheckpoints(graph, options, targetRouteId, checkpoi
     applyOptions(router, Avoid, options);
 
     for (const node of graph.children || []) {
-      const topLeft = new Avoid.Point(node.x, node.y);
-      const bottomRight = new Avoid.Point(node.x + node.width, node.y + node.height);
-      const rectangle = new Avoid.Rectangle(topLeft, bottomRight);
-      let shape;
-      try {
-        shape = new Avoid.ShapeRef(router, rectangle);
-      } finally {
-        dispose(topLeft);
-        dispose(bottomRight);
-        dispose(rectangle);
-      }
+      const shape = router.addShape({
+        x: node.x,
+        y: node.y,
+        width: node.width,
+        height: node.height
+      });
       shapes.set(node.id, shape);
 
       for (const port of node.ports || []) {
@@ -79,10 +77,14 @@ async function routeEdgesWithCheckpoints(graph, options, targetRouteId, checkpoi
         const proportionY = Math.max(0, Math.min(1,
           (port.y + port.height / 2) / node.height));
         const side = String(port.properties?.['port.side'] || '').toUpperCase();
-        const pin = new Avoid.ShapeConnectionPin(
-          shape, classId, proportionX, proportionY, true, 0, sideDirection(side)
-        );
-        pin.setExclusive(false);
+        shape.addPin({
+          classId,
+          x: proportionX,
+          y: proportionY,
+          proportional: true,
+          insideOffset: 0,
+          directions: sideDirection(side)
+        });
         pinClasses.set(port.id, classId);
         portSides.set(port.id, side.toLowerCase());
       }
@@ -96,25 +98,17 @@ async function routeEdgesWithCheckpoints(graph, options, targetRouteId, checkpoi
       if (!sourceShape || !targetShape || sourcePin === undefined || targetPin === undefined) {
         throw new Error('checkpoint router could not resolve endpoint shapes/pins for ' + edge.id);
       }
-      const sourceEnd = new Avoid.ConnEnd(sourceShape, sourcePin);
-      const targetEnd = new Avoid.ConnEnd(targetShape, targetPin);
-      let connector;
-      try {
-        connector = new Avoid.ConnRef(router, sourceEnd, targetEnd);
-      } finally {
-        dispose(sourceEnd);
-        dispose(targetEnd);
-      }
+      const connector = router.addConnector(
+        {shape: sourceShape, pin: sourcePin},
+        {shape: targetShape, pin: targetPin}
+      );
       if (edge.id === targetRouteId && checkpoint) {
-        // libavoid-js@0.5.0-beta.5 exposes the generated embind method
-        // _setCheckpoints(packedVector), while the ergonomic JS adapter
-        // setRoutingCheckpoints([...]) is not installed in this pinned build.
-        if (typeof connector._setCheckpoints !== 'function') {
-          throw new Error('installed libavoid-js ConnRef does not expose _setCheckpoints');
-        }
-        // Packed layout: [x, y, arrivalDirections, departureDirections].
-        // 15 is ConnDirAll, matching the adapter's default for both directions.
-        connector._setCheckpoints([checkpoint.x, checkpoint.y, 15, 15]);
+        connector.setRoutingCheckpoints([{
+          x: checkpoint.x,
+          y: checkpoint.y,
+          arrival: 15,
+          departure: 15
+        }]);
       }
       connectors.set(edge.id, connector);
     }
@@ -122,20 +116,7 @@ async function routeEdgesWithCheckpoints(graph, options, targetRouteId, checkpoi
     router.processTransaction();
     const routes = new Map();
     for (const [edgeId, connector] of connectors) {
-      const displayRoute = connector.displayRoute();
-      const points = [];
-      try {
-        for (let index = 0; index < displayRoute.size(); index++) {
-          const point = displayRoute.at(index);
-          try {
-            points.push({x: point.x, y: point.y});
-          } finally {
-            dispose(point);
-          }
-        }
-      } finally {
-        dispose(displayRoute);
-      }
+      const points = connector.displayRoute().map(point => ({x: point.x, y: point.y}));
       if (points.length < 2) throw new Error('Libavoid returned an incomplete route: ' + edgeId);
       const edge = graph.edges.find(item => item.id === edgeId);
       routes.set(edgeId, {
@@ -148,7 +129,7 @@ async function routeEdgesWithCheckpoints(graph, options, targetRouteId, checkpoi
     }
     return routes;
   } finally {
-    dispose(router);
+    router.delete();
   }
 }
 
@@ -215,6 +196,14 @@ async function main() {
     fs.mkdirSync(path.dirname(outputPath), {recursive: true});
     fs.writeFileSync(outputPath, JSON.stringify(output, null, 2) + '\n');
   }
+  const baseline = results[0];
+  const baselineMatchesExpected =
+    baseline.metrics.selectedRoutes === 40 &&
+    baseline.metrics.routePairMetrics.crossingPairs === 13 &&
+    baseline.metrics.routePairMetrics.overlapPairs === 0 &&
+    baseline.metrics.routePairMetrics.touchingPairs === 0 &&
+    baseline.validation.passed;
+
   console.log(JSON.stringify({
     experiment: output.experiment,
     results: results.map(({checkpoint, validation, metrics, targetPair}) => ({
