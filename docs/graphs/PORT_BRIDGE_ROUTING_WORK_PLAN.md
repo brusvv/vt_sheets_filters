@@ -1042,3 +1042,15 @@ The workflow definition at this revision contains the push-only job `corridor-ma
 The only workflow run registered for the workflow-change commit `72c66ef03714968e7030b5eec9f3c53068200335` is Node unit tests run [47899891709](https://github.com/brusvv/vt_sheets_filters/actions/runs/47899891709), which ended with `startup_failure` before any job was created. No Interactive Graph push run was registered for that commit, and the current documentation HEAD `bbbf257881feb9589e4d82155dbea52c04cf85dd` has no check runs. The previous green Interactive Graph and Node PR runs tested `ff5c885286b8589d1399607f6ba63539324aba03`, not the current HEAD.
 
 Next action: obtain a fresh push-triggered exact-head run and inspect the three candidate JSON artifacts before interpreting any geometry. Until then, the 48-edge core-config isolation result is pending. Stage A remains open, Stage B remains blocked, and PR #21 remains Draft. No production routing behavior has changed.
+
+
+### Exact-head CI follow-up — 2026-12-08
+
+For commit `dea6e873acad0c7d0c75e9ef0ded4af3d1052f60`:
+
+- Push Node unit tests passed: [run 47917441248](https://github.com/brusvv/vt_sheets_filters/actions/runs/47917441248).
+- Pull-request Interactive Graph validation passed: [run 47917449350](https://github.com/brusvv/vt_sheets_filters/actions/runs/47917449350).
+- Push Interactive Graph run [47917441385](https://github.com/brusvv/vt_sheets_filters/actions/runs/47917441385) completed all graph, portal, corridor, crossing-penalty, and Libavoid smoke steps successfully, but was cancelled during Chromium installation before browser interaction tests. The dependent push-only research jobs (40/41/48 series, 48-edge isolation, and core-config isolation) were consequently skipped.
+- Therefore the base graph validation has PR-level success, but no new sequential corridor matrix or 141/142/684 isolation measurements exist for this exact head.
+
+Next action: obtain a fresh push run and verify that the research jobs complete and upload their JSON artifacts. Do not infer the geometry result from skipped jobs. Stage A remains open; Stage B remains blocked; PR #21 remains Draft. Production routing behavior remains unchanged.
