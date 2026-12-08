@@ -754,7 +754,6 @@ jobs:
           --lane-move=683:target:top
           --lane-move=141:target:bottom
           --lane-move=142:target:right
-          --lane-move=684:target:left
           --write=artifacts/two-level-outer-proxy-corridor-matrix-48-core-config-four-side-allocation.json
       - name: Upload four-side core-config allocation artifact
         if: always()
