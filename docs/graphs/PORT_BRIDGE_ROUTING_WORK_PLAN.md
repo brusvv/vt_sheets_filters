@@ -1091,3 +1091,18 @@ Longest-first reproduces the baseline overlap inventory exactly. Moving edge 109
 Decision: do not promote any 48-edge variant to accepted geometry and do not increase the sample size to 56/64/100. The evidence now points to interacting shared-lane allocation across the core→config and sorting/filtering corridor groups; single endpoint-side moves are insufficient. Next experiment should isolate corridor/lane allocation for the whole conflict group, not continue one-edge-at-a-time endpoint moves. Keep full route-pair validation and the structural checks as hard gates.
 
 Stage A remains open; Stage B remains blocked; PR #21 remains Draft. These remain diagnostic-only experiments. No production renderer, allocator, graph generator, Apps Script runtime, or production routing pipeline was modified.
+
+
+### Grouped core→config target-side allocation experiment — 2026-12-08
+
+The prior exact-head validation completed successfully: push validation [47939637695](https://github.com/brusvv/vt_sheets_filters/actions/runs/47939637695) and push Node tests [47939637718](https://github.com/brusvv/vt_sheets_filters/actions/runs/47939637718) passed. The full routing research run [47939633035](https://github.com/brusvv/vt_sheets_filters/actions/runs/47939633035) completed its sequential 40/41/48 series and both 48-edge isolation jobs; the artifact evidence is recorded above. The three individual core-config target-side experiments all retained 15 overlap pairs and increased crossings to 32.
+
+Added a single grouped experiment to `.github/workflows/interactive-graph-check.yml` in commit `b617acf8647afa8f8532b015af84001c5ee53744`. It keeps the 48-edge sample and all routing parameters fixed, and allocates four distinct target sides across the congested core→config group:
+- edge 683 → top (existing control move);
+- edge 141 → bottom;
+- edge 142 → right;
+- edge 684 → left.
+
+This tests whether the conflict is caused by forcing the four core→config routes into overlapping target-side corridors, rather than by any single route. It is an isolated diagnostic experiment only; it does not change production routing or acceptance criteria. The run triggered by this commit is [47955637764](https://github.com/brusvv/vt_sheets_filters/actions/runs/47955637764); at documentation time, `validate` was queued and the new experiment had not yet produced a result. Do not infer success or geometry acceptance until its JSON artifact is inspected.
+
+Stage A remains open; Stage B remains blocked; PR #21 remains Draft.
