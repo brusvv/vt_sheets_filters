@@ -959,3 +959,10 @@ The exact-head push run [47924588484](https://github.com/brusvv/vt_sheets_filter
 All six 48-edge variants pass the non-pair structural checks: no boundary or outward-face attachment failures, non-finite or non-orthogonal routes, zero-length segments, subsystem-container obstruction pairs, or unrelated-proxy obstruction pairs. Their geometry validation still fails exclusively on route overlaps. The best current variant is edge 1091 target → top (24 crossings, 12 overlaps); longest-first is identical to baseline. Moving any one of 141/142/684 target sides to top leaves 15 overlaps and increases crossings to 32. These variants redistribute the core→config overlap group rather than eliminate it.
 
 The sequential 48-edge baseline remains rejected. Do not treat successful workflow/job completion as geometry acceptance: routing commands are diagnostic and artifacts must be checked for `validation.passed`. No production routing behavior or acceptance threshold changed.
+
+
+### Grouped core→config target-side allocation experiment — 2026-12-08
+
+Following the single-edge isolation tests, a grouped 48-edge diagnostic was added in workflow commit `b617acf8647afa8f8532b015af84001c5ee53744`. It preserves the same routing parameters and assigns distinct target sides to the four core→config routes: 683 top, 141 bottom, 142 right, 684 left. The purpose is to test the entire conflict group as one allocation unit, avoiding the repeated top-side endpoint used in the one-at-a-time experiments.
+
+Workflow run: [47955637764](https://github.com/brusvv/vt_sheets_filters/actions/runs/47955637764). At the time this note was written, validation was queued and no grouped-experiment artifact was available. The result remains pending; successful job completion alone is not geometry acceptance. Require `validation.passed=true`, zero route overlaps, and clean structural checks before considering the variant accepted. No production routing behavior or acceptance threshold changed.
