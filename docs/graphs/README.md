@@ -5,25 +5,25 @@
 
 The full node/edge metadata, source locations and confidence fields are in [analysis/graph.json](../../analysis/graph.json).
 
-- Nodes: 1367
+- Nodes: 1310
 - Distinct edges: 2916
 - Source-site occurrences: 2916
-- Edge types: CALL 662, CALLBACK 20, CONFIG 218, DYNAMIC 297, MEMBER_CALL 1699, READS 11, WRITES 9
+- Edge types: CALL 662, CALLBACK 20, CONFIG 218, DYNAMIC 3, MEMBER_CALL 1993, READS 11, WRITES 9
 - Unresolved callback nodes: 1
 
 ## Subsystem diagrams
 
 | Subsystem | Diagrams | Edges |
 |---|---:|---:|
-|bootstrap|[21 diagrams](./bootstrap.md)|177|
+|bootstrap|[20 diagrams](./bootstrap.md)|177|
 |config|[2 diagrams](./config.md)|13|
-|core|[56 diagrams](./core.md)|511|
+|core|[54 diagrams](./core.md)|511|
 |experiments|[25 diagrams](./experiments.md)|228|
 |filtering|[73 diagrams](./filtering.md)|794|
 |performance|[24 diagrams](./performance.md)|228|
 |rankscroller|[21 diagrams](./rankscroller.md)|203|
-|scenarios|[11 diagrams](./scenarios.md)|112|
-|sorting|[67 diagrams](./sorting.md)|650|
+|scenarios|[10 diagrams](./scenarios.md)|112|
+|sorting|[66 diagrams](./sorting.md)|650|
 
 ## Mermaid label rendering
 
@@ -38,8 +38,8 @@ Markdown hosts without Mermaid support can still use the table and the complete 
 |CALL|662|
 |CALLBACK|20|
 |CONFIG|218|
-|DYNAMIC|297|
-|MEMBER_CALL|1699|
+|DYNAMIC|3|
+|MEMBER_CALL|1993|
 |READS|11|
 |WRITES|9|
 

@@ -10,8 +10,8 @@ Edges: 203; diagrams: 21.
 | Страница | Диаграммы | Рёбра |
 |---|---:|---:|
 | [1](./rankscroller-part-01.md) | 6 | 56 |
-| [2](./rankscroller-part-02.md) | 6 | 56 |
-| [3](./rankscroller-part-03.md) | 6 | 70 |
-| [4](./rankscroller-part-04.md) | 3 | 21 |
+| [2](./rankscroller-part-02.md) | 6 | 62 |
+| [3](./rankscroller-part-03.md) | 6 | 66 |
+| [4](./rankscroller-part-04.md) | 3 | 19 |
 
 Точные исходные подписи и метаданные доступны в [полном графе JSON](../../analysis/graph.json).

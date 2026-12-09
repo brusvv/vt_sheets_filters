@@ -1,0 +1,831 @@
+name: Interactive graph prototype
+
+on:
+  push:
+    branches:
+      - feat/interactive-project-graph
+  pull_request:
+    branches:
+      - main
+      - fix/rank-scroller-next-rank-window
+      - fix/graph-rendering-and-docs
+
+concurrency:
+  group: \${{ github.workflow }}-\${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  corridor-nudging-distance:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[routing-research]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install Libavoid routing dependencies
+        run: npm install --no-save --package-lock=false elkjs@0.12.2 @mr_mint/elkjs-libavoid@0.5.0
+      - name: Run isolated ideal-nudging-distance 12 matrix
+        continue-on-error: true
+        run: >-
+          node tools/two-level-outer-proxy-corridor-matrix-smoke.cjs
+          --crossing-penalty=1000
+          --ideal-nudging-distance=12
+          --nudging=on
+          --route-order=original
+          --write=artifacts/two-level-outer-proxy-corridor-matrix-nudging-12.json
+      - name: Upload nudging-distance matrix artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: two-level-outer-proxy-corridor-matrix-nudging-12
+          path: artifacts/two-level-outer-proxy-corridor-matrix-nudging-12.json
+          if-no-files-found: warn
+          retention-days: 7
+
+  corridor-nudging-distance-3:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[routing-research]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install Libavoid routing dependencies
+        run: npm install --no-save --package-lock=false elkjs@0.12.2 @mr_mint/elkjs-libavoid@0.5.0
+      - name: Run isolated ideal-nudging-distance 3 matrix
+        continue-on-error: true
+        run: >-
+          node tools/two-level-outer-proxy-corridor-matrix-smoke.cjs
+          --crossing-penalty=1000
+          --ideal-nudging-distance=3
+          --nudging=on
+          --route-order=original
+          --write=artifacts/two-level-outer-proxy-corridor-matrix-nudging-3.json
+      - name: Upload nudging-distance matrix artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: two-level-outer-proxy-corridor-matrix-nudging-3
+          path: artifacts/two-level-outer-proxy-corridor-matrix-nudging-3.json
+          if-no-files-found: warn
+          retention-days: 7
+
+  corridor-nudging-distance-1-5:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[routing-research]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install Libavoid routing dependencies
+        run: npm install --no-save --package-lock=false elkjs@0.12.2 @mr_mint/elkjs-libavoid@0.5.0
+      - name: Run isolated ideal-nudging-distance 1.5 matrix
+        continue-on-error: true
+        run: >-
+          node tools/two-level-outer-proxy-corridor-matrix-smoke.cjs
+          --crossing-penalty=1000
+          --ideal-nudging-distance=1.5
+          --nudging=on
+          --route-order=original
+          --write=artifacts/two-level-outer-proxy-corridor-matrix-nudging-1-5.json
+      - name: Upload nudging-distance matrix artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: two-level-outer-proxy-corridor-matrix-nudging-1-5
+          path: artifacts/two-level-outer-proxy-corridor-matrix-nudging-1-5.json
+          if-no-files-found: warn
+          retention-days: 7
+
+  corridor-targeted-lane-separation:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[routing-research]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install Libavoid routing dependencies
+        run: npm install --no-save --package-lock=false elkjs@0.12.2 @mr_mint/elkjs-libavoid@0.5.0
+      - name: Route matrix with one exact endpoint moved to a separate lane
+        run: >-
+          node tools/two-level-outer-proxy-corridor-matrix-smoke.cjs
+          --crossing-penalty=1000
+          --ideal-nudging-distance=1.5
+          --nudging=on
+          --route-order=original
+          --lane-move-original-index=683
+          --lane-move-role=target
+          --lane-move-side=top
+          --write=artifacts/two-level-outer-proxy-corridor-matrix-lane-move-683.json
+      - name: Upload targeted lane-separation matrix artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: two-level-outer-proxy-corridor-matrix-lane-move-683
+          path: artifacts/two-level-outer-proxy-corridor-matrix-lane-move-683.json
+          if-no-files-found: warn
+          retention-days: 7
+
+  corridor-targeted-lane-separation-bottom:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[routing-research]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install Libavoid routing dependencies
+        run: npm install --no-save --package-lock=false elkjs@0.12.2 @mr_mint/elkjs-libavoid@0.5.0
+      - name: Route matrix with endpoint 683 moved to bottom side
+        continue-on-error: true
+        run: >-
+          node tools/two-level-outer-proxy-corridor-matrix-smoke.cjs
+          --crossing-penalty=1000
+          --ideal-nudging-distance=1.5
+          --nudging=on
+          --route-order=original
+          --lane-move-original-index=683
+          --lane-move-role=target
+          --lane-move-side=bottom
+          --write=artifacts/two-level-outer-proxy-corridor-matrix-lane-move-683-bottom.json
+      - name: Upload targeted lane-separation matrix artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: two-level-outer-proxy-corridor-matrix-lane-move-683-bottom
+          path: artifacts/two-level-outer-proxy-corridor-matrix-lane-move-683-bottom.json
+          if-no-files-found: warn
+          retention-days: 7
+
+  corridor-targeted-lane-separation-right:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[routing-research]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install Libavoid routing dependencies
+        run: npm install --no-save --package-lock=false elkjs@0.12.2 @mr_mint/elkjs-libavoid@0.5.0
+      - name: Route matrix with endpoint 683 moved to right side
+        continue-on-error: true
+        run: >-
+          node tools/two-level-outer-proxy-corridor-matrix-smoke.cjs
+          --crossing-penalty=1000
+          --ideal-nudging-distance=1.5
+          --nudging=on
+          --route-order=original
+          --lane-move-original-index=683
+          --lane-move-role=target
+          --lane-move-side=right
+          --write=artifacts/two-level-outer-proxy-corridor-matrix-lane-move-683-right.json
+      - name: Upload targeted lane-separation matrix artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: two-level-outer-proxy-corridor-matrix-lane-move-683-right
+          path: artifacts/two-level-outer-proxy-corridor-matrix-lane-move-683-right.json
+          if-no-files-found: warn
+          retention-days: 7
+
+  corridor-targeted-lane-separation-683-top-141-top:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[routing-research]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install Libavoid routing dependencies
+        run: npm install --no-save --package-lock=false elkjs@0.12.2 @mr_mint/elkjs-libavoid@0.5.0
+      - name: Route matrix with endpoint 683 and endpoint 141 moved to top
+        continue-on-error: true
+        run: >-
+          node tools/two-level-outer-proxy-corridor-matrix-smoke.cjs
+          --crossing-penalty=1000
+          --ideal-nudging-distance=1.5
+          --nudging=on
+          --route-order=original
+          --lane-move=683:target:top
+          --lane-move=141:target:top
+          --write=artifacts/two-level-outer-proxy-corridor-matrix-lane-move-683-top-141-top.json
+      - name: Upload combined targeted lane-separation matrix artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: two-level-outer-proxy-corridor-matrix-lane-move-683-top-141-top
+          path: artifacts/two-level-outer-proxy-corridor-matrix-lane-move-683-top-141-top.json
+          if-no-files-found: warn
+          retention-days: 7
+
+  corridor-targeted-lane-separation-683-top-141-right:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[routing-research]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install Libavoid routing dependencies
+        run: npm install --no-save --package-lock=false elkjs@0.12.2 @mr_mint/elkjs-libavoid@0.5.0
+      - name: Route matrix with endpoint 683 on top and endpoint 141 on right
+        continue-on-error: true
+        run: >-
+          node tools/two-level-outer-proxy-corridor-matrix-smoke.cjs
+          --crossing-penalty=1000
+          --ideal-nudging-distance=1.5
+          --nudging=on
+          --route-order=original
+          --lane-move=683:target:top
+          --lane-move=141:target:right
+          --write=artifacts/two-level-outer-proxy-corridor-matrix-lane-move-683-top-141-right.json
+      - name: Upload combined targeted lane-separation matrix artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: two-level-outer-proxy-corridor-matrix-lane-move-683-top-141-right
+          path: artifacts/two-level-outer-proxy-corridor-matrix-lane-move-683-top-141-right.json
+          if-no-files-found: warn
+          retention-days: 7
+
+  corridor-targeted-lane-separation-683-top-141-top-2901-bottom:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[routing-research]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install Libavoid routing dependencies
+        run: npm install --no-save --package-lock=false elkjs@0.12.2 @mr_mint/elkjs-libavoid@0.5.0
+      - name: Route matrix with edge 683 target top, edge 141 target top, and edge 2901 source bottom
+        continue-on-error: true
+        run: >-
+          node tools/two-level-outer-proxy-corridor-matrix-smoke.cjs
+          --crossing-penalty=1000
+          --ideal-nudging-distance=1.5
+          --nudging=on
+          --route-order=original
+          --lane-move=683:target:top
+          --lane-move=141:target:top
+          --lane-move=2901:source:bottom
+          --write=artifacts/two-level-outer-proxy-corridor-matrix-lane-move-683-top-141-top-2901-bottom.json
+      - name: Upload combined targeted lane-separation matrix artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: two-level-outer-proxy-corridor-matrix-lane-move-683-top-141-top-2901-bottom
+          path: artifacts/two-level-outer-proxy-corridor-matrix-lane-move-683-top-141-top-2901-bottom.json
+          if-no-files-found: warn
+          retention-days: 7
+
+  corridor-targeted-lane-separation-683-top-141-top-2901-top:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[routing-research]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install Libavoid routing dependencies
+        run: npm install --no-save --package-lock=false elkjs@0.12.2 @mr_mint/elkjs-libavoid@0.5.0
+      - name: Route matrix with edge 683 target top, edge 141 target top, and edge 2901 source top
+        continue-on-error: true
+        run: >-
+          node tools/two-level-outer-proxy-corridor-matrix-smoke.cjs
+          --crossing-penalty=1000
+          --ideal-nudging-distance=1.5
+          --nudging=on
+          --route-order=original
+          --lane-move=683:target:top
+          --lane-move=141:target:top
+          --lane-move=2901:source:top
+          --write=artifacts/two-level-outer-proxy-corridor-matrix-lane-move-683-top-141-top-2901-top.json
+      - name: Upload combined targeted lane-separation matrix artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: two-level-outer-proxy-corridor-matrix-lane-move-683-top-141-top-2901-top
+          path: artifacts/two-level-outer-proxy-corridor-matrix-lane-move-683-top-141-top-2901-top.json
+          if-no-files-found: warn
+          retention-days: 7
+
+  corridor-targeted-lane-separation-683-top-2901-top:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[routing-research]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install Libavoid routing dependencies
+        run: npm install --no-save --package-lock=false elkjs@0.12.2 @mr_mint/elkjs-libavoid@0.5.0
+      - name: Route matrix with edge 683 target top and edge 2901 source top
+        continue-on-error: true
+        run: >-
+          node tools/two-level-outer-proxy-corridor-matrix-smoke.cjs
+          --crossing-penalty=1000
+          --ideal-nudging-distance=1.5
+          --nudging=on
+          --route-order=original
+          --lane-move=683:target:top
+          --lane-move=2901:source:top
+          --write=artifacts/two-level-outer-proxy-corridor-matrix-lane-move-683-top-2901-top.json
+      - name: Upload isolated edge 2901 lane artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: two-level-outer-proxy-corridor-matrix-lane-move-683-top-2901-top
+          path: artifacts/two-level-outer-proxy-corridor-matrix-lane-move-683-top-2901-top.json
+          if-no-files-found: warn
+          retention-days: 7
+
+  corridor-targeted-lane-separation-683-top-2901-bottom:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[routing-research]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install Libavoid routing dependencies
+        run: npm install --no-save --package-lock=false elkjs@0.12.2 @mr_mint/elkjs-libavoid@0.5.0
+      - name: Route matrix with edge 683 target top and edge 2901 source bottom
+        continue-on-error: true
+        run: >-
+          node tools/two-level-outer-proxy-corridor-matrix-smoke.cjs
+          --crossing-penalty=1000
+          --ideal-nudging-distance=1.5
+          --nudging=on
+          --route-order=original
+          --lane-move=683:target:top
+          --lane-move=2901:source:bottom
+          --write=artifacts/two-level-outer-proxy-corridor-matrix-lane-move-683-top-2901-bottom.json
+      - name: Upload isolated edge 2901 lane artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: two-level-outer-proxy-corridor-matrix-lane-move-683-top-2901-bottom
+          path: artifacts/two-level-outer-proxy-corridor-matrix-lane-move-683-top-2901-bottom.json
+          if-no-files-found: warn
+          retention-days: 7
+
+  corridor-targeted-lane-separation-683-top-longest-first:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[routing-research]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install Libavoid routing dependencies
+        run: npm install --no-save --package-lock=false elkjs@0.12.2 @mr_mint/elkjs-libavoid@0.5.0
+      - name: Route 683-top matrix with longest-first order
+        run: >-
+          node tools/two-level-outer-proxy-corridor-matrix-smoke.cjs
+          --crossing-penalty=1000
+          --ideal-nudging-distance=1.5
+          --nudging=on
+          --route-order=longest-first
+          --lane-move=683:target:top
+          --write=artifacts/two-level-outer-proxy-corridor-matrix-lane-move-683-top-longest-first.json
+      - name: Upload 683-top longest-first matrix artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: two-level-outer-proxy-corridor-matrix-lane-move-683-top-longest-first
+          path: artifacts/two-level-outer-proxy-corridor-matrix-lane-move-683-top-longest-first.json
+          if-no-files-found: warn
+          retention-days: 7
+
+  corridor-local-route-reservation:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[routing-research]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install Libavoid route reservation dependencies
+        run: npm install --no-save --package-lock=false elkjs@0.12.2 @mr_mint/elkjs-libavoid@0.5.0
+      - name: Run bounded 42-831 local route reservation comparison
+        run: node tools/two-level-route-reservation-smoke.cjs --write=artifacts/two-level-route-reservation-smoke.json
+      - name: Upload local route reservation artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: two-level-local-route-reservation-42-831
+          path: artifacts/two-level-route-reservation-smoke.json
+          if-no-files-found: warn
+          retention-days: 7
+
+  corridor-checkpoint-routing:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[routing-research]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install Libavoid checkpoint routing dependencies
+        run: npm install --no-save --package-lock=false elkjs@0.12.2 @mr_mint/elkjs-libavoid@0.5.0 libavoid-js-checkpoint@npm:libavoid-js@0.5.0
+      - name: Run bounded 42-831 checkpoint routing comparison
+        run: node tools/two-level-route-checkpoint-smoke.cjs --write=artifacts/two-level-route-checkpoint-smoke.json
+      - name: Upload checkpoint routing artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: two-level-route-checkpoint-42-831
+          path: artifacts/two-level-route-checkpoint-smoke.json
+          if-no-files-found: warn
+          retention-days: 7
+
+  corridor-matrix-64-edge:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[routing-research]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install Libavoid routing dependencies
+        run: npm install --no-save --package-lock=false elkjs@0.12.2 @mr_mint/elkjs-libavoid@0.5.0
+      - name: Route a balanced 64-edge corridor sample
+        continue-on-error: true
+        run: >-
+          node tools/two-level-outer-proxy-corridor-matrix-smoke.cjs
+          --max-external-edges=64
+          --crossing-penalty=1000
+          --ideal-nudging-distance=1.5
+          --nudging=on
+          --route-order=original
+          --lane-move=683:target:top
+          --write=artifacts/two-level-outer-proxy-corridor-matrix-64-edge.json
+      - name: Upload 64-edge corridor sample artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: two-level-outer-proxy-corridor-matrix-64-edge
+          path: artifacts/two-level-outer-proxy-corridor-matrix-64-edge.json
+          if-no-files-found: warn
+          retention-days: 7
+
+  corridor-matrix-41-edge-incremental:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[routing-research]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install Libavoid routing dependencies
+        run: npm install --no-save --package-lock=false elkjs@0.12.2 @mr_mint/elkjs-libavoid@0.5.0
+      - name: Route a 41-edge incremental corridor sample
+        continue-on-error: true
+        run: >-
+          node tools/two-level-outer-proxy-corridor-matrix-smoke.cjs
+          --max-external-edges=41
+          --crossing-penalty=1000
+          --ideal-nudging-distance=1.5
+          --nudging=on
+          --route-order=original
+          --lane-move=683:target:top
+          --write=artifacts/two-level-outer-proxy-corridor-matrix-41-edge-incremental.json
+      - name: Upload 41-edge incremental corridor artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: two-level-outer-proxy-corridor-matrix-41-edge-incremental
+          path: artifacts/two-level-outer-proxy-corridor-matrix-41-edge-incremental.json
+          if-no-files-found: warn
+          retention-days: 7
+
+  corridor-matrix-40-41-48-series:
+    if: github.event_name == 'push'
+    needs: validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install Libavoid routing dependencies
+        run: npm install --no-save --package-lock=false elkjs@0.12.2 @mr_mint/elkjs-libavoid@0.5.0
+      - name: Route the canonical 40-edge control
+        continue-on-error: true
+        run: >-
+          node tools/two-level-outer-proxy-corridor-matrix-smoke.cjs
+          --crossing-penalty=1000
+          --ideal-nudging-distance=1.5
+          --nudging=on
+          --route-order=original
+          --lane-move=683:target:top
+          --write=artifacts/two-level-outer-proxy-corridor-matrix-series-40.json
+      - name: Route the incremental 41-edge sample
+        continue-on-error: true
+        run: >-
+          node tools/two-level-outer-proxy-corridor-matrix-smoke.cjs
+          --max-external-edges=41
+          --crossing-penalty=1000
+          --ideal-nudging-distance=1.5
+          --nudging=on
+          --route-order=original
+          --lane-move=683:target:top
+          --write=artifacts/two-level-outer-proxy-corridor-matrix-series-41.json
+      - name: Route the incremental 48-edge sample
+        continue-on-error: true
+        run: >-
+          node tools/two-level-outer-proxy-corridor-matrix-smoke.cjs
+          --max-external-edges=48
+          --crossing-penalty=1000
+          --ideal-nudging-distance=1.5
+          --nudging=on
+          --route-order=original
+          --lane-move=683:target:top
+          --write=artifacts/two-level-outer-proxy-corridor-matrix-series-48.json
+      - name: Upload sequential scaling series
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: two-level-outer-proxy-corridor-matrix-40-41-48-series
+          path: |
+            artifacts/two-level-outer-proxy-corridor-matrix-series-40.json
+            artifacts/two-level-outer-proxy-corridor-matrix-series-41.json
+            artifacts/two-level-outer-proxy-corridor-matrix-series-48.json
+          if-no-files-found: warn
+          retention-days: 7
+
+
+  corridor-matrix-48-isolation:
+    if: github.event_name == 'push'
+    needs: validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install Libavoid routing dependencies
+        run: npm install --no-save --package-lock=false elkjs@0.12.2 @mr_mint/elkjs-libavoid@0.5.0
+      - name: Route 48-edge sample with longest-first order
+        continue-on-error: true
+        run: >-
+          node tools/two-level-outer-proxy-corridor-matrix-smoke.cjs
+          --max-external-edges=48
+          --crossing-penalty=1000
+          --ideal-nudging-distance=1.5
+          --nudging=on
+          --route-order=longest-first
+          --lane-move=683:target:top
+          --write=artifacts/two-level-outer-proxy-corridor-matrix-48-longest-first.json
+      - name: Route 48-edge sample with isolated endpoint 1091 moved to top
+        continue-on-error: true
+        run: >-
+          node tools/two-level-outer-proxy-corridor-matrix-smoke.cjs
+          --max-external-edges=48
+          --crossing-penalty=1000
+          --ideal-nudging-distance=1.5
+          --nudging=on
+          --route-order=original
+          --lane-move=683:target:top
+          --lane-move=1091:target:top
+          --write=artifacts/two-level-outer-proxy-corridor-matrix-48-edge-1091-target-top.json
+      - name: Upload 48-edge isolation artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: two-level-outer-proxy-corridor-matrix-48-isolation
+          path: |
+            artifacts/two-level-outer-proxy-corridor-matrix-48-longest-first.json
+            artifacts/two-level-outer-proxy-corridor-matrix-48-edge-1091-target-top.json
+          if-no-files-found: warn
+          retention-days: 7
+
+
+  corridor-matrix-48-core-config-isolation:
+    if: github.event_name == 'push'
+    needs: validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install Libavoid routing dependencies
+        run: npm install --no-save --package-lock=false elkjs@0.12.2 @mr_mint/elkjs-libavoid@0.5.0
+      - name: Route 48-edge sample with only edge 141 target moved to top
+        continue-on-error: true
+        run: >-
+          node tools/two-level-outer-proxy-corridor-matrix-smoke.cjs
+          --max-external-edges=48
+          --crossing-penalty=1000
+          --ideal-nudging-distance=1.5
+          --nudging=on
+          --route-order=original
+          --lane-move=683:target:top
+          --lane-move=141:target:top
+          --write=artifacts/two-level-outer-proxy-corridor-matrix-48-edge-141-target-top.json
+      - name: Route 48-edge sample with only edge 142 target moved to top
+        continue-on-error: true
+        run: >-
+          node tools/two-level-outer-proxy-corridor-matrix-smoke.cjs
+          --max-external-edges=48
+          --crossing-penalty=1000
+          --ideal-nudging-distance=1.5
+          --nudging=on
+          --route-order=original
+          --lane-move=683:target:top
+          --lane-move=142:target:top
+          --write=artifacts/two-level-outer-proxy-corridor-matrix-48-edge-142-target-top.json
+      - name: Route 48-edge sample with only edge 684 target moved to top
+        continue-on-error: true
+        run: >-
+          node tools/two-level-outer-proxy-corridor-matrix-smoke.cjs
+          --max-external-edges=48
+          --crossing-penalty=1000
+          --ideal-nudging-distance=1.5
+          --nudging=on
+          --route-order=original
+          --lane-move=683:target:top
+          --lane-move=684:target:top
+          --write=artifacts/two-level-outer-proxy-corridor-matrix-48-edge-684-target-top.json
+      - name: Upload core-config isolation artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: two-level-outer-proxy-corridor-matrix-48-core-config-isolation
+          path: |
+            artifacts/two-level-outer-proxy-corridor-matrix-48-edge-141-target-top.json
+            artifacts/two-level-outer-proxy-corridor-matrix-48-edge-142-target-top.json
+            artifacts/two-level-outer-proxy-corridor-matrix-48-edge-684-target-top.json
+          if-no-files-found: warn
+          retention-days: 7
+
+
+  corridor-matrix-48-core-config-four-side-allocation:
+    if: github.event_name == 'push'
+    needs: validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install Libavoid routing dependencies
+        run: npm install --no-save --package-lock=false elkjs@0.12.2 @mr_mint/elkjs-libavoid@0.5.0
+      - name: Route 48-edge sample with distinct target sides for the core-config conflict group
+        continue-on-error: true
+        run: >-
+          node tools/two-level-outer-proxy-corridor-matrix-smoke.cjs
+          --max-external-edges=48
+          --crossing-penalty=1000
+          --ideal-nudging-distance=1.5
+          --nudging=on
+          --route-order=original
+          --lane-move=683:target:top
+          --lane-move=141:target:bottom
+          --lane-move=142:target:right
+          --write=artifacts/two-level-outer-proxy-corridor-matrix-48-core-config-four-side-allocation.json
+      - name: Upload four-side core-config allocation artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: two-level-outer-proxy-corridor-matrix-48-core-config-four-side-allocation
+          path: artifacts/two-level-outer-proxy-corridor-matrix-48-core-config-four-side-allocation.json
+          if-no-files-found: warn
+          retention-days: 7
+
+
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Validate interactive graph script syntax
+        run: node tools/validate-interactive-graph.cjs
+      - name: Run interactive graph tests
+        run: node --test tools/interactive-graph.test.cjs
+      - name: Install browser test runner
+        run: npm install --no-save --package-lock=false @playwright/test@1.56.1 elkjs@0.12.2 @mr_mint/elkjs-libavoid@0.5.0
+      - name: Run two-level placement and boundary-port experiment
+        run: node tools/two-level-routing-experiment.cjs
+      - name: Verify inner portal proxies and connectors against real graph nodes
+        run: node tools/two-level-portal-proxy-placement-smoke.cjs
+      - name: Route and validate the bootstrap bottom-side outer proxy corridor
+        run: node tools/two-level-outer-proxy-routing-smoke.cjs
+      - name: Route one representative through every inter-subsystem corridor bundle
+        run: >-
+          node tools/two-level-outer-proxy-corridor-matrix-smoke.cjs
+          --crossing-penalty=1000
+          --ideal-nudging-distance=1.5
+          --nudging=on
+          --route-order=original
+          --lane-move=683:target:top
+          --write=artifacts/two-level-outer-proxy-corridor-matrix.json
+      - name: Run crossing-penalty-only corridor matrix
+        if: always()
+        continue-on-error: true
+        run: >-
+          node tools/two-level-outer-proxy-corridor-matrix-smoke.cjs
+          --crossing-penalty=1000
+          --ideal-nudging-distance=2
+          --nudging=off
+          --write=artifacts/two-level-outer-proxy-corridor-matrix-penalty-only.json
+      - name: Upload crossing-penalty-only matrix artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: two-level-outer-proxy-corridor-matrix-penalty-only
+          path: artifacts/two-level-outer-proxy-corridor-matrix-penalty-only.json
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Upload inter-subsystem corridor matrix artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: two-level-outer-proxy-corridor-matrix
+          path: artifacts/two-level-outer-proxy-corridor-matrix.json
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Verify Libavoid can route through an allocated portal
+        run: node tools/two-level-portal-libavoid-smoke.cjs
+      - name: Run Libavoid 64-edge routing smoke sample
+        run: node tools/two-level-libavoid-routing.cjs --sample=64
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run browser interaction tests
+        run: npx playwright test --config=tools/playwright.config.cjs

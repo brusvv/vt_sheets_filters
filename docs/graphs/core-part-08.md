@@ -3,156 +3,76 @@
 
 [← core index](./core.md) · [← Graph index](./README.md)
 
-Diagrams 43–48 of 56.
+Diagrams 43–48 of 54.
 
-## core — diagram 43/56 (10 edges)
-
-```mermaid
-flowchart LR
-  n_fn_handleEdit_fe4ef584c8e73227482e8c05a9086324["handleEdit"]
-  n_fn_installPreviewedGitHubUpdate_0f7706b6c3118063d05304cd3ec9857c["installPreviewedGitHubUpdate"]
-  n_member_JSON_parse_d06a31b06075f27c4a99f713c47c65c7["JSON.parse"]
-  n_member_RANK_TRACKED_SHEETS_includes_dfb36fff30e6672c8eed89172ebd963b["RANK_TRACKED_SHEETS.includes"]
-  n_member_backup_getId_94b9ffeceab1f9caaf3f4eba74e9b155["backup.getId"]
-  n_member_backup_getUrl_8e162592e13e0aa0a4165fd531dcd239["backup.getUrl"]
-  n_member_installed_push_a9cacce8813c6fbbf774692a9e06c3b4["installed.push"]
-  n_member_rankScrollerConfig_dataColumn_62c2bf386b2336ba5274889b40679deb["rankScrollerConfig.dataColumns.some"]
-  n_member_rankScrollerConfig_fixedRange_84b7aedd2212509b0a76834137f95106["rankScrollerConfig.fixedRanges.some"]
-  n_member_sheet_getName_624ff5152097d2c7d0d44741a37bc1b6["sheet.getName"]
-  n_fn_handleEdit_fe4ef584c8e73227482e8c05a9086324 -->|MEMBER_CALL| n_member_RANK_TRACKED_SHEETS_includes_dfb36fff30e6672c8eed89172ebd963b
-  n_fn_handleEdit_fe4ef584c8e73227482e8c05a9086324 -->|MEMBER_CALL| n_member_rankScrollerConfig_dataColumn_62c2bf386b2336ba5274889b40679deb
-  n_fn_handleEdit_fe4ef584c8e73227482e8c05a9086324 -->|MEMBER_CALL| n_member_rankScrollerConfig_fixedRange_84b7aedd2212509b0a76834137f95106
-  n_fn_handleEdit_fe4ef584c8e73227482e8c05a9086324 -->|MEMBER_CALL| n_member_sheet_getName_624ff5152097d2c7d0d44741a37bc1b6
-  n_fn_installPreviewedGitHubUpdate_0f7706b6c3118063d05304cd3ec9857c -->|MEMBER_CALL| n_member_backup_getId_94b9ffeceab1f9caaf3f4eba74e9b155
-  n_fn_installPreviewedGitHubUpdate_0f7706b6c3118063d05304cd3ec9857c -->|MEMBER_CALL| n_member_backup_getId_94b9ffeceab1f9caaf3f4eba74e9b155
-  n_fn_installPreviewedGitHubUpdate_0f7706b6c3118063d05304cd3ec9857c -->|MEMBER_CALL| n_member_backup_getUrl_8e162592e13e0aa0a4165fd531dcd239
-  n_fn_installPreviewedGitHubUpdate_0f7706b6c3118063d05304cd3ec9857c -->|MEMBER_CALL| n_member_backup_getUrl_8e162592e13e0aa0a4165fd531dcd239
-  n_fn_installPreviewedGitHubUpdate_0f7706b6c3118063d05304cd3ec9857c -->|MEMBER_CALL| n_member_installed_push_a9cacce8813c6fbbf774692a9e06c3b4
-  n_fn_installPreviewedGitHubUpdate_0f7706b6c3118063d05304cd3ec9857c -->|MEMBER_CALL| n_member_JSON_parse_d06a31b06075f27c4a99f713c47c65c7
-```
-
-## core — diagram 44/56 (10 edges)
+## core — diagram 43/54 (10 edges)
 
 ```mermaid
 flowchart LR
-  n_fn_installPreviewedGitHubUpdate_0f7706b6c3118063d05304cd3ec9857c["installPreviewedGitHubUpdate"]
-  n_member_JSON_stringify_8fdbef96c77fdfe250038efea8b8f4c9["JSON.stringify"]
-  n_member_LockService_getScriptLock_ca2d536cf56d39e5b5db1bda2bb9bb50["LockService.getScriptLock"]
-  n_member_Logger_log_f272477fbc0c40278798b7b56ccb0fa0["Logger.log"]
-  n_member_PropertiesService_getScriptPr_0aeb285a48ee6c65e8bd4894b8545074["PropertiesService.getScriptProperties"]
-  n_member_ScriptApp_getScriptId_06a52b2ce3a4e15f7311a9617b4c59c6["ScriptApp.getScriptId"]
-  n_member_lock_releaseLock_c4ee7816d59e3f80f9799ff9ba1be01b["lock.releaseLock"]
-  n_member_lock_tryLock_b452b94ff57e8060c17ab6956971cb67["lock.tryLock"]
-  n_member_preview_changes_filter_070077b16111cb82e52b2c18a4b64025["preview.changes.filter"]
-  n_fn_installPreviewedGitHubUpdate_0f7706b6c3118063d05304cd3ec9857c -->|MEMBER_CALL| n_member_JSON_stringify_8fdbef96c77fdfe250038efea8b8f4c9
-  n_fn_installPreviewedGitHubUpdate_0f7706b6c3118063d05304cd3ec9857c -->|MEMBER_CALL| n_member_lock_releaseLock_c4ee7816d59e3f80f9799ff9ba1be01b
-  n_fn_installPreviewedGitHubUpdate_0f7706b6c3118063d05304cd3ec9857c -->|MEMBER_CALL| n_member_lock_tryLock_b452b94ff57e8060c17ab6956971cb67
-  n_fn_installPreviewedGitHubUpdate_0f7706b6c3118063d05304cd3ec9857c -->|MEMBER_CALL| n_member_LockService_getScriptLock_ca2d536cf56d39e5b5db1bda2bb9bb50
-  n_fn_installPreviewedGitHubUpdate_0f7706b6c3118063d05304cd3ec9857c -->|MEMBER_CALL| n_member_Logger_log_f272477fbc0c40278798b7b56ccb0fa0
-  n_fn_installPreviewedGitHubUpdate_0f7706b6c3118063d05304cd3ec9857c -->|MEMBER_CALL| n_member_preview_changes_filter_070077b16111cb82e52b2c18a4b64025
-  n_fn_installPreviewedGitHubUpdate_0f7706b6c3118063d05304cd3ec9857c -->|MEMBER_CALL| n_member_PropertiesService_getScriptPr_0aeb285a48ee6c65e8bd4894b8545074
-  n_fn_installPreviewedGitHubUpdate_0f7706b6c3118063d05304cd3ec9857c -->|MEMBER_CALL| n_member_PropertiesService_getScriptPr_0aeb285a48ee6c65e8bd4894b8545074
-  n_fn_installPreviewedGitHubUpdate_0f7706b6c3118063d05304cd3ec9857c -->|MEMBER_CALL| n_member_PropertiesService_getScriptPr_0aeb285a48ee6c65e8bd4894b8545074
-  n_fn_installPreviewedGitHubUpdate_0f7706b6c3118063d05304cd3ec9857c -->|MEMBER_CALL| n_member_ScriptApp_getScriptId_06a52b2ce3a4e15f7311a9617b4c59c6
-```
-
-## core — diagram 45/56 (10 edges)
-
-```mermaid
-flowchart LR
-  n_fn_installPreviewedGitHubUpdate_0f7706b6c3118063d05304cd3ec9857c["installPreviewedGitHubUpdate"]
-  n_fn_logFilterTiming_e2f0c81842bda065f6b518be9494e5b0["logFilterTiming"]
-  n_fn_matchColor_8af205646c14ce010e83cef5123c6e9e["matchColor"]
-  n_member_Date_now_0b571625e6456b7d00c4fd3b58c37f0a["Date.now"]
-  n_member_Math_floor_5be002a9445bee098d5d3be9f42ad6a2["Math.floor"]
-  n_member_Math_min_ed34556cce05d013b9a6590195d1f3b8["Math.min"]
-  n_member_SpreadsheetApp_getUi_0fa882116498aafa39f4c423a3e9cd59["SpreadsheetApp.getUi"]
-  n_member_colorList_flat_7174ef9fdac80d679757d52e1f79fd50["colorList.flat"]
-  n_member_console_log_abe9c1b2346e7d00876599d252bfb8f5["console.log"]
-  n_member_ui_alert_3d9302dd774d6829a9092174309eff0e["ui.alert"]
-  n_member_verified_errors_join_74cbf500f831d6060459d06aa711ca3d["verified.errors.join"]
-  n_fn_installPreviewedGitHubUpdate_0f7706b6c3118063d05304cd3ec9857c -->|MEMBER_CALL| n_member_SpreadsheetApp_getUi_0fa882116498aafa39f4c423a3e9cd59
-  n_fn_installPreviewedGitHubUpdate_0f7706b6c3118063d05304cd3ec9857c -->|MEMBER_CALL| n_member_ui_alert_3d9302dd774d6829a9092174309eff0e
-  n_fn_installPreviewedGitHubUpdate_0f7706b6c3118063d05304cd3ec9857c -->|MEMBER_CALL| n_member_ui_alert_3d9302dd774d6829a9092174309eff0e
-  n_fn_installPreviewedGitHubUpdate_0f7706b6c3118063d05304cd3ec9857c -->|MEMBER_CALL| n_member_ui_alert_3d9302dd774d6829a9092174309eff0e
-  n_fn_installPreviewedGitHubUpdate_0f7706b6c3118063d05304cd3ec9857c -->|MEMBER_CALL| n_member_verified_errors_join_74cbf500f831d6060459d06aa711ca3d
-  n_fn_logFilterTiming_e2f0c81842bda065f6b518be9494e5b0 -->|MEMBER_CALL| n_member_console_log_abe9c1b2346e7d00876599d252bfb8f5
-  n_fn_logFilterTiming_e2f0c81842bda065f6b518be9494e5b0 -->|MEMBER_CALL| n_member_Date_now_0b571625e6456b7d00c4fd3b58c37f0a
-  n_fn_matchColor_8af205646c14ce010e83cef5123c6e9e -->|MEMBER_CALL| n_member_colorList_flat_7174ef9fdac80d679757d52e1f79fd50
-  n_fn_matchColor_8af205646c14ce010e83cef5123c6e9e -->|MEMBER_CALL| n_member_Math_floor_5be002a9445bee098d5d3be9f42ad6a2
-  n_fn_matchColor_8af205646c14ce010e83cef5123c6e9e -->|MEMBER_CALL| n_member_Math_min_ed34556cce05d013b9a6590195d1f3b8
-```
-
-## core — diagram 46/56 (12 edges)
-
-```mermaid
-flowchart LR
-  n_fn_onOpen_891d90b82754559053bd89a91b72c4e3["onOpen"]
-  n_fn_onOpenGitHubUpdater_865b325e19b5d321caa7aa3846393b4a["onOpenGitHubUpdater_"]
   n_fn_previewGitHubUpdate_1e27fff9affaa25d373f8eab59420be0["previewGitHubUpdate"]
   n_member_Array_isArray_3d66fa713adfe9b7361d04a4d6e0d466["Array.isArray"]
   n_member_JSON_parse_d06a31b06075f27c4a99f713c47c65c7["JSON.parse"]
-  n_member_SpreadsheetApp_getUi_0fa882116498aafa39f4c423a3e9cd59["SpreadsheetApp.getUi"]
+  n_member_JSON_stringify_8fdbef96c77fdfe250038efea8b8f4c9["JSON.stringify"]
+  n_member_PropertiesService_getScriptPr_0aeb285a48ee6c65e8bd4894b8545074["PropertiesService.getScriptProperties"]
   n_member_changes_reduce_ad3e991761b731d48c726f7c1bf54823["changes.reduce"]
-  n_member_spacer_repeat_69df839b8a373774d6e3f43e016f191d["spacer.repeat"]
-  n_member_ui_createMenu_bf86a5b68c90f042bbe8e02dd17c524b["ui.createMenu"]
-  n_fn_onOpen_891d90b82754559053bd89a91b72c4e3 -->|MEMBER_CALL| n_member_spacer_repeat_69df839b8a373774d6e3f43e016f191d
-  n_fn_onOpen_891d90b82754559053bd89a91b72c4e3 -->|MEMBER_CALL| n_member_SpreadsheetApp_getUi_0fa882116498aafa39f4c423a3e9cd59
-  n_fn_onOpen_891d90b82754559053bd89a91b72c4e3 -->|MEMBER_CALL| n_member_ui_createMenu_bf86a5b68c90f042bbe8e02dd17c524b
-  n_fn_onOpen_891d90b82754559053bd89a91b72c4e3 -->|MEMBER_CALL| n_member_ui_createMenu_bf86a5b68c90f042bbe8e02dd17c524b
-  n_fn_onOpen_891d90b82754559053bd89a91b72c4e3 -->|MEMBER_CALL| n_member_ui_createMenu_bf86a5b68c90f042bbe8e02dd17c524b
-  n_fn_onOpen_891d90b82754559053bd89a91b72c4e3 -->|MEMBER_CALL| n_member_ui_createMenu_bf86a5b68c90f042bbe8e02dd17c524b
-  n_fn_onOpenGitHubUpdater_865b325e19b5d321caa7aa3846393b4a -->|MEMBER_CALL| n_member_SpreadsheetApp_getUi_0fa882116498aafa39f4c423a3e9cd59
-  n_fn_onOpenGitHubUpdater_865b325e19b5d321caa7aa3846393b4a -->|MEMBER_CALL| n_member_ui_createMenu_bf86a5b68c90f042bbe8e02dd17c524b
-  n_fn_onOpenGitHubUpdater_865b325e19b5d321caa7aa3846393b4a -->|MEMBER_CALL| n_member_ui_createMenu_bf86a5b68c90f042bbe8e02dd17c524b
+  n_member_localFiles_forEach_41d724ca6bfde7ad5ed9cbd214e913fe["localFiles.forEach"]
+  n_member_new_Date_toISOString_08a27ba2778f91d74f78197fbdf5f1e8["new Date().toISOString"]
+  n_member_previousManifest_files_filter_5defb9c1d187523642159c2aa53b48fb["previousManifest.files.filter"]
+  n_member_previousManifest_files_filter_4f973723153746c67831b52fda4d6c53["previousManifest.files.filter(function (file) { const name = githubUpdaterParse…"]
   n_fn_previewGitHubUpdate_1e27fff9affaa25d373f8eab59420be0 -->|MEMBER_CALL| n_member_Array_isArray_3d66fa713adfe9b7361d04a4d6e0d466
   n_fn_previewGitHubUpdate_1e27fff9affaa25d373f8eab59420be0 -->|MEMBER_CALL| n_member_changes_reduce_ad3e991761b731d48c726f7c1bf54823
   n_fn_previewGitHubUpdate_1e27fff9affaa25d373f8eab59420be0 -->|MEMBER_CALL| n_member_JSON_parse_d06a31b06075f27c4a99f713c47c65c7
+  n_fn_previewGitHubUpdate_1e27fff9affaa25d373f8eab59420be0 -->|MEMBER_CALL| n_member_JSON_stringify_8fdbef96c77fdfe250038efea8b8f4c9
+  n_fn_previewGitHubUpdate_1e27fff9affaa25d373f8eab59420be0 -->|MEMBER_CALL| n_member_localFiles_forEach_41d724ca6bfde7ad5ed9cbd214e913fe
+  n_fn_previewGitHubUpdate_1e27fff9affaa25d373f8eab59420be0 -->|MEMBER_CALL| n_member_new_Date_toISOString_08a27ba2778f91d74f78197fbdf5f1e8
+  n_fn_previewGitHubUpdate_1e27fff9affaa25d373f8eab59420be0 -->|MEMBER_CALL| n_member_previousManifest_files_filter_5defb9c1d187523642159c2aa53b48fb
+  n_fn_previewGitHubUpdate_1e27fff9affaa25d373f8eab59420be0 -->|MEMBER_CALL| n_member_previousManifest_files_filter_4f973723153746c67831b52fda4d6c53
+  n_fn_previewGitHubUpdate_1e27fff9affaa25d373f8eab59420be0 -->|MEMBER_CALL| n_member_PropertiesService_getScriptPr_0aeb285a48ee6c65e8bd4894b8545074
+  n_fn_previewGitHubUpdate_1e27fff9affaa25d373f8eab59420be0 -->|MEMBER_CALL| n_member_PropertiesService_getScriptPr_0aeb285a48ee6c65e8bd4894b8545074
 ```
 
-## core — diagram 47/56 (10 edges)
+## core — diagram 44/54 (9 edges)
 
 ```mermaid
 flowchart LR
   n_fn_previewGitHubUpdate_1e27fff9affaa25d373f8eab59420be0["previewGitHubUpdate"]
-  n_member_JSON_stringify_8fdbef96c77fdfe250038efea8b8f4c9["JSON.stringify"]
-  n_member_PropertiesService_getScriptPr_0aeb285a48ee6c65e8bd4894b8545074["PropertiesService.getScriptProperties"]
+  n_fn_rangeIntersectsCell_f7513d88b1c9abcc797c51ff35a05409["rangeIntersectsCell"]
+  n_member_PropertiesService_getScriptPr_c08e6991e62474a330f1d32e1860fd48["PropertiesService.getScriptProperties() .getProperty"]
+  n_member_PropertiesService_getScriptPr_1ec25b80a978a465e762054eff191e94["PropertiesService.getScriptProperties().setProperty"]
   n_member_ScriptApp_getScriptId_06a52b2ce3a4e15f7311a9617b4c59c6["ScriptApp.getScriptId"]
   n_member_SpreadsheetApp_getUi_0fa882116498aafa39f4c423a3e9cd59["SpreadsheetApp.getUi"]
-  n_member_localFiles_forEach_41d724ca6bfde7ad5ed9cbd214e913fe["localFiles.forEach"]
-  n_member_previousManifest_files_filter_5defb9c1d187523642159c2aa53b48fb["previousManifest.files.filter"]
+  n_member_cell_getColumn_ddaf53a31a9ec4572ca3b586b3c83764["cell.getColumn"]
+  n_member_cell_getLastColumn_ea176dd948b334539f2a27ba1ea46d10["cell.getLastColumn"]
   n_member_remoteFiles_forEach_3bb9be4b33e5c6c0ade3ae8e30277725["remoteFiles.forEach"]
   n_member_remoteFiles_map_127a0913d3acccb06e7a029de004123d["remoteFiles.map"]
   n_member_ui_alert_3d9302dd774d6829a9092174309eff0e["ui.alert"]
-  n_fn_previewGitHubUpdate_1e27fff9affaa25d373f8eab59420be0 -->|MEMBER_CALL| n_member_JSON_stringify_8fdbef96c77fdfe250038efea8b8f4c9
-  n_fn_previewGitHubUpdate_1e27fff9affaa25d373f8eab59420be0 -->|MEMBER_CALL| n_member_localFiles_forEach_41d724ca6bfde7ad5ed9cbd214e913fe
-  n_fn_previewGitHubUpdate_1e27fff9affaa25d373f8eab59420be0 -->|MEMBER_CALL| n_member_previousManifest_files_filter_5defb9c1d187523642159c2aa53b48fb
-  n_fn_previewGitHubUpdate_1e27fff9affaa25d373f8eab59420be0 -->|MEMBER_CALL| n_member_PropertiesService_getScriptPr_0aeb285a48ee6c65e8bd4894b8545074
-  n_fn_previewGitHubUpdate_1e27fff9affaa25d373f8eab59420be0 -->|MEMBER_CALL| n_member_PropertiesService_getScriptPr_0aeb285a48ee6c65e8bd4894b8545074
+  n_fn_previewGitHubUpdate_1e27fff9affaa25d373f8eab59420be0 -->|MEMBER_CALL| n_member_PropertiesService_getScriptPr_c08e6991e62474a330f1d32e1860fd48
+  n_fn_previewGitHubUpdate_1e27fff9affaa25d373f8eab59420be0 -->|MEMBER_CALL| n_member_PropertiesService_getScriptPr_1ec25b80a978a465e762054eff191e94
   n_fn_previewGitHubUpdate_1e27fff9affaa25d373f8eab59420be0 -->|MEMBER_CALL| n_member_remoteFiles_forEach_3bb9be4b33e5c6c0ade3ae8e30277725
   n_fn_previewGitHubUpdate_1e27fff9affaa25d373f8eab59420be0 -->|MEMBER_CALL| n_member_remoteFiles_map_127a0913d3acccb06e7a029de004123d
   n_fn_previewGitHubUpdate_1e27fff9affaa25d373f8eab59420be0 -->|MEMBER_CALL| n_member_ScriptApp_getScriptId_06a52b2ce3a4e15f7311a9617b4c59c6
   n_fn_previewGitHubUpdate_1e27fff9affaa25d373f8eab59420be0 -->|MEMBER_CALL| n_member_SpreadsheetApp_getUi_0fa882116498aafa39f4c423a3e9cd59
   n_fn_previewGitHubUpdate_1e27fff9affaa25d373f8eab59420be0 -->|MEMBER_CALL| n_member_ui_alert_3d9302dd774d6829a9092174309eff0e
+  n_fn_rangeIntersectsCell_f7513d88b1c9abcc797c51ff35a05409 -->|MEMBER_CALL| n_member_cell_getColumn_ddaf53a31a9ec4572ca3b586b3c83764
+  n_fn_rangeIntersectsCell_f7513d88b1c9abcc797c51ff35a05409 -->|MEMBER_CALL| n_member_cell_getLastColumn_ea176dd948b334539f2a27ba1ea46d10
 ```
 
-## core — diagram 48/56 (10 edges)
+## core — diagram 45/54 (10 edges)
 
 ```mermaid
 flowchart LR
   n_fn_rangeIntersectsCell_f7513d88b1c9abcc797c51ff35a05409["rangeIntersectsCell"]
-  n_member_cell_getColumn_ddaf53a31a9ec4572ca3b586b3c83764["cell.getColumn"]
-  n_member_cell_getLastColumn_ea176dd948b334539f2a27ba1ea46d10["cell.getLastColumn"]
+  n_fn_rankEditIntersects_e4c3159f6e910b0a9bc14316fce31edb["rankEditIntersects_"]
+  n_member_a1Notation_match_1f023f372783d9a0c75f19eb7bf48e1f["a1Notation.match"]
   n_member_cell_getLastRow_58f76d5ce855bae7c2391ea82f1cba6e["cell.getLastRow"]
   n_member_cell_getRow_2f7b86d3a09be2ebd15e15ba7eee9b22["cell.getRow"]
+  n_member_match_2_replace_8671eb7b428882b2658339c24d4199db["match.2.replace"]
   n_member_range_getColumn_43cdb6766f91348c0bb9a6f553f14b85["range.getColumn"]
   n_member_range_getLastColumn_c8a6c675966260684c5982e3cfce7f55["range.getLastColumn"]
   n_member_range_getLastRow_e1ce0dace6d92566805305114105cf95["range.getLastRow"]
   n_member_range_getRow_2ee632f85131cfca23e9745685546985["range.getRow"]
   n_member_range_getSheet_b0e1d148dd0622810e66fde38f1b14da["range.getSheet"]
   n_member_sheet_getRange_68d8088c4d450b51e376a1390383e462["sheet.getRange"]
-  n_fn_rangeIntersectsCell_f7513d88b1c9abcc797c51ff35a05409 -->|MEMBER_CALL| n_member_cell_getColumn_ddaf53a31a9ec4572ca3b586b3c83764
-  n_fn_rangeIntersectsCell_f7513d88b1c9abcc797c51ff35a05409 -->|MEMBER_CALL| n_member_cell_getLastColumn_ea176dd948b334539f2a27ba1ea46d10
   n_fn_rangeIntersectsCell_f7513d88b1c9abcc797c51ff35a05409 -->|MEMBER_CALL| n_member_cell_getLastRow_58f76d5ce855bae7c2391ea82f1cba6e
   n_fn_rangeIntersectsCell_f7513d88b1c9abcc797c51ff35a05409 -->|MEMBER_CALL| n_member_cell_getRow_2f7b86d3a09be2ebd15e15ba7eee9b22
   n_fn_rangeIntersectsCell_f7513d88b1c9abcc797c51ff35a05409 -->|MEMBER_CALL| n_member_range_getColumn_43cdb6766f91348c0bb9a6f553f14b85
@@ -161,4 +81,83 @@ flowchart LR
   n_fn_rangeIntersectsCell_f7513d88b1c9abcc797c51ff35a05409 -->|MEMBER_CALL| n_member_range_getRow_2ee632f85131cfca23e9745685546985
   n_fn_rangeIntersectsCell_f7513d88b1c9abcc797c51ff35a05409 -->|MEMBER_CALL| n_member_range_getSheet_b0e1d148dd0622810e66fde38f1b14da
   n_fn_rangeIntersectsCell_f7513d88b1c9abcc797c51ff35a05409 -->|MEMBER_CALL| n_member_sheet_getRange_68d8088c4d450b51e376a1390383e462
+  n_fn_rankEditIntersects_e4c3159f6e910b0a9bc14316fce31edb -->|MEMBER_CALL| n_member_a1Notation_match_1f023f372783d9a0c75f19eb7bf48e1f
+  n_fn_rankEditIntersects_e4c3159f6e910b0a9bc14316fce31edb -->|MEMBER_CALL| n_member_match_2_replace_8671eb7b428882b2658339c24d4199db
+```
+
+## core — diagram 46/54 (10 edges)
+
+```mermaid
+flowchart LR
+  n_fn_rankEditIntersects_e4c3159f6e910b0a9bc14316fce31edb["rankEditIntersects_"]
+  n_fn_removeGitHubUpdaterToken_575a27ab89a7eb88bf05e98baa4a1c1b["removeGitHubUpdaterToken"]
+  n_member_PropertiesService_getScriptPr_0aeb285a48ee6c65e8bd4894b8545074["PropertiesService.getScriptProperties"]
+  n_member_PropertiesService_getScriptPr_a8a72a33c8b54966c14b28dff29e18a1["PropertiesService.getScriptProperties().deleteProperty"]
+  n_member_SpreadsheetApp_getUi_0fa882116498aafa39f4c423a3e9cd59["SpreadsheetApp.getUi"]
+  n_member_match_4_replace_9f51d138d3052350223838f13d185685["match.4.replace"]
+  n_member_range_getColumn_43cdb6766f91348c0bb9a6f553f14b85["range.getColumn"]
+  n_member_range_getNumColumns_9661aae41ac2dec559c5215da71cdb7c["range.getNumColumns"]
+  n_member_range_getNumRows_80abf58db21377533970954037106098["range.getNumRows"]
+  n_member_range_getRow_2ee632f85131cfca23e9745685546985["range.getRow"]
+  n_member_ui_alert_3d9302dd774d6829a9092174309eff0e["ui.alert"]
+  n_fn_rankEditIntersects_e4c3159f6e910b0a9bc14316fce31edb -->|MEMBER_CALL| n_member_match_4_replace_9f51d138d3052350223838f13d185685
+  n_fn_rankEditIntersects_e4c3159f6e910b0a9bc14316fce31edb -->|MEMBER_CALL| n_member_range_getColumn_43cdb6766f91348c0bb9a6f553f14b85
+  n_fn_rankEditIntersects_e4c3159f6e910b0a9bc14316fce31edb -->|MEMBER_CALL| n_member_range_getNumColumns_9661aae41ac2dec559c5215da71cdb7c
+  n_fn_rankEditIntersects_e4c3159f6e910b0a9bc14316fce31edb -->|MEMBER_CALL| n_member_range_getNumRows_80abf58db21377533970954037106098
+  n_fn_rankEditIntersects_e4c3159f6e910b0a9bc14316fce31edb -->|MEMBER_CALL| n_member_range_getRow_2ee632f85131cfca23e9745685546985
+  n_fn_removeGitHubUpdaterToken_575a27ab89a7eb88bf05e98baa4a1c1b -->|MEMBER_CALL| n_member_PropertiesService_getScriptPr_0aeb285a48ee6c65e8bd4894b8545074
+  n_fn_removeGitHubUpdaterToken_575a27ab89a7eb88bf05e98baa4a1c1b -->|MEMBER_CALL| n_member_PropertiesService_getScriptPr_a8a72a33c8b54966c14b28dff29e18a1
+  n_fn_removeGitHubUpdaterToken_575a27ab89a7eb88bf05e98baa4a1c1b -->|MEMBER_CALL| n_member_SpreadsheetApp_getUi_0fa882116498aafa39f4c423a3e9cd59
+  n_fn_removeGitHubUpdaterToken_575a27ab89a7eb88bf05e98baa4a1c1b -->|MEMBER_CALL| n_member_ui_alert_3d9302dd774d6829a9092174309eff0e
+  n_fn_removeGitHubUpdaterToken_575a27ab89a7eb88bf05e98baa4a1c1b -->|MEMBER_CALL| n_member_ui_alert_3d9302dd774d6829a9092174309eff0e
+```
+
+## core — diagram 47/54 (9 edges)
+
+```mermaid
+flowchart LR
+  n_fn_selectGitHubUpdaterBranch_a3b5bf3d49051fc3008cfa5071f9fa82["selectGitHubUpdaterBranch"]
+  n_member_Array_isArray_3d66fa713adfe9b7361d04a4d6e0d466["Array.isArray"]
+  n_member_PropertiesService_getScriptPr_0aeb285a48ee6c65e8bd4894b8545074["PropertiesService.getScriptProperties"]
+  n_member_PropertiesService_getScriptPr_c08e6991e62474a330f1d32e1860fd48["PropertiesService.getScriptProperties() .getProperty"]
+  n_member_PropertiesService_getScriptPr_1ec25b80a978a465e762054eff191e94["PropertiesService.getScriptProperties().setProperty"]
+  n_member_branches_filter_30c93d081ba806b110139cc841214fac["branches.filter"]
+  n_member_branches_map_e220ed335e402517f28e215749c2a0fc["branches.map"]
+  n_member_lines_join_35fa87ba5e7298485b4133afe8ec2f03["lines.join"]
+  n_member_response_getResponseText_8f17566741146bf2c60f594821626881["response.getResponseText"]
+  n_fn_selectGitHubUpdaterBranch_a3b5bf3d49051fc3008cfa5071f9fa82 -->|MEMBER_CALL| n_member_Array_isArray_3d66fa713adfe9b7361d04a4d6e0d466
+  n_fn_selectGitHubUpdaterBranch_a3b5bf3d49051fc3008cfa5071f9fa82 -->|MEMBER_CALL| n_member_branches_filter_30c93d081ba806b110139cc841214fac
+  n_fn_selectGitHubUpdaterBranch_a3b5bf3d49051fc3008cfa5071f9fa82 -->|MEMBER_CALL| n_member_branches_map_e220ed335e402517f28e215749c2a0fc
+  n_fn_selectGitHubUpdaterBranch_a3b5bf3d49051fc3008cfa5071f9fa82 -->|MEMBER_CALL| n_member_lines_join_35fa87ba5e7298485b4133afe8ec2f03
+  n_fn_selectGitHubUpdaterBranch_a3b5bf3d49051fc3008cfa5071f9fa82 -->|MEMBER_CALL| n_member_PropertiesService_getScriptPr_0aeb285a48ee6c65e8bd4894b8545074
+  n_fn_selectGitHubUpdaterBranch_a3b5bf3d49051fc3008cfa5071f9fa82 -->|MEMBER_CALL| n_member_PropertiesService_getScriptPr_0aeb285a48ee6c65e8bd4894b8545074
+  n_fn_selectGitHubUpdaterBranch_a3b5bf3d49051fc3008cfa5071f9fa82 -->|MEMBER_CALL| n_member_PropertiesService_getScriptPr_c08e6991e62474a330f1d32e1860fd48
+  n_fn_selectGitHubUpdaterBranch_a3b5bf3d49051fc3008cfa5071f9fa82 -->|MEMBER_CALL| n_member_PropertiesService_getScriptPr_1ec25b80a978a465e762054eff191e94
+  n_fn_selectGitHubUpdaterBranch_a3b5bf3d49051fc3008cfa5071f9fa82 -->|MEMBER_CALL| n_member_response_getResponseText_8f17566741146bf2c60f594821626881
+```
+
+## core — diagram 48/54 (10 edges)
+
+```mermaid
+flowchart LR
+  n_fn_selectGitHubUpdaterBranch_a3b5bf3d49051fc3008cfa5071f9fa82["selectGitHubUpdaterBranch"]
+  n_fn_showGitHubUpdaterStatus_d55b5a51afcf576a9d52d38d6b1021cb["showGitHubUpdaterStatus"]
+  n_member_JSON_parse_d06a31b06075f27c4a99f713c47c65c7["JSON.parse"]
+  n_member_PropertiesService_getScriptPr_0aeb285a48ee6c65e8bd4894b8545074["PropertiesService.getScriptProperties"]
+  n_member_PropertiesService_getScriptPr_c08e6991e62474a330f1d32e1860fd48["PropertiesService.getScriptProperties() .getProperty"]
+  n_member_SpreadsheetApp_getUi_0fa882116498aafa39f4c423a3e9cd59["SpreadsheetApp.getUi"]
+  n_member_String_response_getResponseTe_919754eef0e7af392759245e362a3200["String(response.getResponseText() || '').trim"]
+  n_member_response_getSelectedButton_13058ace6b0b8bf7c2f02d5a6fe03224["response.getSelectedButton"]
+  n_member_ui_alert_3d9302dd774d6829a9092174309eff0e["ui.alert"]
+  n_member_ui_prompt_9f92e04ab7a6c2cb0f443a7fe46b1e86["ui.prompt"]
+  n_fn_selectGitHubUpdaterBranch_a3b5bf3d49051fc3008cfa5071f9fa82 -->|MEMBER_CALL| n_member_response_getSelectedButton_13058ace6b0b8bf7c2f02d5a6fe03224
+  n_fn_selectGitHubUpdaterBranch_a3b5bf3d49051fc3008cfa5071f9fa82 -->|MEMBER_CALL| n_member_SpreadsheetApp_getUi_0fa882116498aafa39f4c423a3e9cd59
+  n_fn_selectGitHubUpdaterBranch_a3b5bf3d49051fc3008cfa5071f9fa82 -->|MEMBER_CALL| n_member_String_response_getResponseTe_919754eef0e7af392759245e362a3200
+  n_fn_selectGitHubUpdaterBranch_a3b5bf3d49051fc3008cfa5071f9fa82 -->|MEMBER_CALL| n_member_ui_alert_3d9302dd774d6829a9092174309eff0e
+  n_fn_selectGitHubUpdaterBranch_a3b5bf3d49051fc3008cfa5071f9fa82 -->|MEMBER_CALL| n_member_ui_alert_3d9302dd774d6829a9092174309eff0e
+  n_fn_selectGitHubUpdaterBranch_a3b5bf3d49051fc3008cfa5071f9fa82 -->|MEMBER_CALL| n_member_ui_alert_3d9302dd774d6829a9092174309eff0e
+  n_fn_selectGitHubUpdaterBranch_a3b5bf3d49051fc3008cfa5071f9fa82 -->|MEMBER_CALL| n_member_ui_prompt_9f92e04ab7a6c2cb0f443a7fe46b1e86
+  n_fn_showGitHubUpdaterStatus_d55b5a51afcf576a9d52d38d6b1021cb -->|MEMBER_CALL| n_member_JSON_parse_d06a31b06075f27c4a99f713c47c65c7
+  n_fn_showGitHubUpdaterStatus_d55b5a51afcf576a9d52d38d6b1021cb -->|MEMBER_CALL| n_member_PropertiesService_getScriptPr_0aeb285a48ee6c65e8bd4894b8545074
+  n_fn_showGitHubUpdaterStatus_d55b5a51afcf576a9d52d38d6b1021cb -->|MEMBER_CALL| n_member_PropertiesService_getScriptPr_c08e6991e62474a330f1d32e1860fd48
 ```
