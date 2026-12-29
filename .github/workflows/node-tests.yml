@@ -43,7 +43,7 @@ jobs:
       - name: Verify generated graph artifacts are deterministic
         run: npm run graph:check
       - name: Install Chrome for Mermaid CLI
-        run: npm exec --yes --package=puppeteer@23.11.1 -- puppeteer browsers install chrome
+        run: npm exec --yes --package=puppeteer@23.11.1 -- puppeteer browsers install chrome-headless-shell
       - name: Validate Mermaid syntax
         run: |
           npm exec --yes --package=@mermaid-js/mermaid-cli@11.4.2 -- mmdc --version
