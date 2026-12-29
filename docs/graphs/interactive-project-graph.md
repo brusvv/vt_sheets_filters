@@ -322,3 +322,43 @@ CI on HEAD `7ab316d4a9e7341a5eb957f03bbae2122e5109a1` passed both push and PR wo
 ## Port-bridge portal geometry specification
 
 The next research slice is documented in [Port-bridge routing: portal geometry specification](PORT_BRIDGE_GEOMETRY_SPEC.md). It defines the Stage A wall/opening model, clearance constraints, proxy topology, invariants, and the focused test matrix. This is a design specification only; portal geometry and complete port-bridge routing are not yet implemented or accepted.
+
+
+## Focus view and interaction fixes (branch `work/interactive-graph-visual-redesign`)
+
+Base: `e9f6eb5` (`feat/interactive-project-graph`).
+
+**Fixed**
+
+- The `.edge` CSS rule overrode the per-type `stroke` attribute, so all seven types rendered grey.
+- Wheel zoom-out below scale 0.2 jumped up to 0.2 (zoomed in).
+- Panning the background cleared the selection.
+- Incoming/Outgoing also highlighted neighbours from the opposite direction.
+- Back now restores edge filters, query, grouping and transform; view switches and search jumps are reversible.
+
+**Added:** `tools/focus-layout.js` — deterministic one-hop layout (node → call sites → member/API). For all 1,310 nodes, `tests/focusLayout.test.cjs` checks edge-set equality with `graph.json`, no card overlap, no edge entering a card, no collinear overlap between different type/direction lanes. Edge crossings are not eliminated.
+
+**Full graph geometry is unchanged.** Current renderer, grouped: 870,938 crossings, 54,363 edge/node obstructions. ELK 0.12.2 flat layered: 195,035 crossings, 0 obstructions, 7.5–9 s layout, about 22.8k × 29.1k scene units. ELK was not adopted.
+
+Frame time (`node tools/bench-interactive-graph.cjs`, headless Chromium 159, 1 CPU, 1440x900, 5 alternating runs, median [min-max] ms, before -> after):
+
+| Operation | Before | After |
+|---|---:|---:|
+| Full render | 330 [311-355] | 317 [307-349] |
+| Zoom | 350 [333-583] | 284 [283-350] |
+| Search | 412 [396-484] | 297 [287-308] |
+| Select | 492 [472-1015] | 392 [362-444] |
+| Open Focus | n/a | 54 [50-87] |
+
+Dashes are disabled above 600 rendered edges to keep paint cost down. Back also restores the subsystem group frames. Card text in Focus is unique for all 1,310 nodes.
+
+Not verified: GPU browsers, Firefox/Safari, touch devices, dark theme screenshots, memory use.
+
+### Remediation (v2)
+
+- `FocusLayout` is inlined in `tools/interactive-graph.html` between `focus-layout:begin/end` markers. The page stays self-contained; v1 loaded an external script and failed 2 of 18 tests in `tools/interactive-graph.test.cjs`.
+- Focus: wheel scrolls (Shift for horizontal), Ctrl/Cmd+wheel and buttons zoom, arrows/PageUp/PageDown/Home/End and a scrollbar also scroll. Back restores position and the call-site panel.
+- Zoom lower bound is a constant 0.05.
+- Rows are grouped by lane, farthest lane first. Over all 1,310 nodes, edge crossing points went from 336 (91 nodes) to 4 (2 nodes). Shared trunks of one type and direction are intentional.
+- Geometry: `node tools/measure-focus-geometry.cjs`; checker `tests/helpers/segmentGeometry.cjs`.
+- Limitation: the focused card and column titles scroll out of view in long lists.
