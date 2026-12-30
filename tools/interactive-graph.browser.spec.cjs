@@ -43,6 +43,7 @@ function assertNoNodeCollisions(boxes) {
 }
 test('overview automatically fits all subsystem nodes inside the visible stage', async ({page}) => {
   await page.goto('/tools/interactive-graph.html');
+  await page.locator('#graph .node').first().waitFor();
   await expect(page.locator('#status')).toContainText('nodes');
   const stage = await page.locator('#stage').boundingBox();
   const boxes = await page.locator('#graph .node.subsystem').evaluateAll(nodes =>
@@ -62,6 +63,7 @@ test('overview automatically fits all subsystem nodes inside the visible stage',
 
 test('overview edge-type filters remove aggregated edges', async ({page}) => {
   await page.goto('/tools/interactive-graph.html');
+  await page.locator('#graph .node').first().waitFor();
   await expect(page.locator('#status')).toContainText('nodes');
   await page.locator('#types input').evaluateAll(inputs => {
     inputs.forEach(input => {
@@ -85,6 +87,7 @@ test('overview preserves the original type of aggregated cross-subsystem edges',
   expect(typesWithCrossSubsystemEdges.length).toBeGreaterThan(0);
 
   await page.goto('/tools/interactive-graph.html');
+  await page.locator('#graph .node').first().waitFor();
   await expect(page.locator('#status')).toContainText('nodes');
   for (const type of typesWithCrossSubsystemEdges) {
     await page.locator('#types input').evaluateAll((inputs, selectedType) => {
@@ -105,6 +108,7 @@ test('hierarchy and dependency navigation restore the previous node, details, an
   page.on('pageerror', error => pageErrors.push(error.message));
 
   await page.goto('/tools/interactive-graph.html');
+  await page.locator('#graph .node').first().waitFor();
   await expect(page.locator('#status')).toContainText('nodes');
   await expect(page.locator('#graph .node.subsystem')).toHaveCount(subsystemCount);
 
@@ -154,6 +158,7 @@ test('hierarchy and dependency navigation restore the previous node, details, an
 
 test('zoom is cursor-centered and pan updates the existing SVG scene', async ({page}) => {
   await page.goto('/tools/interactive-graph.html');
+  await page.locator('#graph .node').first().waitFor();
   await expect(page.locator('#status')).toContainText('nodes');
 
   const scene = page.locator('#graph > g').last();
@@ -173,6 +178,7 @@ test('zoom is cursor-centered and pan updates the existing SVG scene', async ({p
 
 test('full graph renders every generated node and edge without node collisions', async ({page}) => {
   await page.goto('/tools/interactive-graph.html');
+  await page.locator('#graph .node').first().waitFor();
   await expect(page.locator('#status')).toContainText('nodes');
   const start = Date.now();
   await page.locator('#view').selectOption('full');
@@ -199,6 +205,7 @@ test('full graph renders every generated node and edge without node collisions',
 
 test('grouped and unified full graph modes preserve identical node and edge inventories', async ({page}) => {
   await page.goto('/tools/interactive-graph.html');
+  await page.locator('#graph .node').first().waitFor();
   await page.locator('#view').selectOption('full');
   await expect(page.locator('#graph .node')).toHaveCount(graph.nodes.length);
   await expect(page.locator('#graph .edge')).toHaveCount(graph.edges.length);
@@ -218,6 +225,7 @@ test('grouped and unified full graph modes preserve identical node and edge inve
 
 test('graph nodes can be activated with the keyboard', async ({page}) => {
   await page.goto('/tools/interactive-graph.html');
+  await page.locator('#graph .node').first().waitFor();
   const subsystem = page.locator('#graph .node.subsystem').filter({hasText: 'filtering'});
   await subsystem.focus();
   await subsystem.press('Enter');
@@ -226,6 +234,7 @@ test('graph nodes can be activated with the keyboard', async ({page}) => {
 
 test('full graph minimap tracks the viewport and supports navigation', async ({page}) => {
   await page.goto('/tools/interactive-graph.html');
+  await page.locator('#graph .node').first().waitFor();
   await expect(page.locator('#minimap')).toBeHidden();
   await page.locator('#view').selectOption('full');
   const minimap = page.locator('#minimap');
@@ -240,6 +249,7 @@ test('full graph minimap tracks the viewport and supports navigation', async ({p
 
 test('search finds a function hidden below the current hierarchy and opens it in full graph', async ({page}) => {
   await page.goto('/tools/interactive-graph.html');
+  await page.locator('#graph .node').first().waitFor();
   await expect(page.locator('#status')).toContainText('nodes');
   const target = graph.nodes.find(node => node.type === 'GLOBAL_SYMBOL' && node.label && node.file);
   expect(target).toBeTruthy();
@@ -265,6 +275,7 @@ test('global search preserves multiple nodes with the same display label', async
   expect(duplicate, 'graph snapshot should contain at least one duplicate display label').toBeTruthy();
 
   await page.goto('/tools/interactive-graph.html');
+  await page.locator('#graph .node').first().waitFor();
   await page.locator('#search').fill(duplicate[0]);
   const resultIds = await page.locator('[data-search-node]').evaluateAll(nodes => nodes.map(node => node.dataset.searchNode));
   for (const node of duplicate[1]) expect(resultIds).toContain(node.id);
@@ -272,6 +283,7 @@ test('global search preserves multiple nodes with the same display label', async
 
 test('global search supports file paths, no-result feedback, and clearing the query', async ({page}) => {
   await page.goto('/tools/interactive-graph.html');
+  await page.locator('#graph .node').first().waitFor();
   const target = graph.nodes.find(node => node.file && node.file.includes('/'));
   expect(target).toBeTruthy();
 
@@ -307,6 +319,7 @@ test('node selection distinguishes incoming, outgoing, and related dependency pa
   expect(candidate, 'fixture should contain a node with incoming, outgoing and neighbor-to-neighbor edges').toBeTruthy();
 
   await page.goto('/tools/interactive-graph.html');
+  await page.locator('#graph .node').first().waitFor();
   await page.locator('#view').selectOption('full');
   const node = page.locator('.node[data-id="' + candidate.id + '"]');
   await node.click();
@@ -341,6 +354,7 @@ test('connection-list navigation selects the linked node and refreshes its detai
   expect(target).toBeTruthy();
 
   await page.goto('/tools/interactive-graph.html');
+  await page.locator('#graph .node').first().waitFor();
   await page.locator('#view').selectOption('full');
   await page.locator('.node[data-id="' + source.id + '"]').click();
   await expect(page.locator('#details')).toContainText('Outgoing');
@@ -366,6 +380,7 @@ test('incoming connection-list navigation selects the linked node and refreshes 
   expect(sourceNode).toBeTruthy();
 
   await page.goto('/tools/interactive-graph.html');
+  await page.locator('#graph .node').first().waitFor();
   await page.locator('#view').selectOption('full');
   await page.locator('.node[data-id="' + targetNode.id + '"]').click();
   await expect(page.locator('#details')).toContainText('Incoming');
@@ -385,6 +400,7 @@ test('source links use an immutable revision matching the graph snapshot', async
   const definition = target.definitions[0];
 
   await page.goto('/tools/interactive-graph.html');
+  await page.locator('#graph .node').first().waitFor();
   await page.locator('#view').selectOption('full');
   await page.locator('.node[data-id="' + target.id + '"]').click();
 
@@ -398,6 +414,7 @@ test('source links use an immutable revision matching the graph snapshot', async
 
 test('semantic zoom suppresses dense labels at fit-all and restores them when zoomed in', async ({page}) => {
   await page.goto('/tools/interactive-graph.html');
+  await page.locator('#graph .node').first().waitFor();
   await page.locator('#view').selectOption('full');
   const scene = page.locator('#graph > g').last();
   await expect(scene).toHaveClass(/semantic-compact/);
@@ -454,6 +471,7 @@ test('long labels and a dense synthetic subsystem remain collision-free and expo
     body: JSON.stringify(stressGraph)
   }));
   await page.goto('/tools/interactive-graph.html');
+  await page.locator('#graph .node').first().waitFor();
   await page.locator('#view').selectOption('full');
   await expect(page.locator('#graph .node')).toHaveCount(stressGraph.nodes.length);
 
@@ -475,6 +493,7 @@ test('long labels and a dense synthetic subsystem remain collision-free and expo
 
 test('full graph records edge crossings and label-obstruction baseline for both layouts', async ({page}) => {
   await page.goto('/tools/interactive-graph.html');
+  await page.locator('#graph .node').first().waitFor();
   await page.locator('#view').selectOption('full');
   await expect(page.locator('#graph .node')).toHaveCount(graph.nodes.length);
   await expect(page.locator('#graph .edge')).toHaveCount(graph.edges.length);

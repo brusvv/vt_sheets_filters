@@ -362,3 +362,17 @@ Not verified: GPU browsers, Firefox/Safari, touch devices, dark theme screenshot
 - Rows are grouped by lane, farthest lane first. Over all 1,310 nodes, edge crossing points went from 336 (91 nodes) to 4 (2 nodes). Shared trunks of one type and direction are intentional.
 - Geometry: `node tools/measure-focus-geometry.cjs`; checker `tests/helpers/segmentGeometry.cjs`.
 - Limitation: the focused card and column titles scroll out of view in long lists.
+
+## C.4.3 final acceptance audit (2026-12-30): NOT ACCEPTED
+
+Branch `work/interactive-graph-visual-redesign-v2`, audited from `1c7207f`.
+
+**Blocker: missing dependencies.** 79 static calls to 11 local (nested) functions in 8 files have no edge, although those functions exist as nodes (for example `columnToNumber_` in `core/triggers.gs`). Two more calls go through parameters. Reproduce: `node tools/audit-graph-sources.cjs`. Fixing it changes `graph.json`, Mermaid output and the regression baseline, so it needs a separate decision.
+
+Verified by the same audit: no duplicate node ids or edges, no dangling endpoints, all 2,916 edges have source positions that match the code, `.gs` files equal the pinned source-link revision.
+
+**Fixed here:** a connection to a node not drawn by the current view selected nothing; only 80 of a node's connections were reachable; long paths lost the file name; two uppercase callback names overflowed their cards at 1920 px.
+
+**Routing, Focus view, 87 nodes with 10+ neighbours (current vs elkjs 0.12.2 layered):** crossing points 2 vs 0, card intrusions 0 vs 0, total length 1,228,194 vs 1,071,664, bends 3,154 vs 2,884, layout time about 0.1 s vs 2.1 s in total, ELK deterministic. ELK is not adopted: the gain is small against a 1.6 MB bundle and the slower layout.
+
+**Still open:** full graph unreadable and its edges not selectable; Overview edges overlap; identical labels are not told apart in search results and connection lists; browser tests have not run in GitHub CI for this branch.

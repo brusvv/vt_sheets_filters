@@ -855,3 +855,7 @@ The regular interactive CI runs a balanced 64-edge sample against the full 1,310
 A separate manually dispatched workflow .github/workflows/interactive-graph-full-routing.yml is configured with a 60-minute timeout and uploads the full route JSON artifact. It has not yet been dispatched; therefore there is no full-run result. The full benchmark must still pass route inventory, endpoint, obstacle, crossing, determinism, footprint and runtime gates before the candidate can be considered.
 
 PR #21 stays Draft. No production renderer or Apps Script .gs runtime change.
+
+### C.4.3 — Final Architecture Acceptance status (2026-12-30)
+
+C.4 stays **open**. Required before acceptance: (1) add edges for calls to local functions and regenerate artifacts; (2) run the interactive graph workflow on the accepted head (a Draft PR into `fix/graph-rendering-and-docs` triggers it); (3) decide whether full-graph and Overview readability are accepted limitations. `PROJECT_ROADMAP` is not present in this branch; this file is the current plan.

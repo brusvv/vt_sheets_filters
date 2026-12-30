@@ -580,3 +580,10 @@ Evidence:
 The first attempt to run all 2,404 routes in the ordinary 15-minute interactive workflow exceeded its time budget. The CI now runs a bounded 64-edge smoke sample. A separate manually dispatched workflow, .github/workflows/interactive-graph-full-routing.yml, has a 60-minute limit and uploads the complete route artifact. It has been added but has **not yet been dispatched or measured**.
 
 No production visualizer integration, production runtime dependency, or Apps Script .gs runtime change. PR #21 remains Draft and unmerged.
+
+### C.4.3 final acceptance audit (2026-12-30)
+
+- GitHub CI run `52621062702` (Node unit tests, `1c7207f`): success, including Mermaid validation. It does not run the interactive graph workflow, so browser tests and `tools/interactive-graph.test.cjs` were not run in CI on this branch.
+- Verdict: NOT ACCEPTED (79 local-function calls missing from the graph). Details in `docs/graphs/interactive-project-graph.md`.
+- Intermittent browser failures had one cause: tests acted before `graph.json` had loaded. Reproduced by delaying the request 800 ms (9 of 22 tests failed); fixed by waiting for the first node, with no assertion changed.
+- Visual redesign v2 changed the Focus view only; full-graph geometry is unchanged.
