@@ -75,6 +75,8 @@ test('file query returns source-local nodes and edges with a hard result limit',
   const result = queryFile(fixture(), 'b.gs', {limit: 1});
   assert.equal(result.totalEdges, 4);
   assert.equal(result.edges.length, 1);
+  assert.equal(result.nodesTruncated, true);
+  assert.equal(result.edgesTruncated, true);
   assert.equal(result.truncated, true);
 });
 
@@ -89,6 +91,8 @@ test('impact reports direct and transitive dependents with directed evidence pat
   assert.ok(result.uncertain.items.some(item => item.edge.type === 'CALLBACK' && item.edge.confidence === 'dynamic-target'));
   assert.ok(result.resources.items.some(item => item.edge.type === 'READS' && item.resource.id === 'resource:sheet:state'));
   assert.ok(result.fileConfig.items.some(item => item.config.id === 'config:CONFIG.mode'));
+  assert.equal(result.fileConfig.scope, 'file-level; not proof of per-symbol access');
+  assert.ok(result.subsystems.items.some(item => item.subsystem === 'core'));
   assert.ok(result.testHints.items.some(item => item.test.id === 'test:beta' && item.evidenceKind === 'name-mention-only'));
 });
 
@@ -162,4 +166,57 @@ test('agent context supports bounded summary and full evidence modes', () => {
   assert.equal(full.mode, 'full');
   assert.ok(full.impact);
   assert.ok(full.impact.uncertain.items.length <= 1);
+});
+
+test('file query reports node truncation independently from edge truncation', () => {
+  const graph = fixture();
+  graph.edges = [
+    {type: 'CALL', from: 'fn:a', to: 'fn:b', file: 'b.gs', line: 1, confidence: 'static-identifier'},
+    {type: 'READS', from: 'fn:b', to: 'extra:one', file: 'b.gs', line: 2},
+    {type: 'WRITES', from: 'fn:b', to: 'extra:two', file: 'b.gs', line: 3}
+  ];
+  graph.nodes.push({id: 'extra:one', type: 'GLOBAL_SYMBOL', label: 'extra one'});
+  graph.nodes.push({id: 'extra:two', type: 'GLOBAL_SYMBOL', label: 'extra two'});
+  const result = queryFile(graph, 'b.gs', {limit: 2});
+  assert.equal(result.totalEdges, 3);
+  assert.equal(result.totalNodes, 4);
+  assert.equal(result.nodesTruncated, true);
+  assert.equal(result.edgesTruncated, true);
+  assert.equal(result.truncated, true);
+});
+
+test('impact preserves same-line evidence at distinct columns and offsets', () => {
+  const graph = fixture();
+  graph.edges.push(
+    {type: 'READS', from: 'fn:b', to: 'resource:sheet:state', file: 'b.gs', line: 5, column: 8, start: 80, end: 91, confidence: 'explicit-data-contract'},
+    {type: 'READS', from: 'fn:b', to: 'resource:sheet:state', file: 'b.gs', line: 5, column: 24, start: 96, end: 107, confidence: 'explicit-data-contract'}
+  );
+  const result = queryImpact(graph, 'fn:c', {depth: 3, limit: 20});
+  const evidence = result.resources.items.filter(item => item.owner.id === 'fn:b');
+  assert.equal(evidence.length, 3);
+  assert.equal(new Set(evidence.map(item => item.edge.start)).size, 3);
+});
+
+test('path traversal respects depth and distinguishes incomplete search from no path', () => {
+  const graph = fixture();
+  const limited = queryPath(graph, 'fn:a', 'fn:c', {depth: 1, limit: 20, allRelations: false});
+  assert.equal(limited.found, false);
+  assert.equal(limited.depthLimited, true);
+  assert.equal(limited.searchComplete, false);
+  assert.equal(limited.reason, 'depth-limit');
+  const complete = queryPath(graph, 'fn:a', 'fn:c', {depth: 2, limit: 20, allRelations: false});
+  assert.equal(complete.found, true);
+  assert.equal(complete.length, 2);
+  assert.equal(complete.searchComplete, true);
+});
+
+test('cycles excludes CALL edges without proven confidence', () => {
+  const graph = fixture();
+  graph.edges.push(
+    {type: 'CALL', from: 'fn:x', to: 'fn:y', file: 'x.gs', line: 2, confidence: 'unknown'},
+    {type: 'CALL', from: 'fn:y', to: 'fn:x', file: 'y.gs', line: 2, confidence: 'unknown'}
+  );
+  const result = queryCycles(graph, {limit: 10});
+  assert.equal(result.total, 1);
+  assert.ok(result.cycles[0].internalEdges.every(edge => edge.confidence === 'static-identifier'));
 });

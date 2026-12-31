@@ -140,8 +140,10 @@ function queryFile(graph, file, options) {
   for (const edge of edges) { nodeIds.add(edge.from); nodeIds.add(edge.to); }
   const relatedNodes = [...nodeIds].map(id => index.nodes.get(id)).filter(Boolean)
     .sort((a, b) => a.id.localeCompare(b.id));
+  const nodesTruncated = relatedNodes.length > options.limit;
+  const edgesTruncated = edges.length > options.limit;
   return {command: 'file', file, totalEdges: edges.length, totalNodes: relatedNodes.length,
-    truncated: edges.length > options.limit,
+    nodesTruncated, edgesTruncated, truncated: nodesTruncated || edgesTruncated,
     nodes: relatedNodes.slice(0, options.limit).map(sortedNode),
     edges: edges.slice(0, options.limit).map(edgeSummary)};
 }
@@ -201,8 +203,8 @@ function queryImpact(graph, selector, options) {
   const byKey = items => {
     const seen = new Set();
     return items.filter(item => {
-      const key = item.edge.from + '|' + item.edge.to + '|' + item.edge.type + '|' +
-        (item.edge.file || '') + '|' + (item.edge.line || '');
+      const key = [item.edge.from, item.edge.to, item.edge.type, item.edge.file || '',
+        item.edge.line ?? '', item.edge.column ?? '', item.edge.start ?? '', item.edge.end ?? ''].join('|');
       if (seen.has(key)) return false;
       seen.add(key); return true;
     }).sort((a, b) => a.owner?.id?.localeCompare(b.owner?.id || '') ||
@@ -213,12 +215,25 @@ function queryImpact(graph, selector, options) {
   const bounded = items => ({total: items.length, truncated: items.length > options.limit,
     items: items.slice(0, options.limit)});
   const total = [...visited.keys()].length - 1;
+  const subsystemGroups = new Map();
+  for (const {node, depth} of impacted) {
+    const name = node.subsystem || 'unknown';
+    if (!subsystemGroups.has(name)) subsystemGroups.set(name, {subsystem: name, count: 0, nodes: []});
+    const group = subsystemGroups.get(name);
+    group.count++;
+    group.nodes.push({id: node.id, label: node.label, depth});
+  }
+  const subsystems = [...subsystemGroups.values()].sort((a, b) => a.subsystem.localeCompare(b.subsystem))
+    .map(group => ({...group, nodes: group.nodes.sort((a, b) => a.id.localeCompare(b.id)).slice(0, options.limit),
+      truncated: group.nodes.length > options.limit}));
   return {command: 'impact', target: sortedNode(target),
     traversal: 'reverse proven CALL/CALLBACK dependencies',
     maxDepth: options.depth, totalDependents: total, dependentsTruncated: total > options.limit,
     layers: layers.map(layer => ({depth: layer.depth, count: layer.count,
       truncated: layer.count > options.limit, items: layer.items.slice(0, options.limit)})),
-    resources: bounded(byKey(resources)), fileConfig: bounded(byKey(fileConfig)),
+    subsystems: {total: subsystems.length, items: subsystems.slice(0, options.limit), truncated: subsystems.length > options.limit},
+    resources: bounded(byKey(resources)),
+    fileConfig: {...bounded(byKey(fileConfig)), scope: 'file-level; not proof of per-symbol access'},
     testHints: bounded(byKey(testHints)), uncertain: bounded(byKey(uncertain))};
 }
 
@@ -247,18 +262,31 @@ function queryContext(graph, selector, options) {
 
 function queryPath(graph, fromSelector, toSelector, options) {
   const index = indexes(graph), start = resolveNode(graph, fromSelector), goal = resolveNode(graph, toSelector);
+  const maxDepth = options.depth ?? MAX_DEPTH;
   const queue = [start.id], previous = new Map([[start.id, null]]);
-  while (queue.length) {
-    const id = queue.shift();
+  const depths = new Map([[start.id, 0]]);
+  let depthLimited = false;
+  for (let cursor = 0; cursor < queue.length; cursor++) {
+    const id = queue[cursor];
     if (id === goal.id) break;
-    for (const edge of index.outgoing.get(id) || []) {
-      const allowed = options.allRelations ? ALL_RELATION_TYPES.has(edge.type) : isProvenDependency(edge, index.nodes);
-      if (!allowed || previous.has(edge.to)) continue;
+    const depth = depths.get(id);
+    const outgoing = index.outgoing.get(id) || [];
+    const eligible = outgoing.filter(edge =>
+      options.allRelations ? ALL_RELATION_TYPES.has(edge.type) : isProvenDependency(edge, index.nodes));
+    if (depth >= maxDepth) {
+      if (eligible.some(edge => !previous.has(edge.to))) depthLimited = true;
+      continue;
+    }
+    for (const edge of eligible) {
+      if (previous.has(edge.to)) continue;
       previous.set(edge.to, {id, edge});
+      depths.set(edge.to, depth + 1);
       queue.push(edge.to);
     }
   }
-  if (!previous.has(goal.id)) return {command: 'path', from: sortedNode(start), to: sortedNode(goal), found: false, path: []};
+  if (!previous.has(goal.id)) return {command: 'path', from: sortedNode(start), to: sortedNode(goal),
+    found: false, path: [], maxDepth, depthLimited, searchComplete: !depthLimited,
+    reason: depthLimited ? 'depth-limit' : 'no-path'};
   const path = [];
   let cursor = goal.id;
   while (previous.get(cursor)) {
@@ -267,7 +295,8 @@ function queryPath(graph, fromSelector, toSelector, options) {
     cursor = step.id;
   }
   return {command: 'path', from: sortedNode(start), to: sortedNode(goal), found: true,
-    length: path.length, path: path.slice(0, options.limit), truncated: path.length > options.limit};
+    length: path.length, maxDepth, depthLimited: false, searchComplete: true,
+    path: path.slice(0, options.limit), truncated: path.length > options.limit};
 }
 
 function queryCycles(graph, options) {
@@ -280,7 +309,7 @@ function queryCycles(graph, options) {
     number.set(id, nextIndex); low.set(id, nextIndex); nextIndex++;
     stack.push(id); onStack.add(id);
     for (const edge of index.outgoing.get(id) || []) {
-      if (edge.type !== 'CALL' || !index.nodes.has(edge.to)) continue;
+      if (edge.type !== 'CALL' || !isProvenDependency(edge, index.nodes) || !index.nodes.has(edge.to)) continue;
       if (!number.has(edge.to)) { visit(edge.to); low.set(id, Math.min(low.get(id), low.get(edge.to))); }
       else if (onStack.has(edge.to)) low.set(id, Math.min(low.get(id), number.get(edge.to)));
     }
@@ -300,7 +329,8 @@ function queryCycles(graph, options) {
     cycles: components.slice(0, options.limit).map(component => ({
       nodes: component.map(id => sortedNode(index.nodes.get(id))),
       internalEdges: graph.edges.filter(edge => edge.type === 'CALL' &&
-        component.includes(edge.from) && component.includes(edge.to)).map(edgeSummary)
+        component.includes(edge.from) && component.includes(edge.to) &&
+        isProvenDependency(edge, index.nodes)).map(edgeSummary)
     }))};
 }
 
@@ -369,7 +399,7 @@ function usage() {
     'Options:',
     '  --format json|text     Output format (default: json)',
     '  --limit N              Maximum displayed items, 1..' + MAX_LIMIT,
-    '  --depth N              Impact depth, 0..' + MAX_DEPTH,
+    '  --depth N              Impact/path depth, 0..' + MAX_DEPTH,
     '  --mode summary|full     Agent context detail level (default: summary)',
     '  --all-relations        Include non-CALL/CALLBACK relations in path/connection queries',
     '',
