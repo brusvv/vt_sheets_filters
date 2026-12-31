@@ -2,28 +2,29 @@
 
 **Repository:** `brusvv/vt_sheets_filters`  
 **Baseline date:** 2026-12-31  
-**Baseline source branch:** `work/interactive-graph-visual-redesign-v2`  
-**Baseline HEAD:** `851e93d9ad943f4ab2ecabaaf26af474df92cfa8`  
-**Open source PR:** [#22](https://github.com/brusvv/vt_sheets_filters/pull/22)  
+**Baseline source branch:** `feat/ai-architecture-intelligence`  
+**Source snapshot reference:** `157f74c55c4ecea68d723dc666e62289da2b030f`  
+**Consolidated PR:** [#23](https://github.com/brusvv/vt_sheets_filters/pull/23)  
 **PR base:** `fix/graph-rendering-and-docs` at `c150a3e89cb7126c0a9f75012e0963a6dfb7e363`
 
-This document freezes the observed starting point for the AI Architecture Intelligence work. It is an evidence record, not a claim that the graph or interactive visualizer has reached final acceptance.
+This document records the P0 source snapshot and its evidence. Tooling-only commits after the reference SHA do not change the 35-file Apps Script source set. The generated graph now embeds a deterministic source-content fingerprint, and the regression gate rejects source changes until the baseline is intentionally refreshed.
 
 ## 1. Repository and change boundary
 
 - Default repository branch: `main`.
-- PR #22 is open and Draft. Its head is `851e93d`; it contains the C.4.3.6 local-call completeness change.
-- PR #21 is also open and Draft. Its interactive-graph acceptance is not complete.
-- The baseline branch for this work, `feat/ai-architecture-intelligence`, was created directly from PR #22 HEAD `851e93d`.
-- The C.4.3.6 change is analysis/tooling/tests/generated artifacts. The PR changed-file inventory contains no `.gs` source file and no `appsscript.json` change.
-- No Apps Script runtime changes are part of this baseline.
+- PR #23 consolidates the interactive graph, C.4.3.6 local-call completeness, and AI Architecture Intelligence foundation.
+- The source snapshot contains 35 Apps Script `.gs` files. There are currently no standalone `.js` files; the 68 `.cjs` files are Node tooling and tests and are not yet part of the Apps Script call graph.
+- No Apps Script runtime files or `appsscript.json` were changed by the P0 tooling work.
+- The current graph scope is explicitly `.gs` only. This is a known coverage boundary, not a claim that Node tooling, tests, configuration, or documentation are represented as graph nodes.
 
 ## 2. Generated graph snapshot
 
 Artifact: `analysis/graph.json`  
 Generator: `tools/graph-generator.cjs`  
 Artifact blob SHA at baseline: `03fb0a02e669294a458562930258fe505759bf79`  
-Schema version: `1`
+Schema version: `1`  
+Source extensions: `.gs`  
+Source content fingerprint: `693fcec33919c40fcd1420dbb1086410`
 
 | Metric | Baseline |
 |---|---:|
@@ -79,12 +80,11 @@ The five `DYNAMIC` edges are retained rather than promoted to proven calls. Two 
 
 ## 4. Freshness and reproducibility evidence
 
-- The Node push workflow for exact HEAD `851e93d` completed successfully (run [52918634675](https://github.com/brusvv/vt_sheets_filters/actions/runs/52918634675)).
-- Its steps passed: `npm test`, AST inventory, graph regeneration, generated-artifact upload, deterministic graph check, Mermaid validation, graph regression baseline, graph report, and committed-tree equality.
-- CI test output: **407 tests, 407 passed, 0 failed**.
-- The graph report emitted **1,318 nodes / 2,997 edges**, zero duplicate edges, one unresolved callback node, and zero unresolved direct Identifier calls.
-- The source-link pin in `tools/interactive-graph.html` is `4071a8f31a2fdf9d5511aa86099a28dae316aed0`. Comparing that revision to baseline HEAD `851e93d` found **no changed `.gs` files and no `appsscript.json` change**. The pinned runtime source snapshot is therefore still current for these files.
-- The interactive-graph PR workflow [52918641759](https://github.com/brusvv/vt_sheets_filters/actions/runs/52918641759) was still in progress at the time of this baseline. Its browser acceptance must not be reported as passed until the run completes.
+- The exact source snapshot is identified by the 128-bit deterministic content fingerprint recorded in both `analysis/graph.json` and `analysis/graph-regression-baseline.json`.
+- The fingerprint is computed from sorted repository-relative `.gs` paths and exact UTF-8 source contents. It does not claim cryptographic security; it is a deterministic change detector.
+- The regression gate now compares the current inventory fingerprint and extension scope with the committed baseline. A source change fails the gate until the baseline is intentionally refreshed.
+- The graph generator records the fingerprint and the source extension scope in `sourceInventory`.
+- The last fully green pre-P0 exact-head workflows were [Node tests 52936258190](https://github.com/brusvv/vt_sheets_filters/actions/runs/52936258190) and [Interactive graph 52936258161](https://github.com/brusvv/vt_sheets_filters/actions/runs/52936258161), both on `157f74c`. New P0 commits require their own exact-head CI results.
 
 ## 5. C.4.3 / C.4.3.6 status
 
@@ -100,36 +100,31 @@ This closes the specific missing-local-call blocker in the generated graph. It d
 
 The PR description references `REPORT-C436.md`, but that path was not found in the repository branch during this baseline check. The current C.4.3.6 record is in `docs/graphs/interactive-project-graph.md`.
 
-## 6. Existing architecture-data limitations
+## 6. Current architecture-data limitations
 
-1. There is no machine-oriented graph query CLI yet (`search`, `callers`, `callees`, `impact`, `path`, `cycles`).
-2. There is no explainable direct/transitive change-impact report.
-3. There is no systematic Function → Test → Assertion → Coverage evidence model. The current graph has no `TESTS` edges in this snapshot; name-mention heuristics must not be treated as coverage proof.
-4. `READS` / `WRITES` are explicitly curated contracts (20 edges), not complete AST-derived state-flow analysis.
+1. AST inventory and graph generation still cover only Apps Script `.gs` files. Standalone `.js`, Node `.cjs` tooling/tests, configuration, and documentation are not yet represented as first-class graph sources.
+2. The CLI provides bounded `search`, `callers`, `callees`, `file`, `impact`, `path`, `cycles`, and `context` commands. `path` now enforces `--depth` and reports when a negative result is incomplete because of the depth bound.
+3. Impact reports direct/transitive layers, subsystem groups, resources, file-level config, test hints, and uncertain relations. Evidence records carry the dependency path back to the selected target.
+4. `READS` / `WRITES` remain explicitly curated contracts (20 edges), not complete AST-derived state-flow analysis.
 5. `MEMBER_CALL` edges preserve receiver/member expressions but do not resolve concrete method implementations.
-6. Dynamic/unresolved calls are represented, but there is no dedicated agent-facing uncertainty report or bounded context API.
-7. The graph JSON does not itself embed the source commit SHA. Reproducibility currently depends on the repository commit, deterministic generation/check, and the separate source-link revision pin. A future graph schema should make source provenance explicit.
+6. The current graph has no `TESTS` edges. The inventory's name-mention heuristic is not execution or coverage evidence.
+7. Source provenance is a deterministic content fingerprint of the `.gs` inputs, not an embedded Git commit SHA. A source-tree fingerprint avoids self-referential commit metadata and lets CI detect source drift.
 
 ## 7. Next work, in order
 
-### P0 — Graph quality contract
+### P0 — Remaining graph quality work
 
-Before building a query CLI, strengthen the graph's evidence contract:
+- Extend the inventory boundary beyond `.gs` in a way that preserves module scope and does not invent cross-module calls.
+- Add explicit support for configuration and test-source inventory; do not infer coverage from textual name mentions.
+- Improve MEMBER_CALL target resolution only where receiver/type evidence is sufficient.
+- Expand curated READS/WRITES contracts with source-specific evidence.
+- Keep the source fingerprint and graph regression baseline synchronized.
 
-- Validate every edge's endpoints and source location against the exact source snapshot.
-- Distinguish proven relations from inventory-only/member-name relations and curated data contracts.
-- Add a recurring CI audit for source-site integrity and dangling edges; do not rely only on aggregate counts.
-- Preserve same-name functions by scope-aware stable IDs.
-- Keep unresolved/dynamic targets visible and never promote them to proven `CALL` edges.
-- Record graph source revision/provenance in the generated artifact.
+### P0 — Query and impact work completed / remaining
 
-### P0 — Graph Query CLI
+Implemented bounded JSON-first `search`, `callers`, `callees`, `file`, `impact`, `path`, `cycles`, and `context`. P0 hardening now covers path depth, independent node/edge truncation, call-site-aware evidence deduplication, proven-only cycle detection, subsystem grouping, and evidence paths on impact findings.
 
-After the quality contract is testable, implement bounded JSON-first queries: `search`, `callers`, `callees`, `file`, `impact`, `path`, and `cycles`. Every result must include stable IDs, source locations, relation/confidence, and explicit traversal bounds.
-
-### P0 — Change Impact Analysis
-
-Add direct, transitive, and uncertain impact layers with an explainable path for every included item. Include subsystem, resource/state, config, dynamic-link and test context without treating missing edges as proof of independence.
+Remaining: broader relation-aware impact analysis, more complete resource/config coverage, and uncertainty from sources outside the current `.gs` graph scope.
 
 ### P1 — Diagnostics and test mapping
 
