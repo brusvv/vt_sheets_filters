@@ -219,7 +219,7 @@ function queryImpact(graph, selector, options) {
     items: items.slice(0, options.limit)});
   const total = [...visited.keys()].length - 1;
   const subsystemGroups = new Map();
-  for (const {node, depth} of impacted) {
+  for (const {node, depth, impactPath} of impacted) {
     const name = node.subsystem || 'unknown';
     if (!subsystemGroups.has(name)) subsystemGroups.set(name, {subsystem: name, count: 0, nodes: []});
     const group = subsystemGroups.get(name);
