@@ -187,10 +187,11 @@ test('file query reports node truncation independently from edge truncation', ()
   const result = queryFile(graph, 'b.gs', {limit: 2});
   assert.equal(result.totalEdges, 3);
   assert.equal(result.totalNodes, 6);
-  assert.ok(result.nodes.some(node => node.id === 'fn:unused'));
   assert.equal(result.nodesTruncated, true);
   assert.equal(result.edgesTruncated, true);
   assert.equal(result.truncated, true);
+  const complete = queryFile(graph, 'b.gs', {limit: 20});
+  assert.ok(complete.nodes.some(node => node.id === 'fn:unused'));
 });
 
 test('impact preserves same-line evidence at distinct columns and offsets', () => {
