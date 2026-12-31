@@ -227,3 +227,26 @@ test('AST call ownership stays with inline lock callbacks, not result variables'
   assert.ok(planCall);
   assert.equal(planCall.from, 'callback:withProjectLock@197');
 });
+
+
+test('JavaScript module inventory records local imports and exports without cross-module call claims', () => {
+  const inventory = buildInventory();
+  const modules = inventory.moduleInventory;
+  assert.ok(modules.modules.some(item => item.file === 'tools/graph-query.cjs'));
+  assert.ok(modules.imports.some(item =>
+    item.from === 'tools/graph-generator.cjs' &&
+    item.specifier === './ast-inventory.cjs' &&
+    item.to === 'tools/ast-inventory.cjs' &&
+    item.resolution === 'resolved-local'
+  ));
+  assert.ok(modules.exports.some(item =>
+    item.file === 'tools/ast-inventory.cjs' && item.name === 'buildInventory'
+  ));
+  assert.match(modules.scope, /no cross-module CALL edges/);
+  assert.equal(modules.counts.modules, inventory.projectFileInventory.javascriptFiles.length);
+  assert.equal(modules.counts.imports, modules.imports.length);
+  assert.equal(modules.counts.exports, modules.exports.length);
+  assert.ok(modules.imports.every(item =>
+    ['resolved-local', 'external-package', 'unresolved-local'].includes(item.resolution)
+  ));
+});
