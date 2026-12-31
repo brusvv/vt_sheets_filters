@@ -20,7 +20,8 @@ function fixture() {
     {id: 'config:CONFIG.mode', type: 'CONFIG_KEY', label: 'CONFIG.mode', subsystem: 'config'},
     {id: 'resource:sheet:state', type: 'RESOURCE', label: 'state sheet', subsystem: 'resource'},
     {id: 'test:beta', type: 'TEST', label: 'beta test', file: 'tests/beta.test.cjs'},
-    {id: 'entry:unknown', type: 'ENTRY_POINT', label: 'unknown callback'}
+    {id: 'entry:unknown', type: 'ENTRY_POINT', label: 'unknown callback'},
+    {id: 'entry:static', type: 'ENTRY_POINT', label: 'registered callback'}
   ];
   const edges = [
     {type: 'CALL', from: 'fn:a', to: 'fn:b', file: 'a.gs', line: 2, column: 0, start: 5, end: 9, confidence: 'static-identifier'},
@@ -28,6 +29,7 @@ function fixture() {
     {type: 'DYNAMIC', from: 'fn:c', to: 'dyn:c:9', file: 'c.gs', line: 9, column: 1, start: 40, end: 50, confidence: 'unresolved-callee'},
     {type: 'MEMBER_CALL', from: 'fn:b', to: 'member:obj.save', file: 'b.gs', line: 4, column: 0, start: 15, end: 25, confidence: 'static-member-name', resolution: 'unresolved-target-kind'},
     {type: 'CALLBACK', from: 'fn:c', to: 'dyn:c:9', file: 'c.gs', line: 10, confidence: 'dynamic-target'},
+    {type: 'CALLBACK', from: 'entry:static', to: 'fn:c', file: 'c.gs', line: 11, confidence: 'static-registration', resolved: true},
     {type: 'READS', from: 'fn:b', to: 'resource:sheet:state', file: 'b.gs', line: 5, confidence: 'explicit-data-contract', evidence: 'Reads shared state.'},
     {type: 'CONFIG', from: 'file:b.gs', to: 'config:CONFIG.mode', file: 'b.gs', line: 6, confidence: 'static-member-path'},
     {type: 'TESTS', from: 'test:beta', to: 'fn:b', file: 'tests/beta.test.cjs', line: 8, confidence: 'name-mention-only'},
@@ -62,7 +64,7 @@ test('search returns deterministic bounded node matches', () => {
 test('callers and callees default to proven CALL and CALLBACK relations only', () => {
   const graph = fixture();
   const callers = queryConnections(graph, 'fn:c', 'callers', {limit: 20, allRelations: false});
-  assert.deepEqual(callers.connections.map(item => item.node.id), ['fn:b']);
+  assert.deepEqual(callers.connections.map(item => item.node.id), ['fn:b', 'entry:static']);
   const callees = queryConnections(graph, 'fn:b', 'callees', {limit: 20, allRelations: false});
   assert.deepEqual(callees.connections.map(item => item.node.id), ['fn:c']);
   const all = queryConnections(graph, 'fn:b', 'callees', {limit: 20, allRelations: true});
@@ -78,8 +80,8 @@ test('file query returns source-local nodes and edges with a hard result limit',
 
 test('impact reports direct and transitive dependents with directed evidence paths', () => {
   const result = queryImpact(fixture(), 'fn:c', {depth: 3, limit: 20});
-  assert.equal(result.totalDependents, 2);
-  assert.equal(result.layers[0].items[0].node.id, 'fn:b');
+  assert.equal(result.totalDependents, 3);
+  assert.deepEqual(result.layers[0].items.map(item => item.node.id), ['entry:static', 'fn:b']);
   assert.equal(result.layers[1].items[0].node.id, 'fn:a');
   assert.deepEqual(result.layers[1].items[0].path.map(edge => edge.from), ['fn:a', 'fn:b']);
   assert.ok(result.uncertain.some(item => item.owner.id === 'fn:c' && item.edge.type === 'DYNAMIC'));
