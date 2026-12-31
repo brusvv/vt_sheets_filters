@@ -75,3 +75,12 @@ test('regression gate rejects newly unresolved dynamic callback nodes', () => {
   assert.equal(result.ok, false);
   assert.match(result.failures.join('\\n'), /Unresolved callback nodes/);
 });
+
+test('regression gate rejects source changes until the provenance baseline is refreshed', () => {
+  const inventory = buildInventory();
+  const graph = buildGraph(inventory);
+  const changedBaseline = {...baseline, sourceFingerprint: '00000000000000000000000000000000'};
+  const result = checkRegression(changedBaseline, inventory, graph);
+  assert.equal(result.ok, false);
+  assert.match(result.failures.join('\n'), /Source content fingerprint changed/);
+});

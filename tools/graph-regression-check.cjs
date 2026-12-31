@@ -22,6 +22,15 @@ function checkRegression(baseline, inventory, graph) {
     !allowedCallbacks.has(callbackKey(item))
   );
 
+  if (baseline.sourceFingerprint && inventory.sourceFingerprint !== baseline.sourceFingerprint) {
+    failures.push('Source content fingerprint changed: ' + inventory.sourceFingerprint +
+      ' !== baseline ' + baseline.sourceFingerprint);
+  }
+  if (baseline.sourceExtensions &&
+      JSON.stringify(inventory.sourceExtensions || []) !== JSON.stringify(baseline.sourceExtensions)) {
+    failures.push('Source extension scope changed: ' + JSON.stringify(inventory.sourceExtensions || []) +
+      ' !== baseline ' + JSON.stringify(baseline.sourceExtensions));
+  }
   if (inventory.cycles.length > baseline.maxDirectCallCycles) {
     failures.push('Direct Identifier call cycles: ' + inventory.cycles.length +
       ' > allowed ' + baseline.maxDirectCallCycles);
