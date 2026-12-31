@@ -33,6 +33,32 @@ function walkFiles(dir, result = []) {
   return result;
 }
 
+function walkRepositoryFiles(dir = ROOT, result = []) {
+  for (const entry of fs.readdirSync(dir, {withFileTypes: true}).sort((a, b) => a.name.localeCompare(b.name))) {
+    const absolute = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (!SKIP_DIRS.has(entry.name)) walkRepositoryFiles(absolute, result);
+    } else if (entry.isFile()) {
+      result.push(path.relative(ROOT, absolute).replace(/\\/g, '/'));
+    }
+  }
+  return result;
+}
+
+function collectProjectFileInventory() {
+  const files = walkRepositoryFiles();
+  const sorted = items => items.sort((a, b) => a.localeCompare(b));
+  return {
+    mode: 'inventory-only; files outside the .gs set are not yet AST-linked',
+    javascriptFiles: sorted(files.filter(file => /\\.(?:js|mjs|cjs)$/i.test(file))),
+    configurationFiles: sorted(files.filter(file => /\\.json$/i.test(file) &&
+      !file.startsWith('tests/') && file !== 'analysis/graph.json')),
+    testFiles: sorted(files.filter(file => file.startsWith('tests/'))),
+    documentationFiles: sorted(files.filter(file => file.endsWith('.md') &&
+      !file.startsWith('docs/graphs/') && file !== 'docs/GENERATED_DEPENDENCY_GRAPH.md'))
+  };
+}
+
 function propertyName(node) {
   if (!node) return null;
   if (node.type === 'Identifier') return node.name;
@@ -459,6 +485,7 @@ function buildInventory() {
     scope: 'Apps Script .gs files share a global project namespace; directory paths are labels only.',
     sourceFingerprint: sourceFingerprint(parsed),
     sourceExtensions: ['.gs'],
+    projectFileInventory: collectProjectFileInventory(),
     counts: {sourceFiles: files.length, globalDefinitions: globals.length, uniqueGlobalNames: unique.size, directCalls: calls.length, localCalls: localCalls.length, resolvedCalls: resolvedCalls.length, unresolvedIdentifierCalls: unresolved.length, dynamicCalls: dynamicCalls.length, callbacks: callbacks.length, callbackKinds: Object.fromEntries([...new Set(callbacks.map(item => item.kind))].sort().map(kind => [kind, callbacks.filter(item => item.kind === kind).length]))},
     files,
     globals,

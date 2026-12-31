@@ -312,3 +312,15 @@ test('graph records a deterministic source-content fingerprint and explicit sour
   assert.equal(graph.sourceInventory.sourceFingerprint, first.sourceFingerprint);
   assert.deepEqual(graph.sourceInventory.sourceExtensions, ['.gs']);
 });
+
+test('project inventory exposes JS, configuration, test, and documentation files without claiming AST links', () => {
+  const inventory = buildInventory();
+  const project = inventory.projectFileInventory;
+  assert.ok(project.javascriptFiles.includes('tools/graph-query.cjs'));
+  assert.ok(project.testFiles.includes('tests/graphQuery.test.cjs'));
+  assert.ok(project.configurationFiles.includes('package.json'));
+  assert.ok(project.documentationFiles.includes('docs/AI_ARCHITECTURE_INTELLIGENCE_BASELINE.md'));
+  assert.match(project.mode, /inventory-only/);
+  const graph = buildGraph(inventory);
+  assert.deepEqual(graph.sourceInventory.projectFileInventory, project);
+});
