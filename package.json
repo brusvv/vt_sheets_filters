@@ -10,7 +10,8 @@
     "graph:build": "node tools/graph-generator.cjs",
     "graph:check": "node tools/graph-generator.cjs --check",
     "graph:report": "node tools/graph-generator.cjs --report",
-    "graph:regression": "node tools/graph-regression-check.cjs"
+    "graph:regression": "node tools/graph-regression-check.cjs",
+    "graph:query": "node tools/graph-query.cjs"
   },
   "devDependencies": {
     "acorn": "8.15.0"
