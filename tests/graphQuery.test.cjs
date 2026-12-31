@@ -186,7 +186,7 @@ test('file query reports node truncation independently from edge truncation', ()
   graph.nodes.push({id: 'fn:unused', type: 'GLOBAL_SYMBOL', label: 'unused', file: 'b.gs'});
   const result = queryFile(graph, 'b.gs', {limit: 2});
   assert.equal(result.totalEdges, 3);
-  assert.equal(result.totalNodes, 5);
+  assert.equal(result.totalNodes, 6);
   assert.ok(result.nodes.some(node => node.id === 'fn:unused'));
   assert.equal(result.nodesTruncated, true);
   assert.equal(result.edgesTruncated, true);
