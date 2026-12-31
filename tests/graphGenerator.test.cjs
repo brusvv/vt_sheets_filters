@@ -250,13 +250,13 @@ test('graph edges have valid endpoints, source locations, and complete call-site
     assert.ok(sourceByFile.has(edge.file), 'unknown source file: ' + edge.file);
     const source = sourceByFile.get(edge.file);
     assert.ok(Number.isInteger(edge.line) && edge.line >= 1, 'invalid source line: ' + edge.file);
-    assert.ok(edge.line <= source.split('\\n').length, 'source line outside file: ' + edge.file);
+    assert.ok(edge.line <= source.split('\n').length, 'source line outside file: ' + edge.file);
 
     if (edge.start !== undefined || edge.end !== undefined) {
       assert.ok(Number.isInteger(edge.start) && Number.isInteger(edge.end), 'incomplete source offsets: ' + key);
       assert.ok(edge.start >= 0 && edge.end > edge.start && edge.end <= source.length, 'invalid source offsets: ' + key);
       const prefix = source.slice(0, edge.start);
-      const actualLine = prefix.split('\\n').length;
+      const actualLine = prefix.split('\n').length;
       const actualColumn = edge.start - (prefix.lastIndexOf('\\n') + 1);
       assert.equal(edge.line, actualLine, 'line mismatch: ' + key);
       assert.equal(edge.column, actualColumn, 'column mismatch: ' + key);
