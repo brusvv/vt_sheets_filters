@@ -32,9 +32,13 @@ A selector may be an exact graph node ID or a unique node label. If a label matc
 
 ## Relation semantics
 
-- `callers` and `callees` default to `CALL` and `CALLBACK` only.
+- `callers` and `callees` default to proven `CALL` and `CALLBACK` relations. A `CALL` must have `static-identifier` or `static-local-binding` confidence. A `CALLBACK` must have `static-registration` confidence, must not be explicitly unresolved, and must target a known function/global symbol.
 - `impact` walks reverse proven `CALL`/`CALLBACK` dependencies. Each dependent carries an ordered source-evidence path back to the selected target.
-- `impact.uncertain` lists outgoing `DYNAMIC` sites and unresolved `MEMBER_CALL` expressions owned by the impacted nodes. These are review leads, not proven dependencies.
+- `impact.resources` reports explicit `READS`/`WRITES` relations from the target and discovered dependents, including the owning symbol and evidence.
+- `impact.fileConfig` reports `CONFIG` relations attached to the source files of impacted symbols. These are file-level dependencies, not proof that every symbol in that file reads the setting.
+- `impact.testHints` reports incoming `TESTS` relations, preserving their confidence/evidence kind. A name-mention hint is not coverage proof.
+- `impact.uncertain` lists outgoing `DYNAMIC` sites, unresolved `MEMBER_CALL` expressions, and callback registrations that do not meet the proven-callback criteria. These are review leads, not proven dependencies.
+- Each impact collection is independently bounded by `--limit`; totals and truncation flags are returned for each collection/layer.
 - `path` defaults to directed proven `CALL`/`CALLBACK` relations. `--all-relations` can include inventory-only and data/config relations; such a path must not be interpreted as a proven runtime call chain.
 - `cycles` reports strongly connected components formed by proven `CALL` edges only.
 - `file` reports edges whose recorded source site is in that exact repository-relative path.
