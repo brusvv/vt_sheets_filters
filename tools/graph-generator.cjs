@@ -260,6 +260,7 @@ function buildGraph(inventory) {
       sourceFingerprint: inventory.sourceFingerprint,
       sourceExtensions: inventory.sourceExtensions || ['.gs'],
       projectFileInventory: inventory.projectFileInventory,
+      moduleInventory: inventory.moduleInventory,
       sourceFiles: inventory.counts.sourceFiles,
       globalDefinitions: inventory.counts.globalDefinitions,
       directCalls: inventory.counts.directCalls,
