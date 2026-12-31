@@ -370,6 +370,7 @@ function usage() {
     '  --format json|text     Output format (default: json)',
     '  --limit N              Maximum displayed items, 1..' + MAX_LIMIT,
     '  --depth N              Impact depth, 0..' + MAX_DEPTH,
+    '  --mode summary|full     Agent context detail level (default: summary)',
     '  --all-relations        Include non-CALL/CALLBACK relations in path/connection queries',
     '',
     'Selectors accept an exact node ID or a unique label. Use search first when uncertain.'
