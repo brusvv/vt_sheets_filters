@@ -137,6 +137,8 @@ test('query CLI can search and inspect the committed project graph', () => {
   const graph = loadGraph();
   const search = querySearch(graph, 'applyFilters', {limit: 10});
   assert.ok(search.nodes.some(node => node.id === 'fn:applyFilters'));
+  const testFileSearch = querySearch(graph, 'graphQuery.test.cjs', {limit: 10});
+  assert.ok(testFileSearch.nodes.some(node => node.id === 'project-file:tests/graphQuery.test.cjs'));
   const callees = queryConnections(graph, 'fn:applyFilters', 'callees', {limit: 100, allRelations: false});
   assert.ok(callees.total > 0);
   assert.ok(callees.connections.every(item => ['CALL', 'CALLBACK'].includes(item.edge.type)));
@@ -223,4 +225,16 @@ test('cycles excludes CALL edges without proven confidence', () => {
   const result = queryCycles(graph, {limit: 10});
   assert.equal(result.total, 1);
   assert.ok(result.cycles[0].internalEdges.every(edge => edge.confidence === 'static-identifier'));
+});
+
+test('project inventory files are searchable and file queries identify inventory-only sources', () => {
+  const {loadGraph} = require('../tools/graph-query.cjs');
+  const graph = loadGraph();
+  const search = querySearch(graph, 'graphQuery.test.cjs', {limit: 10});
+  const fileNode = search.nodes.find(node => node.id === 'project-file:tests/graphQuery.test.cjs');
+  assert.equal(fileNode.sourceKind, 'javascriptFiles');
+  assert.equal(fileNode.analysisStatus, 'inventory-only');
+  const result = queryFile(graph, 'tests/graphQuery.test.cjs', {limit: 20});
+  assert.equal(result.inventoryOnly, true);
+  assert.ok(result.nodes.some(node => node.id === 'project-file:tests/graphQuery.test.cjs'));
 });

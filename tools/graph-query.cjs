@@ -63,10 +63,29 @@ function indexes(graph) {
   return {nodes, outgoing, incoming};
 }
 
+function projectFileNodes(graph) {
+  const inventory = graph.sourceInventory?.projectFileInventory || {};
+  const categories = ['javascriptFiles', 'configurationFiles', 'testFiles', 'documentationFiles'];
+  const nodes = [];
+  for (const category of categories) {
+    for (const file of inventory[category] || []) {
+      nodes.push({
+        id: 'project-file:' + file,
+        type: 'PROJECT_FILE',
+        label: file,
+        file,
+        sourceKind: category,
+        analysisStatus: 'inventory-only'
+      });
+    }
+  }
+  return nodes.sort((a, b) => a.id.localeCompare(b.id));
+}
+
 function resolveNode(graph, selector) {
   const {nodes} = indexes(graph);
   if (nodes.has(selector)) return nodes.get(selector);
-  const matches = graph.nodes.filter(node =>
+  const matches = [...graph.nodes, ...projectFileNodes(graph)].filter(node =>
     node.label === selector || node.file === selector || node.id.endsWith(':' + selector));
   if (matches.length === 1) return matches[0];
   if (!matches.length) throw new Error('No graph node matches "' + selector + '". Use search to find a node ID.');
@@ -115,8 +134,8 @@ function parseOptions(args) {
 
 function querySearch(graph, query, options) {
   const needle = query.toLowerCase();
-  const matches = graph.nodes.filter(node =>
-    [node.id, node.label, node.file, node.subsystem, node.type].some(value =>
+  const matches = [...graph.nodes, ...projectFileNodes(graph)].filter(node =>
+    [node.id, node.label, node.file, node.subsystem, node.type, node.sourceKind].some(value =>
       typeof value === 'string' && value.toLowerCase().includes(needle)));
   return {command: 'search', query, total: matches.length, truncated: matches.length > options.limit,
     nodes: matches.slice(0, options.limit).map(sortedNode)};
@@ -138,11 +157,15 @@ function queryFile(graph, file, options) {
   const edges = graph.edges.filter(edge => edge.file === file);
   const nodeIds = new Set();
   for (const edge of edges) { nodeIds.add(edge.from); nodeIds.add(edge.to); }
-  const relatedNodes = [...nodeIds].map(id => index.nodes.get(id)).filter(Boolean)
-    .sort((a, b) => a.id.localeCompare(b.id));
+  const inventoryNodes = projectFileNodes(graph).filter(node => node.file === file);
+  const relatedNodes = [...new Map([
+    ...[...nodeIds].map(id => index.nodes.get(id)).filter(Boolean),
+    ...inventoryNodes
+  ].map(node => [node.id, node])).values()].sort((a, b) => a.id.localeCompare(b.id));
   const nodesTruncated = relatedNodes.length > options.limit;
   const edgesTruncated = edges.length > options.limit;
   return {command: 'file', file, totalEdges: edges.length, totalNodes: relatedNodes.length,
+    inventoryOnly: inventoryNodes.length > 0 && !edges.length,
     nodesTruncated, edgesTruncated, truncated: nodesTruncated || edgesTruncated,
     nodes: relatedNodes.slice(0, options.limit).map(sortedNode),
     edges: edges.slice(0, options.limit).map(edgeSummary)};
@@ -427,4 +450,4 @@ function main(argv = process.argv.slice(2)) {
 }
 
 if (require.main === module) main();
-module.exports = {loadGraph, validateGraph, indexes, resolveNode, parseOptions, isProvenDependency, querySearch, queryConnections, queryFile, queryImpact, queryContext, queryPath, queryCycles, runQuery, renderText, MAX_LIMIT, MAX_DEPTH};
+module.exports = {loadGraph, validateGraph, indexes, projectFileNodes, resolveNode, parseOptions, isProvenDependency, querySearch, queryConnections, queryFile, queryImpact, queryContext, queryPath, queryCycles, runQuery, renderText, MAX_LIMIT, MAX_DEPTH};

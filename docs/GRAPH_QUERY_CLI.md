@@ -1,6 +1,6 @@
 # Architecture graph query CLI
 
-The graph query CLI gives coding agents bounded, machine-readable access to the generated dependency graph. It reads `analysis/graph.json` only and never executes Apps Script sources.
+The graph query CLI gives coding agents bounded, machine-readable access to the generated dependency graph. It reads `analysis/graph.json` only and never executes project sources. Apps Script `.gs` symbols and relations are AST-linked; JavaScript, configuration, test, and documentation files are currently inventory-only and searchable by path.
 
 ## Commands
 
@@ -31,6 +31,8 @@ A selector may be an exact graph node ID or a unique node label. If a label matc
 - `--all-relations`: opt into relations beyond proven CALL/CALLBACK for connection/path exploration.
 - `--mode summary|full`: choose compact or expanded agent context for the `context` command.
 - JSON output includes stable node IDs, relation types, source paths and positions, confidence, and resolution metadata where available.
+- `search` also returns inventory-only project files as `PROJECT_FILE` nodes with `sourceKind` and `analysisStatus: inventory-only`. These nodes do not imply dependency edges.
+- `file <path>` returns inventory-only file nodes even when no AST relations exist for that path.
 - Truncated outputs include totals and a `truncated` indicator.
 
 ## Relation semantics
