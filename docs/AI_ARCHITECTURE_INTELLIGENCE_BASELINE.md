@@ -24,7 +24,7 @@ Generator: `tools/graph-generator.cjs`
 Artifact blob SHA at baseline: `03fb0a02e669294a458562930258fe505759bf79`  
 Schema version: `1`  
 Source extensions: `.gs`  
-Source content fingerprint: `693fcec33919c40fcd1420dbb1086410`
+Source content fingerprint: `c3ed9ed3cabc38f317dfb89858762f10`
 
 | Metric | Baseline |
 |---|---:|
