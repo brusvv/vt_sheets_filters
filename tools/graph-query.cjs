@@ -163,8 +163,10 @@ function queryFile(graph, file, options) {
   const nodeIds = new Set();
   for (const edge of edges) { nodeIds.add(edge.from); nodeIds.add(edge.to); }
   const inventoryNodes = projectFileNodes(graph).filter(node => node.file === file);
+  const sourceNodes = graph.nodes.filter(node => node.file === file);
   const relatedNodes = [...new Map([
     ...[...nodeIds].map(id => index.nodes.get(id)).filter(Boolean),
+    ...sourceNodes,
     ...inventoryNodes
   ].map(node => [node.id, node])).values()].sort((a, b) => a.id.localeCompare(b.id));
   const nodesTruncated = relatedNodes.length > options.limit;
