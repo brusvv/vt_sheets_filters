@@ -91,17 +91,19 @@ function edgeSummary(edge) {
 
 function parseOptions(args) {
   const positional = [];
-  const options = {format: 'json', limit: DEFAULT_LIMIT, depth: 3, allRelations: false};
+  const options = {format: 'json', limit: DEFAULT_LIMIT, depth: 3, allRelations: false, mode: 'summary'};
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
     if (arg === '--format') options.format = args[++i];
     else if (arg === '--limit') options.limit = Number(args[++i]);
     else if (arg === '--depth') options.depth = Number(args[++i]);
     else if (arg === '--all-relations') options.allRelations = true;
+    else if (arg === '--mode') options.mode = args[++i];
     else if (arg.startsWith('--')) throw new Error('Unknown option: ' + arg);
     else positional.push(arg);
   }
   if (!['json', 'text'].includes(options.format)) throw new Error('--format must be json or text.');
+  if (!['summary', 'full'].includes(options.mode)) throw new Error('--mode must be summary or full.');
   if (!Number.isInteger(options.limit) || options.limit < 1 || options.limit > MAX_LIMIT) {
     throw new Error('--limit must be an integer from 1 to ' + MAX_LIMIT + '.');
   }
@@ -220,6 +222,29 @@ function queryImpact(graph, selector, options) {
     testHints: bounded(byKey(testHints)), uncertain: bounded(byKey(uncertain))};
 }
 
+function queryContext(graph, selector, options) {
+  const index = indexes(graph), node = resolveNode(graph, selector);
+  const incoming = queryConnections(graph, node.id, 'callers', options);
+  const outgoing = queryConnections(graph, node.id, 'callees', options);
+  const impact = queryImpact(graph, node.id, options);
+  const result = {
+    command: 'context', mode: options.mode, node: sortedNode(node),
+    direct: {callers: incoming.connections, callees: outgoing.connections},
+    counts: {callers: incoming.total, callees: outgoing.total,
+      dependents: impact.totalDependents, resources: impact.resources.total,
+      fileConfig: impact.fileConfig.total, testHints: impact.testHints.total,
+      uncertain: impact.uncertain.total},
+    bounds: {limit: options.limit, depth: options.depth}
+  };
+  if (options.mode === 'full') result.impact = impact;
+  else result.impactSummary = {
+    layers: impact.layers.map(layer => ({depth: layer.depth, count: layer.count})),
+    resourceCount: impact.resources.total, configCount: impact.fileConfig.total,
+    testHintCount: impact.testHints.total, uncertainCount: impact.uncertain.total
+  };
+  return result;
+}
+
 function queryPath(graph, fromSelector, toSelector, options) {
   const index = indexes(graph), start = resolveNode(graph, fromSelector), goal = resolveNode(graph, toSelector);
   const queue = [start.id], previous = new Map([[start.id, null]]);
@@ -294,6 +319,9 @@ function runQuery(graph, command, positional, options) {
     case 'impact':
       if (!positional[0]) throw new Error('impact requires a node ID or unique label.');
       return queryImpact(graph, positional[0], options);
+    case 'context':
+      if (!positional[0]) throw new Error('context requires a node ID or unique label.');
+      return queryContext(graph, positional[0], options);
     case 'path':
       if (positional.length < 2) throw new Error('path requires a from selector and a to selector.');
       return queryPath(graph, positional[0], positional[1], options);
@@ -334,6 +362,7 @@ function usage() {
     '  callees <node>         Find proven outgoing CALL/CALLBACK dependencies',
     '  file <path>            Show graph nodes and edges originating in a source file',
     '  impact <node>          Find proven dependents, data/config effects, test hints and uncertainty',
+    '  context <node>         Build bounded AI-agent context (--mode summary|full)',
     '  path <from> <to>       Find a directed dependency path',
     '  cycles                 Find strongly connected components of proven CALL edges',
     '',
@@ -364,4 +393,4 @@ function main(argv = process.argv.slice(2)) {
 }
 
 if (require.main === module) main();
-module.exports = {loadGraph, validateGraph, indexes, resolveNode, parseOptions, isProvenDependency, querySearch, queryConnections, queryFile, queryImpact, queryPath, queryCycles, runQuery, renderText, MAX_LIMIT, MAX_DEPTH};
+module.exports = {loadGraph, validateGraph, indexes, resolveNode, parseOptions, isProvenDependency, querySearch, queryConnections, queryFile, queryImpact, queryContext, queryPath, queryCycles, runQuery, renderText, MAX_LIMIT, MAX_DEPTH};
