@@ -317,4 +317,4 @@ function main(argv = process.argv.slice(2)) {
 }
 
 if (require.main === module) main();
-module.exports = {validateGraph, indexes, resolveNode, parseOptions, querySearch, queryConnections, queryFile, queryImpact, queryPath, queryCycles, runQuery, renderText, MAX_LIMIT, MAX_DEPTH};
+module.exports = {loadGraph, validateGraph, indexes, resolveNode, parseOptions, querySearch, queryConnections, queryFile, queryImpact, queryPath, queryCycles, runQuery, renderText, MAX_LIMIT, MAX_DEPTH};
