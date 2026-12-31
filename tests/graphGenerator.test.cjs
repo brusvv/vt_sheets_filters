@@ -216,3 +216,88 @@ test('nested statically named member calls sharing a start offset retain distinc
   assert.equal(new Set(nested.map(edge => edge.end)).size, nested.length);
   assert.equal(graph.diagnostics.duplicateNodeIds, 0);
 });
+
+
+test('graph edges have valid endpoints, source locations, and complete call-site coverage', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const inventory = buildInventory();
+  const graph = buildGraph(inventory);
+  const nodeIds = new Set(graph.nodes.map(node => node.id));
+
+  assert.equal(nodeIds.size, graph.nodes.length, 'node IDs must be unique');
+
+  const sourceByFile = new Map(inventory.files.map(file => [
+    file,
+    fs.readFileSync(path.resolve(__dirname, '..', file), 'utf8')
+  ]));
+
+  const edgeKeys = new Set();
+  for (const edge of graph.edges) {
+    assert.ok(nodeIds.has(edge.from), 'missing source node: ' + edge.from);
+    assert.ok(nodeIds.has(edge.to), 'missing target node: ' + edge.to);
+
+    const key = [edge.type, edge.from, edge.to, edge.file || '', edge.start ?? '', edge.end ?? '', edge.line ?? '', edge.column ?? ''].join('|');
+    assert.ok(!edgeKeys.has(key), 'duplicate edge: ' + key);
+    edgeKeys.add(key);
+
+    if (edge.type === 'TESTS') {
+      assert.equal(edge.confidence, 'name-mention-only');
+      assert.match(edge.evidence, /not proof/i);
+      continue;
+    }
+
+    assert.ok(sourceByFile.has(edge.file), 'unknown source file: ' + edge.file);
+    const source = sourceByFile.get(edge.file);
+    assert.ok(Number.isInteger(edge.line) && edge.line >= 1, 'invalid source line: ' + edge.file);
+    assert.ok(edge.line <= source.split('\\n').length, 'source line outside file: ' + edge.file);
+
+    if (edge.start !== undefined || edge.end !== undefined) {
+      assert.ok(Number.isInteger(edge.start) && Number.isInteger(edge.end), 'incomplete source offsets: ' + key);
+      assert.ok(edge.start >= 0 && edge.end > edge.start && edge.end <= source.length, 'invalid source offsets: ' + key);
+      const prefix = source.slice(0, edge.start);
+      const actualLine = prefix.split('\\n').length;
+      const actualColumn = edge.start - (prefix.lastIndexOf('\\n') + 1);
+      assert.equal(edge.line, actualLine, 'line mismatch: ' + key);
+      assert.equal(edge.column, actualColumn, 'column mismatch: ' + key);
+    } else {
+      assert.ok(edge.type === 'READS' || edge.type === 'WRITES', 'only curated data contracts may omit AST offsets: ' + key);
+      assert.equal(edge.confidence, 'explicit-data-contract');
+      assert.ok(typeof edge.evidence === 'string' && edge.evidence.length > 0, 'data contract requires evidence: ' + key);
+    }
+
+    if (edge.type === 'CALL') {
+      assert.ok(['static-identifier', 'static-local-binding'].includes(edge.confidence), 'CALL must be statically proven: ' + key);
+    } else if (edge.type === 'MEMBER_CALL') {
+      assert.equal(edge.confidence, 'static-member-name');
+      assert.equal(edge.resolution, 'unresolved-target-kind');
+    } else if (edge.type === 'CONFIG') {
+      assert.equal(edge.confidence, 'static-member-path');
+    } else if (edge.type === 'CALLBACK') {
+      assert.ok(['static-registration', 'dynamic-target'].includes(edge.confidence));
+    } else if (edge.type === 'DYNAMIC') {
+      assert.equal(edge.confidence, 'unresolved-callee');
+    } else if (edge.type === 'READS' || edge.type === 'WRITES') {
+      assert.equal(edge.confidence, 'explicit-data-contract');
+    } else {
+      assert.fail('unknown graph edge type: ' + edge.type);
+    }
+  }
+
+  const expectedCallSites = [
+    ...inventory.calls.map(call => ({type: 'CALL', call})),
+    ...inventory.localCalls.map(call => ({type: 'CALL', call})),
+    ...inventory.memberCalls.map(call => ({type: 'MEMBER_CALL', call})),
+    ...inventory.dynamicCalls.map(call => ({type: 'DYNAMIC', call}))
+  ].map(({type, call}) => type + '|' + call.file + '|' + call.start + '|' + call.end).sort();
+
+  const actualCallSites = graph.edges
+    .filter(edge => ['CALL', 'MEMBER_CALL', 'DYNAMIC'].includes(edge.type))
+    .map(edge => edge.type + '|' + edge.file + '|' + edge.start + '|' + edge.end)
+    .sort();
+
+  assert.deepEqual(actualCallSites, expectedCallSites, 'every classified AST call site must have exactly one matching graph edge');
+  assert.equal(new Set(actualCallSites).size, actualCallSites.length, 'call-site graph edges must be unique');
+  assert.equal(graph.diagnostics.duplicateNodeIds, 0);
+  assert.equal(graph.diagnostics.duplicateEdges, 0);
+});
