@@ -3,9 +3,35 @@
 
 [← core index](./core.md) · [← Graph index](./README.md)
 
-Diagrams 49–54 of 54.
+Diagrams 49–54 of 55.
 
-## core — diagram 49/54 (13 edges)
+## core — diagram 49/55 (10 edges)
+
+```mermaid
+flowchart LR
+  n_fn_selectGitHubUpdaterBranch_a3b5bf3d49051fc3008cfa5071f9fa82["selectGitHubUpdaterBranch"]
+  n_fn_showGitHubUpdaterStatus_d55b5a51afcf576a9d52d38d6b1021cb["showGitHubUpdaterStatus"]
+  n_member_JSON_parse_d06a31b06075f27c4a99f713c47c65c7["JSON.parse"]
+  n_member_PropertiesService_getScriptPr_0aeb285a48ee6c65e8bd4894b8545074["PropertiesService.getScriptProperties"]
+  n_member_PropertiesService_getScriptPr_c08e6991e62474a330f1d32e1860fd48["PropertiesService.getScriptProperties() .getProperty"]
+  n_member_SpreadsheetApp_getUi_0fa882116498aafa39f4c423a3e9cd59["SpreadsheetApp.getUi"]
+  n_member_String_response_getResponseTe_919754eef0e7af392759245e362a3200["String(response.getResponseText() || '').trim"]
+  n_member_response_getSelectedButton_13058ace6b0b8bf7c2f02d5a6fe03224["response.getSelectedButton"]
+  n_member_ui_alert_3d9302dd774d6829a9092174309eff0e["ui.alert"]
+  n_member_ui_prompt_9f92e04ab7a6c2cb0f443a7fe46b1e86["ui.prompt"]
+  n_fn_selectGitHubUpdaterBranch_a3b5bf3d49051fc3008cfa5071f9fa82 -->|MEMBER_CALL| n_member_response_getSelectedButton_13058ace6b0b8bf7c2f02d5a6fe03224
+  n_fn_selectGitHubUpdaterBranch_a3b5bf3d49051fc3008cfa5071f9fa82 -->|MEMBER_CALL| n_member_SpreadsheetApp_getUi_0fa882116498aafa39f4c423a3e9cd59
+  n_fn_selectGitHubUpdaterBranch_a3b5bf3d49051fc3008cfa5071f9fa82 -->|MEMBER_CALL| n_member_String_response_getResponseTe_919754eef0e7af392759245e362a3200
+  n_fn_selectGitHubUpdaterBranch_a3b5bf3d49051fc3008cfa5071f9fa82 -->|MEMBER_CALL| n_member_ui_alert_3d9302dd774d6829a9092174309eff0e
+  n_fn_selectGitHubUpdaterBranch_a3b5bf3d49051fc3008cfa5071f9fa82 -->|MEMBER_CALL| n_member_ui_alert_3d9302dd774d6829a9092174309eff0e
+  n_fn_selectGitHubUpdaterBranch_a3b5bf3d49051fc3008cfa5071f9fa82 -->|MEMBER_CALL| n_member_ui_alert_3d9302dd774d6829a9092174309eff0e
+  n_fn_selectGitHubUpdaterBranch_a3b5bf3d49051fc3008cfa5071f9fa82 -->|MEMBER_CALL| n_member_ui_prompt_9f92e04ab7a6c2cb0f443a7fe46b1e86
+  n_fn_showGitHubUpdaterStatus_d55b5a51afcf576a9d52d38d6b1021cb -->|MEMBER_CALL| n_member_JSON_parse_d06a31b06075f27c4a99f713c47c65c7
+  n_fn_showGitHubUpdaterStatus_d55b5a51afcf576a9d52d38d6b1021cb -->|MEMBER_CALL| n_member_PropertiesService_getScriptPr_0aeb285a48ee6c65e8bd4894b8545074
+  n_fn_showGitHubUpdaterStatus_d55b5a51afcf576a9d52d38d6b1021cb -->|MEMBER_CALL| n_member_PropertiesService_getScriptPr_c08e6991e62474a330f1d32e1860fd48
+```
+
+## core — diagram 50/55 (13 edges)
 
 ```mermaid
 flowchart LR
@@ -30,7 +56,7 @@ flowchart LR
   n_fn_withProjectLock_f83b720139951e454bbeb8b0487d5e0c -->|MEMBER_CALL| n_member_Date_now_0b571625e6456b7d00c4fd3b58c37f0a
 ```
 
-## core — diagram 50/54 (8 edges)
+## core — diagram 51/55 (8 edges)
 
 ```mermaid
 flowchart LR
@@ -56,7 +82,7 @@ flowchart LR
   n_scope_core_customFunctions_gs_callba_4ac87ea3fa90369b748d2f88c60f16ca -->|MEMBER_CALL| n_member_Array_isArray_3d66fa713adfe9b7361d04a4d6e0d466
 ```
 
-## core — diagram 51/54 (8 edges)
+## core — diagram 52/55 (8 edges)
 
 ```mermaid
 flowchart LR
@@ -82,7 +108,7 @@ flowchart LR
   n_scope_core_githubUpdater_gs_anonymou_ba7c2c63e4efc12468935853f6c22d6f -->|MEMBER_CALL| n_member_file_filename_split_pop_toLow_356e0bfc84f5c0fd640d977c9b5ab2fa
 ```
 
-## core — diagram 52/54 (7 edges)
+## core — diagram 53/55 (7 edges)
 
 ```mermaid
 flowchart LR
@@ -105,7 +131,7 @@ flowchart LR
   n_scope_core_githubUpdater_gs_callback_e72ec5199ca84cc325eac5d44a9dca3e -->|MEMBER_CALL| n_member_backup_file_setTrashed_05a6ee3fc573d66409ae8648b0a5ab7f
 ```
 
-## core — diagram 53/54 (8 edges)
+## core — diagram 54/55 (8 edges)
 
 ```mermaid
 flowchart LR
@@ -128,29 +154,4 @@ flowchart LR
   n_scope_core_githubUpdater_gs_callback_20fa7d29a7c7af0f58378c9ad172a0e0 -->|MEMBER_CALL| n_member_entry_path_split_pop_toLowerC_b27761ed2dd4d9d70764d8f3971034d2
   n_scope_core_githubUpdater_gs_callback_20fa7d29a7c7af0f58378c9ad172a0e0 -->|MEMBER_CALL| n_member_GITHUB_UPDATER_excludedFiles__87435420455d642c250b31ace3687d91
   n_scope_core_githubUpdater_gs_callback_20fa7d29a7c7af0f58378c9ad172a0e0 -->|MEMBER_CALL| n_member_GITHUB_UPDATER_managedExtensi_22f30807f31b2bba21436888c1653233
-```
-
-## core — diagram 54/54 (8 edges)
-
-```mermaid
-flowchart LR
-  n_member_ScriptApp_deleteTrigger_472370bb24f71b6cfed61a17fb2ca209["ScriptApp.deleteTrigger"]
-  n_member_errors_push_9143f813616daeca5da8aa10e438de93["errors.push"]
-  n_member_letters_replace_c19e66c6a449b6ca62dec65180a5a9c7["letters.replace"]
-  n_member_letters_replace_g_toUpperCase_cb0b90c260baed17285b2a2b6876ef88["letters.replace(/\\$/g, '').toUpperCase"]
-  n_member_managedHandlers_includes_0e3084103e06883013b10639d7c41133["managedHandlers.includes"]
-  n_member_path_indexOf_631bb045b3413fbb06185384e88baa00["path.indexOf"]
-  n_member_trigger_getHandlerFunction_6e288befd240b5792922e69f9aee12e2["trigger.getHandlerFunction"]
-  n_scope_core_githubUpdater_gs_callback_100c4d79317e773187e4b48725ae63a4["callback:GITHUB_UPDATER.managedPrefixes.some@663"]
-  n_scope_core_githubUpdater_gs_callback_e38d2804bed83ed4ba4df2471d5a11af["callback:expected.forEach@875"]
-  n_scope_core_triggers_gs_anonymous_cor_cb18f0e254514b1d2437174a195f7416["‹anonymous:core/triggers.gs:481›"]
-  n_scope_core_triggers_gs_columnToNumbe_88ef0424c181b071de5c2c9cdbd67ce4["columnToNumber_"]
-  n_scope_core_githubUpdater_gs_callback_e38d2804bed83ed4ba4df2471d5a11af -->|MEMBER_CALL| n_member_errors_push_9143f813616daeca5da8aa10e438de93
-  n_scope_core_githubUpdater_gs_callback_e38d2804bed83ed4ba4df2471d5a11af -->|MEMBER_CALL| n_member_errors_push_9143f813616daeca5da8aa10e438de93
-  n_scope_core_githubUpdater_gs_callback_100c4d79317e773187e4b48725ae63a4 -->|MEMBER_CALL| n_member_path_indexOf_631bb045b3413fbb06185384e88baa00
-  n_scope_core_triggers_gs_anonymous_cor_cb18f0e254514b1d2437174a195f7416 -->|MEMBER_CALL| n_member_managedHandlers_includes_0e3084103e06883013b10639d7c41133
-  n_scope_core_triggers_gs_anonymous_cor_cb18f0e254514b1d2437174a195f7416 -->|MEMBER_CALL| n_member_ScriptApp_deleteTrigger_472370bb24f71b6cfed61a17fb2ca209
-  n_scope_core_triggers_gs_anonymous_cor_cb18f0e254514b1d2437174a195f7416 -->|MEMBER_CALL| n_member_trigger_getHandlerFunction_6e288befd240b5792922e69f9aee12e2
-  n_scope_core_triggers_gs_columnToNumbe_88ef0424c181b071de5c2c9cdbd67ce4 -->|MEMBER_CALL| n_member_letters_replace_c19e66c6a449b6ca62dec65180a5a9c7
-  n_scope_core_triggers_gs_columnToNumbe_88ef0424c181b071de5c2c9cdbd67ce4 -->|MEMBER_CALL| n_member_letters_replace_g_toUpperCase_cb0b90c260baed17285b2a2b6876ef88
 ```

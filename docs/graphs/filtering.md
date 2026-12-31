@@ -3,15 +3,15 @@
 
 [← Graph index](./README.md)
 
-Edges: 794; diagrams: 73.
+Edges: 796; diagrams: 73.
 
 Диаграммы вынесены на отдельные страницы: каждая содержит не более 6 Mermaid-блоков. Открытие оглавления не запускает рендеринг всех диаграмм.
 
 | Страница | Диаграммы | Рёбра |
 |---|---:|---:|
 | [1](./filtering-part-01.md) | 6 | 77 |
-| [2](./filtering-part-02.md) | 6 | 63 |
-| [3](./filtering-part-03.md) | 6 | 60 |
+| [2](./filtering-part-02.md) | 6 | 62 |
+| [3](./filtering-part-03.md) | 6 | 63 |
 | [4](./filtering-part-04.md) | 6 | 71 |
 | [5](./filtering-part-05.md) | 6 | 80 |
 | [6](./filtering-part-06.md) | 6 | 67 |

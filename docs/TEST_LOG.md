@@ -587,3 +587,7 @@ No production visualizer integration, production runtime dependency, or Apps Scr
 - Verdict: NOT ACCEPTED (79 local-function calls missing from the graph). Details in `docs/graphs/interactive-project-graph.md`.
 - Intermittent browser failures had one cause: tests acted before `graph.json` had loaded. Reproduced by delaying the request 800 ms (9 of 22 tests failed); fixed by waiting for the first node, with no assertion changed.
 - Visual redesign v2 changed the Focus view only; full-graph geometry is unchanged.
+
+### C.4.3.6 local function edges (2026-12-31)
+
+79 local `CALL` and 2 `DYNAMIC` edges added; no earlier edge lost (10 edges of `recordEvent`/`recordStep` now point at their own declaration). Local runs passed; GitHub CI on the new head has not run.

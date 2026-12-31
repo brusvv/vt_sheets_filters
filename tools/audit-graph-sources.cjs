@@ -1,6 +1,6 @@
 'use strict';
 // Cross-checks analysis/graph.json against a separate acorn pass over the .gs sources.
-// Usage: node tools/audit-graph-sources.cjs   (reports; known gap: calls to local functions)
+// Usage: node tools/audit-graph-sources.cjs   (exits 1 if a statically resolvable local call has no edge)
 process.chdir(require('node:path').join(__dirname,'..'));
 {
 const fs=require('fs'),cp=require('child_process');const acorn=require('acorn');
@@ -37,6 +37,6 @@ for(const f of cp.execSync('git ls-files "*.gs"').toString().trim().split('\n'))
  (function walk(n,stack){if(!n||typeof n.type!=='string')return;if(isScope(n))stack=[...stack,{n,m:decls(n)}];
   if(n.type==='CallExpression'&&n.callee.type==='Identifier'){for(let i=stack.length-1;i>=0;i--){const k=stack[i].m.get(n.callee.name);if(k){if(stack[i].n.type!=='Program'&&!has.has(f+':'+n.start+':'+n.end))out.push({f,line:n.loc.start.line,name:n.callee.name,k});break}}}
   for(const key in n){const v=n[key];if(Array.isArray(v))v.forEach(x=>walk(x,stack));else if(v&&typeof v.type==='string')walk(v,stack)}})(ast,[])}
-const by={};for(const x of out)by[x.k]=(by[x.k]||0)+1;console.log('local calls without edge',out.length,by);
+const by={};for(const x of out)by[x.k]=(by[x.k]||0)+1;console.log('local calls without edge',out.length,by);if(out.some(x=>x.k==='fn'))process.exitCode=1;
 const fnc=out.filter(x=>x.k==='fn');console.log('distinct local functions',new Set(fnc.map(x=>x.f+':'+x.name)).size,'files',new Set(fnc.map(x=>x.f)).size);console.log(fnc.slice(0,5).map(x=>x.f+':'+x.line+' '+x.name+'()'));
 }

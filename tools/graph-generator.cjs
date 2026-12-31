@@ -125,6 +125,12 @@ function buildGraph(inventory) {
     edges.push({type: 'CALL', from, to, file: call.file, line: call.line, column: call.column, start: call.start, end: call.end, confidence: 'static-identifier'});
   }
 
+  for (const call of inventory.localCalls || []) {
+    const from = callerNode(call.from, call.file);
+    const to = call.global ? globalNode(call.to) : callerNode(call.to, call.file);
+    edges.push({type: 'CALL', from, to, file: call.file, line: call.line, column: call.column, start: call.start, end: call.end, confidence: 'static-local-binding'});
+  }
+
   for (const call of inventory.memberCalls || []) {
     const from = callerNode(call.from, call.file);
     const to = addNode('member:' + call.calleePath, {
@@ -252,6 +258,7 @@ function buildGraph(inventory) {
       sourceFiles: inventory.counts.sourceFiles,
       globalDefinitions: inventory.counts.globalDefinitions,
       directCalls: inventory.counts.directCalls,
+      localCalls: (inventory.localCalls || []).length,
       memberCalls: (inventory.memberCalls || []).length
     },
     counts: {
@@ -418,10 +425,10 @@ function buildMarkdown(graph, groups = graphGroups(graph)) {
     '',
     '## Interpretation notes',
     '',
-    '- CALL represents resolved direct Identifier calls only.',
+    '- CALL represents resolved direct Identifier calls, including calls to local functions (confidence static-local-binding).',
     '- CALLBACK represents statically recognized registration/declaration sites; unresolved targets remain explicit nodes.',
     '- CONFIG records static CONFIG member-path accesses; it does not infer read/write direction.',
-    '- DYNAMIC records computed or otherwise non-static call targets.',
+    '- DYNAMIC records computed or otherwise non-static call targets, including calls through parameters.',
     '- MEMBER_CALL records a statically readable member-expression path; it does not assert that the target is an Apps Script API or resolve project methods.',
     '- READS and WRITES come only from explicitly reviewed data contracts; they are not inferred from naming.',
     '- Workbook formulas outside checked-in fixtures are not a complete part of this graph.',

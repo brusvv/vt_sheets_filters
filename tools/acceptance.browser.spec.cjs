@@ -115,3 +115,27 @@ test('every Focus link of a dense node can be clicked on its own stub', async ({
     expect(missed).toBe(0);
   }
 });
+
+test('local function calls show up in Focus, both directions, with source links', async ({page}) => {
+  await open(page);
+  const cases = [['scope:core/triggers.gs:columnToNumber_', 2], ['scope:rankscroller/rankScrollerEngine.gs:recordEvent@329', null], ['scope:filtering/filters.gs:getMetadataBlock', 2]];
+  for (const [id, count] of cases) {
+    const incoming = graph.edges.filter(e => e.to === id && e.type === 'CALL');
+    if (count) expect(incoming.length).toBe(count);
+    await find(page, id);
+    await page.locator('[data-focus]').click();
+    await page.locator('#details [data-direction="incoming"]').click();
+    await expect(page.locator('.flink[data-type="CALL"][data-dir="in"]')).not.toHaveCount(0);
+    await expect(page.locator('.flink[data-dir="out"]')).toHaveCount(0);
+    const caller = incoming[0].from;
+    const link = page.locator(`.flink[data-other=${JSON.stringify(caller)}][data-type="CALL"]`);
+    await link.locator('xpath=following-sibling::*[1]').dispatchEvent('click');
+    const lines = await page.locator('#details .source-link').evaluateAll(a => a.map(x => Number(x.getAttribute('href').split('#L')[1])).sort((x, y) => x - y));
+    expect(lines).toEqual(incoming.filter(e => e.from === caller).map(e => e.line).sort((a, b) => a - b));
+    await page.locator('[data-open-target]').click();
+    await expect(page.locator('.node.selected')).toHaveAttribute('data-id', caller);
+    await page.locator('#details [data-direction="outgoing"]').click();
+    await expect(page.locator(`.flink[data-other=${JSON.stringify(id)}][data-dir="out"]`)).toHaveCount(1);
+    await page.locator('#details [data-direction="both"]').click();
+  }
+});

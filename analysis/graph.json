@@ -11,26 +11,27 @@
     "sourceFiles": 35,
     "globalDefinitions": 261,
     "directCalls": 1010,
+    "localCalls": 79,
     "memberCalls": 1993
   },
   "counts": {
-    "nodes": 1310,
-    "edges": 2916,
-    "edgeOccurrences": 2916,
+    "nodes": 1318,
+    "edges": 2997,
+    "edgeOccurrences": 2997,
     "byType": {
-      "CALL": 662,
+      "CALL": 741,
       "CALLBACK": 20,
       "CONFIG": 218,
-      "DYNAMIC": 3,
+      "DYNAMIC": 5,
       "MEMBER_CALL": 1993,
       "READS": 11,
       "WRITES": 9
     },
     "occurrencesByType": {
-      "CALL": 662,
+      "CALL": 741,
       "CALLBACK": 20,
       "CONFIG": 218,
-      "DYNAMIC": 3,
+      "DYNAMIC": 5,
       "MEMBER_CALL": 1993,
       "READS": 11,
       "WRITES": 9
@@ -318,6 +319,28 @@
       "column": 15,
       "start": 13506,
       "end": 13765
+    },
+    {
+      "id": "dynamic:core/lock.gs:132:15:2551:2561",
+      "type": "DYNAMIC_CALL_SITE",
+      "label": "callback",
+      "subsystem": "core",
+      "file": "core/lock.gs",
+      "line": 132,
+      "column": 15,
+      "start": 2551,
+      "end": 2561
+    },
+    {
+      "id": "dynamic:core/lock.gs:31:4:654:670",
+      "type": "DYNAMIC_CALL_SITE",
+      "label": "diagnosticCall",
+      "subsystem": "core",
+      "file": "core/lock.gs",
+      "line": 31,
+      "column": 4,
+      "start": 654,
+      "end": 670
     },
     {
       "id": "dynamic:sorting/visibleSortTransfer.gs:909:22:29173:29188",
@@ -12486,6 +12509,13 @@
       "file": "filtering/filters.gs"
     },
     {
+      "id": "scope:filtering/filters.gs:getMetadataBlock",
+      "type": "FUNCTION_SCOPE",
+      "label": "getMetadataBlock",
+      "subsystem": "filtering",
+      "file": "filtering/filters.gs"
+    },
+    {
       "id": "scope:filtering/filterState.gs:callback:metadataValues.map@118",
       "type": "FUNCTION_SCOPE",
       "label": "callback:metadataValues.map@118",
@@ -12696,16 +12726,44 @@
       "file": "rankscroller/rankScrollerCalculator.gs"
     },
     {
-      "id": "scope:rankscroller/rankScrollerEngine.gs:recordEvent",
+      "id": "scope:rankscroller/rankScrollerEngine.gs:recordEvent@146",
       "type": "FUNCTION_SCOPE",
-      "label": "recordEvent",
+      "label": "recordEvent@146",
       "subsystem": "rankscroller",
       "file": "rankscroller/rankScrollerEngine.gs"
     },
     {
-      "id": "scope:rankscroller/rankScrollerEngine.gs:recordStep",
+      "id": "scope:rankscroller/rankScrollerEngine.gs:recordEvent@329",
       "type": "FUNCTION_SCOPE",
-      "label": "recordStep",
+      "label": "recordEvent@329",
+      "subsystem": "rankscroller",
+      "file": "rankscroller/rankScrollerEngine.gs"
+    },
+    {
+      "id": "scope:rankscroller/rankScrollerEngine.gs:recordEvent@427",
+      "type": "FUNCTION_SCOPE",
+      "label": "recordEvent@427",
+      "subsystem": "rankscroller",
+      "file": "rankscroller/rankScrollerEngine.gs"
+    },
+    {
+      "id": "scope:rankscroller/rankScrollerEngine.gs:recordStep@135",
+      "type": "FUNCTION_SCOPE",
+      "label": "recordStep@135",
+      "subsystem": "rankscroller",
+      "file": "rankscroller/rankScrollerEngine.gs"
+    },
+    {
+      "id": "scope:rankscroller/rankScrollerEngine.gs:recordStep@318",
+      "type": "FUNCTION_SCOPE",
+      "label": "recordStep@318",
+      "subsystem": "rankscroller",
+      "file": "rankscroller/rankScrollerEngine.gs"
+    },
+    {
+      "id": "scope:rankscroller/rankScrollerEngine.gs:recordStep@416",
+      "type": "FUNCTION_SCOPE",
+      "label": "recordStep@416",
       "subsystem": "rankscroller",
       "file": "rankscroller/rankScrollerEngine.gs"
     },
@@ -12923,6 +12981,13 @@
       "id": "scope:sorting/sortVisibility.gs:callback:response.sheets.filter@239",
       "type": "FUNCTION_SCOPE",
       "label": "callback:response.sheets.filter@239",
+      "subsystem": "sorting",
+      "file": "sorting/sortVisibility.gs"
+    },
+    {
+      "id": "scope:sorting/sortVisibility.gs:getMetadataBlock",
+      "type": "FUNCTION_SCOPE",
+      "label": "getMetadataBlock",
       "subsystem": "sorting",
       "file": "sorting/sortVisibility.gs"
     },
@@ -14038,6 +14103,39 @@
     },
     {
       "type": "CALL",
+      "from": "fn:buildVisibleScenarioSortPlan_",
+      "to": "scope:sorting/visibleSortPlan.gs:flushBlock",
+      "file": "sorting/visibleSortPlan.gs",
+      "line": 210,
+      "column": 6,
+      "start": 6612,
+      "end": 6633,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:buildVisibleScenarioSortPlan_",
+      "to": "scope:sorting/visibleSortPlan.gs:flushBlock",
+      "file": "sorting/visibleSortPlan.gs",
+      "line": 218,
+      "column": 6,
+      "start": 6797,
+      "end": 6818,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:buildVisibleScenarioSortPlan_",
+      "to": "scope:sorting/visibleSortPlan.gs:flushBlock",
+      "file": "sorting/visibleSortPlan.gs",
+      "line": 224,
+      "column": 2,
+      "start": 6893,
+      "end": 6920,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
       "from": "fn:checkGitHubUpdaterUpdates",
       "to": "fn:githubUpdaterFetchJson_",
       "file": "core/githubUpdater.gs",
@@ -14079,6 +14177,28 @@
       "start": 7398,
       "end": 7431,
       "confidence": "static-identifier"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:checkRankScrollerEnergy_",
+      "to": "scope:rankscroller/rankScrollerEngine.gs:recordEvent@329",
+      "file": "rankscroller/rankScrollerEngine.gs",
+      "line": 367,
+      "column": 4,
+      "start": 7426,
+      "end": 7596,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:checkRankScrollerEnergy_",
+      "to": "scope:rankscroller/rankScrollerEngine.gs:recordStep@318",
+      "file": "rankscroller/rankScrollerEngine.gs",
+      "line": 348,
+      "column": 2,
+      "start": 7032,
+      "end": 7325,
+      "confidence": "static-local-binding"
     },
     {
       "type": "CALL",
@@ -14596,6 +14716,39 @@
       "start": 11706,
       "end": 11812,
       "confidence": "static-identifier"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:getRank",
+      "to": "scope:core/customFunctions.gs:toFlatArray",
+      "file": "core/customFunctions.gs",
+      "line": 110,
+      "column": 27,
+      "start": 2569,
+      "end": 2592,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:getRank",
+      "to": "scope:core/customFunctions.gs:toFlatArray",
+      "file": "core/customFunctions.gs",
+      "line": 111,
+      "column": 27,
+      "start": 2621,
+      "end": 2652,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:getRank",
+      "to": "scope:core/customFunctions.gs:toFlatArray",
+      "file": "core/customFunctions.gs",
+      "line": 112,
+      "column": 28,
+      "start": 2682,
+      "end": 2702,
+      "confidence": "static-local-binding"
     },
     {
       "type": "CALL",
@@ -15743,6 +15896,28 @@
     },
     {
       "type": "CALL",
+      "from": "fn:prepareFilterState_",
+      "to": "scope:filtering/filters.gs:getMetadataBlock",
+      "file": "filtering/filters.gs",
+      "line": 778,
+      "column": 30,
+      "start": 19945,
+      "end": 19996,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:prepareFilterState_",
+      "to": "scope:filtering/filters.gs:getMetadataBlock",
+      "file": "filtering/filters.gs",
+      "line": 784,
+      "column": 6,
+      "start": 20087,
+      "end": 20150,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
       "from": "fn:previewGitHubUpdate",
       "to": "fn:githubUpdaterAssertUniqueAppsScriptNames_",
       "file": "core/githubUpdater.gs",
@@ -15806,6 +15981,28 @@
       "start": 11253,
       "end": 11295,
       "confidence": "static-identifier"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:rankEditIntersects_",
+      "to": "scope:core/triggers.gs:columnToNumber_",
+      "file": "core/triggers.gs",
+      "line": 84,
+      "column": 25,
+      "start": 2125,
+      "end": 2150,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:rankEditIntersects_",
+      "to": "scope:core/triggers.gs:columnToNumber_",
+      "file": "core/triggers.gs",
+      "line": 87,
+      "column": 6,
+      "start": 2192,
+      "end": 2217,
+      "confidence": "static-local-binding"
     },
     {
       "type": "CALL",
@@ -15894,6 +16091,149 @@
       "start": 1581,
       "end": 1617,
       "confidence": "static-identifier"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:rankScroller",
+      "to": "scope:rankscroller/rankScroller.gs:recordEvent",
+      "file": "rankscroller/rankScroller.gs",
+      "line": 178,
+      "column": 4,
+      "start": 3969,
+      "end": 4039,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:rankScroller",
+      "to": "scope:rankscroller/rankScroller.gs:recordEvent",
+      "file": "rankscroller/rankScroller.gs",
+      "line": 220,
+      "column": 4,
+      "start": 5072,
+      "end": 5148,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:rankScroller",
+      "to": "scope:rankscroller/rankScroller.gs:recordEvent",
+      "file": "rankscroller/rankScroller.gs",
+      "line": 300,
+      "column": 4,
+      "start": 7110,
+      "end": 7462,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:rankScroller",
+      "to": "scope:rankscroller/rankScroller.gs:recordEvent",
+      "file": "rankscroller/rankScroller.gs",
+      "line": 498,
+      "column": 6,
+      "start": 11671,
+      "end": 11816,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:rankScroller",
+      "to": "scope:rankscroller/rankScroller.gs:recordEvent",
+      "file": "rankscroller/rankScroller.gs",
+      "line": 507,
+      "column": 6,
+      "start": 11838,
+      "end": 11958,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:rankScroller",
+      "to": "scope:rankscroller/rankScroller.gs:recordEvent",
+      "file": "rankscroller/rankScroller.gs",
+      "line": 524,
+      "column": 4,
+      "start": 12134,
+      "end": 12373,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:rankScroller",
+      "to": "scope:rankscroller/rankScroller.gs:recordStep",
+      "file": "rankscroller/rankScroller.gs",
+      "line": 91,
+      "column": 6,
+      "start": 1996,
+      "end": 2118,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:rankScroller",
+      "to": "scope:rankscroller/rankScroller.gs:recordStep",
+      "file": "rankscroller/rankScroller.gs",
+      "line": 108,
+      "column": 4,
+      "start": 2343,
+      "end": 2485,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:rankScroller",
+      "to": "scope:rankscroller/rankScroller.gs:recordStep",
+      "file": "rankscroller/rankScroller.gs",
+      "line": 139,
+      "column": 4,
+      "start": 3051,
+      "end": 3119,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:rankScroller",
+      "to": "scope:rankscroller/rankScroller.gs:recordStep",
+      "file": "rankscroller/rankScroller.gs",
+      "line": 156,
+      "column": 4,
+      "start": 3439,
+      "end": 3564,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:rankScroller",
+      "to": "scope:rankscroller/rankScroller.gs:recordStep",
+      "file": "rankscroller/rankScroller.gs",
+      "line": 455,
+      "column": 4,
+      "start": 10736,
+      "end": 10900,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:rankScroller",
+      "to": "scope:rankscroller/rankScroller.gs:recordStep",
+      "file": "rankscroller/rankScroller.gs",
+      "line": 478,
+      "column": 4,
+      "start": 11238,
+      "end": 11359,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:rankScroller",
+      "to": "scope:rankscroller/rankScroller.gs:recordStep",
+      "file": "rankscroller/rankScroller.gs",
+      "line": 515,
+      "column": 4,
+      "start": 11971,
+      "end": 12127,
+      "confidence": "static-local-binding"
     },
     {
       "type": "CALL",
@@ -16040,6 +16380,94 @@
     },
     {
       "type": "CALL",
+      "from": "fn:readRankScrollerSheetData_",
+      "to": "scope:rankscroller/rankScrollerEngine.gs:recordEvent@146",
+      "file": "rankscroller/rankScrollerEngine.gs",
+      "line": 161,
+      "column": 4,
+      "start": 3096,
+      "end": 3259,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:readRankScrollerSheetData_",
+      "to": "scope:rankscroller/rankScrollerEngine.gs:recordEvent@146",
+      "file": "rankscroller/rankScrollerEngine.gs",
+      "line": 192,
+      "column": 4,
+      "start": 3682,
+      "end": 3787,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:readRankScrollerSheetData_",
+      "to": "scope:rankscroller/rankScrollerEngine.gs:recordEvent@146",
+      "file": "rankscroller/rankScrollerEngine.gs",
+      "line": 211,
+      "column": 6,
+      "start": 4221,
+      "end": 4346,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:readRankScrollerSheetData_",
+      "to": "scope:rankscroller/rankScrollerEngine.gs:recordEvent@146",
+      "file": "rankscroller/rankScrollerEngine.gs",
+      "line": 221,
+      "column": 6,
+      "start": 4488,
+      "end": 4719,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:readRankScrollerSheetData_",
+      "to": "scope:rankscroller/rankScrollerEngine.gs:recordEvent@146",
+      "file": "rankscroller/rankScrollerEngine.gs",
+      "line": 253,
+      "column": 4,
+      "start": 5211,
+      "end": 5349,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:readRankScrollerSheetData_",
+      "to": "scope:rankscroller/rankScrollerEngine.gs:recordStep@135",
+      "file": "rankscroller/rankScrollerEngine.gs",
+      "line": 179,
+      "column": 2,
+      "start": 3450,
+      "end": 3564,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:readRankScrollerSheetData_",
+      "to": "scope:rankscroller/rankScrollerEngine.gs:recordStep@135",
+      "file": "rankscroller/rankScrollerEngine.gs",
+      "line": 261,
+      "column": 4,
+      "start": 5356,
+      "end": 5533,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:readRankScrollerSheetData_",
+      "to": "scope:rankscroller/rankScrollerEngine.gs:recordStep@135",
+      "file": "rankscroller/rankScrollerEngine.gs",
+      "line": 273,
+      "column": 2,
+      "start": 5574,
+      "end": 5781,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
       "from": "fn:readSortVisibilityContext_",
       "to": "fn:buildSortVisibilityContextFromSnapshots_",
       "file": "sorting/sortVisibility.gs",
@@ -16169,6 +16597,28 @@
       "start": 16589,
       "end": 16749,
       "confidence": "static-identifier"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:readSortVisibilityContext_",
+      "to": "scope:sorting/sortVisibility.gs:getMetadataBlock",
+      "file": "sorting/sortVisibility.gs",
+      "line": 365,
+      "column": 27,
+      "start": 12386,
+      "end": 12428,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:readSortVisibilityContext_",
+      "to": "scope:sorting/sortVisibility.gs:getMetadataBlock",
+      "file": "sorting/sortVisibility.gs",
+      "line": 394,
+      "column": 27,
+      "start": 13376,
+      "end": 13414,
+      "confidence": "static-local-binding"
     },
     {
       "type": "CALL",
@@ -18075,6 +18525,314 @@
     },
     {
       "type": "CALL",
+      "from": "fn:transferVisibleSortPlan_",
+      "to": "scope:sorting/visibleSortTransfer.gs:cleanupStages",
+      "file": "sorting/visibleSortTransfer.gs",
+      "line": 389,
+      "column": 6,
+      "start": 12916,
+      "end": 12931,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:transferVisibleSortPlan_",
+      "to": "scope:sorting/visibleSortTransfer.gs:cleanupStages",
+      "file": "sorting/visibleSortTransfer.gs",
+      "line": 416,
+      "column": 6,
+      "start": 13823,
+      "end": 13838,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:transferVisibleSortPlan_",
+      "to": "scope:sorting/visibleSortTransfer.gs:cleanupStages",
+      "file": "sorting/visibleSortTransfer.gs",
+      "line": 460,
+      "column": 6,
+      "start": 15253,
+      "end": 15268,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:transferVisibleSortPlan_",
+      "to": "scope:sorting/visibleSortTransfer.gs:cleanupStages",
+      "file": "sorting/visibleSortTransfer.gs",
+      "line": 649,
+      "column": 6,
+      "start": 21290,
+      "end": 21305,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:transferVisibleSortPlan_",
+      "to": "scope:sorting/visibleSortTransfer.gs:finish",
+      "file": "sorting/visibleSortTransfer.gs",
+      "line": 98,
+      "column": 13,
+      "start": 3002,
+      "end": 3066,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:transferVisibleSortPlan_",
+      "to": "scope:sorting/visibleSortTransfer.gs:finish",
+      "file": "sorting/visibleSortTransfer.gs",
+      "line": 102,
+      "column": 13,
+      "start": 3142,
+      "end": 3263,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:transferVisibleSortPlan_",
+      "to": "scope:sorting/visibleSortTransfer.gs:finish",
+      "file": "sorting/visibleSortTransfer.gs",
+      "line": 115,
+      "column": 13,
+      "start": 3448,
+      "end": 3557,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:transferVisibleSortPlan_",
+      "to": "scope:sorting/visibleSortTransfer.gs:finish",
+      "file": "sorting/visibleSortTransfer.gs",
+      "line": 126,
+      "column": 13,
+      "start": 3716,
+      "end": 3855,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:transferVisibleSortPlan_",
+      "to": "scope:sorting/visibleSortTransfer.gs:finish",
+      "file": "sorting/visibleSortTransfer.gs",
+      "line": 136,
+      "column": 13,
+      "start": 3996,
+      "end": 4070,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:transferVisibleSortPlan_",
+      "to": "scope:sorting/visibleSortTransfer.gs:finish",
+      "file": "sorting/visibleSortTransfer.gs",
+      "line": 142,
+      "column": 13,
+      "start": 4234,
+      "end": 4350,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:transferVisibleSortPlan_",
+      "to": "scope:sorting/visibleSortTransfer.gs:finish",
+      "file": "sorting/visibleSortTransfer.gs",
+      "line": 151,
+      "column": 13,
+      "start": 4452,
+      "end": 4501,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:transferVisibleSortPlan_",
+      "to": "scope:sorting/visibleSortTransfer.gs:finish",
+      "file": "sorting/visibleSortTransfer.gs",
+      "line": 169,
+      "column": 15,
+      "start": 5194,
+      "end": 5265,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:transferVisibleSortPlan_",
+      "to": "scope:sorting/visibleSortTransfer.gs:finish",
+      "file": "sorting/visibleSortTransfer.gs",
+      "line": 175,
+      "column": 13,
+      "start": 5432,
+      "end": 5507,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:transferVisibleSortPlan_",
+      "to": "scope:sorting/visibleSortTransfer.gs:finish",
+      "file": "sorting/visibleSortTransfer.gs",
+      "line": 179,
+      "column": 15,
+      "start": 5605,
+      "end": 5678,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:transferVisibleSortPlan_",
+      "to": "scope:sorting/visibleSortTransfer.gs:finish",
+      "file": "sorting/visibleSortTransfer.gs",
+      "line": 189,
+      "column": 13,
+      "start": 5968,
+      "end": 6036,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:transferVisibleSortPlan_",
+      "to": "scope:sorting/visibleSortTransfer.gs:finish",
+      "file": "sorting/visibleSortTransfer.gs",
+      "line": 196,
+      "column": 13,
+      "start": 6256,
+      "end": 6324,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:transferVisibleSortPlan_",
+      "to": "scope:sorting/visibleSortTransfer.gs:finish",
+      "file": "sorting/visibleSortTransfer.gs",
+      "line": 212,
+      "column": 13,
+      "start": 6988,
+      "end": 7068,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:transferVisibleSortPlan_",
+      "to": "scope:sorting/visibleSortTransfer.gs:finish",
+      "file": "sorting/visibleSortTransfer.gs",
+      "line": 221,
+      "column": 13,
+      "start": 7317,
+      "end": 7386,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:transferVisibleSortPlan_",
+      "to": "scope:sorting/visibleSortTransfer.gs:finish",
+      "file": "sorting/visibleSortTransfer.gs",
+      "line": 239,
+      "column": 13,
+      "start": 7946,
+      "end": 8127,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:transferVisibleSortPlan_",
+      "to": "scope:sorting/visibleSortTransfer.gs:finish",
+      "file": "sorting/visibleSortTransfer.gs",
+      "line": 390,
+      "column": 13,
+      "start": 12946,
+      "end": 13116,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:transferVisibleSortPlan_",
+      "to": "scope:sorting/visibleSortTransfer.gs:finish",
+      "file": "sorting/visibleSortTransfer.gs",
+      "line": 417,
+      "column": 13,
+      "start": 13853,
+      "end": 14085,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:transferVisibleSortPlan_",
+      "to": "scope:sorting/visibleSortTransfer.gs:finish",
+      "file": "sorting/visibleSortTransfer.gs",
+      "line": 461,
+      "column": 13,
+      "start": 15283,
+      "end": 15345,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:transferVisibleSortPlan_",
+      "to": "scope:sorting/visibleSortTransfer.gs:finish",
+      "file": "sorting/visibleSortTransfer.gs",
+      "line": 504,
+      "column": 13,
+      "start": 16775,
+      "end": 17100,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:transferVisibleSortPlan_",
+      "to": "scope:sorting/visibleSortTransfer.gs:finish",
+      "file": "sorting/visibleSortTransfer.gs",
+      "line": 538,
+      "column": 13,
+      "start": 17940,
+      "end": 18265,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:transferVisibleSortPlan_",
+      "to": "scope:sorting/visibleSortTransfer.gs:finish",
+      "file": "sorting/visibleSortTransfer.gs",
+      "line": 577,
+      "column": 13,
+      "start": 19090,
+      "end": 19380,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:transferVisibleSortPlan_",
+      "to": "scope:sorting/visibleSortTransfer.gs:finish",
+      "file": "sorting/visibleSortTransfer.gs",
+      "line": 622,
+      "column": 11,
+      "start": 20369,
+      "end": 20534,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:transferVisibleSortPlan_",
+      "to": "scope:sorting/visibleSortTransfer.gs:finish",
+      "file": "sorting/visibleSortTransfer.gs",
+      "line": 650,
+      "column": 13,
+      "start": 21320,
+      "end": 21405,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:transferVisibleSortPlan_",
+      "to": "scope:sorting/visibleSortTransfer.gs:finish",
+      "file": "sorting/visibleSortTransfer.gs",
+      "line": 664,
+      "column": 11,
+      "start": 21818,
+      "end": 22157,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
       "from": "fn:triggerPerfEnd_",
       "to": "fn:perfEnd_",
       "file": "performance/perf.gs",
@@ -18149,6 +18907,116 @@
       "start": 9068,
       "end": 9199,
       "confidence": "static-identifier"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:updateRankScrollerVisibility_",
+      "to": "scope:rankscroller/rankScrollerEngine.gs:recordEvent@427",
+      "file": "rankscroller/rankScrollerEngine.gs",
+      "line": 458,
+      "column": 6,
+      "start": 9245,
+      "end": 9400,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:updateRankScrollerVisibility_",
+      "to": "scope:rankscroller/rankScrollerEngine.gs:recordEvent@427",
+      "file": "rankscroller/rankScrollerEngine.gs",
+      "line": 479,
+      "column": 4,
+      "start": 9683,
+      "end": 9879,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:updateRankScrollerVisibility_",
+      "to": "scope:rankscroller/rankScrollerEngine.gs:recordEvent@427",
+      "file": "rankscroller/rankScrollerEngine.gs",
+      "line": 500,
+      "column": 4,
+      "start": 10140,
+      "end": 10329,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:updateRankScrollerVisibility_",
+      "to": "scope:rankscroller/rankScrollerEngine.gs:recordEvent@427",
+      "file": "rankscroller/rankScrollerEngine.gs",
+      "line": 526,
+      "column": 4,
+      "start": 10665,
+      "end": 10812,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:updateRankScrollerVisibility_",
+      "to": "scope:rankscroller/rankScrollerEngine.gs:recordEvent@427",
+      "file": "rankscroller/rankScrollerEngine.gs",
+      "line": 573,
+      "column": 4,
+      "start": 11592,
+      "end": 11812,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:updateRankScrollerVisibility_",
+      "to": "scope:rankscroller/rankScrollerEngine.gs:recordEvent@427",
+      "file": "rankscroller/rankScrollerEngine.gs",
+      "line": 596,
+      "column": 2,
+      "start": 12067,
+      "end": 12239,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:updateRankScrollerVisibility_",
+      "to": "scope:rankscroller/rankScrollerEngine.gs:recordStep@416",
+      "file": "rankscroller/rankScrollerEngine.gs",
+      "line": 469,
+      "column": 4,
+      "start": 9447,
+      "end": 9676,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:updateRankScrollerVisibility_",
+      "to": "scope:rankscroller/rankScrollerEngine.gs:recordStep@416",
+      "file": "rankscroller/rankScrollerEngine.gs",
+      "line": 534,
+      "column": 4,
+      "start": 10819,
+      "end": 10995,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:updateRankScrollerVisibility_",
+      "to": "scope:rankscroller/rankScrollerEngine.gs:recordStep@416",
+      "file": "rankscroller/rankScrollerEngine.gs",
+      "line": 549,
+      "column": 2,
+      "start": 11092,
+      "end": 11301,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "fn:updateRankScrollerVisibility_",
+      "to": "scope:rankscroller/rankScrollerEngine.gs:recordStep@416",
+      "file": "rankscroller/rankScrollerEngine.gs",
+      "line": 586,
+      "column": 2,
+      "start": 11853,
+      "end": 12062,
+      "confidence": "static-local-binding"
     },
     {
       "type": "CALL",
@@ -19758,6 +20626,72 @@
     },
     {
       "type": "CALL",
+      "from": "scope:rankscroller/rankScroller.gs:callback:energyRanges.forEach@322",
+      "to": "scope:rankscroller/rankScroller.gs:recordEvent",
+      "file": "rankscroller/rankScroller.gs",
+      "line": 343,
+      "column": 8,
+      "start": 8157,
+      "end": 8313,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "scope:rankscroller/rankScroller.gs:callback:energyRanges.forEach@322",
+      "to": "scope:rankscroller/rankScroller.gs:recordEvent",
+      "file": "rankscroller/rankScroller.gs",
+      "line": 365,
+      "column": 6,
+      "start": 8631,
+      "end": 8839,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "scope:rankscroller/rankScroller.gs:callback:energyRanges.forEach@322",
+      "to": "scope:rankscroller/rankScroller.gs:recordEvent",
+      "file": "rankscroller/rankScroller.gs",
+      "line": 405,
+      "column": 10,
+      "start": 9629,
+      "end": 9852,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "scope:rankscroller/rankScroller.gs:callback:energyRanges.forEach@322",
+      "to": "scope:rankscroller/rankScroller.gs:recordEvent",
+      "file": "rankscroller/rankScroller.gs",
+      "line": 423,
+      "column": 8,
+      "start": 10058,
+      "end": 10179,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "scope:rankscroller/rankScroller.gs:callback:energyRanges.forEach@322",
+      "to": "scope:rankscroller/rankScroller.gs:recordEvent",
+      "file": "rankscroller/rankScroller.gs",
+      "line": 445,
+      "column": 6,
+      "start": 10512,
+      "end": 10721,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
+      "from": "scope:rankscroller/rankScroller.gs:callback:energyRanges.forEach@322",
+      "to": "scope:rankscroller/rankScroller.gs:recordStep",
+      "file": "rankscroller/rankScroller.gs",
+      "line": 433,
+      "column": 6,
+      "start": 10222,
+      "end": 10503,
+      "confidence": "static-local-binding"
+    },
+    {
+      "type": "CALL",
       "from": "scope:rankscroller/rankScroller.gs:recordEvent",
       "to": "fn:triggerPerfEvent_",
       "file": "rankscroller/rankScroller.gs",
@@ -19780,7 +20714,7 @@
     },
     {
       "type": "CALL",
-      "from": "scope:rankscroller/rankScrollerEngine.gs:recordEvent",
+      "from": "scope:rankscroller/rankScrollerEngine.gs:recordEvent@146",
       "to": "fn:triggerPerfEvent_",
       "file": "rankscroller/rankScrollerEngine.gs",
       "line": 149,
@@ -19791,7 +20725,7 @@
     },
     {
       "type": "CALL",
-      "from": "scope:rankscroller/rankScrollerEngine.gs:recordEvent",
+      "from": "scope:rankscroller/rankScrollerEngine.gs:recordEvent@329",
       "to": "fn:triggerPerfEvent_",
       "file": "rankscroller/rankScrollerEngine.gs",
       "line": 332,
@@ -19802,7 +20736,7 @@
     },
     {
       "type": "CALL",
-      "from": "scope:rankscroller/rankScrollerEngine.gs:recordEvent",
+      "from": "scope:rankscroller/rankScrollerEngine.gs:recordEvent@427",
       "to": "fn:triggerPerfEvent_",
       "file": "rankscroller/rankScrollerEngine.gs",
       "line": 430,
@@ -19813,7 +20747,7 @@
     },
     {
       "type": "CALL",
-      "from": "scope:rankscroller/rankScrollerEngine.gs:recordStep",
+      "from": "scope:rankscroller/rankScrollerEngine.gs:recordStep@135",
       "to": "fn:triggerPerfStep_",
       "file": "rankscroller/rankScrollerEngine.gs",
       "line": 138,
@@ -19824,7 +20758,7 @@
     },
     {
       "type": "CALL",
-      "from": "scope:rankscroller/rankScrollerEngine.gs:recordStep",
+      "from": "scope:rankscroller/rankScrollerEngine.gs:recordStep@318",
       "to": "fn:triggerPerfStep_",
       "file": "rankscroller/rankScrollerEngine.gs",
       "line": 321,
@@ -19835,7 +20769,7 @@
     },
     {
       "type": "CALL",
-      "from": "scope:rankscroller/rankScrollerEngine.gs:recordStep",
+      "from": "scope:rankscroller/rankScrollerEngine.gs:recordStep@416",
       "to": "fn:triggerPerfStep_",
       "file": "rankscroller/rankScrollerEngine.gs",
       "line": 419,
@@ -23084,6 +24018,28 @@
       "start": 3083,
       "end": 3116,
       "confidence": "static-member-path"
+    },
+    {
+      "type": "DYNAMIC",
+      "from": "fn:lockPerfSafe_",
+      "to": "dynamic:core/lock.gs:31:4:654:670",
+      "file": "core/lock.gs",
+      "line": 31,
+      "column": 4,
+      "start": 654,
+      "end": 670,
+      "confidence": "unresolved-callee"
+    },
+    {
+      "type": "DYNAMIC",
+      "from": "fn:withProjectLock",
+      "to": "dynamic:core/lock.gs:132:15:2551:2561",
+      "file": "core/lock.gs",
+      "line": 132,
+      "column": 15,
+      "start": 2551,
+      "end": 2561,
+      "confidence": "unresolved-callee"
     },
     {
       "type": "DYNAMIC",

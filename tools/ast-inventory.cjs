@@ -106,34 +106,58 @@ function collectPatternNames(pattern, names = []) {
 function resolveLocalCallBindings(ast) {
   // Resolve lexical bindings that can shadow a project-global direct call.
   // Program scope is excluded because Apps Script files share a global namespace.
+  // Returns call node -> {fn} (proven local function), {global} (alias of a
+  // program-level name) or {reason} (the target cannot be proven statically).
   const callScopes = [];
-  function makeScope(type, parent) { return {type, parent, names: new Set()}; }
-  function declare(scope, name) { if (scope && name) scope.names.add(name); }
+  const writes = [];
+  function makeScope(type, parent) { return {type, parent, names: new Map()}; }
+  function declare(scope, name, binding) {
+    if (!scope || !name) return;
+    const previous = scope.names.get(name);
+    scope.names.set(name, previous ? {kind: 'redeclared', scope} : {...binding, scope});
+  }
   function nearestFunction(scope) {
     let current = scope;
     while (current && !['function', 'program'].includes(current.type)) current = current.parent;
     return current || scope;
   }
+  function lookup(name, scope) {
+    let current = scope;
+    while (current && current.type !== 'program') {
+      if (current.names.has(name)) return current.names.get(name);
+      current = current.parent;
+    }
+    return null;
+  }
   function visit(node, scope) {
     if (!node || typeof node !== 'object' || typeof node.type !== 'string') return;
     let current = scope;
     if (['FunctionDeclaration','FunctionExpression','ArrowFunctionExpression'].includes(node.type)) {
-      if (node.type === 'FunctionDeclaration' && node.id) declare(scope, node.id.name);
+      if (node.type === 'FunctionDeclaration' && node.id) declare(scope, node.id.name, {kind: 'function', fn: node});
       current = makeScope('function', scope);
-      if (node.type === 'FunctionExpression' && node.id) declare(current, node.id.name);
-      for (const param of node.params || []) collectPatternNames(param).forEach(name => declare(current, name));
+      for (const param of node.params || []) collectPatternNames(param).forEach(name => declare(current, name, {kind: 'param'}));
+      // A parameter shadows the expression's own name.
+      if (node.type === 'FunctionExpression' && node.id && !current.names.has(node.id.name)) {
+        declare(current, node.id.name, {kind: 'function', fn: node});
+      }
     } else if (node.type === 'BlockStatement' || node.type === 'CatchClause' ||
                ['ForStatement','ForInStatement','ForOfStatement','SwitchStatement'].includes(node.type)) {
       current = makeScope('block', scope);
-      if (node.type === 'CatchClause') collectPatternNames(node.param).forEach(name => declare(current, name));
+      if (node.type === 'CatchClause') collectPatternNames(node.param).forEach(name => declare(current, name, {kind: 'catch'}));
     }
     if (node.type === 'VariableDeclaration') {
       for (const declaration of node.declarations) {
         const target = node.kind === 'var' ? nearestFunction(current) : current;
-        collectPatternNames(declaration.id).forEach(name => declare(target, name));
+        const init = declaration.id.type === 'Identifier' ? declaration.init : null;
+        collectPatternNames(declaration.id).forEach(name => declare(target, name, {kind: node.kind, init}));
       }
     }
-    if (node.type === 'ClassDeclaration' && node.id) declare(current, node.id.name);
+    if (node.type === 'ClassDeclaration' && node.id) declare(current, node.id.name, {kind: 'class'});
+    if (node.type === 'AssignmentExpression') collectPatternNames(node.left).forEach(name => writes.push([name, current]));
+    if (node.type === 'UpdateExpression' && node.argument.type === 'Identifier') writes.push([node.argument.name, current]);
+    if ((node.type === 'ForInStatement' || node.type === 'ForOfStatement') && node.left.type !== 'VariableDeclaration') {
+      collectPatternNames(node.left).forEach(name => writes.push([name, current]));
+    }
     if ((node.type === 'CallExpression' || node.type === 'NewExpression') && node.callee?.type === 'Identifier') {
       callScopes.push([node, current]);
     }
@@ -144,13 +168,27 @@ function resolveLocalCallBindings(ast) {
     }
   }
   visit(ast, makeScope('program', null));
-  const locallyBound = new WeakSet();
-  for (const [call, scope] of callScopes) {
-    let current = scope;
-    while (current && current.type !== 'program') {
-      if (current.names.has(call.callee.name)) { locallyBound.add(call); break; }
-      current = current.parent;
+  for (const [name, scope] of writes) {
+    const binding = lookup(name, scope);
+    if (binding) binding.reassigned = true;
+  }
+  function resolve(binding, seen) {
+    if (binding.reassigned || binding.kind === 'redeclared') return {reason: 'reassigned-binding'};
+    if (binding.kind === 'param') return {reason: 'parameter-binding'};
+    if (binding.kind === 'function') return {fn: binding.fn};
+    const init = binding.init;
+    if (init && ['FunctionExpression', 'ArrowFunctionExpression'].includes(init.type)) return {fn: init};
+    if (init?.type === 'Identifier' && !seen.has(binding)) {
+      seen.add(binding);
+      const next = lookup(init.name, binding.scope);
+      return next ? resolve(next, seen) : {global: init.name};
     }
+    return {reason: 'unresolved-local-value'};
+  }
+  const locallyBound = new WeakMap();
+  for (const [call, scope] of callScopes) {
+    const binding = lookup(call.callee.name, scope);
+    if (binding) locallyBound.set(call, resolve(binding, new Set()));
   }
   return locallyBound;
 }
@@ -190,6 +228,22 @@ function walk(node, visit, parent = null, ancestors = []) {
 
 function lineAt(source, offset) {
   return source.slice(0, offset).split('\n').length;
+}
+
+// Graph identity of every function in one file. Nested functions that share a
+// name get an @line suffix so that each call can point at its exact target.
+function functionIds(ast, file, globalNames) {
+  const functions = [];
+  walk(ast, (node, parent, ancestors) => {
+    if (!['FunctionDeclaration', 'FunctionExpression', 'ArrowFunctionExpression'].includes(node.type)) return;
+    const name = functionOwnerName(node, ancestors, file);
+    const nested = ancestors.some(item => /Function/.test(item.type));
+    functions.push({node, name, nested});
+  });
+  const count = new Map();
+  for (const item of functions) count.set(item.name, (count.get(item.name) || 0) + 1);
+  return new Map(functions.map(({node, name, nested}) => [node,
+    nested && (count.get(name) > 1 || globalNames.has(name)) ? name + '@' + node.loc.start.line : name]));
 }
 
 function addDefinition(definitions, name, record) {
@@ -261,11 +315,16 @@ function buildInventory() {
   const callbacks = [];
   const memberCalls = [];
   const configAccesses = [];
+  const localCalls = [];
   const globals = [];
+  const projectNames = new Set(parsed.flatMap(({ast}) => ast.body.flatMap(statement =>
+    statement.type === 'FunctionDeclaration' ? [statement.id.name]
+      : statement.type === 'VariableDeclaration' ? statement.declarations.flatMap(d => collectPatternNames(d.id)) : [])));
 
   for (const item of parsed) {
     const {file, source, ast} = item;
     const localShadowed = resolveLocalCallBindings(ast);
+    const ids = functionIds(ast, file, projectNames);
     for (const statement of ast.body) {
       if (statement.type === 'FunctionDeclaration' && statement.id) {
         addDefinition(definitions, statement.id.name, {name: statement.id.name, kind: 'function', file, line: statement.loc.start.line});
@@ -296,12 +355,17 @@ function buildInventory() {
         // Pass the caller function's own ancestors, not the call expression's
         // ancestors. Otherwise a call assigned to a variable can be mistaken
         // for a function assigned to that variable (e.g. const result = foo()).
-        const callerAncestors = callerIndex >= 0 ? ancestors.slice(0, callerIndex) : [];
-        const caller = callerNode ? functionOwnerName(callerNode, callerAncestors, file) : '<top-level>';
+        const caller = callerNode ? ids.get(callerNode) : '<top-level>';
         if (node.callee.type === 'Identifier') {
           const record = {from: caller, to: node.callee.name, file, line: node.loc.start.line, column: node.loc.start.column, start: node.start, end: node.end, kind: node.type === 'NewExpression' ? 'NEW' : 'CALL'};
-          if (localShadowed.has(node)) localShadowedCalls.push(record);
-          else calls.push(record);
+          if (!localShadowed.has(node)) calls.push(record);
+          else {
+            localShadowedCalls.push(record);
+            const target = localShadowed.get(node);
+            if (target.fn) localCalls.push({...record, to: ids.get(target.fn), binding: record.to});
+            else if (target.global && projectNames.has(target.global)) localCalls.push({...record, to: target.global, binding: record.to, global: true});
+            else dynamicCalls.push({caller, file, line: record.line, column: record.column, start: node.start, end: node.end, expression: node.callee.name, reason: target.reason || 'unresolved-local-value'});
+          }
         } else if (node.callee.type === 'MemberExpression') {
           const memberInfo = staticMemberCallInfo(node.callee, source);
           const method = memberInfo?.method || null;
@@ -378,12 +442,13 @@ function buildInventory() {
     schemaVersion: 1,
     parser: {name: 'acorn', version: require('acorn/package.json').version, ecmaVersion: 'latest', sourceType: 'script'},
     scope: 'Apps Script .gs files share a global project namespace; directory paths are labels only.',
-    counts: {sourceFiles: files.length, globalDefinitions: globals.length, uniqueGlobalNames: unique.size, directCalls: calls.length, resolvedCalls: resolvedCalls.length, unresolvedIdentifierCalls: unresolved.length, dynamicCalls: dynamicCalls.length, callbacks: callbacks.length, callbackKinds: Object.fromEntries([...new Set(callbacks.map(item => item.kind))].sort().map(kind => [kind, callbacks.filter(item => item.kind === kind).length]))},
+    counts: {sourceFiles: files.length, globalDefinitions: globals.length, uniqueGlobalNames: unique.size, directCalls: calls.length, localCalls: localCalls.length, resolvedCalls: resolvedCalls.length, unresolvedIdentifierCalls: unresolved.length, dynamicCalls: dynamicCalls.length, callbacks: callbacks.length, callbackKinds: Object.fromEntries([...new Set(callbacks.map(item => item.kind))].sort().map(kind => [kind, callbacks.filter(item => item.kind === kind).length]))},
     files,
     globals,
     duplicateGlobals,
     calls: resolvedCalls,
     localShadowedCalls,
+    localCalls,
     unresolvedCalls: unresolved,
     knownBuiltinCalls,
     dynamicCalls,
@@ -397,7 +462,7 @@ function buildInventory() {
     entrypointsNotMentionedInTests: entrypointCandidates.filter(item => !testedEntrypoints.includes(item.name)),
     customFunctionReferencesInFixtures: formulas,
     limitations: [
-      'Direct Identifier calls shadowed by local lexical bindings are excluded from the project-global call graph; cross-file global resolution remains name-based.',
+      'Calls through local bindings are linked only when the binding is provably one function; parameters and reassigned values stay dynamic. Cross-file global resolution remains name-based.',
       'Member-expression calls are inventoried as static paths only; targets are not asserted to be Apps Script APIs or project functions.',
       'Callback registry covers Menu.addItem(), ScriptApp.newTrigger(), google.script.run success/failure handlers, simple trigger declarations, and web-app entrypoints; other callback APIs may remain unclassified.',
       'Formula discovery is limited to checked-in test fixtures; live spreadsheet formulas are unavailable.',

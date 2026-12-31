@@ -376,3 +376,11 @@ Verified by the same audit: no duplicate node ids or edges, no dangling endpoint
 **Routing, Focus view, 87 nodes with 10+ neighbours (current vs elkjs 0.12.2 layered):** crossing points 2 vs 0, card intrusions 0 vs 0, total length 1,228,194 vs 1,071,664, bends 3,154 vs 2,884, layout time about 0.1 s vs 2.1 s in total, ELK deterministic. ELK is not adopted: the gain is small against a 1.6 MB bundle and the slower layout.
 
 **Still open:** full graph unreadable and its edges not selectable; Overview edges overlap; identical labels are not told apart in search results and connection lists; browser tests have not run in GitHub CI for this branch.
+
+## C.4.3.6 local function edges (2026-12-31)
+
+The audit blocker above is resolved. The analyzer dropped every call whose name had a local binding. It now links the call when the binding is provably one function (`CALL`, confidence `static-local-binding`); calls through parameters or unprovable values are `DYNAMIC`. Nested functions that share a name get an `@line` suffix.
+
+Result: 1,310 → 1,318 nodes, 2,916 → 2,997 edges; CALL 662 → 741, DYNAMIC 3 → 5, other types unchanged. Checked by `tests/localCalls.test.cjs` and, once, against eslint-scope (79 of 79 targets match). Two nodes listed earlier as existing (`getMetadataBlock`) did not exist before.
+
+`auditRichTextMatrix_` is declared twice at top level in `performance/jsonAudit.gs`; this is in the project source and is shown as a duplicate global, not changed here.

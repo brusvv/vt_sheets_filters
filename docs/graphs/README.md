@@ -5,10 +5,10 @@
 
 The full node/edge metadata, source locations and confidence fields are in [analysis/graph.json](../../analysis/graph.json).
 
-- Nodes: 1310
-- Distinct edges: 2916
-- Source-site occurrences: 2916
-- Edge types: CALL 662, CALLBACK 20, CONFIG 218, DYNAMIC 3, MEMBER_CALL 1993, READS 11, WRITES 9
+- Nodes: 1318
+- Distinct edges: 2997
+- Source-site occurrences: 2997
+- Edge types: CALL 741, CALLBACK 20, CONFIG 218, DYNAMIC 5, MEMBER_CALL 1993, READS 11, WRITES 9
 - Unresolved callback nodes: 1
 
 ## Subsystem diagrams
@@ -17,13 +17,13 @@ The full node/edge metadata, source locations and confidence fields are in [anal
 |---|---:|---:|
 |bootstrap|[20 diagrams](./bootstrap.md)|177|
 |config|[2 diagrams](./config.md)|13|
-|core|[54 diagrams](./core.md)|511|
+|core|[55 diagrams](./core.md)|518|
 |experiments|[25 diagrams](./experiments.md)|228|
-|filtering|[73 diagrams](./filtering.md)|794|
+|filtering|[73 diagrams](./filtering.md)|796|
 |performance|[24 diagrams](./performance.md)|228|
-|rankscroller|[21 diagrams](./rankscroller.md)|203|
+|rankscroller|[24 diagrams](./rankscroller.md)|242|
 |scenarios|[10 diagrams](./scenarios.md)|112|
-|sorting|[66 diagrams](./sorting.md)|650|
+|sorting|[68 diagrams](./sorting.md)|683|
 
 ## Mermaid label rendering
 
@@ -35,20 +35,20 @@ Markdown hosts without Mermaid support can still use the table and the complete 
 
 | Edge type | Count |
 |---|---:|
-|CALL|662|
+|CALL|741|
 |CALLBACK|20|
 |CONFIG|218|
-|DYNAMIC|3|
+|DYNAMIC|5|
 |MEMBER_CALL|1993|
 |READS|11|
 |WRITES|9|
 
 ## Interpretation notes
 
-- CALL represents resolved direct Identifier calls only.
+- CALL represents resolved direct Identifier calls, including calls to local functions (confidence static-local-binding).
 - CALLBACK represents statically recognized registration/declaration sites; unresolved targets remain explicit nodes.
 - CONFIG records static CONFIG member-path accesses; it does not infer read/write direction.
-- DYNAMIC records computed or otherwise non-static call targets.
+- DYNAMIC records computed or otherwise non-static call targets, including calls through parameters.
 - MEMBER_CALL records a statically readable member-expression path; it does not assert that the target is an Apps Script API or resolve project methods.
 - READS and WRITES come only from explicitly reviewed data contracts; they are not inferred from naming.
 - Workbook formulas outside checked-in fixtures are not a complete part of this graph.

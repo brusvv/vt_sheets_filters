@@ -3,22 +3,23 @@
 
 [← Graph index](./README.md)
 
-Edges: 650; diagrams: 66.
+Edges: 683; diagrams: 68.
 
 Диаграммы вынесены на отдельные страницы: каждая содержит не более 6 Mermaid-блоков. Открытие оглавления не запускает рендеринг всех диаграмм.
 
 | Страница | Диаграммы | Рёбра |
 |---|---:|---:|
-| [1](./sorting-part-01.md) | 6 | 61 |
-| [2](./sorting-part-02.md) | 6 | 67 |
-| [3](./sorting-part-03.md) | 6 | 67 |
-| [4](./sorting-part-04.md) | 6 | 56 |
-| [5](./sorting-part-05.md) | 6 | 58 |
+| [1](./sorting-part-01.md) | 6 | 63 |
+| [2](./sorting-part-02.md) | 6 | 78 |
+| [3](./sorting-part-03.md) | 6 | 66 |
+| [4](./sorting-part-04.md) | 6 | 58 |
+| [5](./sorting-part-05.md) | 6 | 56 |
 | [6](./sorting-part-06.md) | 6 | 62 |
-| [7](./sorting-part-07.md) | 6 | 61 |
-| [8](./sorting-part-08.md) | 6 | 66 |
-| [9](./sorting-part-09.md) | 6 | 56 |
-| [10](./sorting-part-10.md) | 6 | 50 |
-| [11](./sorting-part-11.md) | 6 | 46 |
+| [7](./sorting-part-07.md) | 6 | 54 |
+| [8](./sorting-part-08.md) | 6 | 74 |
+| [9](./sorting-part-09.md) | 6 | 52 |
+| [10](./sorting-part-10.md) | 6 | 55 |
+| [11](./sorting-part-11.md) | 6 | 49 |
+| [12](./sorting-part-12.md) | 2 | 16 |
 
 Точные исходные подписи и метаданные доступны в [полном графе JSON](../../analysis/graph.json).

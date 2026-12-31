@@ -3,9 +3,34 @@
 
 [← core index](./core.md) · [← Graph index](./README.md)
 
-Diagrams 37–42 of 54.
+Diagrams 37–42 of 55.
 
-## core — diagram 37/54 (9 edges)
+## core — diagram 37/55 (10 edges)
+
+```mermaid
+flowchart LR
+  n_fn_installPreviewedGitHubUpdate_0f7706b6c3118063d05304cd3ec9857c["installPreviewedGitHubUpdate"]
+  n_member_JSON_stringify_8fdbef96c77fdfe250038efea8b8f4c9["JSON.stringify"]
+  n_member_LockService_getScriptLock_ca2d536cf56d39e5b5db1bda2bb9bb50["LockService.getScriptLock"]
+  n_member_Logger_log_f272477fbc0c40278798b7b56ccb0fa0["Logger.log"]
+  n_member_PropertiesService_getScriptPr_0aeb285a48ee6c65e8bd4894b8545074["PropertiesService.getScriptProperties"]
+  n_member_lock_releaseLock_c4ee7816d59e3f80f9799ff9ba1be01b["lock.releaseLock"]
+  n_member_lock_tryLock_b452b94ff57e8060c17ab6956971cb67["lock.tryLock"]
+  n_member_new_Date_toISOString_08a27ba2778f91d74f78197fbdf5f1e8["new Date().toISOString"]
+  n_member_preview_changes_filter_070077b16111cb82e52b2c18a4b64025["preview.changes.filter"]
+  n_fn_installPreviewedGitHubUpdate_0f7706b6c3118063d05304cd3ec9857c -->|MEMBER_CALL| n_member_JSON_stringify_8fdbef96c77fdfe250038efea8b8f4c9
+  n_fn_installPreviewedGitHubUpdate_0f7706b6c3118063d05304cd3ec9857c -->|MEMBER_CALL| n_member_lock_releaseLock_c4ee7816d59e3f80f9799ff9ba1be01b
+  n_fn_installPreviewedGitHubUpdate_0f7706b6c3118063d05304cd3ec9857c -->|MEMBER_CALL| n_member_lock_tryLock_b452b94ff57e8060c17ab6956971cb67
+  n_fn_installPreviewedGitHubUpdate_0f7706b6c3118063d05304cd3ec9857c -->|MEMBER_CALL| n_member_LockService_getScriptLock_ca2d536cf56d39e5b5db1bda2bb9bb50
+  n_fn_installPreviewedGitHubUpdate_0f7706b6c3118063d05304cd3ec9857c -->|MEMBER_CALL| n_member_Logger_log_f272477fbc0c40278798b7b56ccb0fa0
+  n_fn_installPreviewedGitHubUpdate_0f7706b6c3118063d05304cd3ec9857c -->|MEMBER_CALL| n_member_new_Date_toISOString_08a27ba2778f91d74f78197fbdf5f1e8
+  n_fn_installPreviewedGitHubUpdate_0f7706b6c3118063d05304cd3ec9857c -->|MEMBER_CALL| n_member_preview_changes_filter_070077b16111cb82e52b2c18a4b64025
+  n_fn_installPreviewedGitHubUpdate_0f7706b6c3118063d05304cd3ec9857c -->|MEMBER_CALL| n_member_PropertiesService_getScriptPr_0aeb285a48ee6c65e8bd4894b8545074
+  n_fn_installPreviewedGitHubUpdate_0f7706b6c3118063d05304cd3ec9857c -->|MEMBER_CALL| n_member_PropertiesService_getScriptPr_0aeb285a48ee6c65e8bd4894b8545074
+  n_fn_installPreviewedGitHubUpdate_0f7706b6c3118063d05304cd3ec9857c -->|MEMBER_CALL| n_member_PropertiesService_getScriptPr_0aeb285a48ee6c65e8bd4894b8545074
+```
+
+## core — diagram 38/55 (9 edges)
 
 ```mermaid
 flowchart LR
@@ -28,7 +53,7 @@ flowchart LR
   n_fn_installPreviewedGitHubUpdate_0f7706b6c3118063d05304cd3ec9857c -->|MEMBER_CALL| n_member_verified_errors_join_74cbf500f831d6060459d06aa711ca3d
 ```
 
-## core — diagram 38/54 (12 edges)
+## core — diagram 39/55 (12 edges)
 
 ```mermaid
 flowchart LR
@@ -58,7 +83,7 @@ flowchart LR
   n_fn_onOpen_891d90b82754559053bd89a91b72c4e3 -->|MEMBER_CALL| n_member_ui_createMenu_Dots_Filter_add_0784e1c69f2d6891d4fc11579f573e1c
 ```
 
-## core — diagram 39/54 (8 edges)
+## core — diagram 40/55 (8 edges)
 
 ```mermaid
 flowchart LR
@@ -81,7 +106,7 @@ flowchart LR
   n_fn_onOpen_891d90b82754559053bd89a91b72c4e3 -->|MEMBER_CALL| n_member_ui_createMenu_Sorting_addItem_1b3d84ccb210e087b878114cf2ea6346
 ```
 
-## core — diagram 40/54 (8 edges)
+## core — diagram 41/55 (8 edges)
 
 ```mermaid
 flowchart LR
@@ -104,7 +129,7 @@ flowchart LR
   n_fn_onOpenGitHubUpdater_865b325e19b5d321caa7aa3846393b4a -->|MEMBER_CALL| n_member_ui_createMenu_bf86a5b68c90f042bbe8e02dd17c524b
 ```
 
-## core — diagram 41/54 (7 edges)
+## core — diagram 42/55 (7 edges)
 
 ```mermaid
 flowchart LR
@@ -123,26 +148,4 @@ flowchart LR
   n_fn_onOpenGitHubUpdater_865b325e19b5d321caa7aa3846393b4a -->|MEMBER_CALL| n_member_ui_createMenu_GitHub_Updater__6d58ca68930c128864def5f121be25b7
   n_fn_onOpenGitHubUpdater_865b325e19b5d321caa7aa3846393b4a -->|MEMBER_CALL| n_member_ui_createMenu_GitHub_Updater__ffe87ed93c903f99378a6bef2664d348
   n_fn_onOpenGitHubUpdater_865b325e19b5d321caa7aa3846393b4a -->|MEMBER_CALL| n_member_ui_createMenu_GitHub_Updater__84ef3b78a5fa326096e6f2d33d76dbb5
-```
-
-## core — diagram 42/54 (7 edges)
-
-```mermaid
-flowchart LR
-  n_fn_onOpenGitHubUpdater_865b325e19b5d321caa7aa3846393b4a["onOpenGitHubUpdater_"]
-  n_fn_previewGitHubUpdate_1e27fff9affaa25d373f8eab59420be0["previewGitHubUpdate"]
-  n_member_a_f0_9_40_i_test_42f0fe14e8bcd43625c5c09ad6acf351["/^[a-f0-9]{40}$/i.test"]
-  n_member_Branch_branch_Pinned_commit_c_3098a6f8f56d51c8f4a4a7ea79d6594b["[ 'Branch: ' + branch, 'Pinned commit: ' + commitSha, 'Project: ' + project, 'F…"]
-  n_member_ui_createMenu_GitHub_Updater__e1c220f7825ed209647fd207fb011fee["ui.createMenu('GitHub Updater') .addSubMenu(tokenMenu) .addSeparator() .addItem…"]
-  n_member_ui_createMenu_GitHub_Updater__c3caf52781377c05816a910fc4a95f24["ui.createMenu('GitHub Updater') .addSubMenu(tokenMenu) .addSeparator() .addItem…"]
-  n_member_ui_createMenu_GitHub_Updater__523688f3c5c38fd094e7371a8deecb95["ui.createMenu('GitHub Updater') .addSubMenu(tokenMenu) .addSeparator() .addItem…"]
-  n_member_ui_createMenu_GitHub_Updater__ae4f2417d3a1347f4365b7e781e80f98["ui.createMenu('GitHub Updater') .addSubMenu(tokenMenu) .addSeparator() .addItem…"]
-  n_member_ui_createMenu_GitHub_Updater__b216dc4e4aef537b855886555bf697b4["ui.createMenu('GitHub Updater') .addSubMenu(tokenMenu) .addSeparator() .addItem…"]
-  n_fn_onOpenGitHubUpdater_865b325e19b5d321caa7aa3846393b4a -->|MEMBER_CALL| n_member_ui_createMenu_GitHub_Updater__e1c220f7825ed209647fd207fb011fee
-  n_fn_onOpenGitHubUpdater_865b325e19b5d321caa7aa3846393b4a -->|MEMBER_CALL| n_member_ui_createMenu_GitHub_Updater__c3caf52781377c05816a910fc4a95f24
-  n_fn_onOpenGitHubUpdater_865b325e19b5d321caa7aa3846393b4a -->|MEMBER_CALL| n_member_ui_createMenu_GitHub_Updater__523688f3c5c38fd094e7371a8deecb95
-  n_fn_onOpenGitHubUpdater_865b325e19b5d321caa7aa3846393b4a -->|MEMBER_CALL| n_member_ui_createMenu_GitHub_Updater__ae4f2417d3a1347f4365b7e781e80f98
-  n_fn_onOpenGitHubUpdater_865b325e19b5d321caa7aa3846393b4a -->|MEMBER_CALL| n_member_ui_createMenu_GitHub_Updater__b216dc4e4aef537b855886555bf697b4
-  n_fn_previewGitHubUpdate_1e27fff9affaa25d373f8eab59420be0 -->|MEMBER_CALL| n_member_Branch_branch_Pinned_commit_c_3098a6f8f56d51c8f4a4a7ea79d6594b
-  n_fn_previewGitHubUpdate_1e27fff9affaa25d373f8eab59420be0 -->|MEMBER_CALL| n_member_a_f0_9_40_i_test_42f0fe14e8bcd43625c5c09ad6acf351
 ```

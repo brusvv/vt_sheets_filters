@@ -3,7 +3,7 @@
 
 [← Graph index](./README.md)
 
-Edges: 511; diagrams: 54.
+Edges: 518; diagrams: 55.
 
 Диаграммы вынесены на отдельные страницы: каждая содержит не более 6 Mermaid-блоков. Открытие оглавления не запускает рендеринг всех диаграмм.
 
@@ -12,11 +12,12 @@ Edges: 511; diagrams: 54.
 | [1](./core-part-01.md) | 6 | 69 |
 | [2](./core-part-02.md) | 6 | 52 |
 | [3](./core-part-03.md) | 6 | 63 |
-| [4](./core-part-04.md) | 6 | 60 |
-| [5](./core-part-05.md) | 6 | 52 |
-| [6](./core-part-06.md) | 6 | 54 |
-| [7](./core-part-07.md) | 6 | 51 |
-| [8](./core-part-08.md) | 6 | 58 |
-| [9](./core-part-09.md) | 6 | 52 |
+| [4](./core-part-04.md) | 6 | 57 |
+| [5](./core-part-05.md) | 6 | 54 |
+| [6](./core-part-06.md) | 6 | 52 |
+| [7](./core-part-07.md) | 6 | 54 |
+| [8](./core-part-08.md) | 6 | 55 |
+| [9](./core-part-09.md) | 6 | 54 |
+| [10](./core-part-10.md) | 1 | 8 |
 
 Точные исходные подписи и метаданные доступны в [полном графе JSON](../../analysis/graph.json).

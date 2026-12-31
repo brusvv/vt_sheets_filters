@@ -3,24 +3,46 @@
 
 [← core index](./core.md) · [← Graph index](./README.md)
 
-Diagrams 19–24 of 54.
+Diagrams 19–24 of 55.
 
-## core — diagram 19/54 (9 edges)
+## core — diagram 19/55 (9 edges)
+
+```mermaid
+flowchart LR
+  n_fn_configureGitHubUpdaterToken_6a62eb680a8d76e629d350ea7482a0a7["configureGitHubUpdaterToken"]
+  n_fn_createTriggers_0e9180076a16a32068ea16ef62ba4d83["createTriggers"]
+  n_member_Logger_log_f272477fbc0c40278798b7b56ccb0fa0["Logger.log"]
+  n_member_ScriptApp_getProjectTriggers_b8b91a26be3f1e87fcda9fa8655ff548["ScriptApp.getProjectTriggers"]
+  n_member_SpreadsheetApp_getUi_0fa882116498aafa39f4c423a3e9cd59["SpreadsheetApp.getUi"]
+  n_member_String_response_getResponseTe_919754eef0e7af392759245e362a3200["String(response.getResponseText() || '').trim"]
+  n_member_response_getResponseText_8f17566741146bf2c60f594821626881["response.getResponseText"]
+  n_member_response_getSelectedButton_13058ace6b0b8bf7c2f02d5a6fe03224["response.getSelectedButton"]
+  n_member_ui_alert_3d9302dd774d6829a9092174309eff0e["ui.alert"]
+  n_member_ui_prompt_9f92e04ab7a6c2cb0f443a7fe46b1e86["ui.prompt"]
+  n_fn_configureGitHubUpdaterToken_6a62eb680a8d76e629d350ea7482a0a7 -->|MEMBER_CALL| n_member_response_getResponseText_8f17566741146bf2c60f594821626881
+  n_fn_configureGitHubUpdaterToken_6a62eb680a8d76e629d350ea7482a0a7 -->|MEMBER_CALL| n_member_response_getSelectedButton_13058ace6b0b8bf7c2f02d5a6fe03224
+  n_fn_configureGitHubUpdaterToken_6a62eb680a8d76e629d350ea7482a0a7 -->|MEMBER_CALL| n_member_SpreadsheetApp_getUi_0fa882116498aafa39f4c423a3e9cd59
+  n_fn_configureGitHubUpdaterToken_6a62eb680a8d76e629d350ea7482a0a7 -->|MEMBER_CALL| n_member_String_response_getResponseTe_919754eef0e7af392759245e362a3200
+  n_fn_configureGitHubUpdaterToken_6a62eb680a8d76e629d350ea7482a0a7 -->|MEMBER_CALL| n_member_ui_alert_3d9302dd774d6829a9092174309eff0e
+  n_fn_configureGitHubUpdaterToken_6a62eb680a8d76e629d350ea7482a0a7 -->|MEMBER_CALL| n_member_ui_alert_3d9302dd774d6829a9092174309eff0e
+  n_fn_configureGitHubUpdaterToken_6a62eb680a8d76e629d350ea7482a0a7 -->|MEMBER_CALL| n_member_ui_prompt_9f92e04ab7a6c2cb0f443a7fe46b1e86
+  n_fn_createTriggers_0e9180076a16a32068ea16ef62ba4d83 -->|MEMBER_CALL| n_member_Logger_log_f272477fbc0c40278798b7b56ccb0fa0
+  n_fn_createTriggers_0e9180076a16a32068ea16ef62ba4d83 -->|MEMBER_CALL| n_member_ScriptApp_getProjectTriggers_b8b91a26be3f1e87fcda9fa8655ff548
+```
+
+## core — diagram 20/55 (8 edges)
 
 ```mermaid
 flowchart LR
   n_fn_createTriggers_0e9180076a16a32068ea16ef62ba4d83["createTriggers"]
   n_fn_energy_176e008bdcb0312d54aca041048ebe1e["energy"]
-  n_member_Logger_log_f272477fbc0c40278798b7b56ccb0fa0["Logger.log"]
-  n_member_ScriptApp_getProjectTriggers_b8b91a26be3f1e87fcda9fa8655ff548["ScriptApp.getProjectTriggers"]
   n_member_ScriptApp_getProjectTriggers__b6c6683177a90a20f20a59b056f523e7["ScriptApp.getProjectTriggers().forEach"]
   n_member_ScriptApp_newTrigger_43de60de6dc3f6ed2d25f872a25a8d4a["ScriptApp.newTrigger"]
   n_member_ScriptApp_newTrigger_handleEd_acca2bf37b2661c54f9d3ba7546dabda["ScriptApp.newTrigger('handleEdit') .forSpreadsheet"]
   n_member_ScriptApp_newTrigger_handleEd_8ee1cd90ed0cc8ab03f1896a1001c872["ScriptApp.newTrigger('handleEdit') .forSpreadsheet( SpreadsheetApp.getActiveSpr…"]
   n_member_ScriptApp_newTrigger_handleEd_a375c9732a01acc46355f91163e17ca9["ScriptApp.newTrigger('handleEdit') .forSpreadsheet( SpreadsheetApp.getActiveSpr…"]
   n_member_SpreadsheetApp_getActiveSprea_2c11b085f98e5a9cf2b287b8bacb2489["SpreadsheetApp.getActiveSpreadsheet"]
-  n_fn_createTriggers_0e9180076a16a32068ea16ef62ba4d83 -->|MEMBER_CALL| n_member_Logger_log_f272477fbc0c40278798b7b56ccb0fa0
-  n_fn_createTriggers_0e9180076a16a32068ea16ef62ba4d83 -->|MEMBER_CALL| n_member_ScriptApp_getProjectTriggers_b8b91a26be3f1e87fcda9fa8655ff548
+  n_member_SpreadsheetApp_getActiveSprea_de8fe74eb012c09a81b150b43bd75d79["SpreadsheetApp.getActiveSpreadsheet().getActiveSheet"]
   n_fn_createTriggers_0e9180076a16a32068ea16ef62ba4d83 -->|MEMBER_CALL| n_member_ScriptApp_getProjectTriggers__b6c6683177a90a20f20a59b056f523e7
   n_fn_createTriggers_0e9180076a16a32068ea16ef62ba4d83 -->|MEMBER_CALL| n_member_ScriptApp_newTrigger_43de60de6dc3f6ed2d25f872a25a8d4a
   n_fn_createTriggers_0e9180076a16a32068ea16ef62ba4d83 -->|MEMBER_CALL| n_member_ScriptApp_newTrigger_handleEd_acca2bf37b2661c54f9d3ba7546dabda
@@ -28,9 +50,10 @@ flowchart LR
   n_fn_createTriggers_0e9180076a16a32068ea16ef62ba4d83 -->|MEMBER_CALL| n_member_ScriptApp_newTrigger_handleEd_a375c9732a01acc46355f91163e17ca9
   n_fn_createTriggers_0e9180076a16a32068ea16ef62ba4d83 -->|MEMBER_CALL| n_member_SpreadsheetApp_getActiveSprea_2c11b085f98e5a9cf2b287b8bacb2489
   n_fn_energy_176e008bdcb0312d54aca041048ebe1e -->|MEMBER_CALL| n_member_SpreadsheetApp_getActiveSprea_2c11b085f98e5a9cf2b287b8bacb2489
+  n_fn_energy_176e008bdcb0312d54aca041048ebe1e -->|MEMBER_CALL| n_member_SpreadsheetApp_getActiveSprea_de8fe74eb012c09a81b150b43bd75d79
 ```
 
-## core — diagram 20/54 (13 edges)
+## core — diagram 21/55 (13 edges)
 
 ```mermaid
 flowchart LR
@@ -38,11 +61,10 @@ flowchart LR
   n_fn_getRank_f5ccb83b492e15bd66f6acc616392134["getRank"]
   n_member_Array_isArray_3d66fa713adfe9b7361d04a4d6e0d466["Array.isArray"]
   n_member_Date_now_0b571625e6456b7d00c4fd3b58c37f0a["Date.now"]
-  n_member_SpreadsheetApp_getActiveSprea_de8fe74eb012c09a81b150b43bd75d79["SpreadsheetApp.getActiveSpreadsheet().getActiveSheet"]
+  n_member_JSON_stringify_8fdbef96c77fdfe250038efea8b8f4c9["JSON.stringify"]
   n_member_SpreadsheetApp_getActiveSprea_2e81a5bf9a6fd7e8092b94811b0a3c7f["SpreadsheetApp.getActiveSpreadsheet().getActiveSheet() .getRange"]
   n_member_SpreadsheetApp_getActiveSprea_531732756bd0a5b0035537e9e7d8b323["SpreadsheetApp.getActiveSpreadsheet().getActiveSheet() .getRange(2, 10, 1, reqs…"]
   n_member_console_log_abe9c1b2346e7d00876599d252bfb8f5["console.log"]
-  n_fn_energy_176e008bdcb0312d54aca041048ebe1e -->|MEMBER_CALL| n_member_SpreadsheetApp_getActiveSprea_de8fe74eb012c09a81b150b43bd75d79
   n_fn_energy_176e008bdcb0312d54aca041048ebe1e -->|MEMBER_CALL| n_member_SpreadsheetApp_getActiveSprea_2e81a5bf9a6fd7e8092b94811b0a3c7f
   n_fn_energy_176e008bdcb0312d54aca041048ebe1e -->|MEMBER_CALL| n_member_SpreadsheetApp_getActiveSprea_531732756bd0a5b0035537e9e7d8b323
   n_fn_getRank_f5ccb83b492e15bd66f6acc616392134 -->|MEMBER_CALL| n_member_Array_isArray_3d66fa713adfe9b7361d04a4d6e0d466
@@ -55,9 +77,10 @@ flowchart LR
   n_fn_getRank_f5ccb83b492e15bd66f6acc616392134 -->|MEMBER_CALL| n_member_Date_now_0b571625e6456b7d00c4fd3b58c37f0a
   n_fn_getRank_f5ccb83b492e15bd66f6acc616392134 -->|MEMBER_CALL| n_member_Date_now_0b571625e6456b7d00c4fd3b58c37f0a
   n_fn_getRank_f5ccb83b492e15bd66f6acc616392134 -->|MEMBER_CALL| n_member_Date_now_0b571625e6456b7d00c4fd3b58c37f0a
+  n_fn_getRank_f5ccb83b492e15bd66f6acc616392134 -->|MEMBER_CALL| n_member_JSON_stringify_8fdbef96c77fdfe250038efea8b8f4c9
 ```
 
-## core — diagram 21/54 (10 edges)
+## core — diagram 22/55 (9 edges)
 
 ```mermaid
 flowchart LR
@@ -73,7 +96,6 @@ flowchart LR
   n_member_optionsSheet_getRange_87cc090b77978db5fb16b11268fb39a8["optionsSheet.getRange"]
   n_member_scoreThresholds_map_76fbbb7831e9a5b760fe9fee2cd60706["scoreThresholds.map"]
   n_fn_getRank_f5ccb83b492e15bd66f6acc616392134 -->|MEMBER_CALL| n_member_JSON_stringify_8fdbef96c77fdfe250038efea8b8f4c9
-  n_fn_getRank_f5ccb83b492e15bd66f6acc616392134 -->|MEMBER_CALL| n_member_JSON_stringify_8fdbef96c77fdfe250038efea8b8f4c9
   n_fn_getRank_f5ccb83b492e15bd66f6acc616392134 -->|MEMBER_CALL| n_member_normalizedEnergy_every_72ea29fecca63063e19f9c3343b896cc
   n_fn_getRank_f5ccb83b492e15bd66f6acc616392134 -->|MEMBER_CALL| n_member_normalizedHeaders_every_c37ae65806a93f1573ce9ba241687a70
   n_fn_getRank_f5ccb83b492e15bd66f6acc616392134 -->|MEMBER_CALL| n_member_normalizedScores_every_635bbd0b00b37c00a39af46350036173
@@ -84,7 +106,7 @@ flowchart LR
   n_fn_getRankScrollerOptions_f22087ecb3a80298cbfe5d9d5e32edad -->|MEMBER_CALL| n_member_optionsSheet_getRange_87cc090b77978db5fb16b11268fb39a8
 ```
 
-## core — diagram 22/54 (9 edges)
+## core — diagram 23/55 (9 edges)
 
 ```mermaid
 flowchart LR
@@ -108,7 +130,7 @@ flowchart LR
   n_fn_getTargetSheet_2e8770f0efcb383de72fff798c9e3786 -->|MEMBER_CALL| n_member_SpreadsheetApp_getActiveSprea_2c11b085f98e5a9cf2b287b8bacb2489
 ```
 
-## core — diagram 23/54 (9 edges)
+## core — diagram 24/55 (9 edges)
 
 ```mermaid
 flowchart LR
@@ -130,28 +152,4 @@ flowchart LR
   n_fn_githubUpdaterApplyFilesAtomically_e0107fdfc05f900c19e6d31346d7deab -->|MEMBER_CALL| n_member_PropertiesService_getScriptPr_0aeb285a48ee6c65e8bd4894b8545074
   n_fn_githubUpdaterApplyFilesAtomically_e0107fdfc05f900c19e6d31346d7deab -->|MEMBER_CALL| n_member_PropertiesService_getScriptPr_c08e6991e62474a330f1d32e1860fd48
   n_fn_githubUpdaterApplyFilesAtomically_e0107fdfc05f900c19e6d31346d7deab -->|MEMBER_CALL| n_member_read_getContentText_ae4d703702a093f1fc581c5ef955e618
-```
-
-## core — diagram 24/54 (10 edges)
-
-```mermaid
-flowchart LR
-  n_fn_githubUpdaterApplyFilesAtomically_e0107fdfc05f900c19e6d31346d7deab["githubUpdaterApplyFilesAtomically_"]
-  n_member_ScriptApp_getOAuthToken_b0ea9a40df92a899cc4951f8f913b1f4["ScriptApp.getOAuthToken"]
-  n_member_ScriptApp_getScriptId_06a52b2ce3a4e15f7311a9617b4c59c6["ScriptApp.getScriptId"]
-  n_member_UrlFetchApp_fetch_4eb1465b9e161da5f8940e5724032b18["UrlFetchApp.fetch"]
-  n_member_read_getResponseCode_4aa3f49dd87ca14b071f7b6213c15c18["read.getResponseCode"]
-  n_member_updates_forEach_930f3a1ee21bd3e7a425410190b0a5ca["updates.forEach"]
-  n_member_write_getContentText_9aa1256dee172cea1bd5e4578fd96c65["write.getContentText"]
-  n_member_write_getContentText_slice_fbf8d2bc6af85d8dc2fea421d0d263a6["write.getContentText().slice"]
-  n_fn_githubUpdaterApplyFilesAtomically_e0107fdfc05f900c19e6d31346d7deab -->|MEMBER_CALL| n_member_read_getResponseCode_4aa3f49dd87ca14b071f7b6213c15c18
-  n_fn_githubUpdaterApplyFilesAtomically_e0107fdfc05f900c19e6d31346d7deab -->|MEMBER_CALL| n_member_read_getResponseCode_4aa3f49dd87ca14b071f7b6213c15c18
-  n_fn_githubUpdaterApplyFilesAtomically_e0107fdfc05f900c19e6d31346d7deab -->|MEMBER_CALL| n_member_ScriptApp_getOAuthToken_b0ea9a40df92a899cc4951f8f913b1f4
-  n_fn_githubUpdaterApplyFilesAtomically_e0107fdfc05f900c19e6d31346d7deab -->|MEMBER_CALL| n_member_ScriptApp_getOAuthToken_b0ea9a40df92a899cc4951f8f913b1f4
-  n_fn_githubUpdaterApplyFilesAtomically_e0107fdfc05f900c19e6d31346d7deab -->|MEMBER_CALL| n_member_ScriptApp_getScriptId_06a52b2ce3a4e15f7311a9617b4c59c6
-  n_fn_githubUpdaterApplyFilesAtomically_e0107fdfc05f900c19e6d31346d7deab -->|MEMBER_CALL| n_member_updates_forEach_930f3a1ee21bd3e7a425410190b0a5ca
-  n_fn_githubUpdaterApplyFilesAtomically_e0107fdfc05f900c19e6d31346d7deab -->|MEMBER_CALL| n_member_UrlFetchApp_fetch_4eb1465b9e161da5f8940e5724032b18
-  n_fn_githubUpdaterApplyFilesAtomically_e0107fdfc05f900c19e6d31346d7deab -->|MEMBER_CALL| n_member_UrlFetchApp_fetch_4eb1465b9e161da5f8940e5724032b18
-  n_fn_githubUpdaterApplyFilesAtomically_e0107fdfc05f900c19e6d31346d7deab -->|MEMBER_CALL| n_member_write_getContentText_9aa1256dee172cea1bd5e4578fd96c65
-  n_fn_githubUpdaterApplyFilesAtomically_e0107fdfc05f900c19e6d31346d7deab -->|MEMBER_CALL| n_member_write_getContentText_slice_fbf8d2bc6af85d8dc2fea421d0d263a6
 ```

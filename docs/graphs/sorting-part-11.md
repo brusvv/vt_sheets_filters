@@ -3,15 +3,65 @@
 
 [← sorting index](./sorting.md) · [← Graph index](./README.md)
 
-Diagrams 61–66 of 66.
+Diagrams 61–66 of 68.
 
-## sorting — diagram 61/66 (8 edges)
+## sorting — diagram 61/68 (8 edges)
 
 ```mermaid
 flowchart LR
-  n_member_block_destinations_forEach_126e8b857bb531844d2cb2f5a7e0683b["(block.destinations || []).forEach"]
+  n_member_Array_isArray_3d66fa713adfe9b7361d04a4d6e0d466["Array.isArray"]
+  n_member_block_destinations_forEach_c4d34b1919d7349fafae99db52aa7e74["block.destinations.forEach"]
+  n_member_block_sourceRows_forEach_0fe1f02b2cd6fa2694f7e9529f776e29["block.sourceRows.forEach"]
+  n_member_block_visibleRows_forEach_343c8cb5e80b0be592ad3e10b206acbc["block.visibleRows.forEach"]
+  n_member_destinationSet_add_5fd8cec874f27e2e07b9e866eb5dba65["destinationSet.add"]
+  n_member_destinationSet_has_25cd9ac854ce59f1454710670e7d6df6["destinationSet.has"]
+  n_member_visibleRows_add_7360d8416570c107169b4a8ff347c5ba["visibleRows.add"]
+  n_member_visibleRows_has_24a34c41389eee9cd90e1e8fd0280b5d["visibleRows.has"]
+  n_scope_sorting_visibleSortPlan_gs_cal_a8d5ed3705a782fd667361fea618e13e["callback:block.visibleRows.forEach@289"]
+  n_scope_sorting_visibleSortPlan_gs_cal_de21c8981b184e782abdd697e38824c1["callback:data.every@111"]
+  n_scope_sorting_visibleSortPlan_gs_cal_2ddeebab896a0f2ddf8daf452c846c90["callback:mask.visibleByPhysicalPosition.forEach@257"]
+  n_scope_sorting_visibleSortPlan_gs_cal_9114e68b71510aaddf21c3d60d95ca9a["callback:plan.blocks.forEach@264"]
+  n_scope_sorting_visibleSortPlan_gs_cal_a8d5ed3705a782fd667361fea618e13e -->|MEMBER_CALL| n_member_destinationSet_add_5fd8cec874f27e2e07b9e866eb5dba65
+  n_scope_sorting_visibleSortPlan_gs_cal_a8d5ed3705a782fd667361fea618e13e -->|MEMBER_CALL| n_member_destinationSet_has_25cd9ac854ce59f1454710670e7d6df6
+  n_scope_sorting_visibleSortPlan_gs_cal_a8d5ed3705a782fd667361fea618e13e -->|MEMBER_CALL| n_member_visibleRows_has_24a34c41389eee9cd90e1e8fd0280b5d
+  n_scope_sorting_visibleSortPlan_gs_cal_de21c8981b184e782abdd697e38824c1 -->|MEMBER_CALL| n_member_Array_isArray_3d66fa713adfe9b7361d04a4d6e0d466
+  n_scope_sorting_visibleSortPlan_gs_cal_2ddeebab896a0f2ddf8daf452c846c90 -->|MEMBER_CALL| n_member_visibleRows_add_7360d8416570c107169b4a8ff347c5ba
+  n_scope_sorting_visibleSortPlan_gs_cal_9114e68b71510aaddf21c3d60d95ca9a -->|MEMBER_CALL| n_member_block_destinations_forEach_c4d34b1919d7349fafae99db52aa7e74
+  n_scope_sorting_visibleSortPlan_gs_cal_9114e68b71510aaddf21c3d60d95ca9a -->|MEMBER_CALL| n_member_block_sourceRows_forEach_0fe1f02b2cd6fa2694f7e9529f776e29
+  n_scope_sorting_visibleSortPlan_gs_cal_9114e68b71510aaddf21c3d60d95ca9a -->|MEMBER_CALL| n_member_block_visibleRows_forEach_343c8cb5e80b0be592ad3e10b206acbc
+```
+
+## sorting — diagram 62/68 (9 edges)
+
+```mermaid
+flowchart LR
+  n_member_Date_now_0b571625e6456b7d00c4fd3b58c37f0a["Date.now"]
+  n_member_blocks_push_56d1dc7a276439e11d24bbc937e7bad8["blocks.push"]
+  n_member_destinationSet_has_25cd9ac854ce59f1454710670e7d6df6["destinationSet.has"]
+  n_member_records_slice_06a1361dd9d1ab7ff46223dab8f3f7ea["records.slice"]
+  n_member_records_slice_sort_ecab6b1f4a5d80be178b720332e93745["records.slice().sort"]
+  n_member_sortedRecords_map_1a28685d476ba630e5c35224d8bcc8f1["sortedRecords.map"]
+  n_member_sourceSet_forEach_a0b14109da34798eaf0f1e88210fad53["sourceSet.forEach"]
+  n_scope_sorting_visibleSortPlan_gs_cal_9114e68b71510aaddf21c3d60d95ca9a["callback:plan.blocks.forEach@264"]
+  n_scope_sorting_visibleSortPlan_gs_cal_5805c34c9e176b2cedc487a84f06c26f["callback:sourceSet.forEach@306"]
+  n_scope_sorting_visibleSortPlan_gs_flu_b9548924512cc52216a17675727c7c91["flushBlock"]
+  n_scope_sorting_visibleSortPlan_gs_cal_9114e68b71510aaddf21c3d60d95ca9a -->|MEMBER_CALL| n_member_sourceSet_forEach_a0b14109da34798eaf0f1e88210fad53
+  n_scope_sorting_visibleSortPlan_gs_cal_5805c34c9e176b2cedc487a84f06c26f -->|MEMBER_CALL| n_member_destinationSet_has_25cd9ac854ce59f1454710670e7d6df6
+  n_scope_sorting_visibleSortPlan_gs_flu_b9548924512cc52216a17675727c7c91 -->|MEMBER_CALL| n_member_blocks_push_56d1dc7a276439e11d24bbc937e7bad8
+  n_scope_sorting_visibleSortPlan_gs_flu_b9548924512cc52216a17675727c7c91 -->|MEMBER_CALL| n_member_Date_now_0b571625e6456b7d00c4fd3b58c37f0a
+  n_scope_sorting_visibleSortPlan_gs_flu_b9548924512cc52216a17675727c7c91 -->|MEMBER_CALL| n_member_Date_now_0b571625e6456b7d00c4fd3b58c37f0a
+  n_scope_sorting_visibleSortPlan_gs_flu_b9548924512cc52216a17675727c7c91 -->|MEMBER_CALL| n_member_Date_now_0b571625e6456b7d00c4fd3b58c37f0a
+  n_scope_sorting_visibleSortPlan_gs_flu_b9548924512cc52216a17675727c7c91 -->|MEMBER_CALL| n_member_records_slice_06a1361dd9d1ab7ff46223dab8f3f7ea
+  n_scope_sorting_visibleSortPlan_gs_flu_b9548924512cc52216a17675727c7c91 -->|MEMBER_CALL| n_member_records_slice_sort_ecab6b1f4a5d80be178b720332e93745
+  n_scope_sorting_visibleSortPlan_gs_flu_b9548924512cc52216a17675727c7c91 -->|MEMBER_CALL| n_member_sortedRecords_map_1a28685d476ba630e5c35224d8bcc8f1
+```
+
+## sorting — diagram 63/68 (8 edges)
+
+```mermaid
+flowchart LR
   n_member_cleanupWarnings_push_790d535a21954abe799488292a8834c1["cleanupWarnings.push"]
-  n_member_moves_push_392b49e0a3adb723caac6d1eae7c96cc["moves.push"]
+  n_member_sourceRows_some_3fbed310c4f2546bd277930580e71a6e["sourceRows.some"]
   n_member_spreadsheet_deleteSheet_c419398be39da483a22464b46a544606["spreadsheet.deleteSheet"]
   n_member_stage_getSheetId_d8b34ff07b097dc522a79c257600f1fe["stage.getSheetId"]
   n_member_visibleRows_map_0a9fd24129e0c4a2adc5408fb7a5667f["visibleRows.map"]
@@ -19,135 +69,89 @@ flowchart LR
   n_member_visibleRows_slice_a51a8ba2b1e35d8662a84957e653d87f["visibleRows.slice"]
   n_scope_sorting_visibleSortPlan_gs_flu_b9548924512cc52216a17675727c7c91["flushBlock"]
   n_scope_sorting_visibleSortTransfer_gs_340af6e917c5e17078de8487be9956db["‹anonymous:sorting/visibleSortTransfer.gs:611›"]
-  n_scope_sorting_visibleSortTransfer_gs_ef3d30e8f0f14fc1bef2ca87e68384aa["‹anonymous:sorting/visibleSortTransfer.gs:694›"]
-  n_scope_sorting_visibleSortTransfer_gs_ef39aee8f0ee3d04bef64c87e6869767["‹anonymous:sorting/visibleSortTransfer.gs:695›"]
+  n_scope_sorting_visibleSortPlan_gs_flu_b9548924512cc52216a17675727c7c91 -->|MEMBER_CALL| n_member_sourceRows_some_3fbed310c4f2546bd277930580e71a6e
+  n_scope_sorting_visibleSortPlan_gs_flu_b9548924512cc52216a17675727c7c91 -->|MEMBER_CALL| n_member_visibleRows_map_0a9fd24129e0c4a2adc5408fb7a5667f
   n_scope_sorting_visibleSortPlan_gs_flu_b9548924512cc52216a17675727c7c91 -->|MEMBER_CALL| n_member_visibleRows_map_0a9fd24129e0c4a2adc5408fb7a5667f
   n_scope_sorting_visibleSortPlan_gs_flu_b9548924512cc52216a17675727c7c91 -->|MEMBER_CALL| n_member_visibleRows_push_47abba90be881ec87855771cda3de09b
   n_scope_sorting_visibleSortPlan_gs_flu_b9548924512cc52216a17675727c7c91 -->|MEMBER_CALL| n_member_visibleRows_slice_a51a8ba2b1e35d8662a84957e653d87f
   n_scope_sorting_visibleSortTransfer_gs_340af6e917c5e17078de8487be9956db -->|MEMBER_CALL| n_member_cleanupWarnings_push_790d535a21954abe799488292a8834c1
   n_scope_sorting_visibleSortTransfer_gs_340af6e917c5e17078de8487be9956db -->|MEMBER_CALL| n_member_spreadsheet_deleteSheet_c419398be39da483a22464b46a544606
   n_scope_sorting_visibleSortTransfer_gs_340af6e917c5e17078de8487be9956db -->|MEMBER_CALL| n_member_stage_getSheetId_d8b34ff07b097dc522a79c257600f1fe
-  n_scope_sorting_visibleSortTransfer_gs_ef3d30e8f0f14fc1bef2ca87e68384aa -->|MEMBER_CALL| n_member_block_destinations_forEach_126e8b857bb531844d2cb2f5a7e0683b
-  n_scope_sorting_visibleSortTransfer_gs_ef39aee8f0ee3d04bef64c87e6869767 -->|MEMBER_CALL| n_member_moves_push_392b49e0a3adb723caac6d1eae7c96cc
 ```
 
-## sorting — diagram 62/66 (9 edges)
+## sorting — diagram 64/68 (8 edges)
 
 ```mermaid
 flowchart LR
+  n_member_block_destinations_forEach_126e8b857bb531844d2cb2f5a7e0683b["(block.destinations || []).forEach"]
   n_member_JSON_stringify_8fdbef96c77fdfe250038efea8b8f4c9["JSON.stringify"]
   n_member_console_warn_59c11e8d6193b56afd47d23357174de5["console.warn"]
   n_member_eligibleStatuses_has_2e0b43b2ccc3ac6ede5d8bb76f00a3cd["eligibleStatuses.has"]
+  n_member_moves_push_392b49e0a3adb723caac6d1eae7c96cc["moves.push"]
   n_member_nextLedger_push_30f45dfd7c74ef93b2aedc7725e24d06["nextLedger.push"]
-  n_member_row_map_b166f488b3d6b229abe6c35e3de16694["row.map"]
   n_member_spreadsheet_deleteSheet_c419398be39da483a22464b46a544606["spreadsheet.deleteSheet"]
   n_member_stage_getSheetId_d8b34ff07b097dc522a79c257600f1fe["stage.getSheetId"]
-  n_member_stageRefs_forEach_2d93941c7317d891898b70c9ea5671cc["stageRefs.forEach"]
+  n_scope_sorting_visibleSortTransfer_gs_ef3d30e8f0f14fc1bef2ca87e68384aa["‹anonymous:sorting/visibleSortTransfer.gs:694›"]
+  n_scope_sorting_visibleSortTransfer_gs_ef39aee8f0ee3d04bef64c87e6869767["‹anonymous:sorting/visibleSortTransfer.gs:695›"]
   n_scope_sorting_visibleSortTransfer_gs_ca348cd731c5774b8df6ee9730999200["‹anonymous:sorting/visibleSortTransfer.gs:814›"]
   n_scope_sorting_visibleSortTransfer_gs_0e5db026bf60ee059bd4e44e07c31540["‹anonymous:sorting/visibleSortTransfer.gs:81›"]
-  n_scope_sorting_visibleSortTransfer_gs_761c57e01f9160543696a390b69f6f07["‹anonymous:sorting/visibleSortTransfer.gs:909›"]
+  n_scope_sorting_visibleSortTransfer_gs_ef3d30e8f0f14fc1bef2ca87e68384aa -->|MEMBER_CALL| n_member_block_destinations_forEach_126e8b857bb531844d2cb2f5a7e0683b
+  n_scope_sorting_visibleSortTransfer_gs_ef39aee8f0ee3d04bef64c87e6869767 -->|MEMBER_CALL| n_member_moves_push_392b49e0a3adb723caac6d1eae7c96cc
   n_scope_sorting_visibleSortTransfer_gs_0e5db026bf60ee059bd4e44e07c31540 -->|MEMBER_CALL| n_member_console_warn_59c11e8d6193b56afd47d23357174de5
   n_scope_sorting_visibleSortTransfer_gs_0e5db026bf60ee059bd4e44e07c31540 -->|MEMBER_CALL| n_member_JSON_stringify_8fdbef96c77fdfe250038efea8b8f4c9
   n_scope_sorting_visibleSortTransfer_gs_0e5db026bf60ee059bd4e44e07c31540 -->|MEMBER_CALL| n_member_spreadsheet_deleteSheet_c419398be39da483a22464b46a544606
   n_scope_sorting_visibleSortTransfer_gs_0e5db026bf60ee059bd4e44e07c31540 -->|MEMBER_CALL| n_member_stage_getSheetId_d8b34ff07b097dc522a79c257600f1fe
   n_scope_sorting_visibleSortTransfer_gs_ca348cd731c5774b8df6ee9730999200 -->|MEMBER_CALL| n_member_eligibleStatuses_has_2e0b43b2ccc3ac6ede5d8bb76f00a3cd
   n_scope_sorting_visibleSortTransfer_gs_ca348cd731c5774b8df6ee9730999200 -->|MEMBER_CALL| n_member_nextLedger_push_30f45dfd7c74ef93b2aedc7725e24d06
-  n_scope_sorting_visibleSortTransfer_gs_ca348cd731c5774b8df6ee9730999200 -->|MEMBER_CALL| n_member_nextLedger_push_30f45dfd7c74ef93b2aedc7725e24d06
-  n_scope_sorting_visibleSortTransfer_gs_ca348cd731c5774b8df6ee9730999200 -->|MEMBER_CALL| n_member_stageRefs_forEach_2d93941c7317d891898b70c9ea5671cc
-  n_scope_sorting_visibleSortTransfer_gs_761c57e01f9160543696a390b69f6f07 -->|MEMBER_CALL| n_member_row_map_b166f488b3d6b229abe6c35e3de16694
 ```
 
-## sorting — diagram 63/66 (8 edges)
+## sorting — diagram 65/68 (8 edges)
 
 ```mermaid
 flowchart LR
   n_member_JSON_parse_d06a31b06075f27c4a99f713c47c65c7["JSON.parse"]
   n_member_JSON_stringify_8fdbef96c77fdfe250038efea8b8f4c9["JSON.stringify"]
   n_member_Object_assign_7abdb43977bfa3c30cc205489947b0fe["Object.assign"]
-  n_member_VISIBLE_SORT_TRANSFER_FORMAT__6548ee653f28ba926b9cf183db0180bd["VISIBLE_SORT_TRANSFER_FORMAT_METHODS_.reduce"]
-  n_member_prepareOutputRequests_push_ap_99e5122fec1cbb270cff5fa72c36591c["prepareOutputRequests.push.apply"]
+  n_member_nextLedger_push_30f45dfd7c74ef93b2aedc7725e24d06["nextLedger.push"]
+  n_member_row_map_b166f488b3d6b229abe6c35e3de16694["row.map"]
   n_member_runs_push_d4f9b61c4e4eb1c9891d347bad1e05dc["runs.push"]
-  n_member_stageOutput_getSheetId_0da1f87243a803e6b76f031cfca12e59["stageOutput.getSheetId"]
+  n_member_stageRefs_forEach_2d93941c7317d891898b70c9ea5671cc["stageRefs.forEach"]
+  n_scope_sorting_visibleSortTransfer_gs_ca348cd731c5774b8df6ee9730999200["‹anonymous:sorting/visibleSortTransfer.gs:814›"]
+  n_scope_sorting_visibleSortTransfer_gs_761c57e01f9160543696a390b69f6f07["‹anonymous:sorting/visibleSortTransfer.gs:909›"]
   n_scope_sorting_visibleSortTransfer_gs_f44655c3d9654595e9faa4ad5ae0f164["callback:moves.forEach@1143"]
   n_scope_sorting_visibleSortTransfer_gs_b921b7f4742cb151ad8a7e266bfbdc86["callback:ordered.forEach@710"]
   n_scope_sorting_visibleSortTransfer_gs_e4a2edc88a214be958d674778391e928["callback:pasteTypes.map@753"]
-  n_scope_sorting_visibleSortTransfer_gs_c22465f9c9e180b5048b91e0f503c536["callback:row.map@915"]
-  n_scope_sorting_visibleSortTransfer_gs_37cca5ce30c1f175693007edd6f7965c["callback:runs.forEach@324"]
+  n_scope_sorting_visibleSortTransfer_gs_ca348cd731c5774b8df6ee9730999200 -->|MEMBER_CALL| n_member_nextLedger_push_30f45dfd7c74ef93b2aedc7725e24d06
+  n_scope_sorting_visibleSortTransfer_gs_ca348cd731c5774b8df6ee9730999200 -->|MEMBER_CALL| n_member_stageRefs_forEach_2d93941c7317d891898b70c9ea5671cc
+  n_scope_sorting_visibleSortTransfer_gs_761c57e01f9160543696a390b69f6f07 -->|MEMBER_CALL| n_member_row_map_b166f488b3d6b229abe6c35e3de16694
   n_scope_sorting_visibleSortTransfer_gs_f44655c3d9654595e9faa4ad5ae0f164 -->|MEMBER_CALL| n_member_JSON_parse_d06a31b06075f27c4a99f713c47c65c7
   n_scope_sorting_visibleSortTransfer_gs_f44655c3d9654595e9faa4ad5ae0f164 -->|MEMBER_CALL| n_member_JSON_stringify_8fdbef96c77fdfe250038efea8b8f4c9
   n_scope_sorting_visibleSortTransfer_gs_b921b7f4742cb151ad8a7e266bfbdc86 -->|MEMBER_CALL| n_member_runs_push_d4f9b61c4e4eb1c9891d347bad1e05dc
   n_scope_sorting_visibleSortTransfer_gs_e4a2edc88a214be958d674778391e928 -->|MEMBER_CALL| n_member_Object_assign_7abdb43977bfa3c30cc205489947b0fe
   n_scope_sorting_visibleSortTransfer_gs_e4a2edc88a214be958d674778391e928 -->|MEMBER_CALL| n_member_Object_assign_7abdb43977bfa3c30cc205489947b0fe
-  n_scope_sorting_visibleSortTransfer_gs_c22465f9c9e180b5048b91e0f503c536 -->|MEMBER_CALL| n_member_VISIBLE_SORT_TRANSFER_FORMAT__6548ee653f28ba926b9cf183db0180bd
-  n_scope_sorting_visibleSortTransfer_gs_37cca5ce30c1f175693007edd6f7965c -->|MEMBER_CALL| n_member_prepareOutputRequests_push_ap_99e5122fec1cbb270cff5fa72c36591c
-  n_scope_sorting_visibleSortTransfer_gs_37cca5ce30c1f175693007edd6f7965c -->|MEMBER_CALL| n_member_stageOutput_getSheetId_0da1f87243a803e6b76f031cfca12e59
 ```
 
-## sorting — diagram 64/66 (8 edges)
+## sorting — diagram 66/68 (8 edges)
 
 ```mermaid
 flowchart LR
-  n_member_deleted_push_6c8caedc78b1c5d65a0ff28d652b6a95["deleted.push"]
+  n_member_VISIBLE_SORT_TRANSFER_FORMAT__6548ee653f28ba926b9cf183db0180bd["VISIBLE_SORT_TRANSFER_FORMAT_METHODS_.reduce"]
   n_member_finalWriteRequests_push_apply_b2d9adbb4fd2d31629acdefe4d020fc3["finalWriteRequests.push.apply"]
+  n_member_prepareOutputRequests_push_ap_99e5122fec1cbb270cff5fa72c36591c["prepareOutputRequests.push.apply"]
   n_member_run_getLinkUrl_db8b876cc0b8f8d343e4318323bd0444["run.getLinkUrl"]
-  n_member_run_getText_cdb0e1f0fd1a259944c0665ab4d94f28["run.getText"]
-  n_member_run_getTextStyle_d931780c372da5eaec9547c9165fbd3d["run.getTextStyle"]
   n_member_sheet_getSheetId_78332ad4cc37fd7246e9b1e3e7307105["sheet.getSheetId"]
   n_member_stageOutput_getSheetId_0da1f87243a803e6b76f031cfca12e59["stageOutput.getSheetId"]
   n_member_stageSource_getSheetId_3039f4e676a7b08ed0ae5c4688b33add["stageSource.getSheetId"]
+  n_scope_sorting_visibleSortTransfer_gs_c22465f9c9e180b5048b91e0f503c536["callback:row.map@915"]
   n_scope_sorting_visibleSortTransfer_gs_37cca5ce30c1f175693007edd6f7965c["callback:runs.forEach@324"]
   n_scope_sorting_visibleSortTransfer_gs_631f70ce494cca8f3ddd3cedbe6cbd42["callback:runs.forEach@436"]
   n_scope_sorting_visibleSortTransfer_gs_bb4dfff68544ea74dbbe372ef589a37f["callback:runs.map@1012"]
-  n_scope_sorting_visibleSortTransfer_gs_e45e4c32ce1370273442bb60229504c8["callback:stageRefs.forEach@827"]
+  n_scope_sorting_visibleSortTransfer_gs_c22465f9c9e180b5048b91e0f503c536 -->|MEMBER_CALL| n_member_VISIBLE_SORT_TRANSFER_FORMAT__6548ee653f28ba926b9cf183db0180bd
+  n_scope_sorting_visibleSortTransfer_gs_37cca5ce30c1f175693007edd6f7965c -->|MEMBER_CALL| n_member_prepareOutputRequests_push_ap_99e5122fec1cbb270cff5fa72c36591c
+  n_scope_sorting_visibleSortTransfer_gs_37cca5ce30c1f175693007edd6f7965c -->|MEMBER_CALL| n_member_stageOutput_getSheetId_0da1f87243a803e6b76f031cfca12e59
   n_scope_sorting_visibleSortTransfer_gs_37cca5ce30c1f175693007edd6f7965c -->|MEMBER_CALL| n_member_stageSource_getSheetId_3039f4e676a7b08ed0ae5c4688b33add
   n_scope_sorting_visibleSortTransfer_gs_631f70ce494cca8f3ddd3cedbe6cbd42 -->|MEMBER_CALL| n_member_finalWriteRequests_push_apply_b2d9adbb4fd2d31629acdefe4d020fc3
   n_scope_sorting_visibleSortTransfer_gs_631f70ce494cca8f3ddd3cedbe6cbd42 -->|MEMBER_CALL| n_member_sheet_getSheetId_78332ad4cc37fd7246e9b1e3e7307105
   n_scope_sorting_visibleSortTransfer_gs_631f70ce494cca8f3ddd3cedbe6cbd42 -->|MEMBER_CALL| n_member_stageOutput_getSheetId_0da1f87243a803e6b76f031cfca12e59
   n_scope_sorting_visibleSortTransfer_gs_bb4dfff68544ea74dbbe372ef589a37f -->|MEMBER_CALL| n_member_run_getLinkUrl_db8b876cc0b8f8d343e4318323bd0444
-  n_scope_sorting_visibleSortTransfer_gs_bb4dfff68544ea74dbbe372ef589a37f -->|MEMBER_CALL| n_member_run_getText_cdb0e1f0fd1a259944c0665ab4d94f28
-  n_scope_sorting_visibleSortTransfer_gs_bb4dfff68544ea74dbbe372ef589a37f -->|MEMBER_CALL| n_member_run_getTextStyle_d931780c372da5eaec9547c9165fbd3d
-  n_scope_sorting_visibleSortTransfer_gs_e45e4c32ce1370273442bb60229504c8 -->|MEMBER_CALL| n_member_deleted_push_6c8caedc78b1c5d65a0ff28d652b6a95
-```
-
-## sorting — diagram 65/66 (8 edges)
-
-```mermaid
-flowchart LR
-  n_member_Number_isInteger_af9f51c0703c257e8b3d2ef897cec181["Number.isInteger"]
-  n_member_range_method_map_861e89ada10abc0481faa88f2ed6150d["range[method]().map"]
-  n_member_retained_push_4f58aa339a8e30336e5467b5d819553a["retained.push"]
-  n_member_row_map_b166f488b3d6b229abe6c35e3de16694["row.map"]
-  n_member_spreadsheet_deleteSheet_c419398be39da483a22464b46a544606["spreadsheet.deleteSheet"]
-  n_member_spreadsheet_getSheetByName_4a9db3e176bae6de4aee4b5fb7a8ade9["spreadsheet.getSheetByName"]
-  n_member_stage_getSheetId_d8b34ff07b097dc522a79c257600f1fe["stage.getSheetId"]
-  n_scope_sorting_visibleSortTransfer_gs_08337b8ec0c926f7c1b0ddb3b713b5b4["callback:VISIBLE_SORT_TRANSFER_FORMAT_METHODS_.forEach@905"]
-  n_scope_sorting_visibleSortTransfer_gs_e45e4c32ce1370273442bb60229504c8["callback:stageRefs.forEach@827"]
-  n_scope_sorting_visibleSortTransfer_gs_327c381212d41d481ef1ac74d752ff89["callback:values.map@914"]
-  n_scope_sorting_visibleSortTransfer_gs_e45e4c32ce1370273442bb60229504c8 -->|MEMBER_CALL| n_member_Number_isInteger_af9f51c0703c257e8b3d2ef897cec181
-  n_scope_sorting_visibleSortTransfer_gs_e45e4c32ce1370273442bb60229504c8 -->|MEMBER_CALL| n_member_retained_push_4f58aa339a8e30336e5467b5d819553a
-  n_scope_sorting_visibleSortTransfer_gs_e45e4c32ce1370273442bb60229504c8 -->|MEMBER_CALL| n_member_retained_push_4f58aa339a8e30336e5467b5d819553a
-  n_scope_sorting_visibleSortTransfer_gs_e45e4c32ce1370273442bb60229504c8 -->|MEMBER_CALL| n_member_spreadsheet_deleteSheet_c419398be39da483a22464b46a544606
-  n_scope_sorting_visibleSortTransfer_gs_e45e4c32ce1370273442bb60229504c8 -->|MEMBER_CALL| n_member_spreadsheet_getSheetByName_4a9db3e176bae6de4aee4b5fb7a8ade9
-  n_scope_sorting_visibleSortTransfer_gs_e45e4c32ce1370273442bb60229504c8 -->|MEMBER_CALL| n_member_stage_getSheetId_d8b34ff07b097dc522a79c257600f1fe
-  n_scope_sorting_visibleSortTransfer_gs_327c381212d41d481ef1ac74d752ff89 -->|MEMBER_CALL| n_member_row_map_b166f488b3d6b229abe6c35e3de16694
-  n_scope_sorting_visibleSortTransfer_gs_08337b8ec0c926f7c1b0ddb3b713b5b4 -->|MEMBER_CALL| n_member_range_method_map_861e89ada10abc0481faa88f2ed6150d
-```
-
-## sorting — diagram 66/66 (5 edges)
-
-```mermaid
-flowchart LR
-  n_fn_readSortVisibilityContext_366d1d7baa6f7a7584b6e856ed7e49a2["readSortVisibilityContext_"]
-  n_member_Object_assign_7abdb43977bfa3c30cc205489947b0fe["Object.assign"]
-  n_member_stageOutput_stageSource_forEa_edd4c00d70a1a0155f17b94d2a4cc9ba["[stageOutput, stageSource].forEach"]
-  n_resource_sheet__FilterState_filter_v_7bba8cde47bde73125e6bbeedff364da["_FilterState · FilterState visibility (A:H)"]
-  n_resource_sheet__FilterState_manual_s_e06f1667c0c564968babc6b8f88164f3["_FilterState · ManualState exclusions (J:Q)"]
-  n_resource_spreadsheet_physical_row_vi_c53d59d8bfe0f5a8927aca7c57a4d239["Spreadsheet · physical row visibility"]
-  n_scope_sorting_visibleSortTransfer_gs_2dfea0e9f1e459cc63356814f3f2becd["cleanupStages"]
-  n_scope_sorting_visibleSortTransfer_gs_656b1b188306996a20151798ba887b45["finish"]
-  n_scope_sorting_visibleSortTransfer_gs_2dfea0e9f1e459cc63356814f3f2becd -->|MEMBER_CALL| n_member_stageOutput_stageSource_forEa_edd4c00d70a1a0155f17b94d2a4cc9ba
-  n_scope_sorting_visibleSortTransfer_gs_656b1b188306996a20151798ba887b45 -->|MEMBER_CALL| n_member_Object_assign_7abdb43977bfa3c30cc205489947b0fe
-  n_fn_readSortVisibilityContext_366d1d7baa6f7a7584b6e856ed7e49a2 -->|READS| n_resource_sheet__FilterState_filter_v_7bba8cde47bde73125e6bbeedff364da
-  n_fn_readSortVisibilityContext_366d1d7baa6f7a7584b6e856ed7e49a2 -->|READS| n_resource_sheet__FilterState_manual_s_e06f1667c0c564968babc6b8f88164f3
-  n_fn_readSortVisibilityContext_366d1d7baa6f7a7584b6e856ed7e49a2 -->|READS| n_resource_spreadsheet_physical_row_vi_c53d59d8bfe0f5a8927aca7c57a4d239
 ```

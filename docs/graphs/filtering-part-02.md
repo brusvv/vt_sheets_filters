@@ -86,7 +86,7 @@ flowchart LR
   n_fn_prepareFilterState_159840889b39382c16a3968a914b3165 -->|CALL| n_fn_ensureFilterStateLayout_072e37c988fc66e457512c295faa08bd
 ```
 
-## filtering — diagram 10/73 (12 edges)
+## filtering — diagram 10/73 (11 edges)
 
 ```mermaid
 flowchart LR
@@ -95,11 +95,11 @@ flowchart LR
   n_fn_getFilterStateColumns_4ef3fa418a45e301fc9998cd697f16a8["getFilterStateColumns"]
   n_fn_getFilterStateSheet_f83102ca169bc795410676d06a299ee4["getFilterStateSheet"]
   n_fn_getManualStateColumns_1f230764765301f95cbc96bb7ceaccf0["getManualStateColumns"]
-  n_fn_isEmptyCellValue_2e188c42505569f00074458c0e7e4bad["isEmptyCellValue_"]
   n_fn_loadManualHiddenKeyCounts_885a585265725c979835dac969018e9c["loadManualHiddenKeyCounts_"]
   n_fn_prepareFilterState_159840889b39382c16a3968a914b3165["prepareFilterState_"]
   n_fn_readEnergyMaskStatus_c1be4e41ce404524599676ddf6b3a5f5["readEnergyMaskStatus_"]
   n_fn_readEnergyMask_e0341088db1a2b6abb7a1e61edcab75b["readEnergyMask_"]
+  n_scope_filtering_filters_gs_getMetada_d2eda0e8631ba15fa2a66857e6fd8818["getMetadataBlock"]
   n_fn_prepareFilterState_159840889b39382c16a3968a914b3165 -->|CALL| n_fn_filterPerfStep_adddc0a311cd4c0f61a0ab206f93ac2a
   n_fn_prepareFilterState_159840889b39382c16a3968a914b3165 -->|CALL| n_fn_filterPerfStep_adddc0a311cd4c0f61a0ab206f93ac2a
   n_fn_prepareFilterState_159840889b39382c16a3968a914b3165 -->|CALL| n_fn_filterPerfStep_adddc0a311cd4c0f61a0ab206f93ac2a
@@ -107,29 +107,31 @@ flowchart LR
   n_fn_prepareFilterState_159840889b39382c16a3968a914b3165 -->|CALL| n_fn_getFilterStateSheet_f83102ca169bc795410676d06a299ee4
   n_fn_prepareFilterState_159840889b39382c16a3968a914b3165 -->|CALL| n_fn_getManualStateColumns_1f230764765301f95cbc96bb7ceaccf0
   n_fn_prepareFilterState_159840889b39382c16a3968a914b3165 -->|CALL| n_fn_loadManualHiddenKeyCounts_885a585265725c979835dac969018e9c
+  n_fn_prepareFilterState_159840889b39382c16a3968a914b3165 -->|CALL| n_scope_filtering_filters_gs_getMetada_d2eda0e8631ba15fa2a66857e6fd8818
+  n_fn_prepareFilterState_159840889b39382c16a3968a914b3165 -->|CALL| n_scope_filtering_filters_gs_getMetada_d2eda0e8631ba15fa2a66857e6fd8818
   n_fn_readEnergyMask_e0341088db1a2b6abb7a1e61edcab75b -->|CALL| n_fn_getEnergyMaskColumn_60a841ec7536ca56cf61eeb495fa0c6d
   n_fn_readEnergyMaskStatus_c1be4e41ce404524599676ddf6b3a5f5 -->|CALL| n_fn_getEnergyMaskColumn_60a841ec7536ca56cf61eeb495fa0c6d
-  n_fn_readEnergyMaskStatus_c1be4e41ce404524599676ddf6b3a5f5 -->|CALL| n_fn_getEnergyMaskColumn_60a841ec7536ca56cf61eeb495fa0c6d
-  n_fn_readEnergyMaskStatus_c1be4e41ce404524599676ddf6b3a5f5 -->|CALL| n_fn_isEmptyCellValue_2e188c42505569f00074458c0e7e4bad
-  n_fn_readEnergyMaskStatus_c1be4e41ce404524599676ddf6b3a5f5 -->|CALL| n_fn_isEmptyCellValue_2e188c42505569f00074458c0e7e4bad
 ```
 
-## filtering — diagram 11/73 (11 edges)
+## filtering — diagram 11/73 (10 edges)
 
 ```mermaid
 flowchart LR
   n_fn_filterPerfStep_adddc0a311cd4c0f61a0ab206f93ac2a["filterPerfStep_"]
   n_fn_getBottomN_c3b701cc4d573f6ad46f9058c5b95a4d["getBottomN"]
+  n_fn_getEnergyMaskColumn_60a841ec7536ca56cf61eeb495fa0c6d["getEnergyMaskColumn_"]
   n_fn_getTopN_038b0529a66e3530d2b387fac0f77eb1["getTopN"]
+  n_fn_isEmptyCellValue_2e188c42505569f00074458c0e7e4bad["isEmptyCellValue_"]
   n_fn_operationPerfEnd_e8690533ce71fc8b8dcc3b8f4e627fe2["operationPerfEnd_"]
   n_fn_readEnergyMaskStatus_c1be4e41ce404524599676ddf6b3a5f5["readEnergyMaskStatus_"]
   n_fn_readFilterInputData_cd2e51c9ed7bb546308fc816a3c5e5d1["readFilterInputData_"]
   n_fn_refreshAllFiltersAndRanks_4d81112e675113fa4d11eedc5b752797["refreshAllFiltersAndRanks"]
-  n_fn_refreshAllFiltersOnly_cb44666c21ba1d50bc67ff1617549db9["refreshAllFiltersOnly"]
-  n_fn_refreshFiltersAndRanks_4d124f8907243be7ee3f536ca857c09c["refreshFiltersAndRanks"]
   n_fn_triggerPerfStart_de38b15a830a8ad5ea9a979a1ce53414["triggerPerfStart_"]
   n_fn_validateEnergyMaskLayout_716fbd8a0ab6683a3f38f85feb283b97["validateEnergyMaskLayout_"]
   n_fn_withProjectLock_f83b720139951e454bbeb8b0487d5e0c["withProjectLock"]
+  n_fn_readEnergyMaskStatus_c1be4e41ce404524599676ddf6b3a5f5 -->|CALL| n_fn_getEnergyMaskColumn_60a841ec7536ca56cf61eeb495fa0c6d
+  n_fn_readEnergyMaskStatus_c1be4e41ce404524599676ddf6b3a5f5 -->|CALL| n_fn_isEmptyCellValue_2e188c42505569f00074458c0e7e4bad
+  n_fn_readEnergyMaskStatus_c1be4e41ce404524599676ddf6b3a5f5 -->|CALL| n_fn_isEmptyCellValue_2e188c42505569f00074458c0e7e4bad
   n_fn_readEnergyMaskStatus_c1be4e41ce404524599676ddf6b3a5f5 -->|CALL| n_fn_validateEnergyMaskLayout_716fbd8a0ab6683a3f38f85feb283b97
   n_fn_readFilterInputData_cd2e51c9ed7bb546308fc816a3c5e5d1 -->|CALL| n_fn_filterPerfStep_adddc0a311cd4c0f61a0ab206f93ac2a
   n_fn_readFilterInputData_cd2e51c9ed7bb546308fc816a3c5e5d1 -->|CALL| n_fn_getBottomN_c3b701cc4d573f6ad46f9058c5b95a4d
@@ -137,27 +139,25 @@ flowchart LR
   n_fn_refreshAllFiltersAndRanks_4d81112e675113fa4d11eedc5b752797 -->|CALL| n_fn_operationPerfEnd_e8690533ce71fc8b8dcc3b8f4e627fe2
   n_fn_refreshAllFiltersAndRanks_4d81112e675113fa4d11eedc5b752797 -->|CALL| n_fn_triggerPerfStart_de38b15a830a8ad5ea9a979a1ce53414
   n_fn_refreshAllFiltersAndRanks_4d81112e675113fa4d11eedc5b752797 -->|CALL| n_fn_withProjectLock_f83b720139951e454bbeb8b0487d5e0c
-  n_fn_refreshAllFiltersOnly_cb44666c21ba1d50bc67ff1617549db9 -->|CALL| n_fn_operationPerfEnd_e8690533ce71fc8b8dcc3b8f4e627fe2
-  n_fn_refreshAllFiltersOnly_cb44666c21ba1d50bc67ff1617549db9 -->|CALL| n_fn_triggerPerfStart_de38b15a830a8ad5ea9a979a1ce53414
-  n_fn_refreshAllFiltersOnly_cb44666c21ba1d50bc67ff1617549db9 -->|CALL| n_fn_withProjectLock_f83b720139951e454bbeb8b0487d5e0c
-  n_fn_refreshFiltersAndRanks_4d124f8907243be7ee3f536ca857c09c -->|CALL| n_fn_operationPerfEnd_e8690533ce71fc8b8dcc3b8f4e627fe2
 ```
 
-## filtering — diagram 12/73 (11 edges)
+## filtering — diagram 12/73 (12 edges)
 
 ```mermaid
 flowchart LR
   n_fn_filterPerfStep_adddc0a311cd4c0f61a0ab206f93ac2a["filterPerfStep_"]
   n_fn_operationPerfEnd_e8690533ce71fc8b8dcc3b8f4e627fe2["operationPerfEnd_"]
+  n_fn_refreshAllFiltersOnly_cb44666c21ba1d50bc67ff1617549db9["refreshAllFiltersOnly"]
   n_fn_refreshFiltersAndRanks_4d124f8907243be7ee3f536ca857c09c["refreshFiltersAndRanks"]
   n_fn_resetFilters_50d2236abe71986b8498e3cb6acf07b8["resetFilters"]
   n_fn_resolvePreviousPhysicalVisibility_1a66727843c9be286d89708e36023e53["resolvePreviousPhysicalVisibility_"]
   n_fn_saveFilterVisibility_79aae963ecfec6ff94b50de87f6765f6["saveFilterVisibility_"]
-  n_fn_saveManualHiddenRows_9a0a4c00ca396d7b60ff8510b3cf010c["saveManualHiddenRows"]
   n_fn_triggerPerfStart_de38b15a830a8ad5ea9a979a1ce53414["triggerPerfStart_"]
-  n_fn_updateRowsVisibility_4bdaf98ed983836908e0473a62fe3ef2["updateRowsVisibility"]
-  n_fn_updateVisibleRowsState_5092f8f23e06e714d76419df64df3403["updateVisibleRowsState"]
   n_fn_withProjectLock_f83b720139951e454bbeb8b0487d5e0c["withProjectLock"]
+  n_fn_refreshAllFiltersOnly_cb44666c21ba1d50bc67ff1617549db9 -->|CALL| n_fn_operationPerfEnd_e8690533ce71fc8b8dcc3b8f4e627fe2
+  n_fn_refreshAllFiltersOnly_cb44666c21ba1d50bc67ff1617549db9 -->|CALL| n_fn_triggerPerfStart_de38b15a830a8ad5ea9a979a1ce53414
+  n_fn_refreshAllFiltersOnly_cb44666c21ba1d50bc67ff1617549db9 -->|CALL| n_fn_withProjectLock_f83b720139951e454bbeb8b0487d5e0c
+  n_fn_refreshFiltersAndRanks_4d124f8907243be7ee3f536ca857c09c -->|CALL| n_fn_operationPerfEnd_e8690533ce71fc8b8dcc3b8f4e627fe2
   n_fn_refreshFiltersAndRanks_4d124f8907243be7ee3f536ca857c09c -->|CALL| n_fn_triggerPerfStart_de38b15a830a8ad5ea9a979a1ce53414
   n_fn_refreshFiltersAndRanks_4d124f8907243be7ee3f536ca857c09c -->|CALL| n_fn_withProjectLock_f83b720139951e454bbeb8b0487d5e0c
   n_fn_resetFilters_50d2236abe71986b8498e3cb6acf07b8 -->|CALL| n_fn_operationPerfEnd_e8690533ce71fc8b8dcc3b8f4e627fe2
@@ -166,7 +166,4 @@ flowchart LR
   n_fn_resolvePreviousPhysicalVisibility_1a66727843c9be286d89708e36023e53 -->|CALL| n_fn_filterPerfStep_adddc0a311cd4c0f61a0ab206f93ac2a
   n_fn_saveFilterVisibility_79aae963ecfec6ff94b50de87f6765f6 -->|CALL| n_fn_filterPerfStep_adddc0a311cd4c0f61a0ab206f93ac2a
   n_fn_saveFilterVisibility_79aae963ecfec6ff94b50de87f6765f6 -->|CALL| n_fn_filterPerfStep_adddc0a311cd4c0f61a0ab206f93ac2a
-  n_fn_saveFilterVisibility_79aae963ecfec6ff94b50de87f6765f6 -->|CALL| n_fn_updateRowsVisibility_4bdaf98ed983836908e0473a62fe3ef2
-  n_fn_saveFilterVisibility_79aae963ecfec6ff94b50de87f6765f6 -->|CALL| n_fn_updateVisibleRowsState_5092f8f23e06e714d76419df64df3403
-  n_fn_saveManualHiddenRows_9a0a4c00ca396d7b60ff8510b3cf010c -->|CALL| n_fn_withProjectLock_f83b720139951e454bbeb8b0487d5e0c
 ```

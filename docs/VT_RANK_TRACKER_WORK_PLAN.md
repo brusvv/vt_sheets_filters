@@ -859,3 +859,7 @@ PR #21 stays Draft. No production renderer or Apps Script .gs runtime change.
 ### C.4.3 — Final Architecture Acceptance status (2026-12-30)
 
 C.4 stays **open**. Required before acceptance: (1) add edges for calls to local functions and regenerate artifacts; (2) run the interactive graph workflow on the accepted head (a Draft PR into `fix/graph-rendering-and-docs` triggers it); (3) decide whether full-graph and Overview readability are accepted limitations. `PROJECT_ROADMAP` is not present in this branch; this file is the current plan.
+
+### C.4.3.6 status (2026-12-31)
+
+Item (1) of C.4.3 is done: local function calls are in the graph. C.4 stays **open** until CI, including the interactive graph workflow, passes on the accepted head and the full-graph and Overview readability limits are decided.
