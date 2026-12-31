@@ -16,7 +16,7 @@ This document records the P0 source snapshot and its evidence. Tooling-only comm
 - PR #23 consolidates the interactive graph, C.4.3.6 local-call completeness, and AI Architecture Intelligence foundation.
 - The source snapshot contains 35 Apps Script `.gs` files. There are currently no standalone `.js` files; the 68 `.cjs` files are Node tooling and tests and are not yet part of the Apps Script call graph.
 - No Apps Script runtime files or `appsscript.json` were changed by the P0 tooling work.
-- The graph AST scope is explicitly `.gs` only. A separate inventory-only manifest now records 68 JavaScript `.cjs` files, 5 JSON configuration files, 41 test-tree files, and 35 Markdown documentation files. These are discoverable in graph sourceInventory metadata but are not yet AST-linked or represented as dependency edges.
+- The dependency graph edge scope is explicitly `.gs` only. A separate inventory manifest records 68 JavaScript `.cjs` files, 5 JSON configuration files, 41 test-tree files, and 35 Markdown documentation files. JavaScript files now also have a module-scoped AST inventory of local/external imports and declared exports; it does not create cross-module call edges. JSON configuration, tests, and documentation remain file-inventory records.
 
 ## 2. Generated graph snapshot
 
@@ -104,7 +104,7 @@ The PR description references `REPORT-C436.md`, but that path was not found in t
 
 ## 6. Current architecture-data limitations
 
-1. AST dependency extraction and graph edges still cover only Apps Script `.gs` files. The other project categories are now listed in inventory metadata, but are not yet AST-linked or represented as graph nodes/edges.
+1. Dependency graph edges still cover only Apps Script `.gs` files. JavaScript `.cjs`/`.js`/`.mjs` files have a separate AST module inventory for imports and exports, but are not merged into the Apps Script call graph and do not produce cross-module `CALL` edges. JSON configuration, tests, and documentation remain file-inventory records.
 2. The CLI provides bounded `search`, `callers`, `callees`, `file`, `impact`, `path`, `cycles`, and `context` commands. `path` now enforces `--depth` and reports when a negative result is incomplete because of the depth bound.
 3. Impact reports direct/transitive layers, subsystem groups, resources, file-level config, test hints, and uncertain relations. Evidence records carry the dependency path back to the selected target.
 4. `READS` / `WRITES` remain explicitly curated contracts (20 edges), not complete AST-derived state-flow analysis.
