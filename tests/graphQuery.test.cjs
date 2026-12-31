@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
   validateGraph, resolveNode, parseOptions, querySearch, queryConnections,
-  queryFile, queryImpact, queryPath, queryCycles, runQuery
+  queryFile, queryImpact, queryContext, queryPath, queryCycles, runQuery
 } = require('../tools/graph-query.cjs');
 
 function fixture() {
@@ -117,6 +117,7 @@ test('CLI argument parser enforces bounded depth and result limits', () => {
   assert.deepEqual(parseOptions(['alpha', '--limit', '5', '--depth', '2']).positional, ['alpha']);
   assert.throws(() => parseOptions(['--limit', '201']), /--limit/);
   assert.throws(() => parseOptions(['--depth', '9']), /--depth/);
+  assert.throws(() => parseOptions(['--mode', 'verbose']), /--mode/);
   assert.throws(() => runQuery(fixture(), 'unknown', [], {limit: 10}), /Unknown command/);
 });
 
@@ -145,4 +146,18 @@ test('query CLI impact and path work on committed project graph', () => {
   const path = queryPath(graph, 'fn:applyFilters', 'fn:buildFilterVisibility_', {limit: 20, allRelations: false});
   assert.equal(path.found, true);
   assert.ok(path.path.every(edge => ['CALL', 'CALLBACK'].includes(edge.type)));
+});
+
+test('agent context supports bounded summary and full evidence modes', () => {
+  const graph = fixture();
+  const summary = queryContext(graph, 'fn:c', {depth: 2, limit: 1, allRelations: false, mode: 'summary'});
+  assert.equal(summary.command, 'context');
+  assert.equal(summary.mode, 'summary');
+  assert.equal(summary.node.id, 'fn:c');
+  assert.ok(summary.counts.callers >= 1);
+  assert.equal(summary.impact, undefined);
+  const full = queryContext(graph, 'fn:c', {depth: 2, limit: 1, allRelations: false, mode: 'full'});
+  assert.equal(full.mode, 'full');
+  assert.ok(full.impact);
+  assert.ok(full.impact.uncertain.items.length <= 1);
 });
