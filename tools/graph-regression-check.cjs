@@ -31,6 +31,14 @@ function checkRegression(baseline, inventory, graph) {
     failures.push('Source extension scope changed: ' + JSON.stringify(inventory.sourceExtensions || []) +
       ' !== baseline ' + JSON.stringify(baseline.sourceExtensions));
   }
+  if (baseline.projectFileInventoryCounts) {
+    const current = Object.fromEntries(Object.entries(inventory.projectFileInventory || {})
+      .filter(([, value]) => Array.isArray(value)).map(([key, value]) => [key, value.length]));
+    if (JSON.stringify(current) !== JSON.stringify(baseline.projectFileInventoryCounts)) {
+      failures.push('Project file inventory counts changed: ' + JSON.stringify(current) +
+        ' !== baseline ' + JSON.stringify(baseline.projectFileInventoryCounts));
+    }
+  }
   if (inventory.cycles.length > baseline.maxDirectCallCycles) {
     failures.push('Direct Identifier call cycles: ' + inventory.cycles.length +
       ' > allowed ' + baseline.maxDirectCallCycles);

@@ -84,3 +84,15 @@ test('regression gate rejects source changes until the provenance baseline is re
   assert.equal(result.ok, false);
   assert.match(result.failures.join('\n'), /Source content fingerprint changed/);
 });
+
+test('regression gate rejects project file inventory drift until baseline refresh', () => {
+  const inventory = buildInventory();
+  const graph = buildGraph(inventory);
+  const changedBaseline = {
+    ...baseline,
+    projectFileInventoryCounts: {...baseline.projectFileInventoryCounts, javascriptFiles: 999}
+  };
+  const result = checkRegression(changedBaseline, inventory, graph);
+  assert.equal(result.ok, false);
+  assert.match(result.failures.join('\n'), /Project file inventory counts changed/);
+});

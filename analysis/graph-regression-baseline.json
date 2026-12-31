@@ -17,5 +17,11 @@
   "sourceExtensions": [
     ".gs"
   ],
-  "sourceFiles": 35
+  "sourceFiles": 35,
+  "projectFileInventoryCounts": {
+    "javascriptFiles": 68,
+    "configurationFiles": 5,
+    "testFiles": 41,
+    "documentationFiles": 35
+  }
 }
