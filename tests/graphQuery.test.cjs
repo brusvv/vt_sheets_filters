@@ -98,3 +98,27 @@ test('CLI argument parser enforces bounded depth and result limits', () => {
   assert.throws(() => parseOptions(['--depth', '9']), /--depth/);
   assert.throws(() => runQuery(fixture(), 'unknown', [], {limit: 10}), /Unknown command/);
 });
+
+
+test('query CLI can search and inspect the committed project graph', () => {
+  const {loadGraph} = require('../tools/graph-query.cjs');
+  const graph = loadGraph();
+  const search = querySearch(graph, 'applyFilters', {limit: 10});
+  assert.ok(search.nodes.some(node => node.id === 'fn:applyFilters'));
+  const callees = queryConnections(graph, 'fn:applyFilters', 'callees', {limit: 100, allRelations: false});
+  assert.ok(callees.total > 0);
+  assert.ok(callees.connections.every(item => ['CALL', 'CALLBACK'].includes(item.edge.type)));
+  const file = queryFile(graph, 'filtering/filters.gs', {limit: 100});
+  assert.ok(file.totalEdges > 0);
+});
+
+test('query CLI impact and path work on committed project graph', () => {
+  const {loadGraph} = require('../tools/graph-query.cjs');
+  const graph = loadGraph();
+  const impact = queryImpact(graph, 'fn:buildFilterVisibility_', {depth: 3, limit: 100});
+  assert.ok(impact.totalDependents > 0);
+  assert.ok(impact.layers.every(layer => layer.items.every(item => item.path.length === layer.depth)));
+  const path = queryPath(graph, 'fn:applyFilters', 'fn:buildFilterVisibility_', {limit: 20, allRelations: false});
+  assert.equal(path.found, true);
+  assert.ok(path.path.every(edge => ['CALL', 'CALLBACK'].includes(edge.type)));
+});
