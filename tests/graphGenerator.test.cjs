@@ -301,3 +301,14 @@ test('graph edges have valid endpoints, source locations, and complete call-site
   assert.equal(graph.diagnostics.duplicateNodeIds, 0);
   assert.equal(graph.diagnostics.duplicateEdges, 0);
 });
+
+test('graph records a deterministic source-content fingerprint and explicit source scope', () => {
+  const first = buildInventory();
+  const second = buildInventory();
+  assert.match(first.sourceFingerprint, /^[a-f0-9]{32}$/);
+  assert.equal(first.sourceFingerprint, second.sourceFingerprint);
+  assert.deepEqual(first.sourceExtensions, ['.gs']);
+  const graph = buildGraph(first);
+  assert.equal(graph.sourceInventory.sourceFingerprint, first.sourceFingerprint);
+  assert.deepEqual(graph.sourceInventory.sourceExtensions, ['.gs']);
+});

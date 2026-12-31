@@ -255,6 +255,8 @@ function buildGraph(inventory) {
     generatedBy: 'tools/graph-generator.cjs',
     sourceInventory: {
       parser: inventory.parser,
+      sourceFingerprint: inventory.sourceFingerprint,
+      sourceExtensions: inventory.sourceExtensions || ['.gs'],
       sourceFiles: inventory.counts.sourceFiles,
       globalDefinitions: inventory.counts.globalDefinitions,
       directCalls: inventory.counts.directCalls,

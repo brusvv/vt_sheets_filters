@@ -230,6 +230,21 @@ function lineAt(source, offset) {
   return source.slice(0, offset).split('\n').length;
 }
 
+function sourceFingerprint(parsed) {
+  const mask = 0xffffffffffffffffn;
+  const seeds = [0xcbf29ce484222325n, 0x84222325cbf29ce4n];
+  const input = parsed.slice().sort((a, b) => a.file.localeCompare(b.file))
+    .map(item => item.file + '\0' + item.source + '\0').join('');
+  return seeds.map(seed => {
+    let hash = seed;
+    for (let i = 0; i < input.length; i++) {
+      hash ^= BigInt(input.charCodeAt(i));
+      hash = (hash * 0x100000001b3n) & mask;
+    }
+    return hash.toString(16).padStart(16, '0');
+  }).join('');
+}
+
 // Graph identity of every function in one file. Nested functions that share a
 // name get an @line suffix so that each call can point at its exact target.
 function functionIds(ast, file, globalNames) {
@@ -442,6 +457,8 @@ function buildInventory() {
     schemaVersion: 1,
     parser: {name: 'acorn', version: require('acorn/package.json').version, ecmaVersion: 'latest', sourceType: 'script'},
     scope: 'Apps Script .gs files share a global project namespace; directory paths are labels only.',
+    sourceFingerprint: sourceFingerprint(parsed),
+    sourceExtensions: ['.gs'],
     counts: {sourceFiles: files.length, globalDefinitions: globals.length, uniqueGlobalNames: unique.size, directCalls: calls.length, localCalls: localCalls.length, resolvedCalls: resolvedCalls.length, unresolvedIdentifierCalls: unresolved.length, dynamicCalls: dynamicCalls.length, callbacks: callbacks.length, callbackKinds: Object.fromEntries([...new Set(callbacks.map(item => item.kind))].sort().map(kind => [kind, callbacks.filter(item => item.kind === kind).length]))},
     files,
     globals,
