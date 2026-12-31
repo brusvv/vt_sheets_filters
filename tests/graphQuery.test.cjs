@@ -27,7 +27,7 @@ function fixture() {
     {type: 'CALL', from: 'fn:b', to: 'fn:c', file: 'b.gs', line: 3, column: 2, start: 10, end: 14, confidence: 'static-local-binding'},
     {type: 'DYNAMIC', from: 'fn:c', to: 'dyn:c:9', file: 'c.gs', line: 9, column: 1, start: 40, end: 50, confidence: 'unresolved-callee'},
     {type: 'MEMBER_CALL', from: 'fn:b', to: 'member:obj.save', file: 'b.gs', line: 4, column: 0, start: 15, end: 25, confidence: 'static-member-name', resolution: 'unresolved-target-kind'},
-    {type: 'CALLBACK', from: 'entry:unknown', to: 'dyn:c:9', file: 'c.gs', line: 10, confidence: 'dynamic-target'},
+    {type: 'CALLBACK', from: 'fn:c', to: 'dyn:c:9', file: 'c.gs', line: 10, confidence: 'dynamic-target'},
     {type: 'READS', from: 'fn:b', to: 'resource:sheet:state', file: 'b.gs', line: 5, confidence: 'explicit-data-contract', evidence: 'Reads shared state.'},
     {type: 'CONFIG', from: 'file:b.gs', to: 'config:CONFIG.mode', file: 'b.gs', line: 6, confidence: 'static-member-path'},
     {type: 'TESTS', from: 'test:beta', to: 'fn:b', file: 'tests/beta.test.cjs', line: 8, confidence: 'name-mention-only'},
