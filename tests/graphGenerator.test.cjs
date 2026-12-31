@@ -310,6 +310,7 @@ test('graph records a deterministic source-content fingerprint and explicit sour
   assert.deepEqual(first.sourceExtensions, ['.gs']);
   const graph = buildGraph(first);
   assert.equal(graph.sourceInventory.sourceFingerprint, first.sourceFingerprint);
+  assert.equal(graph.sourceInventory.sourceRevision, require('../analysis/graph-regression-baseline.json').sourceRevision);
   assert.deepEqual(graph.sourceInventory.sourceExtensions, ['.gs']);
 });
 

@@ -22,6 +22,12 @@ function checkRegression(baseline, inventory, graph) {
     !allowedCallbacks.has(callbackKey(item))
   );
 
+  if (!baseline.sourceRevision) {
+    failures.push('Baseline sourceRevision is missing; exact source snapshot SHA is required.');
+  }
+  if (graph.sourceInventory?.sourceRevision !== baseline.sourceRevision) {
+    failures.push('Graph source revision does not match the regression baseline.');
+  }
   if (baseline.sourceFingerprint && inventory.sourceFingerprint !== baseline.sourceFingerprint) {
     failures.push('Source content fingerprint changed: ' + inventory.sourceFingerprint +
       ' !== baseline ' + baseline.sourceFingerprint);

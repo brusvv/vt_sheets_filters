@@ -96,3 +96,12 @@ test('regression gate rejects project file inventory drift until baseline refres
   assert.equal(result.ok, false);
   assert.match(result.failures.join('\n'), /Project file inventory counts changed/);
 });
+
+test('regression gate requires the graph to declare the exact baseline source revision', () => {
+  const inventory = buildInventory();
+  const graph = buildGraph(inventory);
+  const changedGraph = {...graph, sourceInventory: {...graph.sourceInventory, sourceRevision: '0'.repeat(40)}};
+  const result = checkRegression(baseline, inventory, changedGraph);
+  assert.equal(result.ok, false);
+  assert.match(result.failures.join('\n'), /Graph source revision does not match/);
+});

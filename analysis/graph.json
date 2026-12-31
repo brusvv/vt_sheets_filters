@@ -8,6 +8,7 @@
       "ecmaVersion": "latest",
       "sourceType": "script"
     },
+    "sourceRevision": "157f74c55c4ecea68d723dc666e62289da2b030f",
     "sourceFingerprint": "c3ed9ed3cabc38f317dfb89858762f10",
     "sourceExtensions": [
       ".gs"

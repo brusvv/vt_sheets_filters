@@ -4,6 +4,7 @@
 **Baseline date:** 2026-12-31  
 **Baseline source branch:** `feat/ai-architecture-intelligence`  
 **Source snapshot reference:** `157f74c55c4ecea68d723dc666e62289da2b030f`  
+**Graph provenance:** `analysis/graph.json` embeds this exact source revision plus the source-content fingerprint; the regression gate verifies both.  
 **Consolidated PR:** [#23](https://github.com/brusvv/vt_sheets_filters/pull/23)  
 **PR base:** `fix/graph-rendering-and-docs` at `c150a3e89cb7126c0a9f75012e0963a6dfb7e363`
 

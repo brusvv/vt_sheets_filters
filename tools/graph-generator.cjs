@@ -14,6 +14,7 @@ const ROOT = path.resolve(__dirname, '..');
 const JSON_OUT = path.join(ROOT, 'analysis', 'graph.json');
 const GRAPH_DOCS_DIR = path.join(ROOT, 'docs', 'graphs');
 const LEGACY_MD_OUT = path.join(ROOT, 'docs', 'GENERATED_DEPENDENCY_GRAPH.md');
+const REGRESSION_BASELINE = require('../analysis/graph-regression-baseline.json');
 
 function subsystem(file) {
   return file.split('/')[0] || 'root';
@@ -255,6 +256,7 @@ function buildGraph(inventory) {
     generatedBy: 'tools/graph-generator.cjs',
     sourceInventory: {
       parser: inventory.parser,
+      sourceRevision: REGRESSION_BASELINE.sourceRevision || null,
       sourceFingerprint: inventory.sourceFingerprint,
       sourceExtensions: inventory.sourceExtensions || ['.gs'],
       projectFileInventory: inventory.projectFileInventory,
