@@ -1,0 +1,51 @@
+# Architecture graph query CLI
+
+The graph query CLI gives coding agents bounded, machine-readable access to the generated dependency graph. It reads `analysis/graph.json` only and never executes Apps Script sources.
+
+## Commands
+
+Run from the repository root:
+
+```sh
+npm run graph:query -- search applyFilters
+npm run graph:query -- callers fn:applyFilters
+npm run graph:query -- callees fn:applyFilters
+npm run graph:query -- file filtering/filters.gs
+npm run graph:query -- impact fn:applyFilters --depth 4
+npm run graph:query -- path fn:applyFilters fn:buildFilterVisibility_
+npm run graph:query -- cycles
+```
+
+All commands return JSON by default. Use `--format text` for a compact human-readable rendering.
+
+## Selectors
+
+A selector may be an exact graph node ID or a unique node label. If a label matches multiple nodes, the CLI fails with candidate IDs instead of choosing one arbitrarily. Use `search` first to discover stable IDs.
+
+## Output and safety bounds
+
+- `--limit N`: 1–200 returned items (default 30).
+- `--depth N`: impact traversal depth 0–8 (default 3).
+- `--all-relations`: opt into relations beyond proven CALL/CALLBACK for connection/path exploration.
+- JSON output includes stable node IDs, relation types, source paths and positions, confidence, and resolution metadata where available.
+- Truncated outputs include totals and a `truncated` indicator.
+
+## Relation semantics
+
+- `callers` and `callees` default to `CALL` and `CALLBACK` only.
+- `impact` walks reverse proven `CALL`/`CALLBACK` dependencies. Each dependent carries an ordered source-evidence path back to the selected target.
+- `impact.uncertain` lists outgoing `DYNAMIC` sites and unresolved `MEMBER_CALL` expressions owned by the impacted nodes. These are review leads, not proven dependencies.
+- `path` defaults to directed proven `CALL`/`CALLBACK` relations. `--all-relations` can include inventory-only and data/config relations; such a path must not be interpreted as a proven runtime call chain.
+- `cycles` reports strongly connected components formed by proven `CALL` edges only.
+- `file` reports edges whose recorded source site is in that exact repository-relative path.
+
+The absence of a path or edge is not proof of independence. Dynamic calls, unresolved member targets, runtime-generated names, external spreadsheet formulas, and incomplete test evidence remain limitations of the underlying analyzer.
+
+## Agent workflow
+
+1. Run `search` to identify the exact node ID.
+2. Run `callers` and `callees` to inspect immediate proven relations.
+3. Run `impact` before editing a symbol; inspect every path and the uncertain list.
+4. Run `file` to inspect all graph relations originating in a touched file.
+5. Run `path` or `cycles` for targeted structural questions.
+6. Use source files and tests to validate conclusions. Query results prioritize context; they do not replace reading relevant implementation or running the full test suite.
