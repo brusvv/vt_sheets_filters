@@ -50,8 +50,8 @@ function collectProjectFileInventory() {
   const sorted = items => items.sort((a, b) => a.localeCompare(b));
   return {
     mode: 'inventory-only; files outside the .gs set are not yet AST-linked',
-    javascriptFiles: sorted(files.filter(file => /\\.(?:js|mjs|cjs)$/i.test(file))),
-    configurationFiles: sorted(files.filter(file => /\\.json$/i.test(file) &&
+    javascriptFiles: sorted(files.filter(file => /\.(?:js|mjs|cjs)$/i.test(file))),
+    configurationFiles: sorted(files.filter(file => /\.json$/i.test(file) &&
       !file.startsWith('tests/') && file !== 'analysis/graph.json')),
     testFiles: sorted(files.filter(file => file.startsWith('tests/'))),
     documentationFiles: sorted(files.filter(file => file.endsWith('.md') &&
