@@ -59,6 +59,121 @@ function collectProjectFileInventory() {
   };
 }
 
+function collectModuleInventory(files) {
+  const javascriptFiles = files.javascriptFiles || [];
+  const modules = [];
+  const imports = [];
+  const exports = [];
+  const unresolved = [];
+  const candidatesFor = target => [target, target + '.cjs', target + '.js', target + '.mjs', target + '.json',
+    path.join(target, 'index.cjs'), path.join(target, 'index.js'), path.join(target, 'index.mjs')];
+  function resolveLocal(file, specifier) {
+    if (!specifier.startsWith('.')) return null;
+    const base = path.resolve(ROOT, path.dirname(file), specifier);
+    for (const candidate of candidatesFor(base)) {
+      if (!candidate.startsWith(ROOT + path.sep)) continue;
+      if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+        return path.relative(ROOT, candidate).replace(/\\/g, '/');
+      }
+    }
+    return null;
+  }
+  for (const file of javascriptFiles) {
+    const source = fs.readFileSync(path.join(ROOT, file), 'utf8');
+    const extension = path.extname(file).toLowerCase();
+    const sourceType = extension === '.mjs' ? 'module' : 'script';
+    let ast;
+    try {
+      ast = acorn.parse(source, {ecmaVersion: 'latest', sourceType, locations: true});
+    } catch (error) {
+      throw new Error('JavaScript module AST parse failed in ' + file + ':' +
+        error.loc?.line + ':' + error.loc?.column + ' ' + error.message);
+    }
+    const moduleRecord = {file, format: extension === '.cjs' ? 'commonjs' : sourceType};
+    modules.push(moduleRecord);
+    function visit(node) {
+      if (!node || typeof node !== 'object' || typeof node.type !== 'string') return;
+      if (node.type === 'CallExpression' && node.callee?.type === 'Identifier' &&
+          node.callee.name === 'require' && node.arguments?.length === 1 &&
+          node.arguments[0].type === 'Literal' && typeof node.arguments[0].value === 'string') {
+        const specifier = node.arguments[0].value;
+        const targetFile = resolveLocal(file, specifier);
+        const record = {from: file, specifier, kind: 'require', line: node.loc.start.line,
+          column: node.loc.start.column, start: node.start, end: node.end,
+          resolution: targetFile ? 'resolved-local' : specifier.startsWith('.') ? 'unresolved-local' : 'external-package'};
+        if (targetFile) record.to = targetFile;
+        imports.push(record);
+        if (record.resolution === 'unresolved-local') unresolved.push(record);
+      }
+      if (node.type === 'ImportDeclaration' || node.type === 'ExportNamedDeclaration' ||
+          node.type === 'ExportAllDeclaration') {
+        const specifier = node.source?.value;
+        if (typeof specifier === 'string') {
+          const targetFile = resolveLocal(file, specifier);
+          const record = {from: file, specifier, kind: node.type, line: node.loc.start.line,
+            column: node.loc.start.column, start: node.start, end: node.end,
+            resolution: targetFile ? 'resolved-local' : specifier.startsWith('.') ? 'unresolved-local' : 'external-package'};
+          if (targetFile) record.to = targetFile;
+          imports.push(record);
+          if (record.resolution === 'unresolved-local') unresolved.push(record);
+        }
+      }
+      if (node.type === 'AssignmentExpression') {
+        const left = node.left;
+        let exportedName = null;
+        if (left?.type === 'MemberExpression' && !left.computed &&
+            left.object?.type === 'Identifier' && left.object.name === 'exports') {
+          exportedName = left.property.name;
+        } else if (left?.type === 'MemberExpression' && !left.computed &&
+            left.object?.type === 'MemberExpression' && !left.object.computed &&
+            left.object.object?.type === 'Identifier' && left.object.object.name === 'module' &&
+            left.object.property.name === 'exports') {
+          exportedName = left.property.name;
+        } else if (left?.type === 'MemberExpression' && !left.computed &&
+            left.object?.type === 'Identifier' && left.object.name === 'module' &&
+            left.property.name === 'exports') {
+          exportedName = '*';
+        }
+        if (exportedName) exports.push({file, name: exportedName, kind: 'commonjs-assignment',
+          line: node.loc.start.line, column: node.loc.start.column, start: node.start, end: node.end});
+      }
+      if (node.type === 'ExportNamedDeclaration' || node.type === 'ExportDefaultDeclaration') {
+        const declaration = node.declaration;
+        const names = [];
+        if (node.type === 'ExportDefaultDeclaration') names.push('default');
+        else if (declaration?.id?.name) names.push(declaration.id.name);
+        else if (declaration?.type === 'VariableDeclaration') {
+          declaration.declarations.forEach(item => {
+            if (item.id.type === 'Identifier') names.push(item.id.name);
+          });
+        }
+        (node.specifiers || []).forEach(item => {
+          if (item.exported) names.push(item.exported.name || item.exported.value);
+        });
+        names.forEach(name => exports.push({file, name, kind: 'esm-export',
+          line: node.loc.start.line, column: node.loc.start.column, start: node.start, end: node.end}));
+      }
+      for (const value of Object.values(node)) {
+        if (Array.isArray(value)) value.forEach(visit);
+        else if (value && typeof value === 'object') visit(value);
+      }
+    }
+    visit(ast);
+  }
+  const sortBy = (a, b) => a.from.localeCompare(b.from) ||
+    (a.line || 0) - (b.line || 0) || (a.start || 0) - (b.start || 0) ||
+    String(a.name || a.specifier || '').localeCompare(String(b.name || b.specifier || ''));
+  imports.sort(sortBy);
+  exports.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line || a.start - b.start || a.name.localeCompare(b.name));
+  unresolved.sort(sortBy);
+  modules.sort((a, b) => a.file.localeCompare(b.file));
+  return {scope: 'JavaScript module-local inventory only; no cross-module CALL edges are inferred.',
+    counts: {modules: modules.length, imports: imports.length, resolvedLocalImports: imports.filter(item => item.resolution === 'resolved-local').length,
+      externalImports: imports.filter(item => item.resolution === 'external-package').length,
+      unresolvedLocalImports: unresolved.length, exports: exports.length},
+    modules, imports, exports, unresolvedLocalImports: unresolved};
+}
+
 function propertyName(node) {
   if (!node) return null;
   if (node.type === 'Identifier') return node.name;
@@ -479,8 +594,11 @@ function buildInventory() {
     }
   }
 
+  const moduleInventory = collectModuleInventory(collectProjectFileInventory());
+
   return {
     schemaVersion: 1,
+    moduleInventory,
     parser: {name: 'acorn', version: require('acorn/package.json').version, ecmaVersion: 'latest', sourceType: 'script'},
     scope: 'Apps Script .gs files share a global project namespace; directory paths are labels only.',
     sourceFingerprint: sourceFingerprint(parsed),
