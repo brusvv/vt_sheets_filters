@@ -1,0 +1,100 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {
+  validateGraph, resolveNode, parseOptions, querySearch, queryConnections,
+  queryFile, queryImpact, queryPath, queryCycles, runQuery
+} = require('../tools/graph-query.cjs');
+
+function fixture() {
+  const nodes = [
+    {id: 'fn:a', type: 'GLOBAL_SYMBOL', label: 'alpha', file: 'a.gs', subsystem: 'core'},
+    {id: 'fn:b', type: 'GLOBAL_SYMBOL', label: 'beta', file: 'b.gs', subsystem: 'core'},
+    {id: 'fn:c', type: 'GLOBAL_SYMBOL', label: 'gamma', file: 'c.gs', subsystem: 'ui'},
+    {id: 'fn:x', type: 'GLOBAL_SYMBOL', label: 'cycleX', file: 'x.gs', subsystem: 'test'},
+    {id: 'fn:y', type: 'GLOBAL_SYMBOL', label: 'cycleY', file: 'y.gs', subsystem: 'test'},
+    {id: 'dyn:c:9', type: 'DYNAMIC_CALL_SITE', label: 'handler()', file: 'c.gs', subsystem: 'ui'},
+    {id: 'member:obj.save', type: 'MEMBER_EXPRESSION_TARGET', label: 'obj.save', subsystem: 'member-expression'}
+  ];
+  const edges = [
+    {type: 'CALL', from: 'fn:a', to: 'fn:b', file: 'a.gs', line: 2, column: 0, start: 5, end: 9, confidence: 'static-identifier'},
+    {type: 'CALL', from: 'fn:b', to: 'fn:c', file: 'b.gs', line: 3, column: 2, start: 10, end: 14, confidence: 'static-local-binding'},
+    {type: 'DYNAMIC', from: 'fn:c', to: 'dyn:c:9', file: 'c.gs', line: 9, column: 1, start: 40, end: 50, confidence: 'unresolved-callee'},
+    {type: 'MEMBER_CALL', from: 'fn:b', to: 'member:obj.save', file: 'b.gs', line: 4, column: 0, start: 15, end: 25, confidence: 'static-member-name', resolution: 'unresolved-target-kind'},
+    {type: 'CALL', from: 'fn:x', to: 'fn:y', file: 'x.gs', line: 1, confidence: 'static-identifier'},
+    {type: 'CALL', from: 'fn:y', to: 'fn:x', file: 'y.gs', line: 1, confidence: 'static-identifier'}
+  ];
+  return {schemaVersion: 1, nodes, edges};
+}
+
+test('graph query validates schema and rejects dangling or duplicate node IDs', () => {
+  const graph = fixture();
+  assert.doesNotThrow(() => validateGraph(graph));
+  assert.throws(() => validateGraph({...graph, edges: [...graph.edges, {type: 'CALL', from: 'missing', to: 'fn:a'}]}), /invalid endpoint/);
+  assert.throws(() => validateGraph({...graph, nodes: [...graph.nodes, graph.nodes[0]]}), /duplicate node ID/);
+});
+
+test('node selectors support exact IDs and unique labels but reject ambiguity', () => {
+  const graph = fixture();
+  assert.equal(resolveNode(graph, 'fn:a').label, 'alpha');
+  assert.equal(resolveNode(graph, 'gamma').id, 'fn:c');
+  graph.nodes.push({id: 'fn:other', type: 'GLOBAL_SYMBOL', label: 'gamma'});
+  assert.throws(() => resolveNode(graph, 'gamma'), /Ambiguous selector/);
+});
+
+test('search returns deterministic bounded node matches', () => {
+  const result = querySearch(fixture(), 'core', {limit: 1});
+  assert.equal(result.total, 2);
+  assert.equal(result.nodes.length, 1);
+  assert.equal(result.truncated, true);
+});
+
+test('callers and callees default to proven CALL and CALLBACK relations only', () => {
+  const graph = fixture();
+  const callers = queryConnections(graph, 'fn:c', 'callers', {limit: 20, allRelations: false});
+  assert.deepEqual(callers.connections.map(item => item.node.id), ['fn:b']);
+  const callees = queryConnections(graph, 'fn:b', 'callees', {limit: 20, allRelations: false});
+  assert.deepEqual(callees.connections.map(item => item.node.id), ['fn:c']);
+  const all = queryConnections(graph, 'fn:b', 'callees', {limit: 20, allRelations: true});
+  assert.equal(all.connections.length, 2);
+});
+
+test('file query returns source-local nodes and edges with a hard result limit', () => {
+  const result = queryFile(fixture(), 'b.gs', {limit: 1});
+  assert.equal(result.totalEdges, 2);
+  assert.equal(result.edges.length, 1);
+  assert.equal(result.truncated, true);
+});
+
+test('impact reports direct and transitive dependents with directed evidence paths', () => {
+  const result = queryImpact(fixture(), 'fn:c', {depth: 3, limit: 20});
+  assert.equal(result.totalDependents, 2);
+  assert.equal(result.layers[0].items[0].node.id, 'fn:b');
+  assert.equal(result.layers[1].items[0].node.id, 'fn:a');
+  assert.deepEqual(result.layers[1].items[0].path.map(edge => edge.from), ['fn:a', 'fn:b']);
+  assert.ok(result.uncertain.some(item => item.owner.id === 'fn:c' && item.edge.type === 'DYNAMIC'));
+  assert.ok(result.uncertain.some(item => item.owner.id === 'fn:b' && item.edge.type === 'MEMBER_CALL'));
+});
+
+test('path finds directed proven paths and excludes unresolved member targets by default', () => {
+  const graph = fixture();
+  const found = queryPath(graph, 'fn:a', 'fn:c', {limit: 10, allRelations: false});
+  assert.equal(found.found, true);
+  assert.deepEqual(found.path.map(edge => edge.type), ['CALL', 'CALL']);
+  assert.equal(queryPath(graph, 'fn:b', 'member:obj.save', {limit: 10, allRelations: false}).found, false);
+  assert.equal(queryPath(graph, 'fn:b', 'member:obj.save', {limit: 10, allRelations: true}).found, true);
+});
+
+test('cycles reports strongly connected proven CALL components only', () => {
+  const result = queryCycles(fixture(), {limit: 10});
+  assert.equal(result.total, 1);
+  assert.deepEqual(result.cycles[0].nodes.map(node => node.id), ['fn:x', 'fn:y']);
+});
+
+test('CLI argument parser enforces bounded depth and result limits', () => {
+  assert.deepEqual(parseOptions(['alpha', '--limit', '5', '--depth', '2']).positional, ['alpha']);
+  assert.throws(() => parseOptions(['--limit', '201']), /--limit/);
+  assert.throws(() => parseOptions(['--depth', '9']), /--depth/);
+  assert.throws(() => runQuery(fixture(), 'unknown', [], {limit: 10}), /Unknown command/);
+});
