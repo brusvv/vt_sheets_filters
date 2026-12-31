@@ -84,7 +84,7 @@ test('impact reports direct and transitive dependents with directed evidence pat
   assert.deepEqual(result.layers[0].items.map(item => item.node.id), ['entry:static', 'fn:b']);
   assert.equal(result.layers[1].items[0].node.id, 'fn:a');
   assert.deepEqual(result.layers[1].items[0].path.map(edge => edge.from), ['fn:a', 'fn:b']);
-  assert.ok(result.uncertain.some(item => item.owner.id === 'fn:c' && item.edge.type === 'DYNAMIC'));
+  assert.ok(result.uncertain.items.some(item => item.owner.id === 'fn:c' && item.edge.type === 'DYNAMIC'));
   assert.ok(result.uncertain.some(item => item.owner.id === 'fn:b' && item.edge.type === 'MEMBER_CALL'));
   assert.ok(result.uncertain.some(item => item.edge.type === 'CALLBACK' && item.edge.confidence === 'dynamic-target'));
   assert.ok(result.resources.items.some(item => item.edge.type === 'READS' && item.resource.id === 'resource:sheet:state'));
