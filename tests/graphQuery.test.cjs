@@ -233,7 +233,9 @@ test('project inventory files are searchable and file queries identify inventory
   const search = querySearch(graph, 'graphQuery.test.cjs', {limit: 10});
   const fileNode = search.nodes.find(node => node.id === 'project-file:tests/graphQuery.test.cjs');
   assert.equal(fileNode.sourceKind, 'javascriptFiles');
+  assert.ok(fileNode.sourceKinds.includes('testFiles'));
   assert.equal(fileNode.analysisStatus, 'inventory-only');
+  assert.throws(() => resolveNode(graph, 'tests/graphQuery.test.cjs'), /inventory-only/);
   const result = queryFile(graph, 'tests/graphQuery.test.cjs', {limit: 20});
   assert.equal(result.inventoryOnly, true);
   assert.ok(result.nodes.some(node => node.id === 'project-file:tests/graphQuery.test.cjs'));
