@@ -223,7 +223,7 @@ function queryImpact(graph, selector, options) {
 }
 
 function queryContext(graph, selector, options) {
-  const index = indexes(graph), node = resolveNode(graph, selector);
+  const node = resolveNode(graph, selector);
   const incoming = queryConnections(graph, node.id, 'callers', options);
   const outgoing = queryConnections(graph, node.id, 'callees', options);
   const impact = queryImpact(graph, node.id, options);
