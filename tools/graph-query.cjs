@@ -66,20 +66,22 @@ function indexes(graph) {
 function projectFileNodes(graph) {
   const inventory = graph.sourceInventory?.projectFileInventory || {};
   const categories = ['javascriptFiles', 'configurationFiles', 'testFiles', 'documentationFiles'];
-  const nodes = [];
+  const byFile = new Map();
   for (const category of categories) {
     for (const file of inventory[category] || []) {
-      nodes.push({
-        id: 'project-file:' + file,
-        type: 'PROJECT_FILE',
-        label: file,
-        file,
-        sourceKind: category,
-        analysisStatus: 'inventory-only'
-      });
+      if (!byFile.has(file)) byFile.set(file, []);
+      byFile.get(file).push(category);
     }
   }
-  return nodes.sort((a, b) => a.id.localeCompare(b.id));
+  return [...byFile.entries()].map(([file, sourceKinds]) => ({
+    id: 'project-file:' + file,
+    type: 'PROJECT_FILE',
+    label: file,
+    file,
+    sourceKind: sourceKinds[0],
+    sourceKinds,
+    analysisStatus: 'inventory-only'
+  })).sort((a, b) => a.id.localeCompare(b.id));
 }
 
 function resolveNode(graph, selector) {
@@ -87,6 +89,9 @@ function resolveNode(graph, selector) {
   if (nodes.has(selector)) return nodes.get(selector);
   const matches = [...graph.nodes, ...projectFileNodes(graph)].filter(node =>
     node.label === selector || node.file === selector || node.id.endsWith(':' + selector));
+  if (matches.length === 1 && matches[0].type === 'PROJECT_FILE') {
+    throw new Error('"' + selector + '" is inventory-only and has no dependency edges. Use the file command for its file record.');
+  }
   if (matches.length === 1) return matches[0];
   if (!matches.length) throw new Error('No graph node matches "' + selector + '". Use search to find a node ID.');
   throw new Error('Ambiguous selector "' + selector + '". Use one of these IDs: ' +
