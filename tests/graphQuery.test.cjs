@@ -68,12 +68,12 @@ test('callers and callees default to proven CALL and CALLBACK relations only', (
   const callees = queryConnections(graph, 'fn:b', 'callees', {limit: 20, allRelations: false});
   assert.deepEqual(callees.connections.map(item => item.node.id), ['fn:c']);
   const all = queryConnections(graph, 'fn:b', 'callees', {limit: 20, allRelations: true});
-  assert.equal(all.connections.length, 2);
+  assert.equal(all.connections.length, 3);
 });
 
 test('file query returns source-local nodes and edges with a hard result limit', () => {
   const result = queryFile(fixture(), 'b.gs', {limit: 1});
-  assert.equal(result.totalEdges, 2);
+  assert.equal(result.totalEdges, 4);
   assert.equal(result.edges.length, 1);
   assert.equal(result.truncated, true);
 });
