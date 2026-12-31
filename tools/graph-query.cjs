@@ -169,17 +169,20 @@ function queryImpact(graph, selector, options) {
     layers.push({depth, count: layer.length, items: layer.slice(0, options.limit)});
     frontier = next;
   }
-  const impacted = [...visited.entries()].map(([id, info]) => ({node: index.nodes.get(id), depth: info.depth}));
+  const impacted = [...visited.entries()].map(([id, info]) => ({
+    node: index.nodes.get(id), depth: info.depth,
+    impactPath: info.path.map(edgeSummary)
+  }));
   const resources = [], fileConfig = [], testHints = [], uncertain = [];
   for (const {node, depth} of impacted) {
     for (const edge of index.outgoing.get(node.id) || []) {
       if (edge.type === 'READS' || edge.type === 'WRITES') {
-        resources.push({owner: sortedNode(node), depth, edge: edgeSummary(edge), resource: sortedNode(index.nodes.get(edge.to))});
+        resources.push({owner: sortedNode(node), depth, impactPath, edge: edgeSummary(edge), resource: sortedNode(index.nodes.get(edge.to))});
       }
       if (edge.type === 'DYNAMIC' ||
           (edge.type === 'CALLBACK' && !isProvenDependency(edge, index.nodes)) ||
           (edge.type === 'MEMBER_CALL' && edge.resolution === 'unresolved-target-kind')) {
-        uncertain.push({owner: sortedNode(node), depth, edge: edgeSummary(edge)});
+        uncertain.push({owner: sortedNode(node), depth, impactPath, edge: edgeSummary(edge)});
       }
     }
     if (node.file) {
@@ -187,8 +190,8 @@ function queryImpact(graph, selector, options) {
       if (fileNode) {
         for (const edge of index.outgoing.get(fileNode.id) || []) {
           if (edge.type === 'CONFIG') {
-            fileConfig.push({owner: sortedNode(fileNode), impactedNode: sortedNode(node), depth,
-              edge: edgeSummary(edge), config: sortedNode(index.nodes.get(edge.to))});
+            fileConfig.push({owner: sortedNode(fileNode), impactedNode: sortedNode(node), depth, impactPath,
+              scope: 'file-level', edge: edgeSummary(edge), config: sortedNode(index.nodes.get(edge.to))});
           }
         }
       }
@@ -196,7 +199,7 @@ function queryImpact(graph, selector, options) {
     for (const edge of index.incoming.get(node.id) || []) {
       if (edge.type === 'TESTS') {
         testHints.push({testedNode: sortedNode(node), test: sortedNode(index.nodes.get(edge.from)),
-          depth, edge: edgeSummary(edge), evidenceKind: edge.confidence || 'unspecified'});
+          depth, impactPath, edge: edgeSummary(edge), evidenceKind: edge.confidence || 'unspecified'});
       }
     }
   }
@@ -221,7 +224,7 @@ function queryImpact(graph, selector, options) {
     if (!subsystemGroups.has(name)) subsystemGroups.set(name, {subsystem: name, count: 0, nodes: []});
     const group = subsystemGroups.get(name);
     group.count++;
-    group.nodes.push({id: node.id, label: node.label, depth});
+    group.nodes.push({id: node.id, label: node.label, depth, impactPath});
   }
   const subsystems = [...subsystemGroups.values()].sort((a, b) => a.subsystem.localeCompare(b.subsystem))
     .map(group => ({...group, nodes: group.nodes.sort((a, b) => a.id.localeCompare(b.id)).slice(0, options.limit),

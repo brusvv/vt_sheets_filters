@@ -93,6 +93,10 @@ test('impact reports direct and transitive dependents with directed evidence pat
   assert.ok(result.fileConfig.items.some(item => item.config.id === 'config:CONFIG.mode'));
   assert.equal(result.fileConfig.scope, 'file-level; not proof of per-symbol access');
   assert.ok(result.subsystems.items.some(item => item.subsystem === 'core'));
+  assert.ok(result.resources.items.every(item => Array.isArray(item.impactPath)));
+  assert.ok(result.fileConfig.items.every(item => item.scope === 'file-level' && Array.isArray(item.impactPath)));
+  assert.ok(result.testHints.items.every(item => Array.isArray(item.impactPath)));
+  assert.ok(result.uncertain.items.every(item => Array.isArray(item.impactPath)));
   assert.ok(result.testHints.items.some(item => item.test.id === 'test:beta' && item.evidenceKind === 'name-mention-only'));
 });
 
