@@ -174,7 +174,7 @@ function queryImpact(graph, selector, options) {
     impactPath: info.path.map(edgeSummary)
   }));
   const resources = [], fileConfig = [], testHints = [], uncertain = [];
-  for (const {node, depth} of impacted) {
+  for (const {node, depth, impactPath} of impacted) {
     for (const edge of index.outgoing.get(node.id) || []) {
       if (edge.type === 'READS' || edge.type === 'WRITES') {
         resources.push({owner: sortedNode(node), depth, impactPath, edge: edgeSummary(edge), resource: sortedNode(index.nodes.get(edge.to))});
