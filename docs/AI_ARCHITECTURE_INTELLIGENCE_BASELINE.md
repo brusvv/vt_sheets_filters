@@ -94,7 +94,6 @@ Evidence on this baseline:
 
 - `tests/localCalls.test.cjs` asserts all 79 identified local calls have line-specific `CALL` edges with `static-local-binding` confidence.
 - The test checks nested same-name function separation and verifies parameter-based calls remain `DYNAMIC`.
-- The PR description reports a one-time comparison against eslint-scope in which 79/79 targets matched; that is recorded as author-reported evidence, not as a recurring CI gate.
 - PR #22's Node CI passed. Interactive graph PR CI was still running when this baseline was written.
 
 This closes the specific missing-local-call blocker in the generated graph. It does **not** accept the whole C.4.3 visualizer. The same project document still lists open visual/navigation issues, including Full Graph readability/selectability, Overview edge overlap, distinguishing identical labels in search/connection lists, and browser acceptance.
