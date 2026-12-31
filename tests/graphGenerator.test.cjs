@@ -257,7 +257,7 @@ test('graph edges have valid endpoints, source locations, and complete call-site
       assert.ok(edge.start >= 0 && edge.end > edge.start && edge.end <= source.length, 'invalid source offsets: ' + key);
       const prefix = source.slice(0, edge.start);
       const actualLine = prefix.split('\n').length;
-      const actualColumn = edge.start - (prefix.lastIndexOf('\\n') + 1);
+      const actualColumn = edge.start - (prefix.lastIndexOf('\n') + 1);
       assert.equal(edge.line, actualLine, 'line mismatch: ' + key);
       assert.equal(edge.column, actualColumn, 'column mismatch: ' + key);
     } else {
