@@ -134,8 +134,19 @@ function collectModuleInventory(files) {
             left.property.name === 'exports') {
           exportedName = '*';
         }
-        if (exportedName) exports.push({file, name: exportedName, kind: 'commonjs-assignment',
-          line: node.loc.start.line, column: node.loc.start.column, start: node.start, end: node.end});
+        if (exportedName === '*' && node.right?.type === 'ObjectExpression') {
+          for (const property of node.right.properties) {
+            if (property.type !== 'Property' || property.computed) continue;
+            const name = property.key.type === 'Identifier' ? property.key.name :
+              property.key.type === 'Literal' ? String(property.key.value) : null;
+            if (name) exports.push({file, name, kind: 'commonjs-object-export',
+              line: property.loc.start.line, column: property.loc.start.column,
+              start: property.start, end: property.end});
+          }
+        } else if (exportedName) {
+          exports.push({file, name: exportedName, kind: 'commonjs-assignment',
+            line: node.loc.start.line, column: node.loc.start.column, start: node.start, end: node.end});
+        }
       }
       if (node.type === 'ExportNamedDeclaration' || node.type === 'ExportDefaultDeclaration') {
         const declaration = node.declaration;
