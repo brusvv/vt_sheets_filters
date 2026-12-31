@@ -324,4 +324,6 @@ test('project inventory exposes JS, configuration, test, and documentation files
   assert.match(project.mode, /inventory-only/);
   const graph = buildGraph(inventory);
   assert.deepEqual(graph.sourceInventory.projectFileInventory, project);
+  assert.deepEqual(graph.sourceInventory.moduleInventory, inventory.moduleInventory);
+  assert.match(graph.sourceInventory.moduleInventory.scope, /no cross-module CALL edges/);
 });
