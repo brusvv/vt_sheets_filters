@@ -12,6 +12,8 @@ npm run graph:query -- callers fn:applyFilters
 npm run graph:query -- callees fn:applyFilters
 npm run graph:query -- file filtering/filters.gs
 npm run graph:query -- impact fn:applyFilters --depth 4
+npm run graph:query -- context fn:applyFilters --mode summary
+npm run graph:query -- context fn:applyFilters --mode full --depth 4 --limit 50
 npm run graph:query -- path fn:applyFilters fn:buildFilterVisibility_
 npm run graph:query -- cycles
 ```
@@ -27,6 +29,7 @@ A selector may be an exact graph node ID or a unique node label. If a label matc
 - `--limit N`: 1–200 returned items (default 30).
 - `--depth N`: impact traversal depth 0–8 (default 3).
 - `--all-relations`: opt into relations beyond proven CALL/CALLBACK for connection/path exploration.
+- `--mode summary|full`: choose compact or expanded agent context for the `context` command.
 - JSON output includes stable node IDs, relation types, source paths and positions, confidence, and resolution metadata where available.
 - Truncated outputs include totals and a `truncated` indicator.
 
@@ -45,11 +48,18 @@ A selector may be an exact graph node ID or a unique node label. If a label matc
 
 The absence of a path or edge is not proof of independence. Dynamic calls, unresolved member targets, runtime-generated names, external spreadsheet formulas, and incomplete test evidence remain limitations of the underlying analyzer.
 
+## Agent context
+
+- `context <node> --mode summary` returns the selected symbol, bounded direct callers/callees, counts, and a compact impact summary.
+- `context <node> --mode full` additionally includes the bounded impact evidence payload: dependency paths, explicit resources, file-level config relations, test hints, and uncertain links.
+- Context is a retrieval aid, not a complete semantic model. The same depth/limit bounds apply as for impact queries.
+
 ## Agent workflow
 
 1. Run `search` to identify the exact node ID.
-2. Run `callers` and `callees` to inspect immediate proven relations.
-3. Run `impact` before editing a symbol; inspect every path and the uncertain list.
-4. Run `file` to inspect all graph relations originating in a touched file.
-5. Run `path` or `cycles` for targeted structural questions.
-6. Use source files and tests to validate conclusions. Query results prioritize context; they do not replace reading relevant implementation or running the full test suite.
+2. Run `context` to retrieve a bounded summary or full evidence package.
+3. Run `callers` and `callees` to inspect immediate proven relations.
+4. Run `impact` before editing a symbol; inspect every path and the uncertain list.
+5. Run `file` to inspect all graph relations originating in a touched file.
+6. Run `path` or `cycles` for targeted structural questions.
+7. Use source files and tests to validate conclusions. Query results prioritize context; they do not replace reading relevant implementation or running the full test suite.
