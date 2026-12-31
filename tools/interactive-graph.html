@@ -185,9 +185,12 @@
     const out = new Map();
     const seen = new Map();
     for (const n of graph.nodes) {
-      const title = clip(n.label.replace(/\s+/g, ' '), 21, 14);
+      // Keep SVG text inside the fixed 280-unit card. Character count is a
+      // conservative proxy for glyph width; the previous 36/43-character
+      // limits allowed wide path and API labels to overflow in browser tests.
+      const title = clip(n.label.replace(/\s+/g, ' '), 17, 12);
       const where = n.file || n.subsystem || n.type;
-      const sub = n.type === 'EXTERNAL_ENTRYPOINT' ? clip('entrypoint, ' + where, 18, 24) : clip(where, 18, 24);
+      const sub = n.type === 'EXTERNAL_ENTRYPOINT' ? clip('entrypoint, ' + where, 13, 14) : clip(where, 13, 14);
       out.set(n.id, {title, sub});
       const key = title + '\n' + sub;
       if (!seen.has(key)) seen.set(key, []);
@@ -195,7 +198,7 @@
     }
     for (const ids of seen.values()) {
       if (ids.length < 2) continue;
-      ids.sort().forEach((id, i) => { out.get(id).sub = clip('variant ' + (i + 1) + ' of ' + ids.length + ', ' + out.get(id).sub, 18, 24); });
+      ids.sort().forEach((id, i) => { out.get(id).sub = clip('variant ' + (i + 1) + ' of ' + ids.length + ', ' + out.get(id).sub, 12, 12); });
     }
     return out;
   }
