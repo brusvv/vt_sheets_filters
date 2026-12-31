@@ -15,13 +15,22 @@ function fixture() {
     {id: 'fn:x', type: 'GLOBAL_SYMBOL', label: 'cycleX', file: 'x.gs', subsystem: 'test'},
     {id: 'fn:y', type: 'GLOBAL_SYMBOL', label: 'cycleY', file: 'y.gs', subsystem: 'test'},
     {id: 'dyn:c:9', type: 'DYNAMIC_CALL_SITE', label: 'handler()', file: 'c.gs', subsystem: 'ui'},
-    {id: 'member:obj.save', type: 'MEMBER_EXPRESSION_TARGET', label: 'obj.save', subsystem: 'member-expression'}
+    {id: 'member:obj.save', type: 'MEMBER_EXPRESSION_TARGET', label: 'obj.save', subsystem: 'member-expression'},
+    {id: 'file:b.gs', type: 'SOURCE_FILE', label: 'b.gs', file: 'b.gs'},
+    {id: 'config:CONFIG.mode', type: 'CONFIG_KEY', label: 'CONFIG.mode', subsystem: 'config'},
+    {id: 'resource:sheet:state', type: 'RESOURCE', label: 'state sheet', subsystem: 'resource'},
+    {id: 'test:beta', type: 'TEST', label: 'beta test', file: 'tests/beta.test.cjs'},
+    {id: 'entry:unknown', type: 'ENTRY_POINT', label: 'unknown callback'}
   ];
   const edges = [
     {type: 'CALL', from: 'fn:a', to: 'fn:b', file: 'a.gs', line: 2, column: 0, start: 5, end: 9, confidence: 'static-identifier'},
     {type: 'CALL', from: 'fn:b', to: 'fn:c', file: 'b.gs', line: 3, column: 2, start: 10, end: 14, confidence: 'static-local-binding'},
     {type: 'DYNAMIC', from: 'fn:c', to: 'dyn:c:9', file: 'c.gs', line: 9, column: 1, start: 40, end: 50, confidence: 'unresolved-callee'},
     {type: 'MEMBER_CALL', from: 'fn:b', to: 'member:obj.save', file: 'b.gs', line: 4, column: 0, start: 15, end: 25, confidence: 'static-member-name', resolution: 'unresolved-target-kind'},
+    {type: 'CALLBACK', from: 'entry:unknown', to: 'dyn:c:9', file: 'c.gs', line: 10, confidence: 'dynamic-target'},
+    {type: 'READS', from: 'fn:b', to: 'resource:sheet:state', file: 'b.gs', line: 5, confidence: 'explicit-data-contract', evidence: 'Reads shared state.'},
+    {type: 'CONFIG', from: 'file:b.gs', to: 'config:CONFIG.mode', file: 'b.gs', line: 6, confidence: 'static-member-path'},
+    {type: 'TESTS', from: 'test:beta', to: 'fn:b', file: 'tests/beta.test.cjs', line: 8, confidence: 'name-mention-only'},
     {type: 'CALL', from: 'fn:x', to: 'fn:y', file: 'x.gs', line: 1, confidence: 'static-identifier'},
     {type: 'CALL', from: 'fn:y', to: 'fn:x', file: 'y.gs', line: 1, confidence: 'static-identifier'}
   ];
@@ -75,6 +84,18 @@ test('impact reports direct and transitive dependents with directed evidence pat
   assert.deepEqual(result.layers[1].items[0].path.map(edge => edge.from), ['fn:a', 'fn:b']);
   assert.ok(result.uncertain.some(item => item.owner.id === 'fn:c' && item.edge.type === 'DYNAMIC'));
   assert.ok(result.uncertain.some(item => item.owner.id === 'fn:b' && item.edge.type === 'MEMBER_CALL'));
+  assert.ok(result.uncertain.some(item => item.edge.type === 'CALLBACK' && item.edge.confidence === 'dynamic-target'));
+  assert.ok(result.resources.items.some(item => item.edge.type === 'READS' && item.resource.id === 'resource:sheet:state'));
+  assert.ok(result.fileConfig.items.some(item => item.config.id === 'config:CONFIG.mode'));
+  assert.ok(result.testHints.items.some(item => item.test.id === 'test:beta' && item.evidenceKind === 'name-mention-only'));
+});
+
+test('dynamic callback registrations are not treated as proven dependencies', () => {
+  const graph = fixture();
+  const callers = queryConnections(graph, 'dyn:c:9', 'callers', {limit: 20, allRelations: false});
+  assert.equal(callers.connections.some(item => item.edge.type === 'CALLBACK'), false);
+  const all = queryConnections(graph, 'dyn:c:9', 'callers', {limit: 20, allRelations: true});
+  assert.equal(all.connections.some(item => item.edge.confidence === 'dynamic-target'), true);
 });
 
 test('path finds directed proven paths and excludes unresolved member targets by default', () => {
@@ -118,6 +139,9 @@ test('query CLI impact and path work on committed project graph', () => {
   const impact = queryImpact(graph, 'fn:buildFilterVisibility_', {depth: 3, limit: 100});
   assert.ok(impact.totalDependents > 0);
   assert.ok(impact.layers.every(layer => layer.items.every(item => item.path.length === layer.depth)));
+  assert.ok(impact.resources && impact.fileConfig && impact.testHints && impact.uncertain);
+  assert.ok([impact.resources, impact.fileConfig, impact.testHints, impact.uncertain]
+    .every(section => section.items.length <= 100));
   const path = queryPath(graph, 'fn:applyFilters', 'fn:buildFilterVisibility_', {limit: 20, allRelations: false});
   assert.equal(path.found, true);
   assert.ok(path.path.every(edge => ['CALL', 'CALLBACK'].includes(edge.type)));
