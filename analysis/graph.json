@@ -8,11 +8,6 @@
       "ecmaVersion": "latest",
       "sourceType": "script"
     },
-    "sourceFiles": 35,
-    "globalDefinitions": 261,
-    "directCalls": 1010,
-    "localCalls": 79,
-    "memberCalls": 1993,
     "sourceFingerprint": "c3ed9ed3cabc38f317dfb89858762f10",
     "sourceExtensions": [
       ".gs"
@@ -176,7 +171,12 @@
         "tests/BUGS.md",
         "tests/README.md"
       ]
-    }
+    },
+    "sourceFiles": 35,
+    "globalDefinitions": 261,
+    "directCalls": 1010,
+    "localCalls": 79,
+    "memberCalls": 1993
   },
   "counts": {
     "nodes": 1318,
