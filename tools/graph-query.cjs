@@ -148,7 +148,7 @@ function queryImpact(graph, selector, options) {
     for (const id of frontier) {
       for (const edge of index.incoming.get(id) || []) {
         if (!PROVEN_DEPENDENCY_TYPES.has(edge.type) || visited.has(edge.from)) continue;
-        const pathToTarget = [...visited.get(id).path, edge];
+        const pathToTarget = [edge, ...visited.get(id).path];
         visited.set(edge.from, {depth, path: pathToTarget});
         next.push(edge.from);
         layer.push({node: sortedNode(index.nodes.get(edge.from)), path: pathToTarget.map(edgeSummary)});
