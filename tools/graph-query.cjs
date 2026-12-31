@@ -1,0 +1,320 @@
+#!/usr/bin/env node
+'use strict';
+
+/**
+ * Bounded, read-only queries over analysis/graph.json.
+ * This tool never executes Apps Script sources.
+ */
+const fs = require('node:fs');
+const path = require('node:path');
+
+const ROOT = path.resolve(__dirname, '..');
+const DEFAULT_GRAPH = path.join(ROOT, 'analysis', 'graph.json');
+const MAX_LIMIT = 200;
+const MAX_DEPTH = 8;
+const DEFAULT_LIMIT = 30;
+const PROVEN_DEPENDENCY_TYPES = new Set(['CALL', 'CALLBACK']);
+const ALL_RELATION_TYPES = new Set(['CALL', 'CALLBACK', 'CONFIG', 'DYNAMIC', 'MEMBER_CALL', 'READS', 'WRITES', 'TESTS']);
+
+function loadGraph(file = DEFAULT_GRAPH) {
+  const graph = JSON.parse(fs.readFileSync(file, 'utf8'));
+  validateGraph(graph);
+  return graph;
+}
+
+function validateGraph(graph) {
+  if (!graph || graph.schemaVersion !== 1 || !Array.isArray(graph.nodes) || !Array.isArray(graph.edges)) {
+    throw new Error('Unsupported or malformed graph: expected schemaVersion 1 with nodes and edges arrays.');
+  }
+  const ids = new Set();
+  for (const node of graph.nodes) {
+    if (!node || typeof node.id !== 'string' || ids.has(node.id)) throw new Error('Graph contains an invalid or duplicate node ID.');
+    ids.add(node.id);
+  }
+  for (const edge of graph.edges) {
+    if (!edge || typeof edge.from !== 'string' || typeof edge.to !== 'string' ||
+        !ids.has(edge.from) || !ids.has(edge.to) || typeof edge.type !== 'string') {
+      throw new Error('Graph contains an edge with an invalid endpoint or type.');
+    }
+  }
+}
+
+function indexes(graph) {
+  const nodes = new Map(graph.nodes.map(node => [node.id, node]));
+  const outgoing = new Map(), incoming = new Map();
+  for (const edge of graph.edges) {
+    if (!outgoing.has(edge.from)) outgoing.set(edge.from, []);
+    if (!incoming.has(edge.to)) incoming.set(edge.to, []);
+    outgoing.get(edge.from).push(edge);
+    incoming.get(edge.to).push(edge);
+  }
+  for (const list of [...outgoing.values(), ...incoming.values()]) {
+    list.sort((a, b) => a.type.localeCompare(b.type) ||
+      String(a.file || '').localeCompare(String(b.file || '')) ||
+      (a.line || 0) - (b.line || 0) || a.from.localeCompare(b.from) || a.to.localeCompare(b.to));
+  }
+  return {nodes, outgoing, incoming};
+}
+
+function resolveNode(graph, selector) {
+  const {nodes} = indexes(graph);
+  if (nodes.has(selector)) return nodes.get(selector);
+  const matches = graph.nodes.filter(node =>
+    node.label === selector || node.file === selector || node.id.endsWith(':' + selector));
+  if (matches.length === 1) return matches[0];
+  if (!matches.length) throw new Error('No graph node matches "' + selector + '". Use search to find a node ID.');
+  throw new Error('Ambiguous selector "' + selector + '". Use one of these IDs: ' +
+    matches.slice(0, 20).map(node => node.id).join(', '));
+}
+
+function sortedNode(node) {
+  return node ? {...node} : null;
+}
+
+function edgeSummary(edge) {
+  return {
+    type: edge.type, from: edge.from, to: edge.to,
+    file: edge.file ?? null, line: edge.line ?? null, column: edge.column ?? null,
+    start: edge.start ?? null, end: edge.end ?? null,
+    confidence: edge.confidence ?? null,
+    resolution: edge.resolution ?? null,
+    evidence: edge.evidence ?? null
+  };
+}
+
+function parseOptions(args) {
+  const positional = [];
+  const options = {format: 'json', limit: DEFAULT_LIMIT, depth: 3, allRelations: false};
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (arg === '--format') options.format = args[++i];
+    else if (arg === '--limit') options.limit = Number(args[++i]);
+    else if (arg === '--depth') options.depth = Number(args[++i]);
+    else if (arg === '--all-relations') options.allRelations = true;
+    else if (arg.startsWith('--')) throw new Error('Unknown option: ' + arg);
+    else positional.push(arg);
+  }
+  if (!['json', 'text'].includes(options.format)) throw new Error('--format must be json or text.');
+  if (!Number.isInteger(options.limit) || options.limit < 1 || options.limit > MAX_LIMIT) {
+    throw new Error('--limit must be an integer from 1 to ' + MAX_LIMIT + '.');
+  }
+  if (!Number.isInteger(options.depth) || options.depth < 0 || options.depth > MAX_DEPTH) {
+    throw new Error('--depth must be an integer from 0 to ' + MAX_DEPTH + '.');
+  }
+  return {positional, options};
+}
+
+function querySearch(graph, query, options) {
+  const needle = query.toLowerCase();
+  const matches = graph.nodes.filter(node =>
+    [node.id, node.label, node.file, node.subsystem, node.type].some(value =>
+      typeof value === 'string' && value.toLowerCase().includes(needle)));
+  return {command: 'search', query, total: matches.length, truncated: matches.length > options.limit,
+    nodes: matches.slice(0, options.limit).map(sortedNode)};
+}
+
+function queryConnections(graph, selector, direction, options) {
+  const index = indexes(graph), node = resolveNode(graph, selector);
+  const edges = (direction === 'callers' ? index.incoming : index.outgoing).get(node.id) || [];
+  const selected = options.allRelations ? edges : edges.filter(edge => PROVEN_DEPENDENCY_TYPES.has(edge.type));
+  return {command: direction, node: sortedNode(node), total: selected.length,
+    truncated: selected.length > options.limit,
+    connections: selected.slice(0, options.limit).map(edge => ({
+      edge: edgeSummary(edge), node: sortedNode(index.nodes.get(direction === 'callers' ? edge.from : edge.to))
+    }))};
+}
+
+function queryFile(graph, file, options) {
+  const index = indexes(graph);
+  const edges = graph.edges.filter(edge => edge.file === file);
+  const nodeIds = new Set();
+  for (const edge of edges) { nodeIds.add(edge.from); nodeIds.add(edge.to); }
+  const relatedNodes = [...nodeIds].map(id => index.nodes.get(id)).filter(Boolean)
+    .sort((a, b) => a.id.localeCompare(b.id));
+  return {command: 'file', file, totalEdges: edges.length, totalNodes: relatedNodes.length,
+    truncated: edges.length > options.limit,
+    nodes: relatedNodes.slice(0, options.limit).map(sortedNode),
+    edges: edges.slice(0, options.limit).map(edgeSummary)};
+}
+
+function queryImpact(graph, selector, options) {
+  const index = indexes(graph), target = resolveNode(graph, selector);
+  const visited = new Map([[target.id, {depth: 0, path: []}]]);
+  let frontier = [target.id];
+  const layers = [];
+  for (let depth = 1; depth <= options.depth && frontier.length; depth++) {
+    const next = [];
+    const layer = [];
+    for (const id of frontier) {
+      for (const edge of index.incoming.get(id) || []) {
+        if (!PROVEN_DEPENDENCY_TYPES.has(edge.type) || visited.has(edge.from)) continue;
+        const pathToTarget = [...visited.get(id).path, edge];
+        visited.set(edge.from, {depth, path: pathToTarget});
+        next.push(edge.from);
+        layer.push({node: sortedNode(index.nodes.get(edge.from)), path: pathToTarget.map(edgeSummary)});
+      }
+    }
+    layer.sort((a, b) => a.node.id.localeCompare(b.node.id));
+    layers.push({depth, count: layer.length, items: layer.slice(0, options.limit)});
+    frontier = next;
+  }
+  const uncertain = [];
+  for (const [id, info] of visited) {
+    for (const edge of index.outgoing.get(id) || []) {
+      if (edge.type === 'DYNAMIC' || edge.confidence === 'dynamic-target' ||
+          (edge.type === 'MEMBER_CALL' && edge.resolution === 'unresolved-target-kind')) {
+        uncertain.push({owner: sortedNode(index.nodes.get(id)), depth: info.depth, edge: edgeSummary(edge)});
+      }
+    }
+  }
+  const total = [...visited.keys()].length - 1;
+  return {command: 'impact', target: sortedNode(target), traversal: 'reverse proven CALL/CALLBACK dependencies',
+    maxDepth: options.depth, totalDependents: total, truncated: total > options.limit,
+    layers, uncertain: uncertain.slice(0, options.limit), uncertainTotal: uncertain.length};
+}
+
+function queryPath(graph, fromSelector, toSelector, options) {
+  const index = indexes(graph), start = resolveNode(graph, fromSelector), goal = resolveNode(graph, toSelector);
+  const queue = [start.id], previous = new Map([[start.id, null]]);
+  while (queue.length) {
+    const id = queue.shift();
+    if (id === goal.id) break;
+    for (const edge of index.outgoing.get(id) || []) {
+      const allowed = options.allRelations ? ALL_RELATION_TYPES.has(edge.type) : PROVEN_DEPENDENCY_TYPES.has(edge.type);
+      if (!allowed || previous.has(edge.to)) continue;
+      previous.set(edge.to, {id, edge});
+      queue.push(edge.to);
+    }
+  }
+  if (!previous.has(goal.id)) return {command: 'path', from: sortedNode(start), to: sortedNode(goal), found: false, path: []};
+  const path = [];
+  let cursor = goal.id;
+  while (previous.get(cursor)) {
+    const step = previous.get(cursor);
+    path.unshift(edgeSummary(step.edge));
+    cursor = step.id;
+  }
+  return {command: 'path', from: sortedNode(start), to: sortedNode(goal), found: true,
+    length: path.length, path: path.slice(0, options.limit), truncated: path.length > options.limit};
+}
+
+function queryCycles(graph, options) {
+  const index = indexes(graph);
+  const ids = graph.nodes.filter(node => node.type === 'GLOBAL_SYMBOL' || node.type === 'FUNCTION_SCOPE')
+    .map(node => node.id).sort();
+  let nextIndex = 0;
+  const stack = [], onStack = new Set(), number = new Map(), low = new Map(), components = [];
+  function visit(id) {
+    number.set(id, nextIndex); low.set(id, nextIndex); nextIndex++;
+    stack.push(id); onStack.add(id);
+    for (const edge of index.outgoing.get(id) || []) {
+      if (edge.type !== 'CALL' || !index.nodes.has(edge.to)) continue;
+      if (!number.has(edge.to)) { visit(edge.to); low.set(id, Math.min(low.get(id), low.get(edge.to))); }
+      else if (onStack.has(edge.to)) low.set(id, Math.min(low.get(id), number.get(edge.to)));
+    }
+    if (low.get(id) === number.get(id)) {
+      const component = [];
+      let item;
+      do { item = stack.pop(); onStack.delete(item); component.push(item); } while (item !== id);
+      if (component.length > 1 || (index.outgoing.get(id) || []).some(edge => edge.type === 'CALL' && edge.to === id)) {
+        components.push(component.sort());
+      }
+    }
+  }
+  for (const id of ids) if (!number.has(id)) visit(id);
+  components.sort((a, b) => a[0].localeCompare(b[0]));
+  return {command: 'cycles', relation: 'proven CALL only', total: components.length,
+    truncated: components.length > options.limit,
+    cycles: components.slice(0, options.limit).map(component => ({
+      nodes: component.map(id => sortedNode(index.nodes.get(id))),
+      internalEdges: graph.edges.filter(edge => edge.type === 'CALL' &&
+        component.includes(edge.from) && component.includes(edge.to)).map(edgeSummary)
+    }))};
+}
+
+function runQuery(graph, command, positional, options) {
+  switch (command) {
+    case 'search':
+      if (!positional[0]) throw new Error('search requires a query.');
+      return querySearch(graph, positional.join(' '), options);
+    case 'callers':
+    case 'callees':
+      if (!positional[0]) throw new Error(command + ' requires a node ID or unique label.');
+      return queryConnections(graph, positional[0], command, options);
+    case 'file':
+      if (!positional[0]) throw new Error('file requires a repository-relative path.');
+      return queryFile(graph, positional[0], options);
+    case 'impact':
+      if (!positional[0]) throw new Error('impact requires a node ID or unique label.');
+      return queryImpact(graph, positional[0], options);
+    case 'path':
+      if (positional.length < 2) throw new Error('path requires a from selector and a to selector.');
+      return queryPath(graph, positional[0], positional[1], options);
+    case 'cycles':
+      return queryCycles(graph, options);
+    default:
+      throw new Error('Unknown command "' + command + '". Run graph-query help.');
+  }
+}
+
+function renderText(result) {
+  const lines = ['Command: ' + result.command];
+  if (result.target) lines.push('Target: ' + result.target.id + ' (' + result.target.label + ')');
+  if (result.node) lines.push('Node: ' + result.node.id + ' (' + result.node.label + ')');
+  if (result.total !== undefined) lines.push('Total: ' + result.total);
+  if (result.totalDependents !== undefined) lines.push('Dependents: ' + result.totalDependents);
+  if (result.found !== undefined) lines.push('Found: ' + result.found);
+  const rows = result.nodes || result.connections || result.edges || result.cycles || [];
+  for (const item of rows) {
+    if (item.node) lines.push('- ' + item.node.id + ' [' + item.edge.type + '] ' + (item.edge.file || '') + ':' + (item.edge.line || ''));
+    else if (item.id) lines.push('- ' + item.id + ' ' + (item.label || ''));
+    else lines.push('- ' + JSON.stringify(item));
+  }
+  if (result.layers) for (const layer of result.layers) lines.push('Depth ' + layer.depth + ': ' + layer.count + ' dependents');
+  if (result.uncertainTotal) lines.push('Uncertain relations requiring review: ' + result.uncertainTotal);
+  if (result.path) for (const edge of result.path) lines.push('- ' + edge.from + ' --' + edge.type + '--> ' + edge.to);
+  if (result.truncated) lines.push('Output truncated by --limit.');
+  return lines.join('\n') + '\n';
+}
+
+function usage() {
+  return [
+    'Usage: node tools/graph-query.cjs <command> [arguments] [options]',
+    '',
+    'Commands:',
+    '  search <text>          Find nodes by ID, label, file, subsystem or type',
+    '  callers <node>         Find proven incoming CALL/CALLBACK dependencies',
+    '  callees <node>         Find proven outgoing CALL/CALLBACK dependencies',
+    '  file <path>            Show graph nodes and edges originating in a source file',
+    '  impact <node>          Find direct/transitive proven dependents and uncertainty',
+    '  path <from> <to>       Find a directed dependency path',
+    '  cycles                 Find strongly connected components of proven CALL edges',
+    '',
+    'Options:',
+    '  --format json|text     Output format (default: json)',
+    '  --limit N              Maximum displayed items, 1..' + MAX_LIMIT,
+    '  --depth N              Impact depth, 0..' + MAX_DEPTH,
+    '  --all-relations        Include non-CALL/CALLBACK relations in path/connection queries',
+    '',
+    'Selectors accept an exact node ID or a unique label. Use search first when uncertain.'
+  ].join('\n');
+}
+
+function main(argv = process.argv.slice(2)) {
+  try {
+    if (!argv.length || argv[0] === 'help' || argv[0] === '--help') {
+      process.stdout.write(usage() + '\n'); return;
+    }
+    const command = argv[0];
+    const {positional, options} = parseOptions(argv.slice(1));
+    const graph = loadGraph();
+    const result = runQuery(graph, command, positional, options);
+    process.stdout.write(options.format === 'text' ? renderText(result) : JSON.stringify(result, null, 2) + '\n');
+  } catch (error) {
+    process.stderr.write('graph-query: ' + error.message + '\n');
+    process.exitCode = 1;
+  }
+}
+
+if (require.main === module) main();
+module.exports = {validateGraph, indexes, resolveNode, parseOptions, querySearch, queryConnections, queryFile, queryImpact, queryPath, queryCycles, runQuery, renderText, MAX_LIMIT, MAX_DEPTH};
