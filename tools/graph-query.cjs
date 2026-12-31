@@ -13,7 +13,14 @@ const DEFAULT_GRAPH = path.join(ROOT, 'analysis', 'graph.json');
 const MAX_LIMIT = 200;
 const MAX_DEPTH = 8;
 const DEFAULT_LIMIT = 30;
-const PROVEN_DEPENDENCY_TYPES = new Set(['CALL', 'CALLBACK']);
+const PROVEN_CALL_CONFIDENCE = new Set(['static-identifier', 'static-local-binding']);
+
+function isProvenDependency(edge, nodes) {
+  if (edge.type === 'CALL') return PROVEN_CALL_CONFIDENCE.has(edge.confidence);
+  if (edge.type !== 'CALLBACK' || edge.confidence !== 'static-registration' || edge.resolved === false) return false;
+  const target = nodes.get(edge.to);
+  return !!target && ['GLOBAL_SYMBOL', 'FUNCTION_SCOPE'].includes(target.type);
+}
 const ALL_RELATION_TYPES = new Set(['CALL', 'CALLBACK', 'CONFIG', 'DYNAMIC', 'MEMBER_CALL', 'READS', 'WRITES', 'TESTS']);
 
 function loadGraph(file = DEFAULT_GRAPH) {
@@ -116,7 +123,7 @@ function querySearch(graph, query, options) {
 function queryConnections(graph, selector, direction, options) {
   const index = indexes(graph), node = resolveNode(graph, selector);
   const edges = (direction === 'callers' ? index.incoming : index.outgoing).get(node.id) || [];
-  const selected = options.allRelations ? edges : edges.filter(edge => PROVEN_DEPENDENCY_TYPES.has(edge.type));
+  const selected = options.allRelations ? edges : edges.filter(edge => isProvenDependency(edge, index.nodes));
   return {command: direction, node: sortedNode(node), total: selected.length,
     truncated: selected.length > options.limit,
     connections: selected.slice(0, options.limit).map(edge => ({
@@ -147,7 +154,7 @@ function queryImpact(graph, selector, options) {
     const layer = [];
     for (const id of frontier) {
       for (const edge of index.incoming.get(id) || []) {
-        if (!PROVEN_DEPENDENCY_TYPES.has(edge.type) || visited.has(edge.from)) continue;
+        if (!isProvenDependency(edge, index.nodes) || visited.has(edge.from)) continue;
         const pathToTarget = [edge, ...visited.get(id).path];
         visited.set(edge.from, {depth, path: pathToTarget});
         next.push(edge.from);
@@ -158,19 +165,59 @@ function queryImpact(graph, selector, options) {
     layers.push({depth, count: layer.length, items: layer.slice(0, options.limit)});
     frontier = next;
   }
-  const uncertain = [];
-  for (const [id, info] of visited) {
-    for (const edge of index.outgoing.get(id) || []) {
-      if (edge.type === 'DYNAMIC' || edge.confidence === 'dynamic-target' ||
+  const impacted = [...visited.entries()].map(([id, info]) => ({node: index.nodes.get(id), depth: info.depth}));
+  const resources = [], fileConfig = [], testHints = [], uncertain = [];
+  for (const {node, depth} of impacted) {
+    for (const edge of index.outgoing.get(node.id) || []) {
+      if (edge.type === 'READS' || edge.type === 'WRITES') {
+        resources.push({owner: sortedNode(node), depth, edge: edgeSummary(edge), resource: sortedNode(index.nodes.get(edge.to))});
+      }
+      if (edge.type === 'DYNAMIC' ||
+          (edge.type === 'CALLBACK' && !isProvenDependency(edge, index.nodes)) ||
           (edge.type === 'MEMBER_CALL' && edge.resolution === 'unresolved-target-kind')) {
-        uncertain.push({owner: sortedNode(index.nodes.get(id)), depth: info.depth, edge: edgeSummary(edge)});
+        uncertain.push({owner: sortedNode(node), depth, edge: edgeSummary(edge)});
+      }
+    }
+    if (node.file) {
+      const fileNode = index.nodes.get('file:' + node.file);
+      if (fileNode) {
+        for (const edge of index.outgoing.get(fileNode.id) || []) {
+          if (edge.type === 'CONFIG') {
+            fileConfig.push({owner: sortedNode(fileNode), impactedNode: sortedNode(node), depth,
+              edge: edgeSummary(edge), config: sortedNode(index.nodes.get(edge.to))});
+          }
+        }
+      }
+    }
+    for (const edge of index.incoming.get(node.id) || []) {
+      if (edge.type === 'TESTS') {
+        testHints.push({testedNode: sortedNode(node), test: sortedNode(index.nodes.get(edge.from)),
+          depth, edge: edgeSummary(edge), evidenceKind: edge.confidence || 'unspecified'});
       }
     }
   }
+  const byKey = items => {
+    const seen = new Set();
+    return items.filter(item => {
+      const key = item.edge.from + '|' + item.edge.to + '|' + item.edge.type + '|' +
+        (item.edge.file || '') + '|' + (item.edge.line || '');
+      if (seen.has(key)) return false;
+      seen.add(key); return true;
+    }).sort((a, b) => a.owner?.id?.localeCompare(b.owner?.id || '') ||
+      a.testedNode?.id?.localeCompare(b.testedNode?.id || '') ||
+      a.edge.type.localeCompare(b.edge.type) || (a.edge.file || '').localeCompare(b.edge.file || '') ||
+      (a.edge.line || 0) - (b.edge.line || 0));
+  };
+  const bounded = items => ({total: items.length, truncated: items.length > options.limit,
+    items: items.slice(0, options.limit)});
   const total = [...visited.keys()].length - 1;
-  return {command: 'impact', target: sortedNode(target), traversal: 'reverse proven CALL/CALLBACK dependencies',
-    maxDepth: options.depth, totalDependents: total, truncated: total > options.limit,
-    layers, uncertain: uncertain.slice(0, options.limit), uncertainTotal: uncertain.length};
+  return {command: 'impact', target: sortedNode(target),
+    traversal: 'reverse proven CALL/CALLBACK dependencies',
+    maxDepth: options.depth, totalDependents: total, dependentsTruncated: total > options.limit,
+    layers: layers.map(layer => ({depth: layer.depth, count: layer.count,
+      truncated: layer.count > options.limit, items: layer.items.slice(0, options.limit)})),
+    resources: bounded(byKey(resources)), fileConfig: bounded(byKey(fileConfig)),
+    testHints: bounded(byKey(testHints)), uncertain: bounded(byKey(uncertain))};
 }
 
 function queryPath(graph, fromSelector, toSelector, options) {
@@ -180,7 +227,7 @@ function queryPath(graph, fromSelector, toSelector, options) {
     const id = queue.shift();
     if (id === goal.id) break;
     for (const edge of index.outgoing.get(id) || []) {
-      const allowed = options.allRelations ? ALL_RELATION_TYPES.has(edge.type) : PROVEN_DEPENDENCY_TYPES.has(edge.type);
+      const allowed = options.allRelations ? ALL_RELATION_TYPES.has(edge.type) : isProvenDependency(edge, index.nodes);
       if (!allowed || previous.has(edge.to)) continue;
       previous.set(edge.to, {id, edge});
       queue.push(edge.to);
@@ -271,7 +318,7 @@ function renderText(result) {
     else lines.push('- ' + JSON.stringify(item));
   }
   if (result.layers) for (const layer of result.layers) lines.push('Depth ' + layer.depth + ': ' + layer.count + ' dependents');
-  if (result.uncertainTotal) lines.push('Uncertain relations requiring review: ' + result.uncertainTotal);
+  if (result.uncertain) lines.push('Uncertain relations requiring review: ' + result.uncertain.total);
   if (result.path) for (const edge of result.path) lines.push('- ' + edge.from + ' --' + edge.type + '--> ' + edge.to);
   if (result.truncated) lines.push('Output truncated by --limit.');
   return lines.join('\n') + '\n';
@@ -286,7 +333,7 @@ function usage() {
     '  callers <node>         Find proven incoming CALL/CALLBACK dependencies',
     '  callees <node>         Find proven outgoing CALL/CALLBACK dependencies',
     '  file <path>            Show graph nodes and edges originating in a source file',
-    '  impact <node>          Find direct/transitive proven dependents and uncertainty',
+    '  impact <node>          Find proven dependents, data/config effects, test hints and uncertainty',
     '  path <from> <to>       Find a directed dependency path',
     '  cycles                 Find strongly connected components of proven CALL edges',
     '',
@@ -317,4 +364,4 @@ function main(argv = process.argv.slice(2)) {
 }
 
 if (require.main === module) main();
-module.exports = {loadGraph, validateGraph, indexes, resolveNode, parseOptions, querySearch, queryConnections, queryFile, queryImpact, queryPath, queryCycles, runQuery, renderText, MAX_LIMIT, MAX_DEPTH};
+module.exports = {loadGraph, validateGraph, indexes, resolveNode, parseOptions, isProvenDependency, querySearch, queryConnections, queryFile, queryImpact, queryPath, queryCycles, runQuery, renderText, MAX_LIMIT, MAX_DEPTH};
