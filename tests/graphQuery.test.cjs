@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
   validateGraph, resolveNode, parseOptions, querySearch, queryConnections,
-  queryFile, queryImpact, queryContext, queryPath, queryCycles, runQuery
+  queryFile, queryImpact, queryContext, queryPath, queryCycles, runQuery, loadGraph
 } = require('../tools/graph-query.cjs');
 
 function fixture() {
