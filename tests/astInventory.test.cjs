@@ -482,3 +482,41 @@ test('module import collector does not visit the same nested AST node more than 
   assert.equal(new Set(records.dynamicImports.map(item => item.start + ':' + item.end)).size, 1);
 });
 
+
+
+test('module export records preserve default identifiers and named function-expression values', () => {
+  const esm = acorn.parse(`
+    const implementation = function implementation() {};
+    export default implementation;
+  `, {ecmaVersion: 'latest', sourceType: 'module', locations: true});
+  const cjs = acorn.parse(`
+    exports.named = function namedExport() {};
+    module.exports.alias = class AliasExport {};
+    module.exports = {handler: function objectHandler() {}};
+  `, {ecmaVersion: 'latest', sourceType: 'script', locations: true});
+  const esmRecords = collectModuleExportRecords(esm, 'tools/default-identifier.mjs', () => null);
+  const cjsRecords = collectModuleExportRecords(cjs, 'tools/named-expressions.cjs', () => null);
+  assert.ok(esmRecords.exportRecords.some(item => item.exportedName === 'default' &&
+    item.localName === 'implementation' && item.exportKind === 'esm-default' && item.certainty === 'proven'));
+  assert.ok(cjsRecords.exportRecords.some(item => item.exportedName === 'named' &&
+    item.localName === 'namedExport' && item.exportKind === 'commonjs-exports-property' && item.certainty === 'proven'));
+  assert.ok(cjsRecords.exportRecords.some(item => item.exportedName === 'alias' &&
+    item.localName === 'AliasExport' && item.exportKind === 'commonjs-module-exports-property' && item.certainty === 'proven'));
+  assert.ok(cjsRecords.exportRecords.some(item => item.exportedName === 'handler' &&
+    item.localName === 'objectHandler' && item.exportKind === 'commonjs-object-property' && item.certainty === 'proven'));
+});
+
+test('module import and export inventory share one AST node traversal', () => {
+  const ast = acorn.parse(`
+    const imported = require('./target');
+    exports.value = imported;
+  `, {ecmaVersion: 'latest', sourceType: 'script', locations: true});
+  const visited = [];
+  const imports = collectModuleImportRecords(ast, 'tools/shared-pass.cjs', () => 'tools/target.cjs',
+    node => visited.push(node));
+  const exports = collectModuleExportRecords(ast, 'tools/shared-pass.cjs', () => 'tools/target.cjs', visited);
+  assert.equal(new Set(visited).size, visited.length);
+  assert.equal(imports.importBindings.length, 1);
+  assert.equal(exports.exportRecords.length, 1);
+  assert.equal(exports.exportRecords[0].exportedName, 'value');
+});

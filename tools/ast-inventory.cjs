@@ -177,7 +177,7 @@ function collectModuleImportRecords(ast, file, resolveLocal, onNode = null) {
   return {importBindings, dynamicImports, unsupportedImports};
 }
 
-function collectModuleExportRecords(ast, file, resolveLocal) {
+function collectModuleExportRecords(ast, file, resolveLocal, nodes = null) {
   const exportRecords = [];
   const unsupportedExports = [];
 
@@ -203,7 +203,7 @@ function collectModuleExportRecords(ast, file, resolveLocal) {
     unsupportedExports.push({file, kind, reason, ...locationRecord(node)});
   }
 
-  function visit(node) {
+  function processNode(node) {
     if (!node || typeof node !== 'object' || typeof node.type !== 'string') return;
 
     if (node.type === 'ExportNamedDeclaration') {
@@ -240,7 +240,7 @@ function collectModuleExportRecords(ast, file, resolveLocal) {
 
     if (node.type === 'ExportDefaultDeclaration') {
       const declaration = node.declaration;
-      const localName = declaration?.id?.name ?? null;
+      const localName = declaration?.type === 'Identifier' ? declaration.name : declaration?.id?.name ?? null;
       addRecord(declaration || node, 'default', localName, 'esm-default',
         null, localName ? 'local-symbol' : 'value-expression', localName ? 'proven' : 'unknown');
     }
@@ -275,7 +275,7 @@ function collectModuleExportRecords(ast, file, resolveLocal) {
         if (exportedName === null) {
           addUnsupported(left, 'commonjs-property-export', 'computed-export-name');
         } else {
-          const localName = node.right?.type === 'Identifier' ? node.right.name : null;
+          const localName = node.right?.type === 'Identifier' ? node.right.name : node.right?.id?.name ?? null;
           addRecord(node, exportedName, localName,
             isExportsMember ? 'commonjs-exports-property' : 'commonjs-module-exports-property',
             null, localName ? 'local-symbol' : 'value-expression', localName ? 'proven' : 'unknown');
@@ -294,7 +294,7 @@ function collectModuleExportRecords(ast, file, resolveLocal) {
               addUnsupported(property, 'commonjs-object-export', 'computed-export-name');
               continue;
             }
-            const localName = property.value?.type === 'Identifier' ? property.value.name : null;
+            const localName = property.value?.type === 'Identifier' ? property.value.name : property.value?.id?.name ?? null;
             const kind = property.kind === 'init' ? 'commonjs-object-property' : 'commonjs-object-accessor';
             addRecord(property, exportedName, localName, kind, null,
               localName ? 'local-symbol' : 'value-expression', localName ? 'proven' : 'unknown');
@@ -315,13 +315,23 @@ function collectModuleExportRecords(ast, file, resolveLocal) {
       }
     }
 
-    for (const value of Object.values(node)) {
-      if (Array.isArray(value)) value.forEach(visit);
-      else if (value && typeof value === 'object') visit(value);
-    }
   }
 
-  visit(ast);
+  if (Array.isArray(nodes)) {
+    nodes.forEach(processNode);
+  } else {
+    const visited = new WeakSet();
+    function visit(node) {
+      if (!node || typeof node !== 'object' || typeof node.type !== 'string' || visited.has(node)) return;
+      visited.add(node);
+      processNode(node);
+      for (const value of Object.values(node)) {
+        if (Array.isArray(value)) value.forEach(visit);
+        else if (value && typeof value === 'object') visit(value);
+      }
+    }
+    visit(ast);
+  }
   const seen = new Map();
   for (const record of exportRecords) {
     if (record.exportedName === '*') continue;
@@ -376,10 +386,11 @@ function collectModuleInventory(files) {
     }
     const moduleRecord = {file, format: extension === '.cjs' ? 'commonjs' : sourceType};
     modules.push(moduleRecord);
-    const moduleExports = collectModuleExportRecords(ast, file, resolveLocal);
-    exportRecords.push(...moduleExports.exportRecords);
-    unsupportedExports.push(...moduleExports.unsupportedExports);
-    const moduleImports = collectModuleImportRecords(ast, file, resolveLocal, visitModuleInventoryNode);
+    const moduleNodes = [];
+    const moduleImports = collectModuleImportRecords(ast, file, resolveLocal, node => {
+      moduleNodes.push(node);
+      visitModuleInventoryNode(node);
+    });
     importBindings.push(...moduleImports.importBindings);
     dynamicImports.push(...moduleImports.dynamicImports);
     unsupportedImports.push(...moduleImports.unsupportedImports);
@@ -457,6 +468,9 @@ function collectModuleInventory(files) {
           line: node.loc.start.line, column: node.loc.start.column, start: node.start, end: node.end}));
       }
     }
+    const moduleExports = collectModuleExportRecords(ast, file, resolveLocal, moduleNodes);
+    exportRecords.push(...moduleExports.exportRecords);
+    unsupportedExports.push(...moduleExports.unsupportedExports);
   }
   const sortBy = (a, b) => a.from.localeCompare(b.from) ||
     (a.line || 0) - (b.line || 0) || (a.start || 0) - (b.start || 0) ||
