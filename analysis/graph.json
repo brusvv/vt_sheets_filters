@@ -182,8 +182,8 @@
         "resolvedLocalImports": 84,
         "externalImports": 206,
         "unresolvedLocalImports": 0,
-        "exports": 113,
-        "importBindings": 356,
+        "exports": 114,
+        "importBindings": 357,
         "dynamicImports": 7
       },
       "modules": [
@@ -516,9 +516,9 @@
           "specifier": "../tools/ast-inventory.cjs",
           "kind": "require",
           "line": 8,
-          "column": 92,
-          "start": 306,
-          "end": 343,
+          "column": 120,
+          "start": 334,
+          "end": 371,
           "resolution": "resolved-local",
           "to": "tools/ast-inventory.cjs"
         },
@@ -2234,10 +2234,10 @@
           "from": "tools/ast-inventory.cjs",
           "specifier": "acorn/package.json",
           "kind": "require",
-          "line": 670,
+          "line": 687,
           "column": 37,
-          "start": 33355,
-          "end": 33384,
+          "start": 33914,
+          "end": 33943,
           "resolution": "external-package"
         },
         {
@@ -3556,6 +3556,19 @@
           "column": 74,
           "start": 288,
           "end": 302,
+          "resolution": "resolved-local",
+          "to": "tools/ast-inventory.cjs"
+        },
+        {
+          "from": "tests/astInventory.test.cjs",
+          "specifier": "../tools/ast-inventory.cjs",
+          "localName": "collectModuleImportRecords",
+          "importedName": "collectModuleImportRecords",
+          "bindingKind": "named",
+          "line": 8,
+          "column": 90,
+          "start": 304,
+          "end": 330,
           "resolution": "resolved-local",
           "to": "tools/ast-inventory.cjs"
         },
@@ -8067,46 +8080,55 @@
           "file": "tools/ast-inventory.cjs",
           "name": "buildInventory",
           "kind": "commonjs-object-export",
-          "line": 736,
+          "line": 753,
           "column": 18,
-          "start": 36991,
-          "end": 37005
+          "start": 37550,
+          "end": 37564
         },
         {
           "file": "tools/ast-inventory.cjs",
           "name": "resolveLocalCallBindings",
           "kind": "commonjs-object-export",
-          "line": 736,
+          "line": 753,
           "column": 34,
-          "start": 37007,
-          "end": 37031
+          "start": 37566,
+          "end": 37590
         },
         {
           "file": "tools/ast-inventory.cjs",
           "name": "functionOwnerName",
           "kind": "commonjs-object-export",
-          "line": 736,
+          "line": 753,
           "column": 60,
-          "start": 37033,
-          "end": 37050
+          "start": 37592,
+          "end": 37609
         },
         {
           "file": "tools/ast-inventory.cjs",
           "name": "staticCallMemberPath",
           "kind": "commonjs-object-export",
-          "line": 736,
+          "line": 753,
           "column": 79,
-          "start": 37052,
-          "end": 37072
+          "start": 37611,
+          "end": 37631
         },
         {
           "file": "tools/ast-inventory.cjs",
           "name": "staticMemberCallInfo",
           "kind": "commonjs-object-export",
-          "line": 736,
+          "line": 753,
           "column": 101,
-          "start": 37074,
-          "end": 37094
+          "start": 37633,
+          "end": 37653
+        },
+        {
+          "file": "tools/ast-inventory.cjs",
+          "name": "collectModuleImportRecords",
+          "kind": "commonjs-object-export",
+          "line": 753,
+          "column": 123,
+          "start": 37655,
+          "end": 37681
         },
         {
           "file": "tools/data-contracts.cjs",
