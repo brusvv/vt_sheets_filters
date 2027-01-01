@@ -391,7 +391,7 @@ test('module export records preserve ESM local aliases and forwarding hops', () 
 
   assert.ok(records.exportRecords.some(item =>
     item.exportedName === 'publicValue' && item.localName === 'localValue' &&
-    item.exportKind === 'esm-named-alias' && item.resolution === 'local-symbol' &&
+    item.exportKind === 'esm-named-alias' && item.resolution === 'local-name' &&
     item.certainty === 'proven'));
   assert.ok(records.exportRecords.some(item =>
     item.exportedName === 'forwardedName' && item.localName === 'remoteName' &&
@@ -519,4 +519,21 @@ test('module import and export inventory share one AST node traversal', () => {
   assert.equal(imports.importBindings.length, 1);
   assert.equal(exports.exportRecords.length, 1);
   assert.equal(exports.exportRecords[0].exportedName, 'value');
+});
+
+
+test('export evidence distinguishes local identifiers from inner expression names', () => {
+  const ast = acorn.parse(`
+    const implementation = function implementation() {};
+    exports.reference = implementation;
+    exports.inline = function inlineHandler() {};
+    module.exports = {handler: class Handler {}};
+  `, {ecmaVersion: 'latest', sourceType: 'script', locations: true});
+  const records = collectModuleExportRecords(ast, 'tools/export-evidence.cjs', () => null).exportRecords;
+  const byName = name => records.find(item => item.exportedName === name);
+  assert.equal(byName('reference').resolution, 'local-name');
+  assert.equal(byName('inline').resolution, 'expression-name');
+  assert.equal(byName('inline').localName, 'inlineHandler');
+  assert.equal(byName('handler').resolution, 'expression-name');
+  assert.equal(byName('handler').localName, 'Handler');
 });

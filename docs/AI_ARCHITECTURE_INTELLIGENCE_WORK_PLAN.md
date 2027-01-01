@@ -3,8 +3,8 @@
 **Repository:** `brusvv/vt_sheets_filters`  
 **Branch:** `feat/ai-architecture-intelligence`  
 **Plan revision:** 2027-01-01  
-**Current baseline HEAD:** `363133d91cf31024070ce703d0de8ce72f7cb029`  
-**Implementation checkpoint:** `f1d0a4589dc7b85bd01e6be058184cc170c574ef` (CI pending)  
+**Current baseline HEAD:** `d1a7e755ab42190f0582e41f0e23e8f47414b238`  
+**Implementation checkpoint:** `403313174c232fa275cd731c96c530648ba8bd05` (exact-head Node workflow SUCCESS; graph artifacts synced at `d1a7e755ab42190f0582e41f0e23e8f47414b238`)  
 **PR:** [#23](https://github.com/brusvv/vt_sheets_filters/pull/23) — Draft, open, not merged
 
 ## 1. Current state
@@ -33,6 +33,8 @@
 
 **Goal:** extend architecture relations beyond `.gs` without mixing module-local symbols or inventing runtime call edges.
 
+Latest implementation checkpoint: `4033131` unified import/export/legacy inventory traversal and added default-identifier and named-expression fixtures. Exact-head Node workflow #1765 passed all test, AST, graph, deterministic, Mermaid, and regression steps. The subsequent generated-artifact sync commit is `d1a7e75`. PR-triggered workflows currently report `action_required` with no jobs; the push workflow is the verified CI evidence.
+
 Tasks:
 - [x] Audit the existing `.cjs` AST inventory and import/export model; current project inventory contains module-level imports/exports but no binding-level symbol links.
 - [ ] Add resolved module dependency edges for statically analyzable local imports/requires (next implementation slice).
@@ -54,10 +56,10 @@ Acceptance:
 
 | Gate | Scope | Required evidence | Status |
 |---|---|---|---|
-| P0.1-A | Inventory import bindings | CommonJS namespace, destructuring, alias; ESM default, namespace, named; exact source offsets | Implemented; exact-head CI pending |
+| P0.1-A | Inventory import bindings | CommonJS namespace, destructuring, alias; ESM default, namespace, named; exact source offsets | Implemented; exact-head CI passed on `4033131` |
 | P0.1-B | Dynamic/unsupported forms | Dynamic `require()` and `import()` kept out of proven bindings; unsupported patterns not promoted | Initial forms implemented; broader uncertainty records still needed |
-| P0.1-C | Export model | CommonJS object/property exports, ESM named/default exports, explicit re-export forms, forwarding exports | In progress; audit and fixtures next |
-| P0.1-D | Module dependency graph | `MODULE_IMPORTS` file-to-file edges for resolved local imports only; package/unresolved/dynamic records stay non-proven | Not started |
+| P0.1-C | Export model | CommonJS object/property exports, ESM named/default exports, explicit re-export forms, forwarding exports | Initial model and fixtures implemented; conservative resolution semantics/audit in progress |
+| P0.1-D | Module dependency graph | `MODULE_IMPORTS` file-to-file edges for resolved local imports only; package/unresolved/dynamic records stay non-proven | Not started; next after export audit |
 | P0.1-E | Symbol binding resolution | Imported local binding → exact exported symbol only when unique and statically supported; module-qualified identities | Not started |
 | P0.1-F | Graph/query integration | Query selectors and impact explain module dependencies separately from function `CALL` | Not started |
 | P0.1-G | Regression and acceptance | Deterministic graph, exact-tree check, schema compatibility, unchanged `.gs` evidence | Not started |
@@ -73,7 +75,7 @@ Implementation constraints:
 
 #### Remaining P0.1 work sequence
 
-1. Audit actual exports and re-export patterns in the repository; add fixtures for `exports.x`, `module.exports.x`, object assignment, `export {x}`, `export {x as y} from`, `export *`, and CommonJS forwarding.
+1. Finish export evidence audit: distinguish identifier references from names internal to inline function/class expressions; add conditional/reassignment/overwrite and missing-target fixtures.
 2. Add a conservative export index keyed by module path and exported name, retaining duplicate/ambiguous exports.
 3. Add file-level `MODULE_IMPORTS` edges for resolved local import records, with source evidence and explicit confidence. Keep the existing function graph unchanged.
 4. Resolve only direct named/default imports against unique exports. Keep namespace member resolution as a separate follow-up, and never resolve by name alone.

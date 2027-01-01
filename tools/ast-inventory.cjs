@@ -193,7 +193,15 @@ function collectModuleExportRecords(ast, file, resolveLocal, nodes = null) {
     return null;
   }
 
-  function addRecord(node, exportedName, localName, exportKind, source = null, resolution = 'local-symbol', certainty = 'proven') {
+  function localValueResolution(value) {
+    if (value?.type === 'Identifier') return 'local-name';
+    if ((value?.type === 'FunctionExpression' || value?.type === 'ClassExpression') && value.id?.name) {
+      return 'expression-name';
+    }
+    return 'value-expression';
+  }
+
+  function addRecord(node, exportedName, localName, exportKind, source = null, resolution = 'local-name', certainty = 'proven') {
     const targetFile = source ? resolveLocal(file, source) : null;
     exportRecords.push({file, exportedName, localName, exportKind, source,
       ...(targetFile ? {target: targetFile} : {}), resolution, certainty, ...locationRecord(node)});
@@ -210,7 +218,7 @@ function collectModuleExportRecords(ast, file, resolveLocal, nodes = null) {
       const source = typeof node.source?.value === 'string' ? node.source.value : null;
       const targetFile = source ? resolveLocal(file, source) : null;
       const resolution = source ? (targetFile ? 'forwarding-local' :
-        source.startsWith('.') ? 'forwarding-unresolved' : 'forwarding-external') : 'local-symbol';
+        source.startsWith('.') ? 'forwarding-unresolved' : 'forwarding-external') : 'local-name';
       for (const specifier of node.specifiers || []) {
         const exportedName = specifier.exported?.name ?? specifier.exported?.value ?? null;
         const localName = source ? (specifier.local?.name ?? specifier.local?.value ?? null) :
@@ -242,7 +250,7 @@ function collectModuleExportRecords(ast, file, resolveLocal, nodes = null) {
       const declaration = node.declaration;
       const localName = declaration?.type === 'Identifier' ? declaration.name : declaration?.id?.name ?? null;
       addRecord(declaration || node, 'default', localName, 'esm-default',
-        null, localName ? 'local-symbol' : 'value-expression', localName ? 'proven' : 'unknown');
+        null, localName ? 'local-name' : 'value-expression', localName ? 'proven' : 'unknown');
     }
 
     if (node.type === 'ExportAllDeclaration') {
@@ -278,7 +286,7 @@ function collectModuleExportRecords(ast, file, resolveLocal, nodes = null) {
           const localName = node.right?.type === 'Identifier' ? node.right.name : node.right?.id?.name ?? null;
           addRecord(node, exportedName, localName,
             isExportsMember ? 'commonjs-exports-property' : 'commonjs-module-exports-property',
-            null, localName ? 'local-symbol' : 'value-expression', localName ? 'proven' : 'unknown');
+            null, localValueResolution(node.right), localName ? 'proven' : 'unknown');
         }
       }
 
@@ -297,7 +305,7 @@ function collectModuleExportRecords(ast, file, resolveLocal, nodes = null) {
             const localName = property.value?.type === 'Identifier' ? property.value.name : property.value?.id?.name ?? null;
             const kind = property.kind === 'init' ? 'commonjs-object-property' : 'commonjs-object-accessor';
             addRecord(property, exportedName, localName, kind, null,
-              localName ? 'local-symbol' : 'value-expression', localName ? 'proven' : 'unknown');
+              localValueResolution(property.value), localName ? 'proven' : 'unknown');
           }
         } else if (node.right?.type === 'CallExpression' && node.right.callee?.type === 'Identifier' &&
             node.right.callee.name === 'require' && node.right.arguments?.length === 1 &&
@@ -310,7 +318,7 @@ function collectModuleExportRecords(ast, file, resolveLocal, nodes = null) {
           const localName = node.right?.type === 'Identifier' ? node.right.name :
             node.right?.id?.name ?? null;
           addRecord(node, 'default', localName, 'commonjs-module-assignment', null,
-            localName ? 'local-symbol' : 'value-expression', localName ? 'proven' : 'unknown');
+            localValueResolution(node.right), localName ? 'proven' : 'unknown');
         }
       }
     }
