@@ -155,3 +155,24 @@ test('inline visualization JavaScript parses under the supported Node runtime', 
   const source = html.slice(start + '<script>'.length, end);
   assert.doesNotThrow(() => new vm.Script(source));
 });
+
+// The slow corridor matrices once exhausted the 15-minute limit of `validate`,
+// which cancelled the job before the Libavoid and browser checks could start.
+test('required CI checks do not share a job timeout with the corridor matrices', () => {
+  const workflow = require('node:fs').readFileSync(require('node:path').join(__dirname, '../.github/workflows/interactive-graph-check.yml'), 'utf8');
+  const job = name => {
+    const start = workflow.indexOf('\n  ' + name + ':\n');
+    assert.notEqual(start, -1, 'missing job ' + name);
+    const lines = workflow.slice(start + 1).split('\n').slice(1);
+    const end = lines.findIndex(line => /^  \S/.test(line));
+    return lines.slice(0, end === -1 ? lines.length : end).join('\n');
+  };
+  const validate = job('validate');
+  assert.ok(!validate.includes('corridor-matrix-smoke'));
+  assert.ok(!validate.includes('continue-on-error'));
+  for (const command of ['two-level-portal-libavoid-smoke.cjs', 'two-level-libavoid-routing.cjs --sample=64',
+    'playwright test --config=tools/playwright.config.cjs']) assert.ok(validate.includes(command), command);
+  const diagnostic = job('corridor-matrix-diagnostic');
+  assert.equal(diagnostic.split('two-level-outer-proxy-corridor-matrix-smoke.cjs').length - 1, 2);
+  assert.equal(diagnostic.split('actions/upload-artifact@v4').length - 1, 2);
+});

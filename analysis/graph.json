@@ -177,9 +177,9 @@
       "scope": "JavaScript module-local inventory only; no cross-module CALL edges are inferred.",
       "counts": {
         "modules": 68,
-        "imports": 288,
+        "imports": 290,
         "resolvedLocalImports": 84,
-        "externalImports": 204,
+        "externalImports": 206,
         "unresolvedLocalImports": 0,
         "exports": 113
       },
@@ -2622,6 +2622,26 @@
           "column": 11,
           "start": 173,
           "end": 191,
+          "resolution": "external-package"
+        },
+        {
+          "from": "tools/interactive-graph.test.cjs",
+          "specifier": "node:fs",
+          "kind": "require",
+          "line": 162,
+          "column": 19,
+          "start": 7662,
+          "end": 7680,
+          "resolution": "external-package"
+        },
+        {
+          "from": "tools/interactive-graph.test.cjs",
+          "specifier": "node:path",
+          "kind": "require",
+          "line": 162,
+          "column": 51,
+          "start": 7694,
+          "end": 7714,
           "resolution": "external-package"
         },
         {

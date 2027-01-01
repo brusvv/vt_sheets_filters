@@ -787,7 +787,6 @@ jobs:
         run: node tools/two-level-portal-proxy-placement-smoke.cjs
       - name: Route and validate the bootstrap bottom-side outer proxy corridor
         run: node tools/two-level-outer-proxy-routing-smoke.cjs
-      - name: Route one representative through every inter-subsystem corridor bundle
         # Diagnostic-only matrix; keep its geometry failure visible in the artifact without blocking the browser acceptance checks.
         continue-on-error: true
         run: >-
@@ -831,3 +830,20 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run browser interaction tests
         run: npx playwright test --config=tools/playwright.config.cjs
+
+  # The two full corridor matrices take about 14 minutes together and currently
+  # report overlapping routes. They run in their own job so that their runtime
+  # cannot cancel the required checks in `validate`.
+  corridor-matrix-diagnostic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install layout and routing dependencies
+        run: npm install --no-save --package-lock=false @playwright/test@1.56.1 elkjs@0.12.2 @mr_mint/elkjs-libavoid@0.5.0
+      - name: Route one representative through every inter-subsystem corridor bundle
