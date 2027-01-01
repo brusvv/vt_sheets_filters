@@ -59,6 +59,71 @@ function collectProjectFileInventory() {
   };
 }
 
+function collectModuleImportRecords(ast, file, resolveLocal) {
+  const importBindings = [];
+  const dynamicImports = [];
+  function addImportBinding(specifier, targetFile, node, localName, importedName, bindingKind) {
+    const resolution = targetFile ? 'resolved-local' : specifier.startsWith('.') ? 'unresolved-local' : 'external-package';
+    importBindings.push({from: file, specifier, localName, importedName, bindingKind,
+      line: node.loc.start.line, column: node.loc.start.column, start: node.start, end: node.end, resolution,
+      ...(targetFile ? {to: targetFile} : {})});
+  }
+  function visit(node) {
+    if (!node || typeof node !== 'object' || typeof node.type !== 'string') return;
+    if (node.type === 'ImportDeclaration' && typeof node.source?.value === 'string') {
+      const targetFile = resolveLocal(file, node.source.value);
+      for (const specifier of node.specifiers || []) {
+        if (specifier.type === 'ImportDefaultSpecifier') {
+          addImportBinding(node.source.value, targetFile, specifier, specifier.local.name, 'default', 'default');
+        } else if (specifier.type === 'ImportNamespaceSpecifier') {
+          addImportBinding(node.source.value, targetFile, specifier, specifier.local.name, '*', 'namespace');
+        } else if (specifier.type === 'ImportSpecifier') {
+          addImportBinding(node.source.value, targetFile, specifier, specifier.local.name,
+            specifier.imported.name ?? specifier.imported.value, 'named');
+        }
+      }
+    }
+    if (node.type === 'VariableDeclarator' && node.init?.type === 'CallExpression' &&
+        node.init.callee?.type === 'Identifier' && node.init.callee.name === 'require' &&
+        node.init.arguments?.length === 1 && node.init.arguments[0].type === 'Literal' &&
+        typeof node.init.arguments[0].value === 'string') {
+      const specifier = node.init.arguments[0].value;
+      const targetFile = resolveLocal(file, specifier);
+      if (node.id.type === 'Identifier') {
+        addImportBinding(specifier, targetFile, node, node.id.name, '*', 'namespace');
+      } else if (node.id.type === 'ObjectPattern') {
+        for (const property of node.id.properties) {
+          if (property.type !== 'Property' || property.computed || property.kind !== 'init') continue;
+          const importedName = property.key.type === 'Identifier' ? property.key.name :
+            property.key.type === 'Literal' ? String(property.key.value) : null;
+          if (importedName && property.value.type === 'Identifier') {
+            addImportBinding(specifier, targetFile, property, property.value.name, importedName,
+              property.value.name === importedName ? 'named' : 'named-alias');
+          }
+        }
+      }
+    }
+    if (node.type === 'CallExpression' && node.callee?.type === 'Identifier' &&
+        node.callee.name === 'require' &&
+        !(node.arguments?.length === 1 && node.arguments[0].type === 'Literal' &&
+          typeof node.arguments[0].value === 'string')) {
+      dynamicImports.push({from: file, kind: 'require', reason: 'non-literal-or-unsupported-arguments',
+        line: node.loc.start.line, column: node.loc.start.column, start: node.start, end: node.end});
+    }
+    if (node.type === 'ImportExpression') {
+      dynamicImports.push({from: file, kind: 'import()', reason: node.source?.type === 'Literal' ?
+        'unsupported-static-import-expression' : 'non-literal-source',
+        line: node.loc.start.line, column: node.loc.start.column, start: node.start, end: node.end});
+    }
+    for (const value of Object.values(node)) {
+      if (Array.isArray(value)) value.forEach(visit);
+      else if (value && typeof value === 'object') visit(value);
+    }
+  }
+  visit(ast);
+  return {importBindings, dynamicImports};
+}
+
 function collectModuleInventory(files) {
   const javascriptFiles = files.javascriptFiles || [];
   const modules = [];
@@ -93,59 +158,9 @@ function collectModuleInventory(files) {
     }
     const moduleRecord = {file, format: extension === '.cjs' ? 'commonjs' : sourceType};
     modules.push(moduleRecord);
-    function addImportBinding(specifier, targetFile, node, localName, importedName, bindingKind) {
-      const resolution = targetFile ? 'resolved-local' : specifier.startsWith('.') ? 'unresolved-local' : 'external-package';
-      importBindings.push({from: file, specifier, localName, importedName, bindingKind,
-        line: node.loc.start.line, column: node.loc.start.column, start: node.start, end: node.end, resolution,
-        ...(targetFile ? {to: targetFile} : {})});
-    }
-    function visit(node) {
-      if (!node || typeof node !== 'object' || typeof node.type !== 'string') return;
-      if (node.type === 'ImportDeclaration' && typeof node.source?.value === 'string') {
-        const targetFile = resolveLocal(file, node.source.value);
-        for (const specifier of node.specifiers || []) {
-          if (specifier.type === 'ImportDefaultSpecifier') {
-            addImportBinding(node.source.value, targetFile, specifier, specifier.local.name, 'default', 'default');
-          } else if (specifier.type === 'ImportNamespaceSpecifier') {
-            addImportBinding(node.source.value, targetFile, specifier, specifier.local.name, '*', 'namespace');
-          } else if (specifier.type === 'ImportSpecifier') {
-            addImportBinding(node.source.value, targetFile, specifier, specifier.local.name,
-              specifier.imported.name ?? specifier.imported.value, 'named');
-          }
-        }
-      }
-      if (node.type === 'VariableDeclarator' && node.init?.type === 'CallExpression' &&
-          node.init.callee?.type === 'Identifier' && node.init.callee.name === 'require' &&
-          node.init.arguments?.length === 1 && node.init.arguments[0].type === 'Literal' &&
-          typeof node.init.arguments[0].value === 'string') {
-        const specifier = node.init.arguments[0].value;
-        const targetFile = resolveLocal(file, specifier);
-        if (node.id.type === 'Identifier') {
-          addImportBinding(specifier, targetFile, node, node.id.name, '*', 'namespace');
-        } else if (node.id.type === 'ObjectPattern') {
-          for (const property of node.id.properties) {
-            if (property.type !== 'Property' || property.computed || property.kind !== 'init') continue;
-            const importedName = property.key.type === 'Identifier' ? property.key.name :
-              property.key.type === 'Literal' ? String(property.key.value) : null;
-            if (importedName && property.value.type === 'Identifier') {
-              addImportBinding(specifier, targetFile, property, property.value.name, importedName,
-                property.value.name === importedName ? 'named' : 'named-alias');
-            }
-          }
-        }
-      }
-      if (node.type === 'CallExpression' && node.callee?.type === 'Identifier' &&
-          node.callee.name === 'require' &&
-          !(node.arguments?.length === 1 && node.arguments[0].type === 'Literal' &&
-            typeof node.arguments[0].value === 'string')) {
-        dynamicImports.push({from: file, kind: 'require', reason: 'non-literal-or-unsupported-arguments',
-          line: node.loc.start.line, column: node.loc.start.column, start: node.start, end: node.end});
-      }
-      if (node.type === 'ImportExpression') {
-        dynamicImports.push({from: file, kind: 'import()', reason: node.source?.type === 'Literal' ?
-          'unsupported-static-import-expression' : 'non-literal-source',
-          line: node.loc.start.line, column: node.loc.start.column, start: node.start, end: node.end});
-      }
+    const moduleImports = collectModuleImportRecords(ast, file, resolveLocal);
+    importBindings.push(...moduleImports.importBindings);
+    dynamicImports.push(...moduleImports.dynamicImports);
       if (node.type === 'CallExpression' && node.callee?.type === 'Identifier' &&
           node.callee.name === 'require' && node.arguments?.length === 1 &&
           node.arguments[0].type === 'Literal' && typeof node.arguments[0].value === 'string') {
@@ -733,4 +748,4 @@ process.stdout.write(JSON.stringify({
 
 }
 
-module.exports = {buildInventory, resolveLocalCallBindings, functionOwnerName, staticCallMemberPath, staticMemberCallInfo};
+module.exports = {buildInventory, resolveLocalCallBindings, functionOwnerName, staticCallMemberPath, staticMemberCallInfo, collectModuleImportRecords};
