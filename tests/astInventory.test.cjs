@@ -419,7 +419,9 @@ test('CommonJS export records retain local identity and mark opaque values', () 
 
   assert.ok(records.exportRecords.some(item =>
     item.exportedName === 'named' && item.localName === 'localHandler' &&
-    item.exportKind === 'commonjs-exports-property' && item.certainty === 'proven'));
+    item.exportKind === 'commonjs-exports-property' && item.certainty === 'unknown'));
+  assert.ok(records.unsupportedExports.some(item =>
+    item.reason === 'overwritten-by-module-exports-assignment'));
   assert.ok(records.exportRecords.some(item =>
     item.exportedName === 'alias' && item.localName === 'localHandler' &&
     item.exportKind === 'commonjs-module-exports-property'));
@@ -445,6 +447,39 @@ test('module export records never claim computed names or duplicate public names
   const duplicates = records.exportRecords.filter(item => item.exportedName === 'duplicate');
   assert.equal(duplicates.length, 2);
   assert.ok(duplicates.every(item => item.certainty === 'ambiguous'));
+});
+
+
+test('CommonJS export evidence downgrades conditional, deferred, and detached writes', () => {
+  const ast = acorn.parse(`
+    const initial = 1;
+    exports.before = initial;
+    module.exports = {active: initial};
+    exports.detached = initial;
+    if (enabled) module.exports.conditional = initial;
+    function registerLater() {
+      module.exports.deferred = initial;
+    }
+  `, {ecmaVersion: 'latest', sourceType: 'script', locations: true});
+  const records = collectModuleExportRecords(ast, 'tools/export-flow.cjs', () => null);
+
+  const before = records.exportRecords.find(item =>
+    item.exportKind === 'commonjs-exports-property' && item.exportedName === 'before');
+  const detached = records.exportRecords.find(item =>
+    item.exportKind === 'commonjs-exports-property' && item.exportedName === 'detached');
+  const conditional = records.exportRecords.find(item =>
+    item.exportKind === 'commonjs-module-exports-property' && item.exportedName === 'conditional');
+  const deferred = records.exportRecords.find(item =>
+    item.exportKind === 'commonjs-module-exports-property' && item.exportedName === 'deferred');
+
+  assert.equal(before.certainty, 'unknown');
+  assert.equal(detached.certainty, 'unknown');
+  assert.equal(conditional.certainty, 'unknown');
+  assert.equal(deferred.certainty, 'unknown');
+  assert.ok(records.unsupportedExports.some(item => item.reason === 'overwritten-by-module-exports-assignment'));
+  assert.ok(records.unsupportedExports.some(item => item.reason === 'exports-alias-detached'));
+  assert.ok(records.unsupportedExports.some(item => item.reason === 'conditional-export-write'));
+  assert.ok(records.unsupportedExports.some(item => item.reason === 'deferred-function-body'));
 });
 
 test('module import collector invokes the inventory visitor once per AST node', () => {

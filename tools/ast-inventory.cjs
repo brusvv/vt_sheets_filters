@@ -85,10 +85,10 @@ function collectModuleImportRecords(ast, file, resolveLocal, onNode = null) {
       ...locationRecord(node)});
   }
 
-  function visit(node) {
+  function visit(node, ancestors = []) {
     if (!node || typeof node !== 'object' || typeof node.type !== 'string' || visited.has(node)) return;
     visited.add(node);
-    if (onNode) onNode(node);
+    if (onNode) onNode(node, ancestors);
 
     if (node.type === 'ImportDeclaration' && typeof node.source?.value === 'string') {
       const targetFile = resolveLocal(file, node.source.value);
@@ -167,9 +167,10 @@ function collectModuleImportRecords(ast, file, resolveLocal, onNode = null) {
         'unsupported-static-import-expression' : 'non-literal-source', ...locationRecord(node)});
     }
 
+    const nextAncestors = [...ancestors, node];
     for (const value of Object.values(node)) {
-      if (Array.isArray(value)) value.forEach(visit);
-      else if (value && typeof value === 'object') visit(value);
+      if (Array.isArray(value)) value.forEach(child => visit(child, nextAncestors));
+      else if (value && typeof value === 'object') visit(value, nextAncestors);
     }
   }
 
@@ -180,6 +181,7 @@ function collectModuleImportRecords(ast, file, resolveLocal, onNode = null) {
 function collectModuleExportRecords(ast, file, resolveLocal, nodes = null) {
   const exportRecords = [];
   const unsupportedExports = [];
+  const moduleExportsReassignments = [];
 
   function locationRecord(node) {
     return {line: node.loc.start.line, column: node.loc.start.column, start: node.start, end: node.end};
@@ -201,8 +203,23 @@ function collectModuleExportRecords(ast, file, resolveLocal, nodes = null) {
     return 'value-expression';
   }
 
-  function addRecord(node, exportedName, localName, exportKind, source = null, resolution = 'local-name', certainty = 'proven') {
+  function addRecord(node, exportedName, localName, exportKind, source = null, resolution = 'local-name',
+    certainty = 'proven', ancestors = []) {
     const targetFile = source ? resolveLocal(file, source) : null;
+    if (exportKind.startsWith('commonjs-')) {
+      const inFunction = ancestors.some(item => item.type === 'FunctionDeclaration' ||
+        item.type === 'FunctionExpression' || item.type === 'ArrowFunctionExpression');
+      const inConditional = ancestors.some(item => ['IfStatement', 'ConditionalExpression', 'SwitchCase',
+        'TryStatement', 'CatchClause', 'ForStatement', 'ForInStatement', 'ForOfStatement',
+        'WhileStatement', 'DoWhileStatement', 'LogicalExpression'].includes(item.type));
+      if (inFunction) {
+        certainty = 'unknown';
+        addUnsupported(node, 'commonjs-export', 'deferred-function-body');
+      } else if (inConditional) {
+        certainty = 'unknown';
+        addUnsupported(node, 'commonjs-export', 'conditional-export-write');
+      }
+    }
     exportRecords.push({file, exportedName, localName, exportKind, source,
       ...(targetFile ? {target: targetFile} : {}), resolution, certainty, ...locationRecord(node)});
   }
@@ -211,7 +228,7 @@ function collectModuleExportRecords(ast, file, resolveLocal, nodes = null) {
     unsupportedExports.push({file, kind, reason, ...locationRecord(node)});
   }
 
-  function processNode(node) {
+  function processNode(node, ancestors = []) {
     if (!node || typeof node !== 'object' || typeof node.type !== 'string') return;
 
     if (node.type === 'ExportNamedDeclaration') {
@@ -286,11 +303,12 @@ function collectModuleExportRecords(ast, file, resolveLocal, nodes = null) {
           const localName = node.right?.type === 'Identifier' ? node.right.name : node.right?.id?.name ?? null;
           addRecord(node, exportedName, localName,
             isExportsMember ? 'commonjs-exports-property' : 'commonjs-module-exports-property',
-            null, localValueResolution(node.right), localName ? 'proven' : 'unknown');
+            null, localValueResolution(node.right), localName ? 'proven' : 'unknown', ancestors);
         }
       }
 
       if (isModuleExports) {
+        moduleExportsReassignments.push({start: node.start, end: node.end, node, ancestors});
         if (node.right?.type === 'ObjectExpression') {
           for (const property of node.right.properties) {
             if (property.type === 'SpreadElement') {
@@ -305,7 +323,7 @@ function collectModuleExportRecords(ast, file, resolveLocal, nodes = null) {
             const localName = property.value?.type === 'Identifier' ? property.value.name : property.value?.id?.name ?? null;
             const kind = property.kind === 'init' ? 'commonjs-object-property' : 'commonjs-object-accessor';
             addRecord(property, exportedName, localName, kind, null,
-              localValueResolution(property.value), localName ? 'proven' : 'unknown');
+              localValueResolution(property.value), localName ? 'proven' : 'unknown', ancestors);
           }
         } else if (node.right?.type === 'CallExpression' && node.right.callee?.type === 'Identifier' &&
             node.right.callee.name === 'require' && node.right.arguments?.length === 1 &&
@@ -313,12 +331,12 @@ function collectModuleExportRecords(ast, file, resolveLocal, nodes = null) {
           const source = node.right.arguments[0].value;
           const targetFile = resolveLocal(file, source);
           addRecord(node, '*', null, 'commonjs-module-forward', source,
-            targetFile ? 'forwarding-local' : source.startsWith('.') ? 'forwarding-unresolved' : 'forwarding-external', 'unknown');
+            targetFile ? 'forwarding-local' : source.startsWith('.') ? 'forwarding-unresolved' : 'forwarding-external', 'unknown', ancestors);
         } else {
           const localName = node.right?.type === 'Identifier' ? node.right.name :
             node.right?.id?.name ?? null;
           addRecord(node, 'default', localName, 'commonjs-module-assignment', null,
-            localValueResolution(node.right), localName ? 'proven' : 'unknown');
+            localValueResolution(node.right), localName ? 'proven' : 'unknown', ancestors);
         }
       }
     }
@@ -326,20 +344,40 @@ function collectModuleExportRecords(ast, file, resolveLocal, nodes = null) {
   }
 
   if (Array.isArray(nodes)) {
-    nodes.forEach(processNode);
+    nodes.forEach(entry => {
+      if (entry?.node) processNode(entry.node, entry.ancestors || []);
+      else processNode(entry, []);
+    });
   } else {
     const visited = new WeakSet();
-    function visit(node) {
+    function visit(node, ancestors = []) {
       if (!node || typeof node !== 'object' || typeof node.type !== 'string' || visited.has(node)) return;
       visited.add(node);
-      processNode(node);
+      processNode(node, ancestors);
+      const nextAncestors = [...ancestors, node];
       for (const value of Object.values(node)) {
-        if (Array.isArray(value)) value.forEach(visit);
-        else if (value && typeof value === 'object') visit(value);
+        if (Array.isArray(value)) value.forEach(child => visit(child, nextAncestors));
+        else if (value && typeof value === 'object') visit(value, nextAncestors);
       }
     }
     visit(ast);
   }
+
+  for (const record of exportRecords) {
+    if (record.exportKind !== 'commonjs-exports-property') continue;
+    const precedingReplacement = moduleExportsReassignments.some(item => item.start > record.start);
+    const priorReplacement = moduleExportsReassignments.some(item => item.start < record.start);
+    if (precedingReplacement) {
+      record.certainty = 'unknown';
+      unsupportedExports.push({file, kind: 'commonjs-export', reason: 'overwritten-by-module-exports-assignment',
+        line: record.line, column: record.column, start: record.start, end: record.end});
+    } else if (priorReplacement) {
+      record.certainty = 'unknown';
+      unsupportedExports.push({file, kind: 'commonjs-export', reason: 'exports-alias-detached',
+        line: record.line, column: record.column, start: record.start, end: record.end});
+    }
+  }
+
   const seen = new Map();
   for (const record of exportRecords) {
     if (record.exportedName === '*') continue;
@@ -395,8 +433,8 @@ function collectModuleInventory(files) {
     const moduleRecord = {file, format: extension === '.cjs' ? 'commonjs' : sourceType};
     modules.push(moduleRecord);
     const moduleNodes = [];
-    const moduleImports = collectModuleImportRecords(ast, file, resolveLocal, node => {
-      moduleNodes.push(node);
+    const moduleImports = collectModuleImportRecords(ast, file, resolveLocal, (node, ancestors) => {
+      moduleNodes.push({node, ancestors});
       visitModuleInventoryNode(node);
     });
     importBindings.push(...moduleImports.importBindings);
