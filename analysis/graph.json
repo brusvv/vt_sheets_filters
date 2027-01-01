@@ -1117,8 +1117,8 @@
           "kind": "require",
           "line": 8,
           "column": 4,
-          "start": 256,
-          "end": 291,
+          "start": 267,
+          "end": 302,
           "resolution": "resolved-local",
           "to": "tools/graph-query.cjs"
         },
@@ -1128,8 +1128,8 @@
           "kind": "require",
           "line": 136,
           "column": 22,
-          "start": 8582,
-          "end": 8617,
+          "start": 8593,
+          "end": 8628,
           "resolution": "resolved-local",
           "to": "tools/graph-query.cjs"
         },
@@ -1139,8 +1139,8 @@
           "kind": "require",
           "line": 150,
           "column": 22,
-          "start": 9409,
-          "end": 9444,
+          "start": 9420,
+          "end": 9455,
           "resolution": "resolved-local",
           "to": "tools/graph-query.cjs"
         },
@@ -1150,8 +1150,8 @@
           "kind": "require",
           "line": 234,
           "column": 22,
-          "start": 13803,
-          "end": 13838,
+          "start": 13814,
+          "end": 13849,
           "resolution": "resolved-local",
           "to": "tools/graph-query.cjs"
         },
@@ -3763,163 +3763,163 @@
           "file": "tools/graph-query.cjs",
           "name": "loadGraph",
           "kind": "commonjs-object-export",
-          "line": 460,
+          "line": 478,
           "column": 18,
-          "start": 22196,
-          "end": 22205
+          "start": 30992,
+          "end": 31001
         },
         {
           "file": "tools/graph-query.cjs",
           "name": "validateGraph",
           "kind": "commonjs-object-export",
-          "line": 460,
+          "line": 478,
           "column": 29,
-          "start": 22207,
-          "end": 22220
+          "start": 31003,
+          "end": 31016
         },
         {
           "file": "tools/graph-query.cjs",
           "name": "indexes",
           "kind": "commonjs-object-export",
-          "line": 460,
+          "line": 478,
           "column": 44,
-          "start": 22222,
-          "end": 22229
+          "start": 31018,
+          "end": 31025
         },
         {
           "file": "tools/graph-query.cjs",
           "name": "projectFileNodes",
           "kind": "commonjs-object-export",
-          "line": 460,
+          "line": 478,
           "column": 53,
-          "start": 22231,
-          "end": 22247
+          "start": 31027,
+          "end": 31043
         },
         {
           "file": "tools/graph-query.cjs",
           "name": "resolveNode",
           "kind": "commonjs-object-export",
-          "line": 460,
+          "line": 478,
           "column": 71,
-          "start": 22249,
-          "end": 22260
+          "start": 31045,
+          "end": 31056
         },
         {
           "file": "tools/graph-query.cjs",
           "name": "parseOptions",
           "kind": "commonjs-object-export",
-          "line": 460,
+          "line": 478,
           "column": 84,
-          "start": 22262,
-          "end": 22274
+          "start": 31058,
+          "end": 31070
         },
         {
           "file": "tools/graph-query.cjs",
           "name": "isProvenDependency",
           "kind": "commonjs-object-export",
-          "line": 460,
+          "line": 478,
           "column": 98,
-          "start": 22276,
-          "end": 22294
+          "start": 31072,
+          "end": 31090
         },
         {
           "file": "tools/graph-query.cjs",
           "name": "querySearch",
           "kind": "commonjs-object-export",
-          "line": 460,
+          "line": 478,
           "column": 118,
-          "start": 22296,
-          "end": 22307
+          "start": 31092,
+          "end": 31103
         },
         {
           "file": "tools/graph-query.cjs",
           "name": "queryConnections",
           "kind": "commonjs-object-export",
-          "line": 460,
+          "line": 478,
           "column": 131,
-          "start": 22309,
-          "end": 22325
+          "start": 31105,
+          "end": 31121
         },
         {
           "file": "tools/graph-query.cjs",
           "name": "queryFile",
           "kind": "commonjs-object-export",
-          "line": 460,
+          "line": 478,
           "column": 149,
-          "start": 22327,
-          "end": 22336
+          "start": 31123,
+          "end": 31132
         },
         {
           "file": "tools/graph-query.cjs",
           "name": "queryImpact",
           "kind": "commonjs-object-export",
-          "line": 460,
+          "line": 478,
           "column": 160,
-          "start": 22338,
-          "end": 22349
+          "start": 31134,
+          "end": 31145
         },
         {
           "file": "tools/graph-query.cjs",
           "name": "queryContext",
           "kind": "commonjs-object-export",
-          "line": 460,
+          "line": 478,
           "column": 173,
-          "start": 22351,
-          "end": 22363
+          "start": 31147,
+          "end": 31159
         },
         {
           "file": "tools/graph-query.cjs",
           "name": "queryPath",
           "kind": "commonjs-object-export",
-          "line": 460,
+          "line": 478,
           "column": 187,
-          "start": 22365,
-          "end": 22374
+          "start": 31161,
+          "end": 31170
         },
         {
           "file": "tools/graph-query.cjs",
           "name": "queryCycles",
           "kind": "commonjs-object-export",
-          "line": 460,
+          "line": 478,
           "column": 198,
-          "start": 22376,
-          "end": 22387
+          "start": 31172,
+          "end": 31183
         },
         {
           "file": "tools/graph-query.cjs",
           "name": "runQuery",
           "kind": "commonjs-object-export",
-          "line": 460,
+          "line": 478,
           "column": 211,
-          "start": 22389,
-          "end": 22397
+          "start": 31185,
+          "end": 31193
         },
         {
           "file": "tools/graph-query.cjs",
           "name": "renderText",
           "kind": "commonjs-object-export",
-          "line": 460,
+          "line": 478,
           "column": 221,
-          "start": 22399,
-          "end": 22409
+          "start": 31195,
+          "end": 31205
         },
         {
           "file": "tools/graph-query.cjs",
           "name": "MAX_LIMIT",
           "kind": "commonjs-object-export",
-          "line": 460,
+          "line": 478,
           "column": 233,
-          "start": 22411,
-          "end": 22420
+          "start": 31207,
+          "end": 31216
         },
         {
           "file": "tools/graph-query.cjs",
           "name": "MAX_DEPTH",
           "kind": "commonjs-object-export",
-          "line": 460,
+          "line": 478,
           "column": 244,
-          "start": 22422,
-          "end": 22431
+          "start": 31218,
+          "end": 31227
         },
         {
           "file": "tools/graph-regression-check.cjs",
