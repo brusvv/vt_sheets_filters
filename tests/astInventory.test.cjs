@@ -628,3 +628,24 @@ test('module export inventory keeps accessor and missing-forwarding evidence exp
     item.source === './missing-esm-module.mjs' &&
     item.resolution === 'forwarding-unresolved'));
 });
+
+test('CommonJS export inventory recognizes statically computed module.exports access', () => {
+  const ast = acorn.parse(`
+    module['exports']['computedName'] = handler;
+    module['exports'] = {replacementName: handler};
+    Object.defineProperty(module['exports'], 'hiddenName', {value: handler});
+  `, {ecmaVersion: 'latest', sourceType: 'script', locations: true});
+  const records = collectModuleExportRecords(ast, 'tools/computed-module-exports.cjs', () => null);
+
+  assert.ok(records.exportRecords.some(item =>
+    item.exportKind === 'commonjs-module-exports-property' &&
+    item.exportedName === 'computedName' &&
+    item.localName === 'handler'));
+  assert.ok(records.exportRecords.some(item =>
+    item.exportKind === 'commonjs-object-property' &&
+    item.exportedName === 'replacementName' &&
+    item.localName === 'handler'));
+  assert.ok(records.unsupportedExports.some(item =>
+    item.reason === 'object-property-definition' &&
+    item.kind === 'commonjs-export'));
+});
