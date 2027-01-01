@@ -258,6 +258,8 @@ test('JavaScript module inventory records local imports and exports without cros
   ));
   assert.equal(modules.counts.importBindings, modules.importBindings.length);
   assert.equal(modules.counts.dynamicImports, modules.dynamicImports.length);
+  assert.equal(modules.counts.unsupportedImports, modules.unsupportedImports.length);
+  assert.ok(Array.isArray(modules.unsupportedImports));
   assert.ok(modules.importBindings.every(item =>
     ['resolved-local', 'external-package', 'unresolved-local'].includes(item.resolution) &&
     item.localName && item.importedName && item.bindingKind &&
@@ -337,7 +339,7 @@ test('module import inventory classifies ESM aliases and records unsupported Com
     import {plainName, sourceName as localAlias} from './target';
   `, {ecmaVersion: 'latest', sourceType: 'module', locations: true});
   const cjs = acorn.parse(`
-    const {plainName, sourceName: localAlias, withDefault = fallback, ...rest, [computedKey]: computed} = require('./target');
+    const {plainName, sourceName: localAlias, withDefault = fallback, [computedKey]: computed, ...rest} = require('./target');
     const invalid = require('./target', extra);
     require('./literal', extra);
   `, {ecmaVersion: 'latest', sourceType: 'script', locations: true});

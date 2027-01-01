@@ -183,6 +183,7 @@ function collectModuleInventory(files) {
   const exports = [];
   const importBindings = [];
   const dynamicImports = [];
+  const unsupportedImports = [];
   const unresolved = [];
   const candidatesFor = target => [target, target + '.cjs', target + '.js', target + '.mjs', target + '.json',
     path.join(target, 'index.cjs'), path.join(target, 'index.js'), path.join(target, 'index.mjs')];
@@ -213,6 +214,7 @@ function collectModuleInventory(files) {
     const moduleImports = collectModuleImportRecords(ast, file, resolveLocal);
     importBindings.push(...moduleImports.importBindings);
     dynamicImports.push(...moduleImports.dynamicImports);
+    unsupportedImports.push(...moduleImports.unsupportedImports);
     function visit(node) {
       if (!node || typeof node !== 'object' || typeof node.type !== 'string') return;
       if (node.type === 'CallExpression' && node.callee?.type === 'Identifier' &&
@@ -301,14 +303,17 @@ function collectModuleInventory(files) {
   importBindings.sort((a, b) => a.from.localeCompare(b.from) || a.start - b.start ||
     a.localName.localeCompare(b.localName) || a.importedName.localeCompare(b.importedName));
   dynamicImports.sort(sortBy);
+  unsupportedImports.sort((a, b) => a.from.localeCompare(b.from) ||
+    a.line - b.line || a.start - b.start || a.reason.localeCompare(b.reason));
   unresolved.sort(sortBy);
   modules.sort((a, b) => a.file.localeCompare(b.file));
   return {scope: 'JavaScript module-local inventory only; no cross-module CALL edges are inferred.',
     counts: {modules: modules.length, imports: imports.length, resolvedLocalImports: imports.filter(item => item.resolution === 'resolved-local').length,
       externalImports: imports.filter(item => item.resolution === 'external-package').length,
       unresolvedLocalImports: unresolved.length, exports: exports.length,
-      importBindings: importBindings.length, dynamicImports: dynamicImports.length},
-    modules, imports, importBindings, dynamicImports, exports, unresolvedLocalImports: unresolved};
+      importBindings: importBindings.length, dynamicImports: dynamicImports.length,
+      unsupportedImports: unsupportedImports.length},
+    modules, imports, importBindings, dynamicImports, unsupportedImports, exports, unresolvedLocalImports: unresolved};
 }
 
 function propertyName(node) {
