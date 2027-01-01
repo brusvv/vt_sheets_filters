@@ -595,3 +595,36 @@ test('CommonJS helper-based export mutations are explicitly unsupported', () => 
     Number.isInteger(item.end) && item.end > item.start
   ));
 });
+
+test('module export inventory keeps accessor and missing-forwarding evidence explicit', () => {
+  const cjs = acorn.parse(`
+    module.exports = {
+      get currentValue() { return readValue(); },
+      set nextValue(value) { writeValue(value); }
+    };
+    module.exports = require('./missing-local-module');
+  `, {ecmaVersion: 'latest', sourceType: 'script', locations: true});
+  const esm = acorn.parse(`
+    export {remoteValue as publicValue} from './missing-esm-module.mjs';
+  `, {ecmaVersion: 'latest', sourceType: 'module', locations: true});
+  const resolveLocal = () => null;
+  const cjsRecords = collectModuleExportRecords(cjs, 'tools/accessors.cjs', resolveLocal);
+  const esmRecords = collectModuleExportRecords(esm, 'tools/missing-forward.mjs', resolveLocal);
+
+  for (const name of ['currentValue', 'nextValue']) {
+    const accessor = cjsRecords.exportRecords.find(item => item.exportedName === name);
+    assert.ok(accessor, 'accessor export should remain visible: ' + name);
+    assert.equal(accessor.exportKind, 'commonjs-object-accessor');
+    assert.equal(accessor.certainty, 'unknown');
+    assert.equal(accessor.resolution, 'value-expression');
+  }
+  assert.ok(cjsRecords.exportRecords.some(item =>
+    item.exportKind === 'commonjs-module-forward' &&
+    item.source === './missing-local-module' &&
+    item.resolution === 'forwarding-unresolved' &&
+    item.certainty === 'unknown'));
+  assert.ok(esmRecords.exportRecords.some(item =>
+    item.exportKind === 'esm-reexport' &&
+    item.source === './missing-esm-module.mjs' &&
+    item.resolution === 'forwarding-unresolved'));
+});
