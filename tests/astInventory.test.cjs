@@ -378,14 +378,14 @@ test('module import inventory classifies ESM aliases and records unsupported Com
 });
 
 test('module export records preserve ESM local aliases and forwarding hops', () => {
-  const ast = acorn.parse(\`
+  const ast = acorn.parse(`
     const localValue = 1;
     export {localValue as publicValue};
     export {remoteName as forwardedName} from './remote.mjs';
     export * from './wildcard.mjs';
     export * as remoteNamespace from './namespace.mjs';
     export default function namedDefault() {}
-  \`, {ecmaVersion: 'latest', sourceType: 'module', locations: true});
+  `, {ecmaVersion: 'latest', sourceType: 'module', locations: true});
   const records = collectModuleExportRecords(ast, 'tools/exports.mjs',
     (file, specifier) => specifier === './remote.mjs' ? 'tools/remote.mjs' : null);
 
@@ -407,13 +407,13 @@ test('module export records preserve ESM local aliases and forwarding hops', () 
 });
 
 test('CommonJS export records retain local identity and mark opaque values', () => {
-  const ast = acorn.parse(\`
+  const ast = acorn.parse(`
     const localHandler = function () {};
     exports.named = localHandler;
     module.exports.alias = localHandler;
     module.exports = {localHandler, method() {}, get computed() { return 1; }, ...extra};
     module.exports = require('./forwarded');
-  \`, {ecmaVersion: 'latest', sourceType: 'script', locations: true});
+  `, {ecmaVersion: 'latest', sourceType: 'script', locations: true});
   const records = collectModuleExportRecords(ast, 'tools/exports.cjs',
     (file, specifier) => specifier === './forwarded' ? 'tools/forwarded.cjs' : null);
 
@@ -433,12 +433,12 @@ test('CommonJS export records retain local identity and mark opaque values', () 
 });
 
 test('module export records never claim computed names or duplicate public names as proven', () => {
-  const ast = acorn.parse(\`
+  const ast = acorn.parse(`
     exports[firstName] = value;
     exports.duplicate = first;
     module.exports.duplicate = second;
     module.exports = {[dynamicName]: value};
-  \`, {ecmaVersion: 'latest', sourceType: 'script', locations: true});
+  `, {ecmaVersion: 'latest', sourceType: 'script', locations: true});
   const records = collectModuleExportRecords(ast, 'tools/ambiguous.cjs', () => null);
 
   assert.ok(records.unsupportedExports.some(item => item.reason === 'computed-export-name'));

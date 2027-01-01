@@ -194,8 +194,9 @@ function collectModuleExportRecords(ast, file, resolveLocal) {
   }
 
   function addRecord(node, exportedName, localName, exportKind, source = null, resolution = 'local-symbol', certainty = 'proven') {
-    exportRecords.push({file, exportedName, localName, exportKind, source, resolution, certainty,
-      ...locationRecord(node)});
+    const targetFile = source ? resolveLocal(file, source) : null;
+    exportRecords.push({file, exportedName, localName, exportKind, source,
+      ...(targetFile ? {target: targetFile} : {}), resolution, certainty, ...locationRecord(node)});
   }
 
   function addUnsupported(node, kind, reason) {
