@@ -4,6 +4,7 @@
 **Branch:** `feat/ai-architecture-intelligence`  
 **Plan revision:** 2027-01-01  
 **Current baseline HEAD:** `363133d91cf31024070ce703d0de8ce72f7cb029`  
+**Implementation checkpoint:** `f1d0a4589dc7b85bd01e6be058184cc170c574ef` (CI pending)  
 **PR:** [#23](https://github.com/brusvv/vt_sheets_filters/pull/23) — Draft, open, not merged
 
 ## 1. Current state
@@ -33,12 +34,12 @@
 **Goal:** extend architecture relations beyond `.gs` without mixing module-local symbols or inventing runtime call edges.
 
 Tasks:
-- [ ] Audit the existing `.cjs` AST inventory and import/export model.
-- [ ] Add resolved module dependency edges for statically analyzable local imports/requires.
+- [x] Audit the existing `.cjs` AST inventory and import/export model; current project inventory contains module-level imports/exports but no binding-level symbol links.
+- [ ] Add resolved module dependency edges for statically analyzable local imports/requires (next implementation slice).
 - [ ] Resolve exported/imported symbol links only when the import binding and export target are statically unambiguous.
-- [ ] Preserve unresolved, dynamic, package, and computed imports as explicit uncertain inventory records.
+- [x] Preserve dynamic `require()` and `import()` forms as separate uncertain records; retain package and unresolved-local resolution labels for static import records.
 - [ ] Keep module-scoped symbol identity; do not merge same-named exports from unrelated modules.
-- [ ] Add fixtures for CommonJS destructuring, aliases, re-exports, cycles, dynamic require/import, and unresolved paths.
+- [x] Add isolated fixtures for CommonJS namespace/destructured/named-alias bindings, ESM default/namespace/named bindings, dynamic require/import, and unsupported destructuring forms. Re-export and cycle fixtures remain open.
 - [ ] Add graph schema/version or relation metadata only if required; preserve backward compatibility for existing graph consumers.
 - [ ] Extend source fingerprint and regression baseline deliberately to cover the new source scope.
 
@@ -47,6 +48,38 @@ Acceptance:
 - No unresolved import or member call is promoted to a proven call.
 - Deterministic generation and exact-tree graph checks pass.
 - Existing Apps Script graph metrics and behavior remain stable unless a documented baseline change is intended.
+
+
+#### P0.1 execution gates
+
+| Gate | Scope | Required evidence | Status |
+|---|---|---|---|
+| P0.1-A | Inventory import bindings | CommonJS namespace, destructuring, alias; ESM default, namespace, named; exact source offsets | Implemented; exact-head CI pending |
+| P0.1-B | Dynamic/unsupported forms | Dynamic `require()` and `import()` kept out of proven bindings; unsupported patterns not promoted | Initial forms implemented; broader uncertainty records still needed |
+| P0.1-C | Export model | CommonJS object/property exports, ESM named/default exports, explicit re-export forms, forwarding exports | In progress; audit and fixtures next |
+| P0.1-D | Module dependency graph | `MODULE_IMPORTS` file-to-file edges for resolved local imports only; package/unresolved/dynamic records stay non-proven | Not started |
+| P0.1-E | Symbol binding resolution | Imported local binding → exact exported symbol only when unique and statically supported; module-qualified identities | Not started |
+| P0.1-F | Graph/query integration | Query selectors and impact explain module dependencies separately from function `CALL` | Not started |
+| P0.1-G | Regression and acceptance | Deterministic graph, exact-tree check, schema compatibility, unchanged `.gs` evidence | Not started |
+
+Implementation constraints:
+- `MODULE_IMPORTS` must not be represented as `CALL`; importing a module does not prove that every export is invoked.
+- A CommonJS namespace binding (`const api = require('./x')`) is not a named symbol binding until a specific static member access is independently proven.
+- Re-export chains must preserve each hop and stop as uncertain on cycles, missing exports, wildcard ambiguity, or dynamic forwarding.
+- CommonJS `module.exports = require('./x')` is a forwarding relation, not evidence that every export is directly used.
+- Symbol identity must include module path and export name; equal names in separate files are distinct.
+- Package imports are external dependencies, not unresolved local modules.
+- Computed member access, reassignment, conditional exports, and runtime mutation remain uncertain unless a later narrow rule proves them.
+
+#### Remaining P0.1 work sequence
+
+1. Audit actual exports and re-export patterns in the repository; add fixtures for `exports.x`, `module.exports.x`, object assignment, `export {x}`, `export {x as y} from`, `export *`, and CommonJS forwarding.
+2. Add a conservative export index keyed by module path and exported name, retaining duplicate/ambiguous exports.
+3. Add file-level `MODULE_IMPORTS` edges for resolved local import records, with source evidence and explicit confidence. Keep the existing function graph unchanged.
+4. Resolve only direct named/default imports against unique exports. Keep namespace member resolution as a separate follow-up, and never resolve by name alone.
+5. Model re-export chains with visited-set cycle protection and explicit unresolved reasons.
+6. Extend graph query output to show module dependencies and symbol links without folding them into `CALL` traversal by default.
+7. Regenerate artifacts, refresh fingerprints/baselines intentionally, run full tests, and verify exact-head CI.
 
 ### P0.2 — Data-contract evidence quality
 
@@ -149,4 +182,4 @@ Do not spend the next implementation slice on ELK/Libavoid layout research witho
 
 ## 4. Recommended next slice
 
-Start with **P0.1 — Cross-module JavaScript dependency graph**, beginning with an audit-only pass of the current module AST inventory and import/export representations. Produce a short evidence table of resolvable and unresolved import forms before changing the graph schema or adding edges. This reduces the risk of conflating module dependencies with proven function calls.
+Continue **P0.1 — Cross-module JavaScript dependency graph** from the current binding-inventory checkpoint. The next slice is the export/re-export audit and fixtures; only after that should file-level module edges be added. Do not combine module dependencies with proven function calls.
