@@ -242,6 +242,31 @@ test('JavaScript module inventory records local imports and exports without cros
   assert.ok(modules.exports.some(item =>
     item.file === 'tools/ast-inventory.cjs' && item.name === 'buildInventory'
   ));
+  assert.ok(modules.importBindings.some(item =>
+    item.from === 'tools/graph-generator.cjs' &&
+    item.specifier === './ast-inventory.cjs' &&
+    item.localName === 'buildInventory' &&
+    item.importedName === 'buildInventory' &&
+    item.bindingKind === 'named'
+  ));
+  assert.ok(modules.importBindings.some(item =>
+    item.from === 'tools/graph-generator.cjs' &&
+    item.specifier === './data-contracts.cjs' &&
+    item.localName === 'DATA_CONTRACTS' &&
+    item.importedName === 'DATA_CONTRACTS' &&
+    item.bindingKind === 'named'
+  ));
+  assert.equal(modules.counts.importBindings, modules.importBindings.length);
+  assert.equal(modules.counts.dynamicImports, modules.dynamicImports.length);
+  assert.ok(modules.importBindings.every(item =>
+    ['resolved-local', 'external-package', 'unresolved-local'].includes(item.resolution) &&
+    item.localName && item.importedName && item.bindingKind &&
+    Number.isInteger(item.start) && Number.isInteger(item.end) && item.end > item.start
+  ));
+  assert.ok(modules.dynamicImports.every(item =>
+    ['require', 'import()'].includes(item.kind) && item.reason &&
+    Number.isInteger(item.start) && Number.isInteger(item.end) && item.end > item.start
+  ));
   assert.match(modules.scope, /no cross-module CALL edges/);
   assert.equal(modules.counts.modules, inventory.projectFileInventory.javascriptFiles.length);
   assert.equal(modules.counts.imports, modules.imports.length);
