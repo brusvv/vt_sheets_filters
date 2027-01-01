@@ -362,7 +362,6 @@ test('module import inventory classifies ESM aliases and records unsupported Com
     'computed-property-key',
     'default-value',
     'rest-property',
-    'unsupported-require-arguments',
     'unsupported-require-arguments'
   ]);
   assert.equal(cjsRecords.dynamicImports.length, 2);
