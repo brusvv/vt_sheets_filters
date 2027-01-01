@@ -299,7 +299,7 @@ test('module import binding fixtures preserve CommonJS and ESM names and aliases
     ['defaultThing', 'default', 'default'],
     ['namespaceThing', '*', 'namespace'],
     ['readValue', 'readValue', 'named'],
-    ['writeAlias', 'writeValue', 'named']
+    ['writeAlias', 'writeValue', 'named-alias']
   ]);
   assert.ok([...cjsRecords.importBindings, ...esmRecords.importBindings].every(item =>
     item.resolution === 'resolved-local' && item.to === 'tools/target.cjs' &&
@@ -331,3 +331,65 @@ test('module import inventory does not promote unsupported destructuring to prov
 
   assert.deepEqual(records.importBindings, []);
 });
+
+test('module import inventory classifies ESM aliases and records unsupported CommonJS destructuring', () => {
+  const esm = acorn.parse(`
+    import {plainName, sourceName as localAlias} from './target';
+  `, {ecmaVersion: 'latest', sourceType: 'module', locations: true});
+  const cjs = acorn.parse(`
+    const {plainName, sourceName: localAlias, withDefault = fallback, ...rest, [computedKey]: computed} = require('./target');
+    const invalid = require('./target', extra);
+    require('./literal', extra);
+  `, {ecmaVersion: 'latest', sourceType: 'script', locations: true});
+  const resolveLocal = (file, specifier) => specifier.startsWith('./') ? 'tools/target.cjs' : null;
+  const esmRecords = collectModuleImportRecords(esm, 'tools/aliases.mjs', resolveLocal);
+  const cjsRecords = collectModuleImportRecords(cjs, 'tools/unsupported.cjs', resolveLocal);
+
+  assert.deepEqual(esmRecords.importBindings.map(item =>
+    [item.localName, item.importedName, item.bindingKind]), [
+    ['plainName', 'plainName', 'named'],
+    ['localAlias', 'sourceName', 'named-alias']
+  ]);
+
+  assert.deepEqual(cjsRecords.importBindings.map(item =>
+    [item.localName, item.importedName, item.bindingKind]), [
+    ['plainName', 'plainName', 'named'],
+    ['localAlias', 'sourceName', 'named-alias']
+  ]);
+  assert.deepEqual(cjsRecords.unsupportedImports.map(item => item.reason).sort(), [
+    'computed-property-key',
+    'default-value',
+    'rest-property',
+    'unsupported-require-arguments',
+    'unsupported-require-arguments'
+  ]);
+  assert.equal(cjsRecords.dynamicImports.length, 2);
+  assert.deepEqual(cjsRecords.dynamicImports.map(item => item.reason), [
+    'unsupported-arguments',
+    'unsupported-arguments'
+  ]);
+  assert.ok(cjsRecords.unsupportedImports.every(item =>
+    Number.isInteger(item.start) && Number.isInteger(item.end) && item.end > item.start
+  ));
+  assert.ok(cjsRecords.dynamicImports.every(item =>
+    Number.isInteger(item.start) && Number.isInteger(item.end) && item.end > item.start
+  ));
+});
+
+test('module import collector does not visit the same nested AST node more than once', () => {
+  const ast = acorn.parse(`
+    function nested() {
+      const {value} = require('./target');
+      return import('./lazy-' + suffix);
+    }
+  `, {ecmaVersion: 'latest', sourceType: 'script', locations: true});
+  const records = collectModuleImportRecords(ast, 'tools/nested.cjs',
+    (file, specifier) => 'tools/target.cjs');
+
+  assert.equal(records.importBindings.length, 1);
+  assert.equal(records.dynamicImports.length, 1);
+  assert.equal(records.unsupportedImports.length, 0);
+  assert.equal(new Set(records.importBindings.map(item => item.start + ':' + item.end)).size, 1);
+  assert.equal(new Set(records.dynamicImports.map(item => item.start + ':' + item.end)).size, 1);
+});
+
