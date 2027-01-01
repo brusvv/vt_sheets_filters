@@ -572,3 +572,26 @@ test('export evidence distinguishes local identifiers from inner expression name
   assert.equal(byName('handler').resolution, 'expression-name');
   assert.equal(byName('handler').localName, 'Handler');
 });
+
+
+test('CommonJS helper-based export mutations are explicitly unsupported', () => {
+  const ast = acorn.parse(`
+    Object.defineProperty(exports, 'defined', {value: handler});
+    Object.defineProperties(module.exports, {alsoDefined: {value: handler}});
+    Object.assign(exports, {assigned: handler});
+    Object.assign(module.exports, extraExports);
+  `, {ecmaVersion: 'latest', sourceType: 'script', locations: true});
+  const records = collectModuleExportRecords(ast, 'tools/helper-exports.cjs', () => null);
+
+  assert.equal(records.exportRecords.length, 0);
+  assert.deepEqual(records.unsupportedExports.map(item => item.reason).sort(), [
+    'object-assign-mutation',
+    'object-assign-mutation',
+    'object-property-definition',
+    'object-property-definition'
+  ]);
+  assert.ok(records.unsupportedExports.every(item =>
+    item.kind === 'commonjs-export' && Number.isInteger(item.start) &&
+    Number.isInteger(item.end) && item.end > item.start
+  ));
+});
