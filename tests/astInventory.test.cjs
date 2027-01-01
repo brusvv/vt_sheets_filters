@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const {spawnSync} = require('node:child_process');
 const path = require('node:path');
 const acorn = require('acorn');
-const {resolveLocalCallBindings, functionOwnerName, staticMemberCallInfo, buildInventory} = require('../tools/ast-inventory.cjs');
+const {resolveLocalCallBindings, functionOwnerName, staticMemberCallInfo, buildInventory, collectModuleImportRecords} = require('../tools/ast-inventory.cjs');
 
 const root = path.resolve(__dirname, '..');
 const script = path.join(root, 'tools', 'ast-inventory.cjs');
@@ -274,4 +274,60 @@ test('JavaScript module inventory records local imports and exports without cros
   assert.ok(modules.imports.every(item =>
     ['resolved-local', 'external-package', 'unresolved-local'].includes(item.resolution)
   ));
+});
+
+test('module import binding fixtures preserve CommonJS and ESM names and aliases', () => {
+  const commonJs = acorn.parse(`
+    const whole = require('./target');
+    const {readValue, writeValue: writeAlias} = require('./target');
+  `, {ecmaVersion: 'latest', sourceType: 'script', locations: true});
+  const esm = acorn.parse(`
+    import defaultThing from './target';
+    import * as namespaceThing from './target';
+    import {readValue, writeValue as writeAlias} from './target';
+  `, {ecmaVersion: 'latest', sourceType: 'module', locations: true});
+  const resolveLocal = (file, specifier) => specifier === './target' ? 'tools/target.cjs' : null;
+  const cjsRecords = collectModuleImportRecords(commonJs, 'tools/fixture.cjs', resolveLocal);
+  const esmRecords = collectModuleImportRecords(esm, 'tools/fixture.mjs', resolveLocal);
+
+  assert.deepEqual(cjsRecords.importBindings.map(item => [item.localName, item.importedName, item.bindingKind]), [
+    ['whole', '*', 'namespace'],
+    ['readValue', 'readValue', 'named'],
+    ['writeAlias', 'writeValue', 'named-alias']
+  ]);
+  assert.deepEqual(esmRecords.importBindings.map(item => [item.localName, item.importedName, item.bindingKind]), [
+    ['defaultThing', 'default', 'default'],
+    ['namespaceThing', '*', 'namespace'],
+    ['readValue', 'readValue', 'named'],
+    ['writeAlias', 'writeValue', 'named']
+  ]);
+  assert.ok([...cjsRecords.importBindings, ...esmRecords.importBindings].every(item =>
+    item.resolution === 'resolved-local' && item.to === 'tools/target.cjs' &&
+    Number.isInteger(item.start) && Number.isInteger(item.end) && item.end > item.start
+  ));
+});
+
+test('module import inventory keeps dynamic and unresolved imports uncertain', () => {
+  const ast = acorn.parse(`
+    const target = require(targetName);
+    require('./missing');
+    import('./dynamic-' + suffix);
+  `, {ecmaVersion: 'latest', sourceType: 'script', locations: true});
+  const records = collectModuleImportRecords(ast, 'tools/dynamic-fixture.cjs',
+    (file, specifier) => null);
+
+  assert.equal(records.importBindings.length, 0);
+  assert.deepEqual(records.dynamicImports.map(item => item.kind), ['require', 'import()']);
+  assert.ok(records.dynamicImports.every(item => item.reason && item.start < item.end));
+});
+
+test('module import inventory does not promote unsupported destructuring to proven bindings', () => {
+  const ast = acorn.parse(`
+    const {value = fallback, ...rest} = require('./target');
+    const {[dynamicKey]: computed} = require('./target');
+  `, {ecmaVersion: 'latest', sourceType: 'script', locations: true});
+  const records = collectModuleImportRecords(ast, 'tools/unsupported-fixture.cjs',
+    (file, specifier) => 'tools/target.cjs');
+
+  assert.deepEqual(records.importBindings, []);
 });
