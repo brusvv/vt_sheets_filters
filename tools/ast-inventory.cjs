@@ -161,6 +161,8 @@ function collectModuleInventory(files) {
     const moduleImports = collectModuleImportRecords(ast, file, resolveLocal);
     importBindings.push(...moduleImports.importBindings);
     dynamicImports.push(...moduleImports.dynamicImports);
+    function visit(node) {
+      if (!node || typeof node !== 'object' || typeof node.type !== 'string') return;
       if (node.type === 'CallExpression' && node.callee?.type === 'Identifier' &&
           node.callee.name === 'require' && node.arguments?.length === 1 &&
           node.arguments[0].type === 'Literal' && typeof node.arguments[0].value === 'string') {
