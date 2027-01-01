@@ -377,6 +377,24 @@ test('module import inventory classifies ESM aliases and records unsupported Com
   ));
 });
 
+test('module import collector invokes the inventory visitor once per AST node', () => {
+  const ast = acorn.parse(`
+    import {value as alias} from './target.mjs';
+    function nested() {
+      const target = require('./target');
+      return import('./lazy-' + suffix);
+    }
+  `, {ecmaVersion: 'latest', sourceType: 'module', locations: true});
+  const visited = [];
+  const records = collectModuleImportRecords(ast, 'tools/visitor.mjs',
+    (file, specifier) => 'tools/target.mjs', node => visited.push(node));
+
+  assert.ok(records.importBindings.some(item => item.localName === 'alias'));
+  assert.equal(visited[0], ast);
+  assert.equal(new Set(visited).size, visited.length);
+  assert.ok(visited.length > 10);
+});
+
 test('module import collector does not visit the same nested AST node more than once', () => {
   const ast = acorn.parse(`
     function nested() {
