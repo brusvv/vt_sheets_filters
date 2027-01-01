@@ -2237,10 +2237,10 @@
           "from": "tools/ast-inventory.cjs",
           "specifier": "acorn/package.json",
           "kind": "require",
-          "line": 987,
+          "line": 989,
           "column": 37,
-          "start": 48592,
-          "end": 48621,
+          "start": 48643,
+          "end": 48672,
           "resolution": "external-package"
         },
         {
@@ -8097,64 +8097,64 @@
           "file": "tools/ast-inventory.cjs",
           "name": "buildInventory",
           "kind": "commonjs-object-export",
-          "line": 1053,
+          "line": 1055,
           "column": 18,
-          "start": 52228,
-          "end": 52242
+          "start": 52279,
+          "end": 52293
         },
         {
           "file": "tools/ast-inventory.cjs",
           "name": "resolveLocalCallBindings",
           "kind": "commonjs-object-export",
-          "line": 1053,
+          "line": 1055,
           "column": 34,
-          "start": 52244,
-          "end": 52268
+          "start": 52295,
+          "end": 52319
         },
         {
           "file": "tools/ast-inventory.cjs",
           "name": "functionOwnerName",
           "kind": "commonjs-object-export",
-          "line": 1053,
+          "line": 1055,
           "column": 60,
-          "start": 52270,
-          "end": 52287
+          "start": 52321,
+          "end": 52338
         },
         {
           "file": "tools/ast-inventory.cjs",
           "name": "staticCallMemberPath",
           "kind": "commonjs-object-export",
-          "line": 1053,
+          "line": 1055,
           "column": 79,
-          "start": 52289,
-          "end": 52309
+          "start": 52340,
+          "end": 52360
         },
         {
           "file": "tools/ast-inventory.cjs",
           "name": "staticMemberCallInfo",
           "kind": "commonjs-object-export",
-          "line": 1053,
+          "line": 1055,
           "column": 101,
-          "start": 52311,
-          "end": 52331
+          "start": 52362,
+          "end": 52382
         },
         {
           "file": "tools/ast-inventory.cjs",
           "name": "collectModuleImportRecords",
           "kind": "commonjs-object-export",
-          "line": 1053,
+          "line": 1055,
           "column": 123,
-          "start": 52333,
-          "end": 52359
+          "start": 52384,
+          "end": 52410
         },
         {
           "file": "tools/ast-inventory.cjs",
           "name": "collectModuleExportRecords",
           "kind": "commonjs-object-export",
-          "line": 1053,
+          "line": 1055,
           "column": 151,
-          "start": 52361,
-          "end": 52387
+          "start": 52412,
+          "end": 52438
         },
         {
           "file": "tools/data-contracts.cjs",
@@ -9194,10 +9194,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 1053,
+          "line": 1055,
           "column": 18,
-          "start": 52228,
-          "end": 52242
+          "start": 52279,
+          "end": 52293
         },
         {
           "file": "tools/ast-inventory.cjs",
@@ -9207,10 +9207,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 1053,
+          "line": 1055,
           "column": 34,
-          "start": 52244,
-          "end": 52268
+          "start": 52295,
+          "end": 52319
         },
         {
           "file": "tools/ast-inventory.cjs",
@@ -9220,10 +9220,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 1053,
+          "line": 1055,
           "column": 60,
-          "start": 52270,
-          "end": 52287
+          "start": 52321,
+          "end": 52338
         },
         {
           "file": "tools/ast-inventory.cjs",
@@ -9233,10 +9233,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 1053,
+          "line": 1055,
           "column": 79,
-          "start": 52289,
-          "end": 52309
+          "start": 52340,
+          "end": 52360
         },
         {
           "file": "tools/ast-inventory.cjs",
@@ -9246,10 +9246,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 1053,
+          "line": 1055,
           "column": 101,
-          "start": 52311,
-          "end": 52331
+          "start": 52362,
+          "end": 52382
         },
         {
           "file": "tools/ast-inventory.cjs",
@@ -9259,10 +9259,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 1053,
+          "line": 1055,
           "column": 123,
-          "start": 52333,
-          "end": 52359
+          "start": 52384,
+          "end": 52410
         },
         {
           "file": "tools/ast-inventory.cjs",
@@ -9272,10 +9272,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 1053,
+          "line": 1055,
           "column": 151,
-          "start": 52361,
-          "end": 52387
+          "start": 52412,
+          "end": 52438
         },
         {
           "file": "tools/data-contracts.cjs",
