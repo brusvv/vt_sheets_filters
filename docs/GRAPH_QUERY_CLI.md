@@ -50,6 +50,43 @@ A selector may be an exact graph node ID or a unique node label. If a label matc
 
 The absence of a path or edge is not proof of independence. Dynamic calls, unresolved member targets, runtime-generated names, external spreadsheet formulas, and incomplete test evidence remain limitations of the underlying analyzer.
 
+## Impact classification
+
+`impact` also returns `classification` with four sections. The older fields (`layers`, `resources`, `fileConfig`, `uncertain`, …) are unchanged and still count only proven `CALL`/`CALLBACK` dependents.
+
+| Section | Meaning |
+|---|---|
+| `proven` | Every relation on the path is a static fact: proven `CALL`, static `CALLBACK` registration, or a `CONFIG` member path (file-level). |
+| `contract` | The path relies on a curated `READS`/`WRITES` data contract. |
+| `potential` | The path crosses a link whose target or data flow is unknown. Review lead, not a dependency. |
+| `excluded` | Relations pointing at proven nodes that are not used as evidence. |
+
+A path takes the category of its weakest relation. Each finding has `source` (the selected node), `affected`, `relation`, `confidence`, `direction`, `depth`, `path` (ordered from the affected node to the source), `evidence` and `reason`. One node can have several findings: one per independent evidence edge.
+
+### Propagation rules
+
+| Relation | Rule when the source node changes | Category |
+|---|---|---|
+| `CALL` (`static-identifier`, `static-local-binding`) | callee → callers, transitively | proven |
+| `CALL` without such confidence | none | excluded |
+| `CALLBACK` (`static-registration`, resolved) | handler → registration entry; not a code call | proven |
+| `CALLBACK` unresolved or dynamic | none | excluded; potential when the source registers it |
+| `CONFIG` | config key → file that references it; stops there | proven, file-level |
+| `WRITES` (contract) | writer → readers of the same resource, then their proven callers | contract for the source; potential for writes made by its dependents |
+| `READS` (contract) | never reaches writers. A resource node reaches its readers and writers | contract |
+| `DYNAMIC` | source → its dynamic site; a dynamic site → its owner | potential |
+| `MEMBER_CALL` unresolved | source → member expression; a member node → its callers | potential |
+| `TESTS` | none | excluded |
+
+Data hops are applied once: a reader reached through a resource does not continue through its own writes. `--depth` counts function-level steps, so writer → resource → reader is one step.
+
+### Limits of the analysis
+
+- Contracts are curated (20 edges) and their evidence is the function declaration line, not the individual access. Missing contracts mean missing data impact.
+- `CONFIG` references are recorded per file, so no function is named as their user. A parent key does not include its child keys.
+- A callback registration does not make the registering function a dependent of the handler.
+- `blindSpots` counts dynamic and unresolved member calls across the whole graph. An empty result is not proof of independence.
+
 ## Agent context
 
 - `context <node> --mode summary` returns the selected symbol, bounded direct callers/callees, counts, and a compact impact summary.
