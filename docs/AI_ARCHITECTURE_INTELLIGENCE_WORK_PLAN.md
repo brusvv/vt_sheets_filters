@@ -3,11 +3,22 @@
 **Repository:** `brusvv/vt_sheets_filters`  
 **Branch:** `feat/ai-architecture-intelligence`  
 **Plan revision:** 2027-01-01  
-**Current baseline HEAD:** `d1a7e755ab42190f0582e41f0e23e8f47414b238`  
-**Implementation checkpoint:** `403313174c232fa275cd731c96c530648ba8bd05` (exact-head Node workflow SUCCESS; graph artifacts synced at `d1a7e755ab42190f0582e41f0e23e8f47414b238`)  
+**Current baseline HEAD:** `46ac5832231ce9a4578e9746045bbc7b21c1a01a`  
+**Latest implementation checkpoint:** `321f6250ac864fa7853bde271faa3a2e1485bb3e` (conservative export-resolution labels and regression fixture)  
+**Latest generated-artifact sync:** `46ac5832231ce9a4578e9746045bbc7b21c1a01a` (updates `analysis/graph.json` source locations and export evidence)  
 **PR:** [#23](https://github.com/brusvv/vt_sheets_filters/pull/23) — Draft, open, not merged
 
 ## 1. Current state
+
+### Latest verification snapshot — 2027-01-01
+
+- PR #23 HEAD: `46ac5832231ce9a4578e9746045bbc7b21c1a01a`; PR remains Draft, open, not merged.
+- The latest commit is an automated generated-artifact sync, parent `321f6250ac864fa7853bde271faa3a2e1485bb3e`; it changes `analysis/graph.json` only.
+- Node unit workflow #1769 and Interactive graph workflow #936 were created for the PR event but completed with `action_required`; both returned zero jobs. This is **not** a test pass or test failure. Exact-HEAD CI is therefore **NOT VERIFIED**.
+- REST commit checks for `46ac583` returned zero check runs; combined status is pending with zero statuses.
+- The previous confirmed Node push workflow #1767 on `321f625` succeeded. That result does not certify the newer artifact-sync HEAD.
+- The work-plan header and status must be refreshed whenever the branch advances; older checkpoint references below are historical evidence, not current-head acceptance.
+
 
 ### Completed
 
@@ -33,7 +44,7 @@
 
 **Goal:** extend architecture relations beyond `.gs` without mixing module-local symbols or inventing runtime call edges.
 
-Latest implementation checkpoint: `4033131` unified import/export/legacy inventory traversal and added default-identifier and named-expression fixtures. Exact-head Node workflow #1765 passed all test, AST, graph, deterministic, Mermaid, and regression steps. The subsequent generated-artifact sync commit is `d1a7e75`. PR-triggered workflows currently report `action_required` with no jobs; the push workflow is the verified CI evidence.
+Latest implementation checkpoint: `321f625` made export-resolution labels conservative (`local-name`, `expression-name`, `value-expression`) and added a regression fixture distinguishing identifier names from names internal to inline expressions. The generated-artifact sync commit `46ac583` refreshed `analysis/graph.json`. Node push workflow #1767 passed on `321f625`; PR workflows #1769 and #936 on `46ac583` returned `action_required` with zero jobs, so current-head CI is not verified.
 
 Tasks:
 - [x] Audit the existing `.cjs` AST inventory and import/export model; current project inventory contains module-level imports/exports but no binding-level symbol links.
@@ -75,7 +86,7 @@ Implementation constraints:
 
 #### Remaining P0.1 work sequence
 
-1. Finish export evidence audit: distinguish identifier references from names internal to inline function/class expressions; add conditional/reassignment/overwrite and missing-target fixtures.
+1. Finish export evidence audit beyond the already-added identifier-vs-expression distinction: add conditional/reassignment/overwrite, `exports` alias-break, missing-target, accessor, and mixed CommonJS/ESM fixtures; mark runtime-ambiguous cases uncertain.
 2. Add a conservative export index keyed by module path and exported name, retaining duplicate/ambiguous exports.
 3. Add file-level `MODULE_IMPORTS` edges for resolved local import records, with source evidence and explicit confidence. Keep the existing function graph unchanged.
 4. Resolve only direct named/default imports against unique exports. Keep namespace member resolution as a separate follow-up, and never resolve by name alone.
@@ -184,4 +195,4 @@ Do not spend the next implementation slice on ELK/Libavoid layout research witho
 
 ## 4. Recommended next slice
 
-Continue **P0.1 — Cross-module JavaScript dependency graph** from the current binding-inventory checkpoint. The next slice is the export/re-export audit and fixtures; only after that should file-level module edges be added. Do not combine module dependencies with proven function calls.
+Continue **P0.1 — Cross-module JavaScript dependency graph** from HEAD `46ac583`. First restore reliable exact-head CI evidence (understand/resolve the `action_required` gate without weakening workflow protections), then finish the CommonJS export-flow audit and fixtures. Only after that add file-level module edges. Do not combine module dependencies with proven function calls.
