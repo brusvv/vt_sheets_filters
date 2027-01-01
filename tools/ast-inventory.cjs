@@ -285,6 +285,22 @@ function collectModuleExportRecords(ast, file, resolveLocal, nodes = null) {
       }
     }
 
+    if (node.type === 'CallExpression' && node.callee?.type === 'MemberExpression' &&
+        node.callee.object?.type === 'Identifier' && node.callee.object.name === 'Object' &&
+        !node.callee.computed) {
+      const helper = node.callee.property?.name;
+      const target = node.arguments?.[0];
+      const isCommonJsExportTarget = target?.type === 'Identifier' && target.name === 'exports' ||
+        target?.type === 'MemberExpression' && !target.computed &&
+        target.object?.type === 'Identifier' && target.object.name === 'module' &&
+        target.property?.type === 'Identifier' && target.property.name === 'exports';
+      if (isCommonJsExportTarget && ['defineProperty', 'defineProperties'].includes(helper)) {
+        addUnsupported(node, 'commonjs-export', 'object-property-definition');
+      } else if (isCommonJsExportTarget && helper === 'assign') {
+        addUnsupported(node, 'commonjs-export', 'object-assign-mutation');
+      }
+    }
+
     if (node.type === 'AssignmentExpression') {
       const left = node.left;
       const isExportsMember = left?.type === 'MemberExpression' &&
