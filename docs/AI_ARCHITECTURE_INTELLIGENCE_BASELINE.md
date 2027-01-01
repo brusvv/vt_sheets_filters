@@ -126,7 +126,9 @@ The PR description references `REPORT-C436.md`, but that path was not found in t
 
 Implemented bounded JSON-first `search`, `callers`, `callees`, `file`, `impact`, `path`, `cycles`, and `context`. P0 hardening now covers path depth, independent node/edge truncation, call-site-aware evidence deduplication, proven-only cycle detection, subsystem grouping, and evidence paths on impact findings.
 
-Remaining: broader relation-aware impact analysis, more complete resource/config coverage, and uncertainty from sources outside the current `.gs` graph scope.
+Relation-aware impact (`classification`: proven, contract, potential, excluded) is implemented in `tools/graph-query.cjs`; rules and limits are in [GRAPH_QUERY_CLI.md](./GRAPH_QUERY_CLI.md). Before it, `impact` returned no dependents for a data resource or config key and did not report the readers of a resource the changed function writes.
+
+Remaining: data contracts with access-level evidence and broader coverage, function-level attribution of `CONFIG` references, and uncertainty from sources outside the current `.gs` graph scope.
 
 ### P1 — Diagnostics and test mapping
 
