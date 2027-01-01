@@ -2235,10 +2235,10 @@
           "from": "tools/ast-inventory.cjs",
           "specifier": "acorn/package.json",
           "kind": "require",
-          "line": 744,
+          "line": 740,
           "column": 37,
-          "start": 35939,
-          "end": 35968,
+          "start": 35833,
+          "end": 35862,
           "resolution": "external-package"
         },
         {
@@ -8082,55 +8082,55 @@
           "file": "tools/ast-inventory.cjs",
           "name": "buildInventory",
           "kind": "commonjs-object-export",
-          "line": 810,
+          "line": 806,
           "column": 18,
-          "start": 39575,
-          "end": 39589
+          "start": 39469,
+          "end": 39483
         },
         {
           "file": "tools/ast-inventory.cjs",
           "name": "resolveLocalCallBindings",
           "kind": "commonjs-object-export",
-          "line": 810,
+          "line": 806,
           "column": 34,
-          "start": 39591,
-          "end": 39615
+          "start": 39485,
+          "end": 39509
         },
         {
           "file": "tools/ast-inventory.cjs",
           "name": "functionOwnerName",
           "kind": "commonjs-object-export",
-          "line": 810,
+          "line": 806,
           "column": 60,
-          "start": 39617,
-          "end": 39634
+          "start": 39511,
+          "end": 39528
         },
         {
           "file": "tools/ast-inventory.cjs",
           "name": "staticCallMemberPath",
           "kind": "commonjs-object-export",
-          "line": 810,
+          "line": 806,
           "column": 79,
-          "start": 39636,
-          "end": 39656
+          "start": 39530,
+          "end": 39550
         },
         {
           "file": "tools/ast-inventory.cjs",
           "name": "staticMemberCallInfo",
           "kind": "commonjs-object-export",
-          "line": 810,
+          "line": 806,
           "column": 101,
-          "start": 39658,
-          "end": 39678
+          "start": 39552,
+          "end": 39572
         },
         {
           "file": "tools/ast-inventory.cjs",
           "name": "collectModuleImportRecords",
           "kind": "commonjs-object-export",
-          "line": 810,
+          "line": 806,
           "column": 123,
-          "start": 39680,
-          "end": 39706
+          "start": 39574,
+          "end": 39600
         },
         {
           "file": "tools/data-contracts.cjs",
