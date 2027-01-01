@@ -649,3 +649,43 @@ test('CommonJS export inventory recognizes statically computed module.exports ac
     item.reason === 'object-property-definition' &&
     item.kind === 'commonjs-export'));
 });
+
+function exportsOf(source, sourceType = 'script') {
+  const ast = acorn.parse(source, {ecmaVersion: 'latest', sourceType, locations: true});
+  return collectModuleExportRecords(ast, 'tools/case.cjs', () => null);
+}
+
+function assertNothingProven(source, reason, sourceType) {
+  const result = exportsOf(source, sourceType);
+  assert.deepEqual(result.exportRecords.filter(item =>
+    item.exportKind.startsWith('commonjs-') && item.certainty === 'proven'), [], source);
+  assert.ok(result.unsupportedExports.some(item => item.reason === reason), source + ' -> ' + reason);
+}
+
+test('only the last unconditional module.exports replacement stays proven', () => {
+  const records = exportsOf('module.exports = first; module.exports = second;').exportRecords;
+  assert.deepEqual(records.map(item => [item.localName, item.certainty]),
+    [['first', 'unknown'], ['second', 'proven']]);
+  const conditional = exportsOf('module.exports = a; if (x) module.exports = b;').exportRecords;
+  assert.ok(conditional.every(item => item.certainty !== 'proven'));
+});
+
+test('invalid CommonJS bindings and unreachable writes are never proven', () => {
+  assertNothingProven('export const a = 1; exports.b = b;', 'commonjs-in-esm-module', 'module');
+  assertNothingProven('exports = {}; exports.a = a;', 'exports-alias-detached');
+  assertNothingProven('const module = {exports: {}}; module.exports.a = a;', 'shadowed-commonjs-binding');
+  assertNothingProven('throw error; exports.a = a;', 'unreachable-after-throw');
+  assertNothingProven('x ||= (exports.a = a);', 'conditional-export-write');
+  assertNothingProven('label: { break label; exports.a = a; }', 'conditional-export-write');
+  assertNothingProven('exports.a = a; delete exports.a;', 'deleted-after-write');
+});
+
+test('unmodelled CommonJS mutations are reported explicitly', () => {
+  assertNothingProven('const out = exports; out.foo = handler;', 'commonjs-export-alias');
+  assertNothingProven('out = module.exports; out.foo = handler;', 'commonjs-export-alias');
+  assertNothingProven('Reflect.set(exports, "a", a);', 'commonjs-exports-escape');
+  assertNothingProven('[exports.a] = values;', 'pattern-export-target');
+  assertNothingProven('for (exports.a in values);', 'pattern-export-target');
+  assertNothingProven('exports.a += 1;', 'compound-export-assignment');
+  assertNothingProven('module.exports = {__proto__: base};', 'prototype-setter');
+});

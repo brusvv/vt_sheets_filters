@@ -203,6 +203,41 @@ function collectModuleExportRecords(ast, file, resolveLocal, nodes = null) {
     return 'value-expression';
   }
 
+  function isExportsObject(value) {
+    if (value?.type === 'Identifier') return value.name === 'exports';
+    return value?.type === 'MemberExpression' && value.object?.type === 'Identifier' &&
+      value.object.name === 'module' && staticPropertyName(value.property, value.computed) === 'exports';
+  }
+
+  function isExportsProperty(value) {
+    return value?.type === 'MemberExpression' && isExportsObject(value.object);
+  }
+
+  function patternWritesExports(pattern) {
+    if (!pattern) return false;
+    if (pattern.type === 'MemberExpression') return isExportsProperty(pattern) || isExportsObject(pattern);
+    if (pattern.type === 'AssignmentPattern') return patternWritesExports(pattern.left);
+    if (pattern.type === 'RestElement') return patternWritesExports(pattern.argument);
+    if (pattern.type === 'ArrayPattern') return pattern.elements.some(patternWritesExports);
+    if (pattern.type === 'ObjectPattern') {
+      return pattern.properties.some(item => patternWritesExports(item.value || item.argument));
+    }
+    return false;
+  }
+
+  const body = ast.body || [];
+  const isEsmModule = body.some(item => /^(Import|Export)/.test(item.type));
+  const topLevelBindings = new Set();
+  for (const item of body) {
+    if (item.type === 'VariableDeclaration') {
+      item.declarations.forEach(declarator => collectPatternNames(declarator.id)
+        .forEach(name => topLevelBindings.add(name)));
+    } else if (item.id?.name) topLevelBindings.add(item.id.name);
+  }
+  const firstThrow = body.find(item => item.type === 'ThrowStatement');
+  const exportsRebindings = [];
+  const deletions = [];
+
   function addRecord(node, exportedName, localName, exportKind, source = null, resolution = 'local-name',
     certainty = 'proven', ancestors = []) {
     const targetFile = source ? resolveLocal(file, source) : null;
@@ -211,7 +246,17 @@ function collectModuleExportRecords(ast, file, resolveLocal, nodes = null) {
         item.type === 'FunctionExpression' || item.type === 'ArrowFunctionExpression');
       const inConditional = ancestors.some(item => ['IfStatement', 'ConditionalExpression', 'SwitchCase',
         'TryStatement', 'CatchClause', 'ForStatement', 'ForInStatement', 'ForOfStatement',
-        'WhileStatement', 'DoWhileStatement', 'LogicalExpression'].includes(item.type));
+        'WhileStatement', 'DoWhileStatement', 'LogicalExpression', 'LabeledStatement', 'ChainExpression',
+        'AssignmentPattern'].includes(item.type) ||
+        item.type === 'AssignmentExpression' && ['||=', '&&=', '??='].includes(item.operator));
+      const bindingName = exportKind === 'commonjs-exports-property' ? 'exports' : 'module';
+      const invalidReason = isEsmModule ? 'commonjs-in-esm-module' :
+        topLevelBindings.has(bindingName) ? 'shadowed-commonjs-binding' :
+          firstThrow && node.start > firstThrow.start ? 'unreachable-after-throw' : null;
+      if (invalidReason) {
+        certainty = 'unknown';
+        addUnsupported(node, 'commonjs-export', invalidReason);
+      }
       if (inFunction) {
         certainty = 'unknown';
         addUnsupported(node, 'commonjs-export', 'deferred-function-body');
@@ -301,8 +346,41 @@ function collectModuleExportRecords(ast, file, resolveLocal, nodes = null) {
       }
     }
 
-    if (node.type === 'AssignmentExpression') {
+    if (node.type === 'VariableDeclarator' && isExportsObject(node.init) ||
+        node.type === 'AssignmentExpression' && node.left?.type === 'Identifier' &&
+        node.left.name !== 'exports' && isExportsObject(node.right)) {
+      addUnsupported(node, 'commonjs-export', 'commonjs-export-alias');
+    }
+
+    if (node.type === 'CallExpression' && node.arguments?.some(isExportsObject)) {
+      const helper = node.callee?.object?.name === 'Object' && !node.callee.computed ?
+        node.callee.property?.name : null;
+      if (!['assign', 'defineProperty', 'defineProperties'].includes(helper)) {
+        addUnsupported(node, 'commonjs-export', 'commonjs-exports-escape');
+      }
+    }
+
+    if (node.type === 'UnaryExpression' && node.operator === 'delete' && isExportsProperty(node.argument)) {
+      deletions.push({start: node.start,
+        name: staticPropertyName(node.argument.property, node.argument.computed)});
+      addUnsupported(node, 'commonjs-export', 'export-deletion');
+    }
+
+    if (['ForInStatement', 'ForOfStatement'].includes(node.type) && patternWritesExports(node.left) ||
+        node.type === 'AssignmentExpression' && ['ObjectPattern', 'ArrayPattern'].includes(node.left?.type) &&
+        patternWritesExports(node.left)) {
+      addUnsupported(node, 'commonjs-export', 'pattern-export-target');
+    }
+
+    if (node.type === 'AssignmentExpression' && node.operator !== '=' &&
+        (isExportsProperty(node.left) || isExportsObject(node.left))) {
+      addUnsupported(node, 'commonjs-export', 'compound-export-assignment');
+    } else if (node.type === 'AssignmentExpression') {
       const left = node.left;
+      if (left?.type === 'Identifier' && left.name === 'exports' && !isExportsObject(node.right) &&
+          !(node.right?.type === 'AssignmentExpression' && isExportsObject(node.right.left))) {
+        exportsRebindings.push(node.start);
+      }
       const isExportsMember = left?.type === 'MemberExpression' &&
         left.object?.type === 'Identifier' && left.object.name === 'exports';
       const isModuleExportsMember = left?.type === 'MemberExpression' &&
@@ -336,6 +414,11 @@ function collectModuleExportRecords(ast, file, resolveLocal, nodes = null) {
             const exportedName = staticPropertyName(property.key, property.computed);
             if (exportedName === null) {
               addUnsupported(property, 'commonjs-object-export', 'computed-export-name');
+              continue;
+            }
+            if (exportedName === '__proto__' && !property.computed && !property.shorthand &&
+                !property.method && property.kind === 'init') {
+              addUnsupported(property, 'commonjs-object-export', 'prototype-setter');
               continue;
             }
             const localName = property.value?.type === 'Identifier' ? property.value.name : property.value?.id?.name ?? null;
@@ -381,31 +464,39 @@ function collectModuleExportRecords(ast, file, resolveLocal, nodes = null) {
     visit(ast);
   }
 
+  const overwritten = new Set();
+  function downgrade(record, reason) {
+    record.certainty = 'unknown';
+    overwritten.add(record);
+    unsupportedExports.push({file, kind: 'commonjs-export', reason,
+      line: record.line, column: record.column, start: record.start, end: record.end});
+  }
   for (const record of exportRecords) {
-    const mutableCommonJsProperty = ['commonjs-exports-property', 'commonjs-module-exports-property',
-      'commonjs-object-property', 'commonjs-object-accessor'].includes(record.exportKind);
-    if (!mutableCommonJsProperty) continue;
-    const precedingReplacement = moduleExportsReassignments.some(item => item.start > record.start);
+    if (!record.exportKind.startsWith('commonjs-')) continue;
+    const wholeModule = ['commonjs-module-assignment', 'commonjs-module-forward'].includes(record.exportKind);
+    const laterReplacement = moduleExportsReassignments.some(item => item.start > record.start);
     const priorReplacement = moduleExportsReassignments.some(item => item.start < record.start);
-    if (precedingReplacement) {
-      record.certainty = 'unknown';
-      unsupportedExports.push({file, kind: 'commonjs-export', reason: 'overwritten-by-module-exports-assignment',
-        line: record.line, column: record.column, start: record.start, end: record.end});
-    } else if (record.exportKind === 'commonjs-exports-property' && priorReplacement) {
-      record.certainty = 'unknown';
-      unsupportedExports.push({file, kind: 'commonjs-export', reason: 'exports-alias-detached',
-        line: record.line, column: record.column, start: record.start, end: record.end});
+    const viaExports = record.exportKind === 'commonjs-exports-property';
+    if (laterReplacement) {
+      downgrade(record, 'overwritten-by-module-exports-assignment');
+    } else if (viaExports && (priorReplacement || exportsRebindings.some(start => start < record.start))) {
+      downgrade(record, 'exports-alias-detached');
+    } else if (deletions.some(item => item.start > record.start &&
+        (item.name === null || item.name === record.exportedName))) {
+      downgrade(record, 'deleted-after-write');
     }
   }
 
+  const live = exportRecords.filter(record => record.exportedName !== '*' && !overwritten.has(record));
   const seen = new Map();
-  for (const record of exportRecords) {
-    if (record.exportedName === '*') continue;
-    const key = record.exportedName;
-    seen.set(key, (seen.get(key) || 0) + 1);
+  for (const record of live) seen.set(record.exportedName, (seen.get(record.exportedName) || 0) + 1);
+  for (const record of live) {
+    if (seen.get(record.exportedName) > 1) record.certainty = 'ambiguous';
   }
-  for (const record of exportRecords) {
-    if (record.exportedName !== '*' && seen.get(record.exportedName) > 1) {
+  // With no surviving write, duplicated names stay ambiguous.
+  for (const record of overwritten) {
+    const sameName = exportRecords.filter(item => item.exportedName === record.exportedName);
+    if (record.exportedName !== '*' && sameName.length > 1 && !seen.has(record.exportedName)) {
       record.certainty = 'ambiguous';
     }
   }
