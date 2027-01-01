@@ -473,7 +473,6 @@ function collectModuleExportRecords(ast, file, resolveLocal, nodes = null) {
   }
   for (const record of exportRecords) {
     if (!record.exportKind.startsWith('commonjs-')) continue;
-    const wholeModule = ['commonjs-module-assignment', 'commonjs-module-forward'].includes(record.exportKind);
     const laterReplacement = moduleExportsReassignments.some(item => item.start > record.start);
     const priorReplacement = moduleExportsReassignments.some(item => item.start < record.start);
     const viaExports = record.exportKind === 'commonjs-exports-property';
