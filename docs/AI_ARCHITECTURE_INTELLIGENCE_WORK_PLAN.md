@@ -3,20 +3,19 @@
 **Repository:** `brusvv/vt_sheets_filters`  
 **Branch:** `feat/ai-architecture-intelligence`  
 **Plan revision:** 2027-01-01  
-**Current baseline HEAD:** `d2295fb0ae462ce223f42bc28d8465942dc72b43`  
-**Latest implementation checkpoint:** `321f6250ac864fa7853bde271faa3a2e1485bb3e` (conservative export-resolution labels and regression fixture)  
-**Latest generated-artifact sync:** `46ac5832231ce9a4578e9746045bbc7b21c1a01a` (updates `analysis/graph.json` source locations and export evidence)  
+**Current baseline HEAD:** `ed35e8b0d75877f24aee9aa7a330641f818b8175`  
+**Latest implementation checkpoint:** `ed35e8b0d75877f24aee9aa7a330641f818b8175` (CommonJS conditional/deferred export writes and alias-detachment evidence)  
+**Latest generated-artifact sync:** pending exact-head verification for `ed35e8b`  
 **PR:** [#23](https://github.com/brusvv/vt_sheets_filters/pull/23) — Draft, open, not merged
 
 ## 1. Current state
 
 ### Latest verification snapshot — 2027-01-01
 
-- PR #23 HEAD: `d2295fb0ae462ce223f42bc28d8465942dc72b43`; PR remains Draft, open, not merged.
-- `d2295fb` updates the work plan only; parent is `46ac5832231ce9a4578e9746045bbc7b21c1a01a`.
-- Node push workflow #1770 and PR workflow #1771 both completed successfully on this exact HEAD.
-- Interactive graph workflow #937 completed successfully on this exact HEAD; `validate` and `corridor-matrix-diagnostic` passed. Conditional corridor matrix jobs were skipped and are not counted as individual passes.
-- Exact-HEAD CI is **PASS** for the required Node and interactive workflows. The next code change must receive its own exact-head checks.
+- PR #23 HEAD: `ed35e8b0d75877f24aee9aa7a330641f818b8175`; PR remains Draft, open, not merged.
+- `b1e9e97` introduced context-aware CommonJS export uncertainty; `ed35e8b` corrected overwrite ordering and updated regression fixtures.
+- Node unit test step passed on push run #1774 and PR run #1775. On push run #1774, AST inventory validation, graph regeneration, artifact upload and deterministic verification also passed; Mermaid validation and later graph checks were still running at this snapshot.
+- Interactive graph workflow #939 was pending with no jobs yet. Exact-head full CI is therefore **IN PROGRESS**, not PASS.
 - The work-plan header and status must be refreshed whenever the branch advances; older checkpoint references below are historical evidence, not current-head acceptance.
 
 
@@ -195,4 +194,4 @@ Do not spend the next implementation slice on ELK/Libavoid layout research witho
 
 ## 4. Recommended next slice
 
-Continue **P0.1 — Cross-module JavaScript dependency graph** from HEAD `d2295fb`. Exact-head Node and interactive CI now pass. The next code slice hardens CommonJS export-flow evidence for conditional/deferred writes and `exports` alias detachment. Only after this audit should file-level module edges be added. Do not combine module dependencies with proven function calls.
+Continue **P0.1 — Cross-module JavaScript dependency graph** from HEAD `ed35e8b`. CommonJS export evidence now downgrades conditional/deferred writes, writes shadowed by later `module.exports` assignment, and detached `exports` aliases. Node unit tests and AST/graph generation steps passed; remaining exact-head CI is still running. Finish export audit before adding file-level module edges. Do not combine module dependencies with proven function calls.
