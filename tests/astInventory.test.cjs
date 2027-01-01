@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const {spawnSync} = require('node:child_process');
 const path = require('node:path');
 const acorn = require('acorn');
-const {resolveLocalCallBindings, functionOwnerName, staticMemberCallInfo, buildInventory, collectModuleImportRecords} = require('../tools/ast-inventory.cjs');
+const {resolveLocalCallBindings, functionOwnerName, staticMemberCallInfo, buildInventory, collectModuleImportRecords, collectModuleExportRecords} = require('../tools/ast-inventory.cjs');
 
 const root = path.resolve(__dirname, '..');
 const script = path.join(root, 'tools', 'ast-inventory.cjs');
@@ -375,6 +375,76 @@ test('module import inventory classifies ESM aliases and records unsupported Com
   assert.ok(cjsRecords.dynamicImports.every(item =>
     Number.isInteger(item.start) && Number.isInteger(item.end) && item.end > item.start
   ));
+});
+
+test('module export records preserve ESM local aliases and forwarding hops', () => {
+  const ast = acorn.parse(\`
+    const localValue = 1;
+    export {localValue as publicValue};
+    export {remoteName as forwardedName} from './remote.mjs';
+    export * from './wildcard.mjs';
+    export * as remoteNamespace from './namespace.mjs';
+    export default function namedDefault() {}
+  \`, {ecmaVersion: 'latest', sourceType: 'module', locations: true});
+  const records = collectModuleExportRecords(ast, 'tools/exports.mjs',
+    (file, specifier) => specifier === './remote.mjs' ? 'tools/remote.mjs' : null);
+
+  assert.ok(records.exportRecords.some(item =>
+    item.exportedName === 'publicValue' && item.localName === 'localValue' &&
+    item.exportKind === 'esm-named-alias' && item.resolution === 'local-symbol' &&
+    item.certainty === 'proven'));
+  assert.ok(records.exportRecords.some(item =>
+    item.exportedName === 'forwardedName' && item.localName === 'remoteName' &&
+    item.exportKind === 'esm-reexport' && item.source === './remote.mjs' &&
+    item.resolution === 'forwarding-local'));
+  assert.ok(records.exportRecords.some(item =>
+    item.exportedName === '*' && item.exportKind === 'esm-star-reexport' &&
+    item.certainty === 'unknown'));
+  assert.ok(records.exportRecords.some(item =>
+    item.exportedName === 'remoteNamespace' && item.exportKind === 'esm-namespace-reexport'));
+  assert.ok(records.exportRecords.some(item =>
+    item.exportedName === 'default' && item.localName === 'namedDefault'));
+});
+
+test('CommonJS export records retain local identity and mark opaque values', () => {
+  const ast = acorn.parse(\`
+    const localHandler = function () {};
+    exports.named = localHandler;
+    module.exports.alias = localHandler;
+    module.exports = {localHandler, method() {}, get computed() { return 1; }, ...extra};
+    module.exports = require('./forwarded');
+  \`, {ecmaVersion: 'latest', sourceType: 'script', locations: true});
+  const records = collectModuleExportRecords(ast, 'tools/exports.cjs',
+    (file, specifier) => specifier === './forwarded' ? 'tools/forwarded.cjs' : null);
+
+  assert.ok(records.exportRecords.some(item =>
+    item.exportedName === 'named' && item.localName === 'localHandler' &&
+    item.exportKind === 'commonjs-exports-property' && item.certainty === 'proven'));
+  assert.ok(records.exportRecords.some(item =>
+    item.exportedName === 'alias' && item.localName === 'localHandler' &&
+    item.exportKind === 'commonjs-module-exports-property'));
+  assert.ok(records.exportRecords.some(item =>
+    item.exportedName === 'localHandler' && item.localName === 'localHandler' &&
+    item.exportKind === 'commonjs-object-property'));
+  assert.ok(records.exportRecords.some(item =>
+    item.exportedName === '*' && item.exportKind === 'commonjs-module-forward' &&
+    item.source === './forwarded' && item.resolution === 'forwarding-local'));
+  assert.ok(records.unsupportedExports.some(item => item.reason === 'object-spread'));
+});
+
+test('module export records never claim computed names or duplicate public names as proven', () => {
+  const ast = acorn.parse(\`
+    exports[firstName] = value;
+    exports.duplicate = first;
+    module.exports.duplicate = second;
+    module.exports = {[dynamicName]: value};
+  \`, {ecmaVersion: 'latest', sourceType: 'script', locations: true});
+  const records = collectModuleExportRecords(ast, 'tools/ambiguous.cjs', () => null);
+
+  assert.ok(records.unsupportedExports.some(item => item.reason === 'computed-export-name'));
+  const duplicates = records.exportRecords.filter(item => item.exportedName === 'duplicate');
+  assert.equal(duplicates.length, 2);
+  assert.ok(duplicates.every(item => item.certainty === 'ambiguous'));
 });
 
 test('module import collector invokes the inventory visitor once per AST node', () => {
