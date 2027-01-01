@@ -59,7 +59,7 @@ function collectProjectFileInventory() {
   };
 }
 
-function collectModuleImportRecords(ast, file, resolveLocal) {
+function collectModuleImportRecords(ast, file, resolveLocal, onNode = null) {
   const importBindings = [];
   const dynamicImports = [];
   const unsupportedImports = [];
@@ -88,6 +88,7 @@ function collectModuleImportRecords(ast, file, resolveLocal) {
   function visit(node) {
     if (!node || typeof node !== 'object' || typeof node.type !== 'string' || visited.has(node)) return;
     visited.add(node);
+    if (onNode) onNode(node);
 
     if (node.type === 'ImportDeclaration' && typeof node.source?.value === 'string') {
       const targetFile = resolveLocal(file, node.source.value);
@@ -211,11 +212,11 @@ function collectModuleInventory(files) {
     }
     const moduleRecord = {file, format: extension === '.cjs' ? 'commonjs' : sourceType};
     modules.push(moduleRecord);
-    const moduleImports = collectModuleImportRecords(ast, file, resolveLocal);
+    const moduleImports = collectModuleImportRecords(ast, file, resolveLocal, visitModuleInventoryNode);
     importBindings.push(...moduleImports.importBindings);
     dynamicImports.push(...moduleImports.dynamicImports);
     unsupportedImports.push(...moduleImports.unsupportedImports);
-    function visit(node) {
+    function visitModuleInventoryNode(node) {
       if (!node || typeof node !== 'object' || typeof node.type !== 'string') return;
       if (node.type === 'CallExpression' && node.callee?.type === 'Identifier' &&
           node.callee.name === 'require' && node.arguments?.length === 1 &&
@@ -288,12 +289,7 @@ function collectModuleInventory(files) {
         names.forEach(name => exports.push({file, name, kind: 'esm-export',
           line: node.loc.start.line, column: node.loc.start.column, start: node.start, end: node.end}));
       }
-      for (const value of Object.values(node)) {
-        if (Array.isArray(value)) value.forEach(visit);
-        else if (value && typeof value === 'object') visit(value);
-      }
     }
-    visit(ast);
   }
   const sortBy = (a, b) => a.from.localeCompare(b.from) ||
     (a.line || 0) - (b.line || 0) || (a.start || 0) - (b.start || 0) ||
