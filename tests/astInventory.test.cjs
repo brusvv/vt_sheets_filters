@@ -424,7 +424,7 @@ test('CommonJS export records retain local identity and mark opaque values', () 
     item.reason === 'overwritten-by-module-exports-assignment'));
   assert.ok(records.exportRecords.some(item =>
     item.exportedName === 'alias' && item.localName === 'localHandler' &&
-    item.exportKind === 'commonjs-module-exports-property'));
+    item.exportKind === 'commonjs-module-exports-property' && item.certainty === 'unknown'));
   assert.ok(records.exportRecords.some(item =>
     item.exportedName === 'localHandler' && item.localName === 'localHandler' &&
     item.exportKind === 'commonjs-object-property'));
@@ -534,9 +534,9 @@ test('module export records preserve default identifiers and named function-expr
   assert.ok(esmRecords.exportRecords.some(item => item.exportedName === 'default' &&
     item.localName === 'implementation' && item.exportKind === 'esm-default' && item.certainty === 'proven'));
   assert.ok(cjsRecords.exportRecords.some(item => item.exportedName === 'named' &&
-    item.localName === 'namedExport' && item.exportKind === 'commonjs-exports-property' && item.certainty === 'proven'));
+    item.localName === 'namedExport' && item.exportKind === 'commonjs-exports-property' && item.certainty === 'unknown'));
   assert.ok(cjsRecords.exportRecords.some(item => item.exportedName === 'alias' &&
-    item.localName === 'AliasExport' && item.exportKind === 'commonjs-module-exports-property' && item.certainty === 'proven'));
+    item.localName === 'AliasExport' && item.exportKind === 'commonjs-module-exports-property' && item.certainty === 'unknown'));
   assert.ok(cjsRecords.exportRecords.some(item => item.exportedName === 'handler' &&
     item.localName === 'objectHandler' && item.exportKind === 'commonjs-object-property' && item.certainty === 'proven'));
 });

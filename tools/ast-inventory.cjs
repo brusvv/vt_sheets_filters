@@ -364,14 +364,16 @@ function collectModuleExportRecords(ast, file, resolveLocal, nodes = null) {
   }
 
   for (const record of exportRecords) {
-    if (record.exportKind !== 'commonjs-exports-property') continue;
+    const mutableCommonJsProperty = ['commonjs-exports-property', 'commonjs-module-exports-property',
+      'commonjs-object-property', 'commonjs-object-accessor'].includes(record.exportKind);
+    if (!mutableCommonJsProperty) continue;
     const precedingReplacement = moduleExportsReassignments.some(item => item.start > record.start);
     const priorReplacement = moduleExportsReassignments.some(item => item.start < record.start);
     if (precedingReplacement) {
       record.certainty = 'unknown';
       unsupportedExports.push({file, kind: 'commonjs-export', reason: 'overwritten-by-module-exports-assignment',
         line: record.line, column: record.column, start: record.start, end: record.end});
-    } else if (priorReplacement) {
+    } else if (record.exportKind === 'commonjs-exports-property' && priorReplacement) {
       record.certainty = 'unknown';
       unsupportedExports.push({file, kind: 'commonjs-export', reason: 'exports-alias-detached',
         line: record.line, column: record.column, start: record.start, end: record.end});
