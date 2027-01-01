@@ -291,9 +291,9 @@ function collectModuleExportRecords(ast, file, resolveLocal, nodes = null) {
       const helper = node.callee.property?.name;
       const target = node.arguments?.[0];
       const isCommonJsExportTarget = target?.type === 'Identifier' && target.name === 'exports' ||
-        target?.type === 'MemberExpression' && !target.computed &&
+        target?.type === 'MemberExpression' &&
         target.object?.type === 'Identifier' && target.object.name === 'module' &&
-        target.property?.type === 'Identifier' && target.property.name === 'exports';
+        staticPropertyName(target.property, target.computed) === 'exports';
       if (isCommonJsExportTarget && ['defineProperty', 'defineProperties'].includes(helper)) {
         addUnsupported(node, 'commonjs-export', 'object-property-definition');
       } else if (isCommonJsExportTarget && helper === 'assign') {
@@ -307,9 +307,11 @@ function collectModuleExportRecords(ast, file, resolveLocal, nodes = null) {
         left.object?.type === 'Identifier' && left.object.name === 'exports';
       const isModuleExportsMember = left?.type === 'MemberExpression' &&
         left.object?.type === 'MemberExpression' && left.object.object?.type === 'Identifier' &&
-        left.object.object.name === 'module' && left.object.property?.name === 'exports';
+        left.object.object.name === 'module' &&
+        staticPropertyName(left.object.property, left.object.computed) === 'exports';
       const isModuleExports = left?.type === 'MemberExpression' &&
-        left.object?.type === 'Identifier' && left.object.name === 'module' && left.property?.name === 'exports';
+        left.object?.type === 'Identifier' && left.object.name === 'module' &&
+        staticPropertyName(left.property, left.computed) === 'exports';
 
       if (isExportsMember || isModuleExportsMember) {
         const exportedName = staticPropertyName(left.property, left.computed);
