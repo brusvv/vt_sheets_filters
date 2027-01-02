@@ -176,7 +176,7 @@
     },
     "moduleInventory": {
       "scope": "JavaScript module-local inventory only; no cross-module CALL edges are inferred.",
-      "sourceFingerprint": "62b1172176cc043acd7a67ac038e98f4d699921c001252ba247689f3da945b9e",
+      "sourceFingerprint": "af8690a904942f23e8e8d134d8ac9e5e1e4220cb5c29bf9945dd63cab1e7a297",
       "counts": {
         "modules": 68,
         "imports": 291,
@@ -1157,8 +1157,8 @@
           "kind": "require",
           "line": 234,
           "column": 22,
-          "start": 13814,
-          "end": 13849,
+          "start": 13827,
+          "end": 13862,
           "resolution": "resolved-local",
           "to": "tools/graph-query.cjs"
         },
@@ -2940,10 +2940,10 @@
           "from": "tools/two-level-outer-proxy-routing-smoke.cjs",
           "specifier": "elkjs",
           "kind": "require",
-          "line": 252,
+          "line": 261,
           "column": 14,
-          "start": 10294,
-          "end": 10310,
+          "start": 10838,
+          "end": 10854,
           "resolution": "external-package"
         },
         {
@@ -3047,10 +3047,10 @@
           "from": "tools/two-level-portal-proxy-placement-smoke.cjs",
           "specifier": "elkjs",
           "kind": "require",
-          "line": 68,
+          "line": 78,
           "column": 14,
-          "start": 3072,
-          "end": 3088,
+          "start": 3688,
+          "end": 3704,
           "resolution": "external-package"
         },
         {
@@ -4666,8 +4666,8 @@
           "bindingKind": "named",
           "line": 234,
           "column": 9,
-          "start": 13801,
-          "end": 13810,
+          "start": 13814,
+          "end": 13823,
           "resolution": "resolved-local",
           "to": "tools/graph-query.cjs"
         },
@@ -7123,10 +7123,10 @@
           "localName": "ELK",
           "importedName": "*",
           "bindingKind": "namespace",
-          "line": 252,
+          "line": 261,
           "column": 8,
-          "start": 10288,
-          "end": 10291,
+          "start": 10832,
+          "end": 10835,
           "resolution": "external-package"
         },
         {
@@ -7302,10 +7302,10 @@
           "localName": "ELK",
           "importedName": "*",
           "bindingKind": "namespace",
-          "line": 68,
+          "line": 78,
           "column": 8,
-          "start": 3066,
-          "end": 3069,
+          "start": 3682,
+          "end": 3685,
           "resolution": "external-package"
         },
         {
@@ -7955,10 +7955,10 @@
           "from": "tools/two-level-outer-proxy-routing-smoke.cjs",
           "kind": "import()",
           "reason": "unsupported-static-import-expression",
-          "line": 255,
+          "line": 264,
           "column": 2,
-          "start": 10465,
-          "end": 10498
+          "start": 11009,
+          "end": 11042
         },
         {
           "from": "tools/two-level-portal-libavoid-smoke.cjs",
@@ -8327,181 +8327,181 @@
           "file": "tools/graph-query.cjs",
           "name": "loadGraph",
           "kind": "commonjs-object-export",
-          "line": 478,
+          "line": 480,
           "column": 18,
-          "start": 30992,
-          "end": 31001
+          "start": 31178,
+          "end": 31187
         },
         {
           "file": "tools/graph-query.cjs",
           "name": "validateGraph",
           "kind": "commonjs-object-export",
-          "line": 478,
+          "line": 480,
           "column": 29,
-          "start": 31003,
-          "end": 31016
+          "start": 31189,
+          "end": 31202
         },
         {
           "file": "tools/graph-query.cjs",
           "name": "indexes",
           "kind": "commonjs-object-export",
-          "line": 478,
+          "line": 480,
           "column": 44,
-          "start": 31018,
-          "end": 31025
+          "start": 31204,
+          "end": 31211
         },
         {
           "file": "tools/graph-query.cjs",
           "name": "projectFileNodes",
           "kind": "commonjs-object-export",
-          "line": 478,
+          "line": 480,
           "column": 53,
-          "start": 31027,
-          "end": 31043
+          "start": 31213,
+          "end": 31229
         },
         {
           "file": "tools/graph-query.cjs",
           "name": "resolveNode",
           "kind": "commonjs-object-export",
-          "line": 478,
+          "line": 480,
           "column": 71,
-          "start": 31045,
-          "end": 31056
+          "start": 31231,
+          "end": 31242
         },
         {
           "file": "tools/graph-query.cjs",
           "name": "parseOptions",
           "kind": "commonjs-object-export",
-          "line": 478,
+          "line": 480,
           "column": 84,
-          "start": 31058,
-          "end": 31070
+          "start": 31244,
+          "end": 31256
         },
         {
           "file": "tools/graph-query.cjs",
           "name": "isProvenDependency",
           "kind": "commonjs-object-export",
-          "line": 478,
+          "line": 480,
           "column": 98,
-          "start": 31072,
-          "end": 31090
+          "start": 31258,
+          "end": 31276
         },
         {
           "file": "tools/graph-query.cjs",
           "name": "querySearch",
           "kind": "commonjs-object-export",
-          "line": 478,
+          "line": 480,
           "column": 118,
-          "start": 31092,
-          "end": 31103
+          "start": 31278,
+          "end": 31289
         },
         {
           "file": "tools/graph-query.cjs",
           "name": "queryConnections",
           "kind": "commonjs-object-export",
-          "line": 478,
+          "line": 480,
           "column": 131,
-          "start": 31105,
-          "end": 31121
+          "start": 31291,
+          "end": 31307
         },
         {
           "file": "tools/graph-query.cjs",
           "name": "queryFile",
           "kind": "commonjs-object-export",
-          "line": 478,
+          "line": 480,
           "column": 149,
-          "start": 31123,
-          "end": 31132
+          "start": 31309,
+          "end": 31318
         },
         {
           "file": "tools/graph-query.cjs",
           "name": "queryImpact",
           "kind": "commonjs-object-export",
-          "line": 478,
+          "line": 480,
           "column": 160,
-          "start": 31134,
-          "end": 31145
+          "start": 31320,
+          "end": 31331
         },
         {
           "file": "tools/graph-query.cjs",
           "name": "queryContext",
           "kind": "commonjs-object-export",
-          "line": 478,
+          "line": 480,
           "column": 173,
-          "start": 31147,
-          "end": 31159
+          "start": 31333,
+          "end": 31345
         },
         {
           "file": "tools/graph-query.cjs",
           "name": "queryPath",
           "kind": "commonjs-object-export",
-          "line": 478,
+          "line": 480,
           "column": 187,
-          "start": 31161,
-          "end": 31170
+          "start": 31347,
+          "end": 31356
         },
         {
           "file": "tools/graph-query.cjs",
           "name": "queryCycles",
           "kind": "commonjs-object-export",
-          "line": 478,
+          "line": 480,
           "column": 198,
-          "start": 31172,
-          "end": 31183
+          "start": 31358,
+          "end": 31369
         },
         {
           "file": "tools/graph-query.cjs",
           "name": "runQuery",
           "kind": "commonjs-object-export",
-          "line": 478,
+          "line": 480,
           "column": 211,
-          "start": 31185,
-          "end": 31193
+          "start": 31371,
+          "end": 31379
         },
         {
           "file": "tools/graph-query.cjs",
           "name": "renderText",
           "kind": "commonjs-object-export",
-          "line": 478,
+          "line": 480,
           "column": 221,
-          "start": 31195,
-          "end": 31205
+          "start": 31381,
+          "end": 31391
         },
         {
           "file": "tools/graph-query.cjs",
           "name": "MAX_LIMIT",
           "kind": "commonjs-object-export",
-          "line": 478,
+          "line": 480,
           "column": 233,
-          "start": 31207,
-          "end": 31216
+          "start": 31393,
+          "end": 31402
         },
         {
           "file": "tools/graph-query.cjs",
           "name": "MAX_DEPTH",
           "kind": "commonjs-object-export",
-          "line": 478,
+          "line": 480,
           "column": 244,
-          "start": 31218,
-          "end": 31227
+          "start": 31404,
+          "end": 31413
         },
         {
           "file": "tools/graph-regression-check.cjs",
           "name": "checkRegression",
           "kind": "commonjs-object-export",
-          "line": 111,
+          "line": 116,
           "column": 18,
-          "start": 4806,
-          "end": 4821
+          "start": 5116,
+          "end": 5131
         },
         {
           "file": "tools/graph-regression-check.cjs",
           "name": "callbackKey",
           "kind": "commonjs-object-export",
-          "line": 111,
+          "line": 116,
           "column": 35,
-          "start": 4823,
-          "end": 4834
+          "start": 5133,
+          "end": 5144
         },
         {
           "file": "tools/playwright.config.cjs",
@@ -8714,37 +8714,37 @@
           "file": "tools/two-level-outer-proxy-routing-smoke.cjs",
           "name": "runOuterProxyRoutingSmoke",
           "kind": "commonjs-object-export",
-          "line": 245,
+          "line": 254,
           "column": 2,
-          "start": 10140,
-          "end": 10165
+          "start": 10684,
+          "end": 10709
         },
         {
           "file": "tools/two-level-outer-proxy-routing-smoke.cjs",
           "name": "buildCorridorRoutingGraph",
           "kind": "commonjs-object-export",
-          "line": 246,
+          "line": 255,
           "column": 2,
-          "start": 10169,
-          "end": 10194
+          "start": 10713,
+          "end": 10738
         },
         {
           "file": "tools/two-level-outer-proxy-routing-smoke.cjs",
           "name": "pointOnRectBoundary",
           "kind": "commonjs-object-export",
-          "line": 247,
+          "line": 256,
           "column": 2,
-          "start": 10198,
-          "end": 10217
+          "start": 10742,
+          "end": 10761
         },
         {
           "file": "tools/two-level-outer-proxy-routing-smoke.cjs",
           "name": "segmentHitsRectInterior",
           "kind": "commonjs-object-export",
-          "line": 248,
+          "line": 257,
           "column": 2,
-          "start": 10221,
-          "end": 10244
+          "start": 10765,
+          "end": 10788
         },
         {
           "file": "tools/two-level-portal-geometry.cjs",
@@ -8813,10 +8813,10 @@
           "file": "tools/two-level-portal-proxy-placement-smoke.cjs",
           "name": "runPortalProxyPlacementSmoke",
           "kind": "commonjs-object-export",
-          "line": 65,
+          "line": 75,
           "column": 18,
-          "start": 2995,
-          "end": 3023
+          "start": 3611,
+          "end": 3639
         },
         {
           "file": "tools/two-level-route-reservation-geometry.cjs",
@@ -9516,10 +9516,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 478,
+          "line": 480,
           "column": 18,
-          "start": 30992,
-          "end": 31001
+          "start": 31178,
+          "end": 31187
         },
         {
           "file": "tools/graph-query.cjs",
@@ -9529,10 +9529,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 478,
+          "line": 480,
           "column": 29,
-          "start": 31003,
-          "end": 31016
+          "start": 31189,
+          "end": 31202
         },
         {
           "file": "tools/graph-query.cjs",
@@ -9542,10 +9542,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 478,
+          "line": 480,
           "column": 44,
-          "start": 31018,
-          "end": 31025
+          "start": 31204,
+          "end": 31211
         },
         {
           "file": "tools/graph-query.cjs",
@@ -9555,10 +9555,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 478,
+          "line": 480,
           "column": 53,
-          "start": 31027,
-          "end": 31043
+          "start": 31213,
+          "end": 31229
         },
         {
           "file": "tools/graph-query.cjs",
@@ -9568,10 +9568,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 478,
+          "line": 480,
           "column": 71,
-          "start": 31045,
-          "end": 31056
+          "start": 31231,
+          "end": 31242
         },
         {
           "file": "tools/graph-query.cjs",
@@ -9581,10 +9581,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 478,
+          "line": 480,
           "column": 84,
-          "start": 31058,
-          "end": 31070
+          "start": 31244,
+          "end": 31256
         },
         {
           "file": "tools/graph-query.cjs",
@@ -9594,10 +9594,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 478,
+          "line": 480,
           "column": 98,
-          "start": 31072,
-          "end": 31090
+          "start": 31258,
+          "end": 31276
         },
         {
           "file": "tools/graph-query.cjs",
@@ -9607,10 +9607,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 478,
+          "line": 480,
           "column": 118,
-          "start": 31092,
-          "end": 31103
+          "start": 31278,
+          "end": 31289
         },
         {
           "file": "tools/graph-query.cjs",
@@ -9620,10 +9620,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 478,
+          "line": 480,
           "column": 131,
-          "start": 31105,
-          "end": 31121
+          "start": 31291,
+          "end": 31307
         },
         {
           "file": "tools/graph-query.cjs",
@@ -9633,10 +9633,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 478,
+          "line": 480,
           "column": 149,
-          "start": 31123,
-          "end": 31132
+          "start": 31309,
+          "end": 31318
         },
         {
           "file": "tools/graph-query.cjs",
@@ -9646,10 +9646,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 478,
+          "line": 480,
           "column": 160,
-          "start": 31134,
-          "end": 31145
+          "start": 31320,
+          "end": 31331
         },
         {
           "file": "tools/graph-query.cjs",
@@ -9659,10 +9659,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 478,
+          "line": 480,
           "column": 173,
-          "start": 31147,
-          "end": 31159
+          "start": 31333,
+          "end": 31345
         },
         {
           "file": "tools/graph-query.cjs",
@@ -9672,10 +9672,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 478,
+          "line": 480,
           "column": 187,
-          "start": 31161,
-          "end": 31170
+          "start": 31347,
+          "end": 31356
         },
         {
           "file": "tools/graph-query.cjs",
@@ -9685,10 +9685,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 478,
+          "line": 480,
           "column": 198,
-          "start": 31172,
-          "end": 31183
+          "start": 31358,
+          "end": 31369
         },
         {
           "file": "tools/graph-query.cjs",
@@ -9698,10 +9698,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 478,
+          "line": 480,
           "column": 211,
-          "start": 31185,
-          "end": 31193
+          "start": 31371,
+          "end": 31379
         },
         {
           "file": "tools/graph-query.cjs",
@@ -9711,10 +9711,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 478,
+          "line": 480,
           "column": 221,
-          "start": 31195,
-          "end": 31205
+          "start": 31381,
+          "end": 31391
         },
         {
           "file": "tools/graph-query.cjs",
@@ -9724,10 +9724,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 478,
+          "line": 480,
           "column": 233,
-          "start": 31207,
-          "end": 31216
+          "start": 31393,
+          "end": 31402
         },
         {
           "file": "tools/graph-query.cjs",
@@ -9737,10 +9737,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 478,
+          "line": 480,
           "column": 244,
-          "start": 31218,
-          "end": 31227
+          "start": 31404,
+          "end": 31413
         },
         {
           "file": "tools/graph-regression-check.cjs",
@@ -9750,10 +9750,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 111,
+          "line": 116,
           "column": 18,
-          "start": 4806,
-          "end": 4821
+          "start": 5116,
+          "end": 5131
         },
         {
           "file": "tools/graph-regression-check.cjs",
@@ -9763,10 +9763,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 111,
+          "line": 116,
           "column": 35,
-          "start": 4823,
-          "end": 4834
+          "start": 5133,
+          "end": 5144
         },
         {
           "file": "tools/playwright.config.cjs",
@@ -10075,10 +10075,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 245,
+          "line": 254,
           "column": 2,
-          "start": 10140,
-          "end": 10165
+          "start": 10684,
+          "end": 10709
         },
         {
           "file": "tools/two-level-outer-proxy-routing-smoke.cjs",
@@ -10088,10 +10088,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 246,
+          "line": 255,
           "column": 2,
-          "start": 10169,
-          "end": 10194
+          "start": 10713,
+          "end": 10738
         },
         {
           "file": "tools/two-level-outer-proxy-routing-smoke.cjs",
@@ -10101,10 +10101,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 247,
+          "line": 256,
           "column": 2,
-          "start": 10198,
-          "end": 10217
+          "start": 10742,
+          "end": 10761
         },
         {
           "file": "tools/two-level-outer-proxy-routing-smoke.cjs",
@@ -10114,10 +10114,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 248,
+          "line": 257,
           "column": 2,
-          "start": 10221,
-          "end": 10244
+          "start": 10765,
+          "end": 10788
         },
         {
           "file": "tools/two-level-portal-geometry.cjs",
@@ -10218,10 +10218,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 65,
+          "line": 75,
           "column": 18,
-          "start": 2995,
-          "end": 3023
+          "start": 3611,
+          "end": 3639
         },
         {
           "file": "tools/two-level-route-reservation-geometry.cjs",
@@ -63217,8 +63217,8 @@
       "file": "tests/graphQuery.test.cjs",
       "line": 234,
       "column": 22,
-      "start": 13814,
-      "end": 13849,
+      "start": 13827,
+      "end": 13862,
       "specifier": "../tools/graph-query.cjs",
       "importKind": "require",
       "confidence": "static-local-module-resolution",
