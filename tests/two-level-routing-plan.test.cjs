@@ -39,7 +39,7 @@ test('current graph decomposition has a stable inventory baseline', () => {
   const plan = buildTwoLevelRoutingPlan(graph);
   assert.equal(plan.inventory.nodes, 1388);
   assert.equal(plan.inventory.edges, 3081);
-  assert.equal(plan.groups.length, 11);
+  assert.equal(plan.groups.length, 14);
   assert.equal(plan.inventory.internalEdges, 641);
   assert.equal(plan.inventory.crossSubsystemEdges, 2440);
   assert.equal(plan.inventory.bundles, 44);

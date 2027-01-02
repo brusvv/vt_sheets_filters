@@ -92,9 +92,18 @@ function buildCorridorRoutingGraph(placement, proxyDiagnostic, selectedEdgeRefs)
 async function runOuterProxyRoutingSmoke(graph, elk, routeEdges, options = {}) {
   if (typeof routeEdges !== 'function') throw new TypeError('routeEdges function is required');
   const started = Date.now();
-  const plan = buildTwoLevelRoutingPlan(graph);
-  const placement = await layoutTwoLevelSubsystems(graph, elk);
-  const allocation = allocateBoundaryPorts(graph, placement, options);
+  // MODULE_IMPORTS are retained in the architecture graph but excluded from
+  // the experimental symbol/data routing geometry to preserve its declared scope.
+  const moduleNodeIds = new Set(graph.nodes.filter(node => node.type === 'MODULE_FILE').map(node => node.id));
+  const routingGraph = {
+    ...graph,
+    nodes: graph.nodes.filter(node => !moduleNodeIds.has(node.id)),
+    edges: graph.edges.filter(edge => edge.type !== 'MODULE_IMPORTS' &&
+      !moduleNodeIds.has(edge.from) && !moduleNodeIds.has(edge.to))
+  };
+  const plan = buildTwoLevelRoutingPlan(routingGraph);
+  const placement = await layoutTwoLevelSubsystems(routingGraph, elk);
+  const allocation = allocateBoundaryPorts(routingGraph, placement, options);
   const assignment = buildAlternateSideAssignment(
     placement, allocation.ports, SELECTOR, 'bottom', options
   );
