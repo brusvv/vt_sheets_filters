@@ -32,6 +32,11 @@ function checkRegression(baseline, inventory, graph) {
     failures.push('Source content fingerprint changed: ' + inventory.sourceFingerprint +
       ' !== baseline ' + baseline.sourceFingerprint);
   }
+  if (baseline.moduleSourceFingerprint &&
+      inventory.moduleInventory?.sourceFingerprint !== baseline.moduleSourceFingerprint) {
+    failures.push('Module source content fingerprint changed: ' +
+      inventory.moduleInventory?.sourceFingerprint + ' !== baseline ' + baseline.moduleSourceFingerprint);
+  }
   if (baseline.sourceExtensions &&
       JSON.stringify(inventory.sourceExtensions || []) !== JSON.stringify(baseline.sourceExtensions)) {
     failures.push('Source extension scope changed: ' + JSON.stringify(inventory.sourceExtensions || []) +
