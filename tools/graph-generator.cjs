@@ -90,6 +90,12 @@ function buildGraph(inventory) {
   // File-level module dependencies are separate from function CALL relations.
   // Only statically resolved local imports/requires/re-exports become graph edges.
   const moduleFiles = new Set((inventory.moduleInventory?.modules || []).map(item => item.file));
+  for (const item of inventory.moduleInventory?.imports || []) {
+    if (item.resolution === 'resolved-local' && item.to) {
+      moduleFiles.add(item.from);
+      moduleFiles.add(item.to);
+    }
+  }
   function moduleNode(file) {
     if (!moduleFiles.has(file)) throw new Error('Module import references an unindexed file: ' + file);
     return addNode('module:' + file, {

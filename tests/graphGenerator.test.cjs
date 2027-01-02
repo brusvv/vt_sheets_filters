@@ -20,8 +20,9 @@ test('MODULE_IMPORTS edges cover resolved local imports without becoming CALL ed
   const expected = inventory.moduleInventory.imports.filter(item => item.resolution === 'resolved-local' && item.to);
   const actual = graph.edges.filter(edge => edge.type === 'MODULE_IMPORTS');
   assert.equal(actual.length, expected.length);
-  const key = item => [item.from || item.file, item.to, item.specifier, item.line, item.column, item.start, item.end, item.kind || item.importKind].join('|');
-  assert.deepEqual(actual.map(key).sort(), expected.map(key).sort());
+  const expectedKey = item => [item.from, item.to, item.specifier, item.line, item.column, item.start, item.end, item.kind].join('|');
+  const actualKey = edge => [edge.from.slice('module:'.length), edge.to.slice('module:'.length), edge.specifier, edge.line, edge.column, edge.start, edge.end, edge.importKind].join('|');
+  assert.deepEqual(actual.map(actualKey).sort(), expected.map(expectedKey).sort());
   assert.ok(actual.every(edge => edge.from.startsWith('module:') && edge.to.startsWith('module:')));
   assert.ok(actual.every(edge => edge.confidence === 'static-local-module-resolution' && edge.resolution === 'resolved-local'));
   assert.ok(!actual.some(edge => edge.type === 'CALL'));
