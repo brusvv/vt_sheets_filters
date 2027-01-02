@@ -5,10 +5,10 @@
 
 The full node/edge metadata, source locations and confidence fields are in [analysis/graph.json](../../analysis/graph.json).
 
-- Nodes: 1318
-- Distinct edges: 2997
-- Source-site occurrences: 2997
-- Edge types: CALL 741, CALLBACK 20, CONFIG 218, DYNAMIC 5, MEMBER_CALL 1993, READS 11, WRITES 9
+- Nodes: 1388
+- Distinct edges: 3081
+- Source-site occurrences: 3081
+- Edge types: CALL 741, CALLBACK 20, CONFIG 218, DYNAMIC 5, MEMBER_CALL 1993, MODULE_IMPORTS 84, READS 11, WRITES 9
 - Unresolved callback nodes: 1
 
 ## Subsystem diagrams
@@ -24,6 +24,8 @@ The full node/edge metadata, source locations and confidence fields are in [anal
 |rankscroller|[24 diagrams](./rankscroller.md)|242|
 |scenarios|[10 diagrams](./scenarios.md)|112|
 |sorting|[68 diagrams](./sorting.md)|683|
+|tests|[6 diagrams](./tests.md)|38|
+|tools|[6 diagrams](./tools.md)|46|
 
 ## Mermaid label rendering
 
@@ -40,6 +42,7 @@ Markdown hosts without Mermaid support can still use the table and the complete 
 |CONFIG|218|
 |DYNAMIC|5|
 |MEMBER_CALL|1993|
+|MODULE_IMPORTS|84|
 |READS|11|
 |WRITES|9|
 

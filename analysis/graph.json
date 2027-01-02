@@ -176,14 +176,15 @@
     },
     "moduleInventory": {
       "scope": "JavaScript module-local inventory only; no cross-module CALL edges are inferred.",
+      "sourceFingerprint": "62b1172176cc043acd7a67ac038e98f4d699921c001252ba247689f3da945b9e",
       "counts": {
         "modules": 68,
-        "imports": 290,
+        "imports": 291,
         "resolvedLocalImports": 84,
-        "externalImports": 206,
+        "externalImports": 207,
         "unresolvedLocalImports": 0,
         "exports": 115,
-        "importBindings": 358,
+        "importBindings": 359,
         "dynamicImports": 7,
         "unsupportedImports": 0,
         "exportRecords": 115,
@@ -1040,60 +1041,60 @@
           "from": "tests/graphGenerator.test.cjs",
           "specifier": "node:child_process",
           "kind": "require",
-          "line": 86,
+          "line": 103,
           "column": 22,
-          "start": 4196,
-          "end": 4225,
+          "start": 5481,
+          "end": 5510,
           "resolution": "external-package"
         },
         {
           "from": "tests/graphGenerator.test.cjs",
           "specifier": "node:path",
           "kind": "require",
-          "line": 87,
+          "line": 104,
           "column": 15,
-          "start": 4242,
-          "end": 4262,
+          "start": 5527,
+          "end": 5547,
           "resolution": "external-package"
         },
         {
           "from": "tests/graphGenerator.test.cjs",
           "specifier": "node:path",
           "kind": "require",
-          "line": 161,
+          "line": 178,
           "column": 15,
-          "start": 8469,
-          "end": 8489,
+          "start": 9754,
+          "end": 9774,
           "resolution": "external-package"
         },
         {
           "from": "tests/graphGenerator.test.cjs",
           "specifier": "node:fs",
           "kind": "require",
-          "line": 222,
+          "line": 239,
           "column": 13,
-          "start": 11319,
-          "end": 11337,
+          "start": 12604,
+          "end": 12622,
           "resolution": "external-package"
         },
         {
           "from": "tests/graphGenerator.test.cjs",
           "specifier": "node:path",
           "kind": "require",
-          "line": 223,
+          "line": 240,
           "column": 15,
-          "start": 11354,
-          "end": 11374,
+          "start": 12639,
+          "end": 12659,
           "resolution": "external-package"
         },
         {
           "from": "tests/graphGenerator.test.cjs",
           "specifier": "../analysis/graph-regression-baseline.json",
           "kind": "require",
-          "line": 313,
+          "line": 339,
           "column": 53,
-          "start": 15967,
-          "end": 16020,
+          "start": 17852,
+          "end": 17905,
           "resolution": "resolved-local",
           "to": "analysis/graph-regression-baseline.json"
         },
@@ -2235,12 +2236,22 @@
         },
         {
           "from": "tools/ast-inventory.cjs",
+          "specifier": "node:crypto",
+          "kind": "require",
+          "line": 11,
+          "column": 15,
+          "start": 271,
+          "end": 293,
+          "resolution": "external-package"
+        },
+        {
+          "from": "tools/ast-inventory.cjs",
           "specifier": "acorn/package.json",
           "kind": "require",
-          "line": 1079,
+          "line": 1083,
           "column": 37,
-          "start": 53334,
-          "end": 53363,
+          "start": 53560,
+          "end": 53589,
           "resolution": "external-package"
         },
         {
@@ -4387,10 +4398,10 @@
           "localName": "spawnSync",
           "importedName": "spawnSync",
           "bindingKind": "named",
-          "line": 86,
+          "line": 103,
           "column": 9,
-          "start": 4183,
-          "end": 4192,
+          "start": 5468,
+          "end": 5477,
           "resolution": "external-package"
         },
         {
@@ -4399,10 +4410,10 @@
           "localName": "path",
           "importedName": "*",
           "bindingKind": "namespace",
-          "line": 87,
+          "line": 104,
           "column": 8,
-          "start": 4235,
-          "end": 4239,
+          "start": 5520,
+          "end": 5524,
           "resolution": "external-package"
         },
         {
@@ -4411,10 +4422,10 @@
           "localName": "path",
           "importedName": "*",
           "bindingKind": "namespace",
-          "line": 161,
+          "line": 178,
           "column": 8,
-          "start": 8462,
-          "end": 8466,
+          "start": 9747,
+          "end": 9751,
           "resolution": "external-package"
         },
         {
@@ -4423,10 +4434,10 @@
           "localName": "fs",
           "importedName": "*",
           "bindingKind": "namespace",
-          "line": 222,
+          "line": 239,
           "column": 8,
-          "start": 11314,
-          "end": 11316,
+          "start": 12599,
+          "end": 12601,
           "resolution": "external-package"
         },
         {
@@ -4435,10 +4446,10 @@
           "localName": "path",
           "importedName": "*",
           "bindingKind": "namespace",
-          "line": 223,
+          "line": 240,
           "column": 8,
-          "start": 11347,
-          "end": 11351,
+          "start": 12632,
+          "end": 12636,
           "resolution": "external-package"
         },
         {
@@ -6212,6 +6223,18 @@
           "column": 6,
           "start": 230,
           "end": 235,
+          "resolution": "external-package"
+        },
+        {
+          "from": "tools/ast-inventory.cjs",
+          "specifier": "node:crypto",
+          "localName": "crypto",
+          "importedName": "*",
+          "bindingKind": "namespace",
+          "line": 11,
+          "column": 6,
+          "start": 262,
+          "end": 268,
           "resolution": "external-package"
         },
         {
@@ -8097,64 +8120,64 @@
           "file": "tools/ast-inventory.cjs",
           "name": "buildInventory",
           "kind": "commonjs-object-export",
-          "line": 1145,
+          "line": 1149,
           "column": 18,
-          "start": 56970,
-          "end": 56984
+          "start": 57196,
+          "end": 57210
         },
         {
           "file": "tools/ast-inventory.cjs",
           "name": "resolveLocalCallBindings",
           "kind": "commonjs-object-export",
-          "line": 1145,
+          "line": 1149,
           "column": 34,
-          "start": 56986,
-          "end": 57010
+          "start": 57212,
+          "end": 57236
         },
         {
           "file": "tools/ast-inventory.cjs",
           "name": "functionOwnerName",
           "kind": "commonjs-object-export",
-          "line": 1145,
+          "line": 1149,
           "column": 60,
-          "start": 57012,
-          "end": 57029
+          "start": 57238,
+          "end": 57255
         },
         {
           "file": "tools/ast-inventory.cjs",
           "name": "staticCallMemberPath",
           "kind": "commonjs-object-export",
-          "line": 1145,
+          "line": 1149,
           "column": 79,
-          "start": 57031,
-          "end": 57051
+          "start": 57257,
+          "end": 57277
         },
         {
           "file": "tools/ast-inventory.cjs",
           "name": "staticMemberCallInfo",
           "kind": "commonjs-object-export",
-          "line": 1145,
+          "line": 1149,
           "column": 101,
-          "start": 57053,
-          "end": 57073
+          "start": 57279,
+          "end": 57299
         },
         {
           "file": "tools/ast-inventory.cjs",
           "name": "collectModuleImportRecords",
           "kind": "commonjs-object-export",
-          "line": 1145,
+          "line": 1149,
           "column": 123,
-          "start": 57075,
-          "end": 57101
+          "start": 57301,
+          "end": 57327
         },
         {
           "file": "tools/ast-inventory.cjs",
           "name": "collectModuleExportRecords",
           "kind": "commonjs-object-export",
-          "line": 1145,
+          "line": 1149,
           "column": 151,
-          "start": 57103,
-          "end": 57129
+          "start": 57329,
+          "end": 57355
         },
         {
           "file": "tools/data-contracts.cjs",
@@ -8178,127 +8201,127 @@
           "file": "tools/graph-generator.cjs",
           "name": "buildGraph",
           "kind": "commonjs-object-export",
-          "line": 533,
+          "line": 561,
           "column": 18,
-          "start": 23749,
-          "end": 23759
+          "start": 25043,
+          "end": 25053
         },
         {
           "file": "tools/graph-generator.cjs",
           "name": "buildMarkdown",
           "kind": "commonjs-object-export",
-          "line": 533,
+          "line": 561,
           "column": 30,
-          "start": 23761,
-          "end": 23774
+          "start": 25055,
+          "end": 25068
         },
         {
           "file": "tools/graph-generator.cjs",
           "name": "buildGraphDocuments",
           "kind": "commonjs-object-export",
-          "line": 533,
+          "line": 561,
           "column": 45,
-          "start": 23776,
-          "end": 23795
+          "start": 25070,
+          "end": 25089
         },
         {
           "file": "tools/graph-generator.cjs",
           "name": "buildSubsystemMarkdown",
           "kind": "commonjs-object-export",
-          "line": 533,
+          "line": 561,
           "column": 66,
-          "start": 23797,
-          "end": 23819
+          "start": 25091,
+          "end": 25113
         },
         {
           "file": "tools/graph-generator.cjs",
           "name": "buildDiagramPage",
           "kind": "commonjs-object-export",
-          "line": 533,
+          "line": 561,
           "column": 90,
-          "start": 23821,
-          "end": 23837
+          "start": 25115,
+          "end": 25131
         },
         {
           "file": "tools/graph-generator.cjs",
           "name": "safeId",
           "kind": "commonjs-object-export",
-          "line": 533,
+          "line": 561,
           "column": 108,
-          "start": 23839,
-          "end": 23845
+          "start": 25133,
+          "end": 25139
         },
         {
           "file": "tools/graph-generator.cjs",
           "name": "stableDigest",
           "kind": "commonjs-object-export",
-          "line": 533,
+          "line": 561,
           "column": 116,
-          "start": 23847,
-          "end": 23859
+          "start": 25141,
+          "end": 25153
         },
         {
           "file": "tools/graph-generator.cjs",
           "name": "mermaidLabel",
           "kind": "commonjs-object-export",
-          "line": 533,
+          "line": 561,
           "column": 130,
-          "start": 23861,
-          "end": 23873
+          "start": 25155,
+          "end": 25167
         },
         {
           "file": "tools/graph-generator.cjs",
           "name": "renderDiagram",
           "kind": "commonjs-object-export",
-          "line": 533,
+          "line": 561,
           "column": 144,
-          "start": 23875,
-          "end": 23888
+          "start": 25169,
+          "end": 25182
         },
         {
           "file": "tools/graph-generator.cjs",
           "name": "splitIntoDiagramChunks",
           "kind": "commonjs-object-export",
-          "line": 533,
+          "line": 561,
           "column": 159,
-          "start": 23890,
-          "end": 23912
+          "start": 25184,
+          "end": 25206
         },
         {
           "file": "tools/graph-generator.cjs",
           "name": "MAX_DIAGRAM_CHARS",
           "kind": "commonjs-object-export",
-          "line": 533,
+          "line": 561,
           "column": 183,
-          "start": 23914,
-          "end": 23931
+          "start": 25208,
+          "end": 25225
         },
         {
           "file": "tools/graph-generator.cjs",
           "name": "MAX_DIAGRAM_EDGES",
           "kind": "commonjs-object-export",
-          "line": 533,
+          "line": 561,
           "column": 202,
-          "start": 23933,
-          "end": 23950
+          "start": 25227,
+          "end": 25244
         },
         {
           "file": "tools/graph-generator.cjs",
           "name": "MAX_DIAGRAM_NODES",
           "kind": "commonjs-object-export",
-          "line": 533,
+          "line": 561,
           "column": 221,
-          "start": 23952,
-          "end": 23969
+          "start": 25246,
+          "end": 25263
         },
         {
           "file": "tools/graph-generator.cjs",
           "name": "DIAGRAMS_PER_PAGE",
           "kind": "commonjs-object-export",
-          "line": 533,
+          "line": 561,
           "column": 240,
-          "start": 23971,
-          "end": 23988
+          "start": 25265,
+          "end": 25282
         },
         {
           "file": "tools/graph-query.cjs",
@@ -9194,10 +9217,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 1145,
+          "line": 1149,
           "column": 18,
-          "start": 56970,
-          "end": 56984
+          "start": 57196,
+          "end": 57210
         },
         {
           "file": "tools/ast-inventory.cjs",
@@ -9207,10 +9230,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 1145,
+          "line": 1149,
           "column": 34,
-          "start": 56986,
-          "end": 57010
+          "start": 57212,
+          "end": 57236
         },
         {
           "file": "tools/ast-inventory.cjs",
@@ -9220,10 +9243,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 1145,
+          "line": 1149,
           "column": 60,
-          "start": 57012,
-          "end": 57029
+          "start": 57238,
+          "end": 57255
         },
         {
           "file": "tools/ast-inventory.cjs",
@@ -9233,10 +9256,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 1145,
+          "line": 1149,
           "column": 79,
-          "start": 57031,
-          "end": 57051
+          "start": 57257,
+          "end": 57277
         },
         {
           "file": "tools/ast-inventory.cjs",
@@ -9246,10 +9269,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 1145,
+          "line": 1149,
           "column": 101,
-          "start": 57053,
-          "end": 57073
+          "start": 57279,
+          "end": 57299
         },
         {
           "file": "tools/ast-inventory.cjs",
@@ -9259,10 +9282,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 1145,
+          "line": 1149,
           "column": 123,
-          "start": 57075,
-          "end": 57101
+          "start": 57301,
+          "end": 57327
         },
         {
           "file": "tools/ast-inventory.cjs",
@@ -9272,10 +9295,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 1145,
+          "line": 1149,
           "column": 151,
-          "start": 57103,
-          "end": 57129
+          "start": 57329,
+          "end": 57355
         },
         {
           "file": "tools/data-contracts.cjs",
@@ -9311,10 +9334,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 533,
+          "line": 561,
           "column": 18,
-          "start": 23749,
-          "end": 23759
+          "start": 25043,
+          "end": 25053
         },
         {
           "file": "tools/graph-generator.cjs",
@@ -9324,10 +9347,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 533,
+          "line": 561,
           "column": 30,
-          "start": 23761,
-          "end": 23774
+          "start": 25055,
+          "end": 25068
         },
         {
           "file": "tools/graph-generator.cjs",
@@ -9337,10 +9360,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 533,
+          "line": 561,
           "column": 45,
-          "start": 23776,
-          "end": 23795
+          "start": 25070,
+          "end": 25089
         },
         {
           "file": "tools/graph-generator.cjs",
@@ -9350,10 +9373,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 533,
+          "line": 561,
           "column": 66,
-          "start": 23797,
-          "end": 23819
+          "start": 25091,
+          "end": 25113
         },
         {
           "file": "tools/graph-generator.cjs",
@@ -9363,10 +9386,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 533,
+          "line": 561,
           "column": 90,
-          "start": 23821,
-          "end": 23837
+          "start": 25115,
+          "end": 25131
         },
         {
           "file": "tools/graph-generator.cjs",
@@ -9376,10 +9399,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 533,
+          "line": 561,
           "column": 108,
-          "start": 23839,
-          "end": 23845
+          "start": 25133,
+          "end": 25139
         },
         {
           "file": "tools/graph-generator.cjs",
@@ -9389,10 +9412,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 533,
+          "line": 561,
           "column": 116,
-          "start": 23847,
-          "end": 23859
+          "start": 25141,
+          "end": 25153
         },
         {
           "file": "tools/graph-generator.cjs",
@@ -9402,10 +9425,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 533,
+          "line": 561,
           "column": 130,
-          "start": 23861,
-          "end": 23873
+          "start": 25155,
+          "end": 25167
         },
         {
           "file": "tools/graph-generator.cjs",
@@ -9415,10 +9438,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 533,
+          "line": 561,
           "column": 144,
-          "start": 23875,
-          "end": 23888
+          "start": 25169,
+          "end": 25182
         },
         {
           "file": "tools/graph-generator.cjs",
@@ -9428,10 +9451,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 533,
+          "line": 561,
           "column": 159,
-          "start": 23890,
-          "end": 23912
+          "start": 25184,
+          "end": 25206
         },
         {
           "file": "tools/graph-generator.cjs",
@@ -9441,10 +9464,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 533,
+          "line": 561,
           "column": 183,
-          "start": 23914,
-          "end": 23931
+          "start": 25208,
+          "end": 25225
         },
         {
           "file": "tools/graph-generator.cjs",
@@ -9454,10 +9477,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 533,
+          "line": 561,
           "column": 202,
-          "start": 23933,
-          "end": 23950
+          "start": 25227,
+          "end": 25244
         },
         {
           "file": "tools/graph-generator.cjs",
@@ -9467,10 +9490,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 533,
+          "line": 561,
           "column": 221,
-          "start": 23952,
-          "end": 23969
+          "start": 25246,
+          "end": 25263
         },
         {
           "file": "tools/graph-generator.cjs",
@@ -9480,10 +9503,10 @@
           "source": null,
           "resolution": "local-name",
           "certainty": "proven",
-          "line": 533,
+          "line": 561,
           "column": 240,
-          "start": 23971,
-          "end": 23988
+          "start": 25265,
+          "end": 25282
         },
         {
           "file": "tools/graph-query.cjs",
@@ -10510,15 +10533,16 @@
     "memberCalls": 1993
   },
   "counts": {
-    "nodes": 1318,
-    "edges": 2997,
-    "edgeOccurrences": 2997,
+    "nodes": 1388,
+    "edges": 3081,
+    "edgeOccurrences": 3081,
     "byType": {
       "CALL": 741,
       "CALLBACK": 20,
       "CONFIG": 218,
       "DYNAMIC": 5,
       "MEMBER_CALL": 1993,
+      "MODULE_IMPORTS": 84,
       "READS": 11,
       "WRITES": 9
     },
@@ -10528,6 +10552,7 @@
       "CONFIG": 218,
       "DYNAMIC": 5,
       "MEMBER_CALL": 1993,
+      "MODULE_IMPORTS": 84,
       "READS": 11,
       "WRITES": 9
     }
@@ -22458,6 +22483,496 @@
       "receiverPath": "write",
       "receiverExpression": "write",
       "method": "getResponseCode"
+    },
+    {
+      "id": "module:analysis/graph-regression-baseline.json",
+      "type": "MODULE_FILE",
+      "label": "analysis/graph-regression-baseline.json",
+      "subsystem": "analysis",
+      "file": "analysis/graph-regression-baseline.json"
+    },
+    {
+      "id": "module:analysis/graph.json",
+      "type": "MODULE_FILE",
+      "label": "analysis/graph.json",
+      "subsystem": "analysis",
+      "file": "analysis/graph.json"
+    },
+    {
+      "id": "module:tests/astInventory.test.cjs",
+      "type": "MODULE_FILE",
+      "label": "tests/astInventory.test.cjs",
+      "subsystem": "tests",
+      "file": "tests/astInventory.test.cjs"
+    },
+    {
+      "id": "module:tests/energyMask.test.cjs",
+      "type": "MODULE_FILE",
+      "label": "tests/energyMask.test.cjs",
+      "subsystem": "tests",
+      "file": "tests/energyMask.test.cjs"
+    },
+    {
+      "id": "module:tests/energyMaskIntegration.test.cjs",
+      "type": "MODULE_FILE",
+      "label": "tests/energyMaskIntegration.test.cjs",
+      "subsystem": "tests",
+      "file": "tests/energyMaskIntegration.test.cjs"
+    },
+    {
+      "id": "module:tests/filterModes.bottom.test.cjs",
+      "type": "MODULE_FILE",
+      "label": "tests/filterModes.bottom.test.cjs",
+      "subsystem": "tests",
+      "file": "tests/filterModes.bottom.test.cjs"
+    },
+    {
+      "id": "module:tests/filterStateGolden.test.cjs",
+      "type": "MODULE_FILE",
+      "label": "tests/filterStateGolden.test.cjs",
+      "subsystem": "tests",
+      "file": "tests/filterStateGolden.test.cjs"
+    },
+    {
+      "id": "module:tests/focusLayout.test.cjs",
+      "type": "MODULE_FILE",
+      "label": "tests/focusLayout.test.cjs",
+      "subsystem": "tests",
+      "file": "tests/focusLayout.test.cjs"
+    },
+    {
+      "id": "module:tests/getRank.boundaries.test.cjs",
+      "type": "MODULE_FILE",
+      "label": "tests/getRank.boundaries.test.cjs",
+      "subsystem": "tests",
+      "file": "tests/getRank.boundaries.test.cjs"
+    },
+    {
+      "id": "module:tests/githubBootstrap.test.cjs",
+      "type": "MODULE_FILE",
+      "label": "tests/githubBootstrap.test.cjs",
+      "subsystem": "tests",
+      "file": "tests/githubBootstrap.test.cjs"
+    },
+    {
+      "id": "module:tests/githubUpdater.test.cjs",
+      "type": "MODULE_FILE",
+      "label": "tests/githubUpdater.test.cjs",
+      "subsystem": "tests",
+      "file": "tests/githubUpdater.test.cjs"
+    },
+    {
+      "id": "module:tests/graphGenerator.test.cjs",
+      "type": "MODULE_FILE",
+      "label": "tests/graphGenerator.test.cjs",
+      "subsystem": "tests",
+      "file": "tests/graphGenerator.test.cjs"
+    },
+    {
+      "id": "module:tests/graphQuery.test.cjs",
+      "type": "MODULE_FILE",
+      "label": "tests/graphQuery.test.cjs",
+      "subsystem": "tests",
+      "file": "tests/graphQuery.test.cjs"
+    },
+    {
+      "id": "module:tests/graphRegressionCheck.test.cjs",
+      "type": "MODULE_FILE",
+      "label": "tests/graphRegressionCheck.test.cjs",
+      "subsystem": "tests",
+      "file": "tests/graphRegressionCheck.test.cjs"
+    },
+    {
+      "id": "module:tests/helpers/energyModel.cjs",
+      "type": "MODULE_FILE",
+      "label": "tests/helpers/energyModel.cjs",
+      "subsystem": "tests",
+      "file": "tests/helpers/energyModel.cjs"
+    },
+    {
+      "id": "module:tests/helpers/loadFocusLayout.cjs",
+      "type": "MODULE_FILE",
+      "label": "tests/helpers/loadFocusLayout.cjs",
+      "subsystem": "tests",
+      "file": "tests/helpers/loadFocusLayout.cjs"
+    },
+    {
+      "id": "module:tests/helpers/mockWorkbook.cjs",
+      "type": "MODULE_FILE",
+      "label": "tests/helpers/mockWorkbook.cjs",
+      "subsystem": "tests",
+      "file": "tests/helpers/mockWorkbook.cjs"
+    },
+    {
+      "id": "module:tests/helpers/segmentGeometry.cjs",
+      "type": "MODULE_FILE",
+      "label": "tests/helpers/segmentGeometry.cjs",
+      "subsystem": "tests",
+      "file": "tests/helpers/segmentGeometry.cjs"
+    },
+    {
+      "id": "module:tests/localCalls.test.cjs",
+      "type": "MODULE_FILE",
+      "label": "tests/localCalls.test.cjs",
+      "subsystem": "tests",
+      "file": "tests/localCalls.test.cjs"
+    },
+    {
+      "id": "module:tests/performance.tracer.test.cjs",
+      "type": "MODULE_FILE",
+      "label": "tests/performance.tracer.test.cjs",
+      "subsystem": "tests",
+      "file": "tests/performance.tracer.test.cjs"
+    },
+    {
+      "id": "module:tests/rankScroller.calculator.test.cjs",
+      "type": "MODULE_FILE",
+      "label": "tests/rankScroller.calculator.test.cjs",
+      "subsystem": "tests",
+      "file": "tests/rankScroller.calculator.test.cjs"
+    },
+    {
+      "id": "module:tests/rankScroller.isolation.test.cjs",
+      "type": "MODULE_FILE",
+      "label": "tests/rankScroller.isolation.test.cjs",
+      "subsystem": "tests",
+      "file": "tests/rankScroller.isolation.test.cjs"
+    },
+    {
+      "id": "module:tests/segmentGeometry.test.cjs",
+      "type": "MODULE_FILE",
+      "label": "tests/segmentGeometry.test.cjs",
+      "subsystem": "tests",
+      "file": "tests/segmentGeometry.test.cjs"
+    },
+    {
+      "id": "module:tests/sortVisibility.api.test.cjs",
+      "type": "MODULE_FILE",
+      "label": "tests/sortVisibility.api.test.cjs",
+      "subsystem": "tests",
+      "file": "tests/sortVisibility.api.test.cjs"
+    },
+    {
+      "id": "module:tests/two-level-boundary-ports.test.cjs",
+      "type": "MODULE_FILE",
+      "label": "tests/two-level-boundary-ports.test.cjs",
+      "subsystem": "tests",
+      "file": "tests/two-level-boundary-ports.test.cjs"
+    },
+    {
+      "id": "module:tests/two-level-libavoid-routing.test.cjs",
+      "type": "MODULE_FILE",
+      "label": "tests/two-level-libavoid-routing.test.cjs",
+      "subsystem": "tests",
+      "file": "tests/two-level-libavoid-routing.test.cjs"
+    },
+    {
+      "id": "module:tests/two-level-outer-proxy-corridor-matrix.test.cjs",
+      "type": "MODULE_FILE",
+      "label": "tests/two-level-outer-proxy-corridor-matrix.test.cjs",
+      "subsystem": "tests",
+      "file": "tests/two-level-outer-proxy-corridor-matrix.test.cjs"
+    },
+    {
+      "id": "module:tests/two-level-outer-proxy-corridors.test.cjs",
+      "type": "MODULE_FILE",
+      "label": "tests/two-level-outer-proxy-corridors.test.cjs",
+      "subsystem": "tests",
+      "file": "tests/two-level-outer-proxy-corridors.test.cjs"
+    },
+    {
+      "id": "module:tests/two-level-portal-geometry.test.cjs",
+      "type": "MODULE_FILE",
+      "label": "tests/two-level-portal-geometry.test.cjs",
+      "subsystem": "tests",
+      "file": "tests/two-level-portal-geometry.test.cjs"
+    },
+    {
+      "id": "module:tests/two-level-portal-proxies.test.cjs",
+      "type": "MODULE_FILE",
+      "label": "tests/two-level-portal-proxies.test.cjs",
+      "subsystem": "tests",
+      "file": "tests/two-level-portal-proxies.test.cjs"
+    },
+    {
+      "id": "module:tests/two-level-route-reservation-geometry.test.cjs",
+      "type": "MODULE_FILE",
+      "label": "tests/two-level-route-reservation-geometry.test.cjs",
+      "subsystem": "tests",
+      "file": "tests/two-level-route-reservation-geometry.test.cjs"
+    },
+    {
+      "id": "module:tests/two-level-routing-experiment.test.cjs",
+      "type": "MODULE_FILE",
+      "label": "tests/two-level-routing-experiment.test.cjs",
+      "subsystem": "tests",
+      "file": "tests/two-level-routing-experiment.test.cjs"
+    },
+    {
+      "id": "module:tests/two-level-routing-plan.test.cjs",
+      "type": "MODULE_FILE",
+      "label": "tests/two-level-routing-plan.test.cjs",
+      "subsystem": "tests",
+      "file": "tests/two-level-routing-plan.test.cjs"
+    },
+    {
+      "id": "module:tests/two-level-subsystem-layout.test.cjs",
+      "type": "MODULE_FILE",
+      "label": "tests/two-level-subsystem-layout.test.cjs",
+      "subsystem": "tests",
+      "file": "tests/two-level-subsystem-layout.test.cjs"
+    },
+    {
+      "id": "module:tests/validate-two-level-routing-geometry.test.cjs",
+      "type": "MODULE_FILE",
+      "label": "tests/validate-two-level-routing-geometry.test.cjs",
+      "subsystem": "tests",
+      "file": "tests/validate-two-level-routing-geometry.test.cjs"
+    },
+    {
+      "id": "module:tests/visibilityProbe.test.cjs",
+      "type": "MODULE_FILE",
+      "label": "tests/visibilityProbe.test.cjs",
+      "subsystem": "tests",
+      "file": "tests/visibilityProbe.test.cjs"
+    },
+    {
+      "id": "module:tests/visibleSort.integration.test.cjs",
+      "type": "MODULE_FILE",
+      "label": "tests/visibleSort.integration.test.cjs",
+      "subsystem": "tests",
+      "file": "tests/visibleSort.integration.test.cjs"
+    },
+    {
+      "id": "module:tests/visibleSort.test.cjs",
+      "type": "MODULE_FILE",
+      "label": "tests/visibleSort.test.cjs",
+      "subsystem": "tests",
+      "file": "tests/visibleSort.test.cjs"
+    },
+    {
+      "id": "module:tests/visibleSort.transfer.test.cjs",
+      "type": "MODULE_FILE",
+      "label": "tests/visibleSort.transfer.test.cjs",
+      "subsystem": "tests",
+      "file": "tests/visibleSort.transfer.test.cjs"
+    },
+    {
+      "id": "module:tools/acceptance.browser.spec.cjs",
+      "type": "MODULE_FILE",
+      "label": "tools/acceptance.browser.spec.cjs",
+      "subsystem": "tools",
+      "file": "tools/acceptance.browser.spec.cjs"
+    },
+    {
+      "id": "module:tools/ast-inventory.cjs",
+      "type": "MODULE_FILE",
+      "label": "tools/ast-inventory.cjs",
+      "subsystem": "tools",
+      "file": "tools/ast-inventory.cjs"
+    },
+    {
+      "id": "module:tools/audit-graph-sources.cjs",
+      "type": "MODULE_FILE",
+      "label": "tools/audit-graph-sources.cjs",
+      "subsystem": "tools",
+      "file": "tools/audit-graph-sources.cjs"
+    },
+    {
+      "id": "module:tools/bench-interactive-graph.cjs",
+      "type": "MODULE_FILE",
+      "label": "tools/bench-interactive-graph.cjs",
+      "subsystem": "tools",
+      "file": "tools/bench-interactive-graph.cjs"
+    },
+    {
+      "id": "module:tools/data-contracts.cjs",
+      "type": "MODULE_FILE",
+      "label": "tools/data-contracts.cjs",
+      "subsystem": "tools",
+      "file": "tools/data-contracts.cjs"
+    },
+    {
+      "id": "module:tools/focus-view.browser.spec.cjs",
+      "type": "MODULE_FILE",
+      "label": "tools/focus-view.browser.spec.cjs",
+      "subsystem": "tools",
+      "file": "tools/focus-view.browser.spec.cjs"
+    },
+    {
+      "id": "module:tools/graph-generator.cjs",
+      "type": "MODULE_FILE",
+      "label": "tools/graph-generator.cjs",
+      "subsystem": "tools",
+      "file": "tools/graph-generator.cjs"
+    },
+    {
+      "id": "module:tools/graph-query.cjs",
+      "type": "MODULE_FILE",
+      "label": "tools/graph-query.cjs",
+      "subsystem": "tools",
+      "file": "tools/graph-query.cjs"
+    },
+    {
+      "id": "module:tools/graph-regression-check.cjs",
+      "type": "MODULE_FILE",
+      "label": "tools/graph-regression-check.cjs",
+      "subsystem": "tools",
+      "file": "tools/graph-regression-check.cjs"
+    },
+    {
+      "id": "module:tools/interactive-graph.browser.spec.cjs",
+      "type": "MODULE_FILE",
+      "label": "tools/interactive-graph.browser.spec.cjs",
+      "subsystem": "tools",
+      "file": "tools/interactive-graph.browser.spec.cjs"
+    },
+    {
+      "id": "module:tools/interactive-graph.test.cjs",
+      "type": "MODULE_FILE",
+      "label": "tools/interactive-graph.test.cjs",
+      "subsystem": "tools",
+      "file": "tools/interactive-graph.test.cjs"
+    },
+    {
+      "id": "module:tools/measure-focus-geometry.cjs",
+      "type": "MODULE_FILE",
+      "label": "tools/measure-focus-geometry.cjs",
+      "subsystem": "tools",
+      "file": "tools/measure-focus-geometry.cjs"
+    },
+    {
+      "id": "module:tools/playwright.config.cjs",
+      "type": "MODULE_FILE",
+      "label": "tools/playwright.config.cjs",
+      "subsystem": "tools",
+      "file": "tools/playwright.config.cjs"
+    },
+    {
+      "id": "module:tools/two-level-boundary-ports.cjs",
+      "type": "MODULE_FILE",
+      "label": "tools/two-level-boundary-ports.cjs",
+      "subsystem": "tools",
+      "file": "tools/two-level-boundary-ports.cjs"
+    },
+    {
+      "id": "module:tools/two-level-libavoid-routing.cjs",
+      "type": "MODULE_FILE",
+      "label": "tools/two-level-libavoid-routing.cjs",
+      "subsystem": "tools",
+      "file": "tools/two-level-libavoid-routing.cjs"
+    },
+    {
+      "id": "module:tools/two-level-outer-proxy-corridor-matrix-smoke.cjs",
+      "type": "MODULE_FILE",
+      "label": "tools/two-level-outer-proxy-corridor-matrix-smoke.cjs",
+      "subsystem": "tools",
+      "file": "tools/two-level-outer-proxy-corridor-matrix-smoke.cjs"
+    },
+    {
+      "id": "module:tools/two-level-outer-proxy-corridors.cjs",
+      "type": "MODULE_FILE",
+      "label": "tools/two-level-outer-proxy-corridors.cjs",
+      "subsystem": "tools",
+      "file": "tools/two-level-outer-proxy-corridors.cjs"
+    },
+    {
+      "id": "module:tools/two-level-outer-proxy-routing-smoke.cjs",
+      "type": "MODULE_FILE",
+      "label": "tools/two-level-outer-proxy-routing-smoke.cjs",
+      "subsystem": "tools",
+      "file": "tools/two-level-outer-proxy-routing-smoke.cjs"
+    },
+    {
+      "id": "module:tools/two-level-portal-geometry.cjs",
+      "type": "MODULE_FILE",
+      "label": "tools/two-level-portal-geometry.cjs",
+      "subsystem": "tools",
+      "file": "tools/two-level-portal-geometry.cjs"
+    },
+    {
+      "id": "module:tools/two-level-portal-libavoid-smoke.cjs",
+      "type": "MODULE_FILE",
+      "label": "tools/two-level-portal-libavoid-smoke.cjs",
+      "subsystem": "tools",
+      "file": "tools/two-level-portal-libavoid-smoke.cjs"
+    },
+    {
+      "id": "module:tools/two-level-portal-proxies.cjs",
+      "type": "MODULE_FILE",
+      "label": "tools/two-level-portal-proxies.cjs",
+      "subsystem": "tools",
+      "file": "tools/two-level-portal-proxies.cjs"
+    },
+    {
+      "id": "module:tools/two-level-portal-proxy-placement-smoke.cjs",
+      "type": "MODULE_FILE",
+      "label": "tools/two-level-portal-proxy-placement-smoke.cjs",
+      "subsystem": "tools",
+      "file": "tools/two-level-portal-proxy-placement-smoke.cjs"
+    },
+    {
+      "id": "module:tools/two-level-route-checkpoint-smoke.cjs",
+      "type": "MODULE_FILE",
+      "label": "tools/two-level-route-checkpoint-smoke.cjs",
+      "subsystem": "tools",
+      "file": "tools/two-level-route-checkpoint-smoke.cjs"
+    },
+    {
+      "id": "module:tools/two-level-route-reservation-geometry.cjs",
+      "type": "MODULE_FILE",
+      "label": "tools/two-level-route-reservation-geometry.cjs",
+      "subsystem": "tools",
+      "file": "tools/two-level-route-reservation-geometry.cjs"
+    },
+    {
+      "id": "module:tools/two-level-route-reservation-smoke.cjs",
+      "type": "MODULE_FILE",
+      "label": "tools/two-level-route-reservation-smoke.cjs",
+      "subsystem": "tools",
+      "file": "tools/two-level-route-reservation-smoke.cjs"
+    },
+    {
+      "id": "module:tools/two-level-routing-experiment.cjs",
+      "type": "MODULE_FILE",
+      "label": "tools/two-level-routing-experiment.cjs",
+      "subsystem": "tools",
+      "file": "tools/two-level-routing-experiment.cjs"
+    },
+    {
+      "id": "module:tools/two-level-routing-plan.cjs",
+      "type": "MODULE_FILE",
+      "label": "tools/two-level-routing-plan.cjs",
+      "subsystem": "tools",
+      "file": "tools/two-level-routing-plan.cjs"
+    },
+    {
+      "id": "module:tools/two-level-subsystem-layout.cjs",
+      "type": "MODULE_FILE",
+      "label": "tools/two-level-subsystem-layout.cjs",
+      "subsystem": "tools",
+      "file": "tools/two-level-subsystem-layout.cjs"
+    },
+    {
+      "id": "module:tools/validate-interactive-graph.cjs",
+      "type": "MODULE_FILE",
+      "label": "tools/validate-interactive-graph.cjs",
+      "subsystem": "tools",
+      "file": "tools/validate-interactive-graph.cjs"
+    },
+    {
+      "id": "module:tools/validate-mermaid.cjs",
+      "type": "MODULE_FILE",
+      "label": "tools/validate-mermaid.cjs",
+      "subsystem": "tools",
+      "file": "tools/validate-mermaid.cjs"
+    },
+    {
+      "id": "module:tools/validate-two-level-routing-geometry.cjs",
+      "type": "MODULE_FILE",
+      "label": "tools/validate-two-level-routing-geometry.cjs",
+      "subsystem": "tools",
+      "file": "tools/validate-two-level-routing-geometry.cjs"
     },
     {
       "id": "resource:script-properties",
@@ -62470,6 +62985,1182 @@
       "computed": false,
       "confidence": "static-member-name",
       "resolution": "unresolved-target-kind"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tests/astInventory.test.cjs",
+      "to": "module:tools/ast-inventory.cjs",
+      "file": "tests/astInventory.test.cjs",
+      "line": 8,
+      "column": 148,
+      "start": 362,
+      "end": 399,
+      "specifier": "../tools/ast-inventory.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tests/energyMask.test.cjs",
+      "to": "module:tests/helpers/energyModel.cjs",
+      "file": "tests/energyMask.test.cjs",
+      "line": 13,
+      "column": 4,
+      "start": 260,
+      "end": 296,
+      "specifier": "./helpers/energyModel.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tests/energyMaskIntegration.test.cjs",
+      "to": "module:tests/helpers/energyModel.cjs",
+      "file": "tests/energyMaskIntegration.test.cjs",
+      "line": 19,
+      "column": 43,
+      "start": 612,
+      "end": 648,
+      "specifier": "./helpers/energyModel.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tests/energyMaskIntegration.test.cjs",
+      "to": "module:tests/helpers/mockWorkbook.cjs",
+      "file": "tests/energyMaskIntegration.test.cjs",
+      "line": 18,
+      "column": 4,
+      "start": 530,
+      "end": 567,
+      "specifier": "./helpers/mockWorkbook.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tests/filterStateGolden.test.cjs",
+      "to": "module:tests/helpers/energyModel.cjs",
+      "file": "tests/filterStateGolden.test.cjs",
+      "line": 24,
+      "column": 28,
+      "start": 930,
+      "end": 966,
+      "specifier": "./helpers/energyModel.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tests/filterStateGolden.test.cjs",
+      "to": "module:tests/helpers/mockWorkbook.cjs",
+      "file": "tests/filterStateGolden.test.cjs",
+      "line": 23,
+      "column": 4,
+      "start": 863,
+      "end": 900,
+      "specifier": "./helpers/mockWorkbook.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tests/focusLayout.test.cjs",
+      "to": "module:analysis/graph.json",
+      "file": "tests/focusLayout.test.cjs",
+      "line": 5,
+      "column": 14,
+      "start": 177,
+      "end": 210,
+      "specifier": "../analysis/graph.json",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tests/focusLayout.test.cjs",
+      "to": "module:tests/helpers/loadFocusLayout.cjs",
+      "file": "tests/focusLayout.test.cjs",
+      "line": 4,
+      "column": 24,
+      "start": 119,
+      "end": 159,
+      "specifier": "./helpers/loadFocusLayout.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tests/focusLayout.test.cjs",
+      "to": "module:tests/helpers/segmentGeometry.cjs",
+      "file": "tests/focusLayout.test.cjs",
+      "line": 68,
+      "column": 32,
+      "start": 3369,
+      "end": 3409,
+      "specifier": "./helpers/segmentGeometry.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tests/graphGenerator.test.cjs",
+      "to": "module:analysis/graph-regression-baseline.json",
+      "file": "tests/graphGenerator.test.cjs",
+      "line": 339,
+      "column": 53,
+      "start": 17852,
+      "end": 17905,
+      "specifier": "../analysis/graph-regression-baseline.json",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tests/graphGenerator.test.cjs",
+      "to": "module:tools/ast-inventory.cjs",
+      "file": "tests/graphGenerator.test.cjs",
+      "line": 5,
+      "column": 25,
+      "start": 121,
+      "end": 158,
+      "specifier": "../tools/ast-inventory.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tests/graphGenerator.test.cjs",
+      "to": "module:tools/data-contracts.cjs",
+      "file": "tests/graphGenerator.test.cjs",
+      "line": 6,
+      "column": 41,
+      "start": 201,
+      "end": 239,
+      "specifier": "../tools/data-contracts.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tests/graphGenerator.test.cjs",
+      "to": "module:tools/graph-generator.cjs",
+      "file": "tests/graphGenerator.test.cjs",
+      "line": 7,
+      "column": 155,
+      "start": 396,
+      "end": 435,
+      "specifier": "../tools/graph-generator.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tests/graphQuery.test.cjs",
+      "to": "module:tools/graph-query.cjs",
+      "file": "tests/graphQuery.test.cjs",
+      "line": 8,
+      "column": 4,
+      "start": 267,
+      "end": 302,
+      "specifier": "../tools/graph-query.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tests/graphQuery.test.cjs",
+      "to": "module:tools/graph-query.cjs",
+      "file": "tests/graphQuery.test.cjs",
+      "line": 136,
+      "column": 22,
+      "start": 8593,
+      "end": 8628,
+      "specifier": "../tools/graph-query.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tests/graphQuery.test.cjs",
+      "to": "module:tools/graph-query.cjs",
+      "file": "tests/graphQuery.test.cjs",
+      "line": 150,
+      "column": 22,
+      "start": 9420,
+      "end": 9455,
+      "specifier": "../tools/graph-query.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tests/graphQuery.test.cjs",
+      "to": "module:tools/graph-query.cjs",
+      "file": "tests/graphQuery.test.cjs",
+      "line": 234,
+      "column": 22,
+      "start": 13814,
+      "end": 13849,
+      "specifier": "../tools/graph-query.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tests/graphRegressionCheck.test.cjs",
+      "to": "module:tools/ast-inventory.cjs",
+      "file": "tests/graphRegressionCheck.test.cjs",
+      "line": 7,
+      "column": 25,
+      "start": 187,
+      "end": 224,
+      "specifier": "../tools/ast-inventory.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tests/graphRegressionCheck.test.cjs",
+      "to": "module:tools/graph-generator.cjs",
+      "file": "tests/graphRegressionCheck.test.cjs",
+      "line": 8,
+      "column": 21,
+      "start": 247,
+      "end": 286,
+      "specifier": "../tools/graph-generator.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tests/graphRegressionCheck.test.cjs",
+      "to": "module:tools/graph-regression-check.cjs",
+      "file": "tests/graphRegressionCheck.test.cjs",
+      "line": 9,
+      "column": 26,
+      "start": 314,
+      "end": 360,
+      "specifier": "../tools/graph-regression-check.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tests/localCalls.test.cjs",
+      "to": "module:analysis/graph.json",
+      "file": "tests/localCalls.test.cjs",
+      "line": 8,
+      "column": 14,
+      "start": 281,
+      "end": 314,
+      "specifier": "../analysis/graph.json",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tests/localCalls.test.cjs",
+      "to": "module:tools/ast-inventory.cjs",
+      "file": "tests/localCalls.test.cjs",
+      "line": 7,
+      "column": 35,
+      "start": 228,
+      "end": 265,
+      "specifier": "../tools/ast-inventory.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tests/segmentGeometry.test.cjs",
+      "to": "module:tests/helpers/segmentGeometry.cjs",
+      "file": "tests/segmentGeometry.test.cjs",
+      "line": 4,
+      "column": 18,
+      "start": 113,
+      "end": 153,
+      "specifier": "./helpers/segmentGeometry.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tests/two-level-boundary-ports.test.cjs",
+      "to": "module:tools/two-level-boundary-ports.cjs",
+      "file": "tests/two-level-boundary-ports.test.cjs",
+      "line": 5,
+      "column": 32,
+      "start": 128,
+      "end": 176,
+      "specifier": "../tools/two-level-boundary-ports.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tests/two-level-libavoid-routing.test.cjs",
+      "to": "module:tools/two-level-libavoid-routing.cjs",
+      "file": "tests/two-level-libavoid-routing.test.cjs",
+      "line": 10,
+      "column": 4,
+      "start": 212,
+      "end": 262,
+      "specifier": "../tools/two-level-libavoid-routing.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tests/two-level-libavoid-routing.test.cjs",
+      "to": "module:tools/two-level-routing-plan.cjs",
+      "file": "tests/two-level-libavoid-routing.test.cjs",
+      "line": 74,
+      "column": 15,
+      "start": 2215,
+      "end": 2261,
+      "specifier": "../tools/two-level-routing-plan.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tests/two-level-libavoid-routing.test.cjs",
+      "to": "module:tools/two-level-routing-plan.cjs",
+      "file": "tests/two-level-libavoid-routing.test.cjs",
+      "line": 92,
+      "column": 15,
+      "start": 2969,
+      "end": 3015,
+      "specifier": "../tools/two-level-routing-plan.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tests/two-level-outer-proxy-corridor-matrix.test.cjs",
+      "to": "module:tools/two-level-outer-proxy-corridor-matrix-smoke.cjs",
+      "file": "tests/two-level-outer-proxy-corridor-matrix.test.cjs",
+      "line": 12,
+      "column": 4,
+      "start": 262,
+      "end": 329,
+      "specifier": "../tools/two-level-outer-proxy-corridor-matrix-smoke.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tests/two-level-outer-proxy-corridors.test.cjs",
+      "to": "module:tools/two-level-outer-proxy-corridors.cjs",
+      "file": "tests/two-level-outer-proxy-corridors.test.cjs",
+      "line": 5,
+      "column": 101,
+      "start": 197,
+      "end": 252,
+      "specifier": "../tools/two-level-outer-proxy-corridors.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tests/two-level-portal-geometry.test.cjs",
+      "to": "module:tools/two-level-portal-geometry.cjs",
+      "file": "tests/two-level-portal-geometry.test.cjs",
+      "line": 5,
+      "column": 94,
+      "start": 190,
+      "end": 239,
+      "specifier": "../tools/two-level-portal-geometry.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tests/two-level-portal-proxies.test.cjs",
+      "to": "module:tools/two-level-portal-proxies.cjs",
+      "file": "tests/two-level-portal-proxies.test.cjs",
+      "line": 5,
+      "column": 65,
+      "start": 161,
+      "end": 209,
+      "specifier": "../tools/two-level-portal-proxies.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tests/two-level-route-reservation-geometry.test.cjs",
+      "to": "module:tools/two-level-route-reservation-geometry.cjs",
+      "file": "tests/two-level-route-reservation-geometry.test.cjs",
+      "line": 10,
+      "column": 4,
+      "start": 208,
+      "end": 268,
+      "specifier": "../tools/two-level-route-reservation-geometry.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tests/two-level-routing-experiment.test.cjs",
+      "to": "module:tools/two-level-routing-experiment.cjs",
+      "file": "tests/two-level-routing-experiment.test.cjs",
+      "line": 5,
+      "column": 39,
+      "start": 135,
+      "end": 187,
+      "specifier": "../tools/two-level-routing-experiment.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tests/two-level-routing-plan.test.cjs",
+      "to": "module:tools/two-level-routing-plan.cjs",
+      "file": "tests/two-level-routing-plan.test.cjs",
+      "line": 7,
+      "column": 35,
+      "start": 197,
+      "end": 243,
+      "specifier": "../tools/two-level-routing-plan.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tests/two-level-subsystem-layout.test.cjs",
+      "to": "module:tools/two-level-subsystem-layout.cjs",
+      "file": "tests/two-level-subsystem-layout.test.cjs",
+      "line": 5,
+      "column": 35,
+      "start": 131,
+      "end": 181,
+      "specifier": "../tools/two-level-subsystem-layout.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tests/validate-two-level-routing-geometry.test.cjs",
+      "to": "module:tools/two-level-routing-plan.cjs",
+      "file": "tests/validate-two-level-routing-geometry.test.cjs",
+      "line": 5,
+      "column": 24,
+      "start": 120,
+      "end": 166,
+      "specifier": "../tools/two-level-routing-plan.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tests/validate-two-level-routing-geometry.test.cjs",
+      "to": "module:tools/validate-two-level-routing-geometry.cjs",
+      "file": "tests/validate-two-level-routing-geometry.test.cjs",
+      "line": 11,
+      "column": 4,
+      "start": 266,
+      "end": 325,
+      "specifier": "../tools/validate-two-level-routing-geometry.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tests/visibleSort.integration.test.cjs",
+      "to": "module:tests/helpers/mockWorkbook.cjs",
+      "file": "tests/visibleSort.integration.test.cjs",
+      "line": 9,
+      "column": 4,
+      "start": 158,
+      "end": 195,
+      "specifier": "./helpers/mockWorkbook.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tools/acceptance.browser.spec.cjs",
+      "to": "module:analysis/graph.json",
+      "file": "tools/acceptance.browser.spec.cjs",
+      "line": 4,
+      "column": 14,
+      "start": 149,
+      "end": 182,
+      "specifier": "../analysis/graph.json",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tools/audit-graph-sources.cjs",
+      "to": "module:analysis/graph.json",
+      "file": "tools/audit-graph-sources.cjs",
+      "line": 7,
+      "column": 8,
+      "start": 358,
+      "end": 391,
+      "specifier": "../analysis/graph.json",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tools/audit-graph-sources.cjs",
+      "to": "module:analysis/graph.json",
+      "file": "tools/audit-graph-sources.cjs",
+      "line": 31,
+      "column": 8,
+      "start": 3259,
+      "end": 3292,
+      "specifier": "../analysis/graph.json",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tools/graph-generator.cjs",
+      "to": "module:analysis/graph-regression-baseline.json",
+      "file": "tools/graph-generator.cjs",
+      "line": 17,
+      "column": 28,
+      "start": 635,
+      "end": 688,
+      "specifier": "../analysis/graph-regression-baseline.json",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tools/graph-generator.cjs",
+      "to": "module:tools/ast-inventory.cjs",
+      "file": "tools/graph-generator.cjs",
+      "line": 10,
+      "column": 25,
+      "start": 258,
+      "end": 288,
+      "specifier": "./ast-inventory.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tools/graph-generator.cjs",
+      "to": "module:tools/data-contracts.cjs",
+      "file": "tools/graph-generator.cjs",
+      "line": 11,
+      "column": 41,
+      "start": 331,
+      "end": 362,
+      "specifier": "./data-contracts.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tools/graph-regression-check.cjs",
+      "to": "module:tools/ast-inventory.cjs",
+      "file": "tools/graph-regression-check.cjs",
+      "line": 5,
+      "column": 25,
+      "start": 106,
+      "end": 136,
+      "specifier": "./ast-inventory.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tools/graph-regression-check.cjs",
+      "to": "module:tools/graph-generator.cjs",
+      "file": "tools/graph-regression-check.cjs",
+      "line": 6,
+      "column": 21,
+      "start": 159,
+      "end": 191,
+      "specifier": "./graph-generator.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tools/measure-focus-geometry.cjs",
+      "to": "module:analysis/graph.json",
+      "file": "tools/measure-focus-geometry.cjs",
+      "line": 6,
+      "column": 14,
+      "start": 322,
+      "end": 355,
+      "specifier": "../analysis/graph.json",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tools/measure-focus-geometry.cjs",
+      "to": "module:tests/helpers/loadFocusLayout.cjs",
+      "file": "tools/measure-focus-geometry.cjs",
+      "line": 5,
+      "column": 24,
+      "start": 259,
+      "end": 306,
+      "specifier": "../tests/helpers/loadFocusLayout.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tools/measure-focus-geometry.cjs",
+      "to": "module:tests/helpers/segmentGeometry.cjs",
+      "file": "tools/measure-focus-geometry.cjs",
+      "line": 4,
+      "column": 30,
+      "start": 186,
+      "end": 233,
+      "specifier": "../tests/helpers/segmentGeometry.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tools/two-level-boundary-ports.cjs",
+      "to": "module:tools/two-level-routing-plan.cjs",
+      "file": "tools/two-level-boundary-ports.cjs",
+      "line": 3,
+      "column": 50,
+      "start": 65,
+      "end": 104,
+      "specifier": "./two-level-routing-plan.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tools/two-level-libavoid-routing.cjs",
+      "to": "module:tools/two-level-routing-plan.cjs",
+      "file": "tools/two-level-libavoid-routing.cjs",
+      "line": 5,
+      "column": 35,
+      "start": 116,
+      "end": 155,
+      "specifier": "./two-level-routing-plan.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tools/two-level-libavoid-routing.cjs",
+      "to": "module:tools/two-level-subsystem-layout.cjs",
+      "file": "tools/two-level-libavoid-routing.cjs",
+      "line": 6,
+      "column": 35,
+      "start": 192,
+      "end": 235,
+      "specifier": "./two-level-subsystem-layout.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tools/two-level-outer-proxy-corridor-matrix-smoke.cjs",
+      "to": "module:tools/two-level-boundary-ports.cjs",
+      "file": "tools/two-level-outer-proxy-corridor-matrix-smoke.cjs",
+      "line": 6,
+      "column": 32,
+      "start": 193,
+      "end": 234,
+      "specifier": "./two-level-boundary-ports.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tools/two-level-outer-proxy-corridor-matrix-smoke.cjs",
+      "to": "module:tools/two-level-outer-proxy-corridors.cjs",
+      "file": "tools/two-level-outer-proxy-corridor-matrix-smoke.cjs",
+      "line": 11,
+      "column": 4,
+      "start": 385,
+      "end": 433,
+      "specifier": "./two-level-outer-proxy-corridors.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tools/two-level-outer-proxy-corridor-matrix-smoke.cjs",
+      "to": "module:tools/two-level-routing-plan.cjs",
+      "file": "tools/two-level-outer-proxy-corridor-matrix-smoke.cjs",
+      "line": 7,
+      "column": 35,
+      "start": 271,
+      "end": 310,
+      "specifier": "./two-level-routing-plan.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tools/two-level-outer-proxy-corridor-matrix-smoke.cjs",
+      "to": "module:tools/two-level-subsystem-layout.cjs",
+      "file": "tools/two-level-outer-proxy-corridor-matrix-smoke.cjs",
+      "line": 5,
+      "column": 35,
+      "start": 116,
+      "end": 159,
+      "specifier": "./two-level-subsystem-layout.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tools/two-level-outer-proxy-corridor-matrix-smoke.cjs",
+      "to": "module:tools/validate-two-level-routing-geometry.cjs",
+      "file": "tools/two-level-outer-proxy-corridor-matrix-smoke.cjs",
+      "line": 12,
+      "column": 53,
+      "start": 488,
+      "end": 540,
+      "specifier": "./validate-two-level-routing-geometry.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tools/two-level-outer-proxy-routing-smoke.cjs",
+      "to": "module:tools/two-level-boundary-ports.cjs",
+      "file": "tools/two-level-outer-proxy-routing-smoke.cjs",
+      "line": 6,
+      "column": 32,
+      "start": 193,
+      "end": 234,
+      "specifier": "./two-level-boundary-ports.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tools/two-level-outer-proxy-routing-smoke.cjs",
+      "to": "module:tools/two-level-outer-proxy-corridors.cjs",
+      "file": "tools/two-level-outer-proxy-routing-smoke.cjs",
+      "line": 11,
+      "column": 4,
+      "start": 385,
+      "end": 433,
+      "specifier": "./two-level-outer-proxy-corridors.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tools/two-level-outer-proxy-routing-smoke.cjs",
+      "to": "module:tools/two-level-routing-plan.cjs",
+      "file": "tools/two-level-outer-proxy-routing-smoke.cjs",
+      "line": 7,
+      "column": 35,
+      "start": 271,
+      "end": 310,
+      "specifier": "./two-level-routing-plan.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tools/two-level-outer-proxy-routing-smoke.cjs",
+      "to": "module:tools/two-level-subsystem-layout.cjs",
+      "file": "tools/two-level-outer-proxy-routing-smoke.cjs",
+      "line": 5,
+      "column": 35,
+      "start": 116,
+      "end": 159,
+      "specifier": "./two-level-subsystem-layout.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tools/two-level-portal-libavoid-smoke.cjs",
+      "to": "module:tools/two-level-portal-geometry.cjs",
+      "file": "tools/two-level-portal-libavoid-smoke.cjs",
+      "line": 3,
+      "column": 73,
+      "start": 88,
+      "end": 130,
+      "specifier": "./two-level-portal-geometry.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tools/two-level-portal-proxies.cjs",
+      "to": "module:tools/two-level-portal-geometry.cjs",
+      "file": "tools/two-level-portal-proxies.cjs",
+      "line": 6,
+      "column": 4,
+      "start": 94,
+      "end": 136,
+      "specifier": "./two-level-portal-geometry.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tools/two-level-portal-proxy-placement-smoke.cjs",
+      "to": "module:tools/two-level-boundary-ports.cjs",
+      "file": "tools/two-level-portal-proxy-placement-smoke.cjs",
+      "line": 6,
+      "column": 32,
+      "start": 193,
+      "end": 234,
+      "specifier": "./two-level-boundary-ports.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tools/two-level-portal-proxy-placement-smoke.cjs",
+      "to": "module:tools/two-level-outer-proxy-corridors.cjs",
+      "file": "tools/two-level-portal-proxy-placement-smoke.cjs",
+      "line": 8,
+      "column": 71,
+      "start": 415,
+      "end": 463,
+      "specifier": "./two-level-outer-proxy-corridors.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tools/two-level-portal-proxy-placement-smoke.cjs",
+      "to": "module:tools/two-level-portal-proxies.cjs",
+      "file": "tools/two-level-portal-proxy-placement-smoke.cjs",
+      "line": 7,
+      "column": 65,
+      "start": 301,
+      "end": 342,
+      "specifier": "./two-level-portal-proxies.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tools/two-level-portal-proxy-placement-smoke.cjs",
+      "to": "module:tools/two-level-routing-plan.cjs",
+      "file": "tools/two-level-portal-proxy-placement-smoke.cjs",
+      "line": 9,
+      "column": 35,
+      "start": 500,
+      "end": 539,
+      "specifier": "./two-level-routing-plan.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tools/two-level-portal-proxy-placement-smoke.cjs",
+      "to": "module:tools/two-level-subsystem-layout.cjs",
+      "file": "tools/two-level-portal-proxy-placement-smoke.cjs",
+      "line": 5,
+      "column": 35,
+      "start": 116,
+      "end": 159,
+      "specifier": "./two-level-subsystem-layout.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tools/two-level-route-checkpoint-smoke.cjs",
+      "to": "module:tools/two-level-outer-proxy-corridor-matrix-smoke.cjs",
+      "file": "tools/two-level-route-checkpoint-smoke.cjs",
+      "line": 9,
+      "column": 4,
+      "start": 235,
+      "end": 295,
+      "specifier": "./two-level-outer-proxy-corridor-matrix-smoke.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tools/two-level-route-checkpoint-smoke.cjs",
+      "to": "module:tools/two-level-route-reservation-geometry.cjs",
+      "file": "tools/two-level-route-checkpoint-smoke.cjs",
+      "line": 10,
+      "column": 37,
+      "start": 334,
+      "end": 387,
+      "specifier": "./two-level-route-reservation-geometry.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tools/two-level-route-checkpoint-smoke.cjs",
+      "to": "module:tools/two-level-routing-plan.cjs",
+      "file": "tools/two-level-route-checkpoint-smoke.cjs",
+      "line": 5,
+      "column": 35,
+      "start": 116,
+      "end": 155,
+      "specifier": "./two-level-routing-plan.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tools/two-level-route-reservation-smoke.cjs",
+      "to": "module:tools/two-level-boundary-ports.cjs",
+      "file": "tools/two-level-route-reservation-smoke.cjs",
+      "line": 7,
+      "column": 32,
+      "start": 269,
+      "end": 310,
+      "specifier": "./two-level-boundary-ports.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tools/two-level-route-reservation-smoke.cjs",
+      "to": "module:tools/two-level-outer-proxy-corridor-matrix-smoke.cjs",
+      "file": "tools/two-level-route-reservation-smoke.cjs",
+      "line": 18,
+      "column": 4,
+      "start": 584,
+      "end": 644,
+      "specifier": "./two-level-outer-proxy-corridor-matrix-smoke.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tools/two-level-route-reservation-smoke.cjs",
+      "to": "module:tools/two-level-outer-proxy-corridors.cjs",
+      "file": "tools/two-level-route-reservation-smoke.cjs",
+      "line": 11,
+      "column": 4,
+      "start": 385,
+      "end": 433,
+      "specifier": "./two-level-outer-proxy-corridors.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tools/two-level-route-reservation-smoke.cjs",
+      "to": "module:tools/two-level-route-reservation-geometry.cjs",
+      "file": "tools/two-level-route-reservation-smoke.cjs",
+      "line": 25,
+      "column": 4,
+      "start": 842,
+      "end": 895,
+      "specifier": "./two-level-route-reservation-geometry.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tools/two-level-route-reservation-smoke.cjs",
+      "to": "module:tools/two-level-routing-plan.cjs",
+      "file": "tools/two-level-route-reservation-smoke.cjs",
+      "line": 5,
+      "column": 35,
+      "start": 116,
+      "end": 155,
+      "specifier": "./two-level-routing-plan.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tools/two-level-route-reservation-smoke.cjs",
+      "to": "module:tools/two-level-subsystem-layout.cjs",
+      "file": "tools/two-level-route-reservation-smoke.cjs",
+      "line": 6,
+      "column": 35,
+      "start": 192,
+      "end": 235,
+      "specifier": "./two-level-subsystem-layout.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tools/two-level-route-reservation-smoke.cjs",
+      "to": "module:tools/validate-two-level-routing-geometry.cjs",
+      "file": "tools/two-level-route-reservation-smoke.cjs",
+      "line": 19,
+      "column": 28,
+      "start": 674,
+      "end": 726,
+      "specifier": "./validate-two-level-routing-geometry.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tools/two-level-routing-experiment.cjs",
+      "to": "module:tools/two-level-boundary-ports.cjs",
+      "file": "tools/two-level-routing-experiment.cjs",
+      "line": 6,
+      "column": 32,
+      "start": 193,
+      "end": 234,
+      "specifier": "./two-level-boundary-ports.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tools/two-level-routing-experiment.cjs",
+      "to": "module:tools/two-level-routing-plan.cjs",
+      "file": "tools/two-level-routing-experiment.cjs",
+      "line": 7,
+      "column": 35,
+      "start": 271,
+      "end": 310,
+      "specifier": "./two-level-routing-plan.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tools/two-level-routing-experiment.cjs",
+      "to": "module:tools/two-level-subsystem-layout.cjs",
+      "file": "tools/two-level-routing-experiment.cjs",
+      "line": 5,
+      "column": 35,
+      "start": 116,
+      "end": 159,
+      "specifier": "./two-level-subsystem-layout.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tools/two-level-subsystem-layout.cjs",
+      "to": "module:tools/two-level-boundary-ports.cjs",
+      "file": "tools/two-level-subsystem-layout.cjs",
+      "line": 4,
+      "column": 21,
+      "start": 112,
+      "end": 153,
+      "specifier": "./two-level-boundary-ports.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tools/two-level-subsystem-layout.cjs",
+      "to": "module:tools/two-level-routing-plan.cjs",
+      "file": "tools/two-level-subsystem-layout.cjs",
+      "line": 3,
+      "column": 35,
+      "start": 50,
+      "end": 89,
+      "specifier": "./two-level-routing-plan.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
+    },
+    {
+      "type": "MODULE_IMPORTS",
+      "from": "module:tools/validate-two-level-routing-geometry.cjs",
+      "to": "module:tools/two-level-routing-plan.cjs",
+      "file": "tools/validate-two-level-routing-geometry.cjs",
+      "line": 5,
+      "column": 50,
+      "start": 131,
+      "end": 170,
+      "specifier": "./two-level-routing-plan.cjs",
+      "importKind": "require",
+      "confidence": "static-local-module-resolution",
+      "resolution": "resolved-local"
     },
     {
       "type": "READS",
