@@ -12,5 +12,17 @@
       "file": "core/githubUpdater.gs"
     }
   ],
-  "maxUnresolvedCallbackNodes": 1
+  "maxUnresolvedCallbackNodes": 1,
+  "sourceFingerprint": "c3ed9ed3cabc38f317dfb89858762f10",
+  "sourceExtensions": [
+    ".gs"
+  ],
+  "sourceFiles": 35,
+  "projectFileInventoryCounts": {
+    "javascriptFiles": 68,
+    "configurationFiles": 5,
+    "testFiles": 41,
+    "documentationFiles": 36
+  },
+  "sourceRevision": "157f74c55c4ecea68d723dc666e62289da2b030f"
 }

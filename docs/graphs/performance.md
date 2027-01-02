@@ -9,9 +9,9 @@ Edges: 228; diagrams: 24.
 
 | Страница | Диаграммы | Рёбра |
 |---|---:|---:|
-| [1](./performance-part-01.md) | 6 | 54 |
-| [2](./performance-part-02.md) | 6 | 59 |
-| [3](./performance-part-03.md) | 6 | 62 |
-| [4](./performance-part-04.md) | 6 | 53 |
+| [1](./performance-part-01.md) | 6 | 62 |
+| [2](./performance-part-02.md) | 6 | 60 |
+| [3](./performance-part-03.md) | 6 | 58 |
+| [4](./performance-part-04.md) | 6 | 48 |
 
 Точные исходные подписи и метаданные доступны в [полном графе JSON](../../analysis/graph.json).

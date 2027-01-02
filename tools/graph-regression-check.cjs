@@ -22,6 +22,34 @@ function checkRegression(baseline, inventory, graph) {
     !allowedCallbacks.has(callbackKey(item))
   );
 
+  if (!baseline.sourceRevision) {
+    failures.push('Baseline sourceRevision is missing; exact source snapshot SHA is required.');
+  }
+  if (graph.sourceInventory?.sourceRevision !== baseline.sourceRevision) {
+    failures.push('Graph source revision does not match the regression baseline.');
+  }
+  if (baseline.sourceFingerprint && inventory.sourceFingerprint !== baseline.sourceFingerprint) {
+    failures.push('Source content fingerprint changed: ' + inventory.sourceFingerprint +
+      ' !== baseline ' + baseline.sourceFingerprint);
+  }
+  if (baseline.moduleSourceFingerprint &&
+      inventory.moduleInventory?.sourceFingerprint !== baseline.moduleSourceFingerprint) {
+    failures.push('Module source content fingerprint changed: ' +
+      inventory.moduleInventory?.sourceFingerprint + ' !== baseline ' + baseline.moduleSourceFingerprint);
+  }
+  if (baseline.sourceExtensions &&
+      JSON.stringify(inventory.sourceExtensions || []) !== JSON.stringify(baseline.sourceExtensions)) {
+    failures.push('Source extension scope changed: ' + JSON.stringify(inventory.sourceExtensions || []) +
+      ' !== baseline ' + JSON.stringify(baseline.sourceExtensions));
+  }
+  if (baseline.projectFileInventoryCounts) {
+    const current = Object.fromEntries(Object.entries(inventory.projectFileInventory || {})
+      .filter(([, value]) => Array.isArray(value)).map(([key, value]) => [key, value.length]));
+    if (JSON.stringify(current) !== JSON.stringify(baseline.projectFileInventoryCounts)) {
+      failures.push('Project file inventory counts changed: ' + JSON.stringify(current) +
+        ' !== baseline ' + JSON.stringify(baseline.projectFileInventoryCounts));
+    }
+  }
   if (inventory.cycles.length > baseline.maxDirectCallCycles) {
     failures.push('Direct Identifier call cycles: ' + inventory.cycles.length +
       ' > allowed ' + baseline.maxDirectCallCycles);

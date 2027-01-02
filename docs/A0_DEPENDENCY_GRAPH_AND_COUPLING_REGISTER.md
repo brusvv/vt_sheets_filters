@@ -379,7 +379,7 @@ The graph has 0 duplicate node IDs, 0 duplicate edges, 0 coalesced occurrences, 
 #### Discrepancies and scope boundaries
 
 1. **Nested callback ownership was inaccurate before this reconciliation.** The AST visitor passed the call expression's ancestor list to `functionOwnerName()`. For a call inside an inline callback, the final ancestor could be the VariableDeclarator of the call result, so `applyFilters()` appeared to belong to `filterResult`, and `readSortVisibilityContext_()` to `visibilityContext`. The visitor now passes the actual ancestors of the nearest enclosing function. The regenerated graph uses callback nodes such as `callback:withProjectLock@172`; the A0 execution paths now have matching source-derived edges. Regression tests cover the filter and manual-sort lock callbacks.
-2. **The earlier A1 figure of one dynamic call was a narrower historical inventory snapshot.** The current expanded A2 inventory distinguishes 297 dynamic callee sites and 1,699 static MemberExpression paths. These categories are not interchangeable with the 662 resolved direct Identifier calls.
+2. **Graph classification metrics changed after expression-rooted member-call support.** The committed and CI-regenerated graph now agree on 1,310 nodes / 2,916 edges: 3 `DYNAMIC`, 1,993 `MEMBER_CALL`, and 662 direct-Identifier `CALL` edges (plus the curated `CALLBACK`, `CONFIG`, `READS`, and `WRITES` relationships). Clean-checkout generation, deterministic output, and committed-tree equality passed on PR #21 HEAD `3bc0bbe` (2026-12-04). The 662 `CALL` edges remain direct Identifier calls and are not interchangeable with member calls.
 3. **A0 includes conceptual and shared-state relationships that are not direct calls.** A2 now emits 11 `READS` and 9 `WRITES` edges for five explicitly reviewed resources. These edges come from `tools/data-contracts.cjs`, which names the accessor function, resource, source location and evidence. This is a conservative, curated first slice—not a claim that all state flow has been discovered. Shared-lock and feature-gate semantics remain separate from `READS`/`WRITES`; no inferred edges are fabricated.
 4. **A2 covers the complete checked-in `.gs` tree**, including bootstrap, updater, performance, experiments and scenario helpers. A0 intentionally emphasizes production execution paths and coupling risks. Extra graph subsystems are scope expansion, not contradictions.
 5. The unresolved menu target `showGitHubBootstrapGuide` remains AUD-015. The other statically discovered menu and trigger targets resolve to global definitions. This does not establish that triggers are installed in the deployed spreadsheet.
@@ -392,3 +392,39 @@ The graph has 0 duplicate node IDs, 0 duplicate edges, 0 coalesced occurrences, 
 The generated dependency diagrams use sanitized display labels. In `tools/graph-generator.cjs`, `mermaidLabel()` replaces potentially structural ASCII characters in source-derived labels with visually similar Unicode characters so that Mermaid and GitHub's HTML-entity handling do not reinterpret label content. Examples include `(` → `（`, `[` → `［`, `"` → `＂`, `|` → `¦`, and `&` → `＆`.
 
 These substitutions are intentional and presentation-only. A Mermaid label is not an exact source-code excerpt and must not be copied back into Apps Script. The source code and `analysis/graph.json` remain unchanged; use the edge's source file and line/column/offset metadata to inspect the exact expression. This distinction applies to generated Mermaid diagrams, not to the manually authored system-context diagram above.
+
+
+## 10.7 AST graph semantics follow-up and execution order (2026-12-03)
+
+**Implementation update (2026-12-03):** `staticMemberCallInfo()` recognizes statically named member calls over expression receivers; the graph retains receiver expression metadata and uses `static-member-name` confidence. Full Node tests, AST inventory, graph regression, Mermaid validation and browser tests passed on the implementation revision. A separate artifact-drift defect was then found: the workflow ran `graph:build` before `graph:check`, so the check validated freshly regenerated working-tree files rather than the committed artifacts. The workflow now uploads generated artifacts and compares them with the committed tree. The generated artifact ZIP reports 1,310 nodes / 2,916 edges, including 1,993 `MEMBER_CALL` and 3 `DYNAMIC`; the checked-in graph JSON remains stale until synchronized.
+
+A review of the generated `core` diagram and AST implementation identified a classification gap: `staticCallMemberPath()` handles member-call paths rooted in an Identifier, but expression-rooted chains can be placed in `dynamicCalls` even when the member name is statically known. Examples include regex literal `.test()`, `new Date().toISOString()`, and chained calls such as `PropertiesService.getScriptProperties().getProperty()`.
+
+This is a static-analysis/tooling limitation, not a runtime Apps Script finding. It should be addressed before additional full-graph layout work.
+
+**Execution order**
+
+1. **AST inventory:** recognize static member names on expression receivers; retain truly computed/unknown callees as dynamic.
+2. **Graph generator:** emit `MEMBER_CALL` for statically known methods and `DYNAMIC` only for unresolved/computed callees; retain source expression and source-site coordinates.
+3. **Regression coverage:** add positive fixtures for RegExp, `new`, call-result receivers and chained calls; add negative fixtures for computed unknown methods.
+4. **Artifact regeneration:** update JSON, Mermaid, regression baseline only when metric changes are explained; verify deterministic output and source-site uniqueness.
+5. **Interactive graph:** after semantic acceptance, improve full-graph navigation with file groups, abstraction levels, edge-type styling and progressive disclosure.
+
+**Do not** treat a method call as a project-global function call merely because its method name is static. `MEMBER_CALL` records a statically named member invocation; it does not assert that the target is a project function or a particular Apps Script API. Do not invent receiver identity or dynamic dispatch targets.
+
+**Acceptance gate:** analyzer and generator tests, `graph:check`, `graph:regression`, Mermaid validation and interactive browser tests pass on the same SHA. Apps Script runtime files remain untouched.
+
+
+
+## 10.8 Interactive graph routing and generated-artifact status correction (2026-12-04)
+
+The historical note in §10.7 that the checked-in graph JSON remained stale describes the intermediate state at the time of that entry. It is superseded by the later AUD-017 correction: the generated graph artifacts were synchronized, and the workflow now verifies generated output against the committed tree rather than checking only after overwriting it.
+
+Latest implementation/test verification before the documentation-only follow-up commits: PR #21 HEAD `2474e25fbe8d469951f0c819e52feafd088d0728`. The subsequent commits in this documentation update changed Markdown files only:
+- Graph inventory: 1,310 nodes / 2,916 edges.
+- AST inventory, deterministic regeneration, Mermaid validation, graph regression and committed-tree equality all passed in both push and pull_request Node workflows.
+- Exact CI evidence is recorded in `docs/TEST_LOG.md`; AUD-016 and AUD-017 remain closed.
+
+The interactive full-graph router is still experimental. Flat ELK routes all 2,916 edges with zero measured node collisions and unrelated-card obstructions, but its canvas remains large. Naive compound modes are not accepted: `SEPARATE_CHILDREN` omits 2,404 routes, while `INCLUDE_CHILDREN` has a substantially larger canvas and crossing count. The next proposed experiment is a genuine two-level router with local subsystem layouts, a subsystem meta-graph, deterministic boundary ports, and reconstruction of every original edge path.
+
+This routing work is a documentation/visualization concern only. It does not change the source-derived execution graph or Apps Script runtime. See [interactive graph routing design](./graphs/interactive-project-graph.md#two-level-routing-design-to-investigate) and [C.4.3 work plan](./VT_RANK_TRACKER_WORK_PLAN.md) for the experiment contract and acceptance gates.

@@ -14,6 +14,7 @@ const ROOT = path.resolve(__dirname, '..');
 const JSON_OUT = path.join(ROOT, 'analysis', 'graph.json');
 const GRAPH_DOCS_DIR = path.join(ROOT, 'docs', 'graphs');
 const LEGACY_MD_OUT = path.join(ROOT, 'docs', 'GENERATED_DEPENDENCY_GRAPH.md');
+const REGRESSION_BASELINE = require('../analysis/graph-regression-baseline.json');
 
 function subsystem(file) {
   return file.split('/')[0] || 'root';
@@ -54,7 +55,7 @@ function buildGraph(inventory) {
     if (!nodes.has(id)) {
       nodes.set(id, candidate);
     } else {
-      const identityFields = ['type', 'label', 'subsystem', 'resourceKind', 'receiverPath', 'method'];
+      const identityFields = ['type', 'label', 'subsystem', 'resourceKind', 'receiverPath', 'receiverExpression', 'method'];
       const identityOf = value => JSON.stringify(identityFields.map(field => value[field] ?? null));
       if (identityOf(nodes.get(id)) !== identityOf(candidate)) {
         nodeIdCollisions.push({id, existing: nodes.get(id), incoming: candidate});
@@ -85,6 +86,34 @@ function buildGraph(inventory) {
   }
 
   for (const name of [...definitionsByName.keys()].sort()) globalNode(name);
+
+  // File-level module dependencies are separate from function CALL relations.
+  // Only statically resolved local imports/requires/re-exports become graph edges.
+  const moduleFiles = new Set((inventory.moduleInventory?.modules || []).map(item => item.file));
+  for (const item of inventory.moduleInventory?.imports || []) {
+    if (item.resolution === 'resolved-local' && item.to) {
+      moduleFiles.add(item.from);
+      moduleFiles.add(item.to);
+    }
+  }
+  function moduleNode(file) {
+    if (!moduleFiles.has(file)) throw new Error('Module import references an unindexed file: ' + file);
+    return addNode('module:' + file, {
+      type: 'MODULE_FILE', label: file, subsystem: subsystem(file), file
+    });
+  }
+  for (const file of [...moduleFiles].sort()) moduleNode(file);
+  for (const item of inventory.moduleInventory?.imports || []) {
+    if (item.resolution !== 'resolved-local' || !item.to) continue;
+    const from = moduleNode(item.from);
+    const to = moduleNode(item.to);
+    edges.push({
+      type: 'MODULE_IMPORTS', from, to, file: item.from,
+      line: item.line, column: item.column, start: item.start, end: item.end,
+      specifier: item.specifier, importKind: item.kind,
+      confidence: 'static-local-module-resolution', resolution: 'resolved-local'
+    });
+  }
 
   // Add only explicitly reviewed data-flow contracts. The AST inventory does
   // not guess resource semantics from method names or Apps Script API paths.
@@ -125,6 +154,12 @@ function buildGraph(inventory) {
     edges.push({type: 'CALL', from, to, file: call.file, line: call.line, column: call.column, start: call.start, end: call.end, confidence: 'static-identifier'});
   }
 
+  for (const call of inventory.localCalls || []) {
+    const from = callerNode(call.from, call.file);
+    const to = call.global ? globalNode(call.to) : callerNode(call.to, call.file);
+    edges.push({type: 'CALL', from, to, file: call.file, line: call.line, column: call.column, start: call.start, end: call.end, confidence: 'static-local-binding'});
+  }
+
   for (const call of inventory.memberCalls || []) {
     const from = callerNode(call.from, call.file);
     const to = addNode('member:' + call.calleePath, {
@@ -132,6 +167,7 @@ function buildGraph(inventory) {
       label: call.calleePath,
       subsystem: 'member-expression',
       receiverPath: call.receiverPath,
+      receiverExpression: call.receiverExpression,
       method: call.method
     });
     edges.push({
@@ -145,7 +181,7 @@ function buildGraph(inventory) {
       end: call.end,
       expression: call.expression,
       computed: call.computed,
-      confidence: 'static-member-path',
+      confidence: 'static-member-name',
       resolution: 'unresolved-target-kind'
     });
   }
@@ -248,9 +284,15 @@ function buildGraph(inventory) {
     generatedBy: 'tools/graph-generator.cjs',
     sourceInventory: {
       parser: inventory.parser,
+      sourceRevision: REGRESSION_BASELINE.sourceRevision || null,
+      sourceFingerprint: inventory.sourceFingerprint,
+      sourceExtensions: inventory.sourceExtensions || ['.gs'],
+      projectFileInventory: inventory.projectFileInventory,
+      moduleInventory: inventory.moduleInventory,
       sourceFiles: inventory.counts.sourceFiles,
       globalDefinitions: inventory.counts.globalDefinitions,
       directCalls: inventory.counts.directCalls,
+      localCalls: (inventory.localCalls || []).length,
       memberCalls: (inventory.memberCalls || []).length
     },
     counts: {
@@ -417,10 +459,10 @@ function buildMarkdown(graph, groups = graphGroups(graph)) {
     '',
     '## Interpretation notes',
     '',
-    '- CALL represents resolved direct Identifier calls only.',
+    '- CALL represents resolved direct Identifier calls, including calls to local functions (confidence static-local-binding).',
     '- CALLBACK represents statically recognized registration/declaration sites; unresolved targets remain explicit nodes.',
     '- CONFIG records static CONFIG member-path accesses; it does not infer read/write direction.',
-    '- DYNAMIC records computed or otherwise non-static call targets.',
+    '- DYNAMIC records computed or otherwise non-static call targets, including calls through parameters.',
     '- MEMBER_CALL records a statically readable member-expression path; it does not assert that the target is an Apps Script API or resolve project methods.',
     '- READS and WRITES come only from explicitly reviewed data contracts; they are not inferred from naming.',
     '- Workbook formulas outside checked-in fixtures are not a complete part of this graph.',

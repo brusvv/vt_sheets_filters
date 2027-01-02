@@ -3,15 +3,15 @@
 
 [← Graph index](./README.md)
 
-Edges: 203; diagrams: 21.
+Edges: 242; diagrams: 24.
 
 Диаграммы вынесены на отдельные страницы: каждая содержит не более 6 Mermaid-блоков. Открытие оглавления не запускает рендеринг всех диаграмм.
 
 | Страница | Диаграммы | Рёбра |
 |---|---:|---:|
-| [1](./rankscroller-part-01.md) | 6 | 56 |
-| [2](./rankscroller-part-02.md) | 6 | 56 |
-| [3](./rankscroller-part-03.md) | 6 | 70 |
-| [4](./rankscroller-part-04.md) | 3 | 21 |
+| [1](./rankscroller-part-01.md) | 6 | 62 |
+| [2](./rankscroller-part-02.md) | 6 | 58 |
+| [3](./rankscroller-part-03.md) | 6 | 67 |
+| [4](./rankscroller-part-04.md) | 6 | 55 |
 
 Точные исходные подписи и метаданные доступны в [полном графе JSON](../../analysis/graph.json).

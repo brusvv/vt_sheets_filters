@@ -75,3 +75,42 @@ test('regression gate rejects newly unresolved dynamic callback nodes', () => {
   assert.equal(result.ok, false);
   assert.match(result.failures.join('\\n'), /Unresolved callback nodes/);
 });
+
+test('regression gate rejects source changes until the provenance baseline is refreshed', () => {
+  const inventory = buildInventory();
+  const graph = buildGraph(inventory);
+  const changedBaseline = {...baseline, sourceFingerprint: '00000000000000000000000000000000'};
+  const result = checkRegression(changedBaseline, inventory, graph);
+  assert.equal(result.ok, false);
+  assert.match(result.failures.join('\n'), /Source content fingerprint changed/);
+});
+
+test('regression gate rejects module source changes until baseline refresh', () => {
+  const inventory = buildInventory();
+  const graph = buildGraph(inventory);
+  const changedBaseline = {...baseline, moduleSourceFingerprint: '0'.repeat(64)};
+  const result = checkRegression(changedBaseline, inventory, graph);
+  assert.equal(result.ok, false);
+  assert.match(result.failures.join('\n'), /Module source content fingerprint changed/);
+});
+
+test('regression gate rejects project file inventory drift until baseline refresh', () => {
+  const inventory = buildInventory();
+  const graph = buildGraph(inventory);
+  const changedBaseline = {
+    ...baseline,
+    projectFileInventoryCounts: {...baseline.projectFileInventoryCounts, javascriptFiles: 999}
+  };
+  const result = checkRegression(changedBaseline, inventory, graph);
+  assert.equal(result.ok, false);
+  assert.match(result.failures.join('\n'), /Project file inventory counts changed/);
+});
+
+test('regression gate requires the graph to declare the exact baseline source revision', () => {
+  const inventory = buildInventory();
+  const graph = buildGraph(inventory);
+  const changedGraph = {...graph, sourceInventory: {...graph.sourceInventory, sourceRevision: '0'.repeat(40)}};
+  const result = checkRegression(baseline, inventory, changedGraph);
+  assert.equal(result.ok, false);
+  assert.match(result.failures.join('\n'), /Graph source revision does not match/);
+});

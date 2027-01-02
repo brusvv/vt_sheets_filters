@@ -5,27 +5,14 @@
 
 Diagrams 73–73 of 73.
 
-## filtering — diagram 73/73 (10 edges)
+## filtering — diagram 73/73 (2 edges)
 
 ```mermaid
 flowchart LR
-  n_fn_hideRowsInGroups_4a9d386b200ff137d846992725659d38["hideRowsInGroups"]
-  n_fn_loadManualHiddenKeyCounts_885a585265725c979835dac969018e9c["loadManualHiddenKeyCounts_"]
-  n_fn_resolvePreviousPhysicalVisibility_1a66727843c9be286d89708e36023e53["resolvePreviousPhysicalVisibility_"]
-  n_fn_saveManualHiddenRows_9a0a4c00ca396d7b60ff8510b3cf010c["saveManualHiddenRows"]
   n_fn_showRowsInGroups_e85cc7b38f7a383a3134922a6564ee29["showRowsInGroups"]
   n_fn_updateVisibleRowsState_5092f8f23e06e714d76419df64df3403["updateVisibleRowsState"]
   n_resource_sheet__FilterState_filter_v_7bba8cde47bde73125e6bbeedff364da["_FilterState · FilterState visibility (A:H)"]
-  n_resource_sheet__FilterState_manual_s_e06f1667c0c564968babc6b8f88164f3["_FilterState · ManualState exclusions (J:Q)"]
   n_resource_spreadsheet_physical_row_vi_c53d59d8bfe0f5a8927aca7c57a4d239["Spreadsheet · physical row visibility"]
-  n_fn_loadManualHiddenKeyCounts_885a585265725c979835dac969018e9c -->|READS| n_resource_sheet__FilterState_manual_s_e06f1667c0c564968babc6b8f88164f3
-  n_fn_resolvePreviousPhysicalVisibility_1a66727843c9be286d89708e36023e53 -->|READS| n_resource_spreadsheet_physical_row_vi_c53d59d8bfe0f5a8927aca7c57a4d239
-  n_fn_saveManualHiddenRows_9a0a4c00ca396d7b60ff8510b3cf010c -->|READS| n_resource_sheet__FilterState_filter_v_7bba8cde47bde73125e6bbeedff364da
-  n_fn_saveManualHiddenRows_9a0a4c00ca396d7b60ff8510b3cf010c -->|READS| n_resource_sheet__FilterState_manual_s_e06f1667c0c564968babc6b8f88164f3
-  n_fn_saveManualHiddenRows_9a0a4c00ca396d7b60ff8510b3cf010c -->|READS| n_resource_spreadsheet_physical_row_vi_c53d59d8bfe0f5a8927aca7c57a4d239
-  n_fn_updateVisibleRowsState_5092f8f23e06e714d76419df64df3403 -->|READS| n_resource_sheet__FilterState_filter_v_7bba8cde47bde73125e6bbeedff364da
-  n_fn_hideRowsInGroups_4a9d386b200ff137d846992725659d38 -->|WRITES| n_resource_spreadsheet_physical_row_vi_c53d59d8bfe0f5a8927aca7c57a4d239
-  n_fn_saveManualHiddenRows_9a0a4c00ca396d7b60ff8510b3cf010c -->|WRITES| n_resource_sheet__FilterState_manual_s_e06f1667c0c564968babc6b8f88164f3
   n_fn_showRowsInGroups_e85cc7b38f7a383a3134922a6564ee29 -->|WRITES| n_resource_spreadsheet_physical_row_vi_c53d59d8bfe0f5a8927aca7c57a4d239
   n_fn_updateVisibleRowsState_5092f8f23e06e714d76419df64df3403 -->|WRITES| n_resource_sheet__FilterState_filter_v_7bba8cde47bde73125e6bbeedff364da
 ```

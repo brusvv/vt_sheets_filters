@@ -5,24 +5,13 @@
 
 Diagrams 25–25 of 25.
 
-## experiments — diagram 25/25 (8 edges)
+## experiments — diagram 25/25 (3 edges)
 
 ```mermaid
 flowchart LR
-  n_member_Array_isArray_3d66fa713adfe9b7361d04a4d6e0d466["Array.isArray"]
   n_member_Number_isInteger_af9f51c0703c257e8b3d2ef897cec181["Number.isInteger"]
-  n_member_errors_push_9143f813616daeca5da8aa10e438de93["errors.push"]
-  n_member_gridData_rowMetadata_forEach_e08a4141dca5cfb830b61f05752bf91b["gridData.rowMetadata.forEach"]
   n_member_result_errors_push_a85a3127daa27dc383277bef6f847e08["result.errors.push"]
-  n_member_sheet_isRowHiddenByFilter_fc52d6f061263c0faa190e09b4be92e2["sheet.isRowHiddenByFilter"]
-  n_member_sheet_isRowHiddenByUser_e9eb79e9ab32a6eae8fa6e324b45b1f3["sheet.isRowHiddenByUser"]
-  n_scope_experiments_visibility_probe_v_4cc94bda0a957b65cb8a6f59edd3e336["callback:rowNumbers.forEach@763"]
   n_scope_experiments_visibility_probe_v_e822fd1dd24b09f24953af374aeeb037["callback:sheetData.forEach@990"]
-  n_scope_experiments_visibility_probe_v_4cc94bda0a957b65cb8a6f59edd3e336 -->|MEMBER_CALL| n_member_errors_push_9143f813616daeca5da8aa10e438de93
-  n_scope_experiments_visibility_probe_v_4cc94bda0a957b65cb8a6f59edd3e336 -->|MEMBER_CALL| n_member_sheet_isRowHiddenByFilter_fc52d6f061263c0faa190e09b4be92e2
-  n_scope_experiments_visibility_probe_v_4cc94bda0a957b65cb8a6f59edd3e336 -->|MEMBER_CALL| n_member_sheet_isRowHiddenByUser_e9eb79e9ab32a6eae8fa6e324b45b1f3
-  n_scope_experiments_visibility_probe_v_e822fd1dd24b09f24953af374aeeb037 -->|MEMBER_CALL| n_member_Array_isArray_3d66fa713adfe9b7361d04a4d6e0d466
-  n_scope_experiments_visibility_probe_v_e822fd1dd24b09f24953af374aeeb037 -->|MEMBER_CALL| n_member_gridData_rowMetadata_forEach_e08a4141dca5cfb830b61f05752bf91b
   n_scope_experiments_visibility_probe_v_e822fd1dd24b09f24953af374aeeb037 -->|MEMBER_CALL| n_member_Number_isInteger_af9f51c0703c257e8b3d2ef897cec181
   n_scope_experiments_visibility_probe_v_e822fd1dd24b09f24953af374aeeb037 -->|MEMBER_CALL| n_member_result_errors_push_a85a3127daa27dc383277bef6f847e08
   n_scope_experiments_visibility_probe_v_e822fd1dd24b09f24953af374aeeb037 -->|MEMBER_CALL| n_member_result_errors_push_a85a3127daa27dc383277bef6f847e08

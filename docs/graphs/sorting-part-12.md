@@ -3,16 +3,53 @@
 
 [← sorting index](./sorting.md) · [← Graph index](./README.md)
 
-Diagrams 67–67 of 67.
+Diagrams 67–68 of 68.
 
-## sorting — diagram 67/67 (3 edges)
+## sorting — diagram 67/68 (9 edges)
+
+```mermaid
+flowchart LR
+  n_member_Number_isInteger_af9f51c0703c257e8b3d2ef897cec181["Number.isInteger"]
+  n_member_deleted_push_6c8caedc78b1c5d65a0ff28d652b6a95["deleted.push"]
+  n_member_retained_push_4f58aa339a8e30336e5467b5d819553a["retained.push"]
+  n_member_run_getText_cdb0e1f0fd1a259944c0665ab4d94f28["run.getText"]
+  n_member_run_getTextStyle_d931780c372da5eaec9547c9165fbd3d["run.getTextStyle"]
+  n_member_spreadsheet_deleteSheet_c419398be39da483a22464b46a544606["spreadsheet.deleteSheet"]
+  n_member_spreadsheet_getSheetByName_4a9db3e176bae6de4aee4b5fb7a8ade9["spreadsheet.getSheetByName"]
+  n_member_stage_getSheetId_d8b34ff07b097dc522a79c257600f1fe["stage.getSheetId"]
+  n_scope_sorting_visibleSortTransfer_gs_bb4dfff68544ea74dbbe372ef589a37f["callback:runs.map@1012"]
+  n_scope_sorting_visibleSortTransfer_gs_e45e4c32ce1370273442bb60229504c8["callback:stageRefs.forEach@827"]
+  n_scope_sorting_visibleSortTransfer_gs_bb4dfff68544ea74dbbe372ef589a37f -->|MEMBER_CALL| n_member_run_getText_cdb0e1f0fd1a259944c0665ab4d94f28
+  n_scope_sorting_visibleSortTransfer_gs_bb4dfff68544ea74dbbe372ef589a37f -->|MEMBER_CALL| n_member_run_getTextStyle_d931780c372da5eaec9547c9165fbd3d
+  n_scope_sorting_visibleSortTransfer_gs_e45e4c32ce1370273442bb60229504c8 -->|MEMBER_CALL| n_member_deleted_push_6c8caedc78b1c5d65a0ff28d652b6a95
+  n_scope_sorting_visibleSortTransfer_gs_e45e4c32ce1370273442bb60229504c8 -->|MEMBER_CALL| n_member_Number_isInteger_af9f51c0703c257e8b3d2ef897cec181
+  n_scope_sorting_visibleSortTransfer_gs_e45e4c32ce1370273442bb60229504c8 -->|MEMBER_CALL| n_member_retained_push_4f58aa339a8e30336e5467b5d819553a
+  n_scope_sorting_visibleSortTransfer_gs_e45e4c32ce1370273442bb60229504c8 -->|MEMBER_CALL| n_member_retained_push_4f58aa339a8e30336e5467b5d819553a
+  n_scope_sorting_visibleSortTransfer_gs_e45e4c32ce1370273442bb60229504c8 -->|MEMBER_CALL| n_member_spreadsheet_deleteSheet_c419398be39da483a22464b46a544606
+  n_scope_sorting_visibleSortTransfer_gs_e45e4c32ce1370273442bb60229504c8 -->|MEMBER_CALL| n_member_spreadsheet_getSheetByName_4a9db3e176bae6de4aee4b5fb7a8ade9
+  n_scope_sorting_visibleSortTransfer_gs_e45e4c32ce1370273442bb60229504c8 -->|MEMBER_CALL| n_member_stage_getSheetId_d8b34ff07b097dc522a79c257600f1fe
+```
+
+## sorting — diagram 68/68 (7 edges)
 
 ```mermaid
 flowchart LR
   n_fn_readSortVisibilityContext_366d1d7baa6f7a7584b6e856ed7e49a2["readSortVisibilityContext_"]
+  n_member_Object_assign_7abdb43977bfa3c30cc205489947b0fe["Object.assign"]
+  n_member_stageOutput_stageSource_forEa_edd4c00d70a1a0155f17b94d2a4cc9ba["[stageOutput, stageSource].forEach"]
+  n_member_range_method_map_861e89ada10abc0481faa88f2ed6150d["range[method]().map"]
+  n_member_row_map_b166f488b3d6b229abe6c35e3de16694["row.map"]
   n_resource_sheet__FilterState_filter_v_7bba8cde47bde73125e6bbeedff364da["_FilterState · FilterState visibility (A:H)"]
   n_resource_sheet__FilterState_manual_s_e06f1667c0c564968babc6b8f88164f3["_FilterState · ManualState exclusions (J:Q)"]
   n_resource_spreadsheet_physical_row_vi_c53d59d8bfe0f5a8927aca7c57a4d239["Spreadsheet · physical row visibility"]
+  n_scope_sorting_visibleSortTransfer_gs_08337b8ec0c926f7c1b0ddb3b713b5b4["callback:VISIBLE_SORT_TRANSFER_FORMAT_METHODS_.forEach@905"]
+  n_scope_sorting_visibleSortTransfer_gs_327c381212d41d481ef1ac74d752ff89["callback:values.map@914"]
+  n_scope_sorting_visibleSortTransfer_gs_2dfea0e9f1e459cc63356814f3f2becd["cleanupStages"]
+  n_scope_sorting_visibleSortTransfer_gs_656b1b188306996a20151798ba887b45["finish"]
+  n_scope_sorting_visibleSortTransfer_gs_327c381212d41d481ef1ac74d752ff89 -->|MEMBER_CALL| n_member_row_map_b166f488b3d6b229abe6c35e3de16694
+  n_scope_sorting_visibleSortTransfer_gs_08337b8ec0c926f7c1b0ddb3b713b5b4 -->|MEMBER_CALL| n_member_range_method_map_861e89ada10abc0481faa88f2ed6150d
+  n_scope_sorting_visibleSortTransfer_gs_2dfea0e9f1e459cc63356814f3f2becd -->|MEMBER_CALL| n_member_stageOutput_stageSource_forEa_edd4c00d70a1a0155f17b94d2a4cc9ba
+  n_scope_sorting_visibleSortTransfer_gs_656b1b188306996a20151798ba887b45 -->|MEMBER_CALL| n_member_Object_assign_7abdb43977bfa3c30cc205489947b0fe
   n_fn_readSortVisibilityContext_366d1d7baa6f7a7584b6e856ed7e49a2 -->|READS| n_resource_sheet__FilterState_filter_v_7bba8cde47bde73125e6bbeedff364da
   n_fn_readSortVisibilityContext_366d1d7baa6f7a7584b6e856ed7e49a2 -->|READS| n_resource_sheet__FilterState_manual_s_e06f1667c0c564968babc6b8f88164f3
   n_fn_readSortVisibilityContext_366d1d7baa6f7a7584b6e856ed7e49a2 -->|READS| n_resource_spreadsheet_physical_row_vi_c53d59d8bfe0f5a8927aca7c57a4d239
