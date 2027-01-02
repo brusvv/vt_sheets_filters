@@ -8,6 +8,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const acorn = require('acorn');
+const crypto = require('node:crypto');
 
 const ROOT = path.resolve(__dirname, '..');
 const OUTPUT = path.join(ROOT, 'analysis', 'ast-inventory.json');
@@ -516,6 +517,7 @@ function collectModuleInventory(files) {
   const dynamicImports = [];
   const unsupportedImports = [];
   const unresolved = [];
+  const moduleSourceHash = crypto.createHash('sha256');
   const candidatesFor = target => [target, target + '.cjs', target + '.js', target + '.mjs', target + '.json',
     path.join(target, 'index.cjs'), path.join(target, 'index.js'), path.join(target, 'index.mjs')];
   function resolveLocal(file, specifier) {
@@ -531,6 +533,7 @@ function collectModuleInventory(files) {
   }
   for (const file of javascriptFiles) {
     const source = fs.readFileSync(path.join(ROOT, file), 'utf8');
+    moduleSourceHash.update(file).update('\0').update(source).update('\0');
     const extension = path.extname(file).toLowerCase();
     const sourceType = extension === '.mjs' ? 'module' : 'script';
     let ast;
@@ -641,6 +644,7 @@ function collectModuleInventory(files) {
   unresolved.sort(sortBy);
   modules.sort((a, b) => a.file.localeCompare(b.file));
   return {scope: 'JavaScript module-local inventory only; no cross-module CALL edges are inferred.',
+    sourceFingerprint: moduleSourceHash.digest('hex'),
     counts: {modules: modules.length, imports: imports.length, resolvedLocalImports: imports.filter(item => item.resolution === 'resolved-local').length,
       externalImports: imports.filter(item => item.resolution === 'external-package').length,
       unresolvedLocalImports: unresolved.length, exports: exports.length,

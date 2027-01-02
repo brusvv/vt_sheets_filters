@@ -9,9 +9,23 @@ const {buildGraph, buildMarkdown, buildGraphDocuments, mermaidLabel, safeId, MAX
 test('graph generator emits typed direct-call, callback, config, and member-call edges', () => {
   const graph = buildGraph(buildInventory());
   const types = new Set(graph.edges.map(edge => edge.type));
-  for (const type of ['CALL', 'CALLBACK', 'CONFIG', 'MEMBER_CALL', 'READS', 'WRITES']) assert.ok(types.has(type));
+  for (const type of ['CALL', 'CALLBACK', 'CONFIG', 'MEMBER_CALL', 'MODULE_IMPORTS', 'READS', 'WRITES']) assert.ok(types.has(type));
   assert.ok(graph.nodes.some(node => node.type === 'UNRESOLVED_CALLBACK' && node.label === 'showGitHubBootstrapGuide'));
   assert.ok(graph.edges.some(edge => edge.type === 'CALLBACK' && edge.callbackKind === 'INSTALLABLE_TRIGGER' && edge.resolved));
+});
+
+test('MODULE_IMPORTS edges cover resolved local imports without becoming CALL edges', () => {
+  const inventory = buildInventory();
+  const graph = buildGraph(inventory);
+  const expected = inventory.moduleInventory.imports.filter(item => item.resolution === 'resolved-local' && item.to);
+  const actual = graph.edges.filter(edge => edge.type === 'MODULE_IMPORTS');
+  assert.equal(actual.length, expected.length);
+  const key = item => [item.from || item.file, item.to, item.specifier, item.line, item.column, item.start, item.end, item.kind || item.importKind].join('|');
+  assert.deepEqual(actual.map(key).sort(), expected.map(key).sort());
+  assert.ok(actual.every(edge => edge.from.startsWith('module:') && edge.to.startsWith('module:')));
+  assert.ok(actual.every(edge => edge.confidence === 'static-local-module-resolution' && edge.resolution === 'resolved-local'));
+  assert.ok(!actual.some(edge => edge.type === 'CALL'));
+  assert.ok(graph.nodes.filter(node => node.type === 'MODULE_FILE').length === inventory.moduleInventory.modules.length);
 });
 
 test('member-expression inventory preserves static paths without claiming API resolution', () => {
@@ -227,7 +241,8 @@ test('graph edges have valid endpoints, source locations, and complete call-site
 
   assert.equal(nodeIds.size, graph.nodes.length, 'node IDs must be unique');
 
-  const sourceByFile = new Map(inventory.files.map(file => [
+  const sourceFiles = [...new Set([...inventory.files, ...inventory.moduleInventory.modules.map(item => item.file)])];
+  const sourceByFile = new Map(sourceFiles.map(file => [
     file,
     fs.readFileSync(path.resolve(__dirname, '..', file), 'utf8')
   ]));
@@ -277,6 +292,12 @@ test('graph edges have valid endpoints, source locations, and complete call-site
       assert.ok(['static-registration', 'dynamic-target'].includes(edge.confidence));
     } else if (edge.type === 'DYNAMIC') {
       assert.equal(edge.confidence, 'unresolved-callee');
+    } else if (edge.type === 'MODULE_IMPORTS') {
+      assert.equal(edge.confidence, 'static-local-module-resolution');
+      assert.equal(edge.resolution, 'resolved-local');
+      assert.ok(edge.specifier && edge.importKind);
+      assert.match(edge.from, /^module:/);
+      assert.match(edge.to, /^module:/);
     } else if (edge.type === 'READS' || edge.type === 'WRITES') {
       assert.equal(edge.confidence, 'explicit-data-contract');
     } else {
@@ -307,6 +328,8 @@ test('graph records a deterministic source-content fingerprint and explicit sour
   const second = buildInventory();
   assert.match(first.sourceFingerprint, /^[a-f0-9]{32}$/);
   assert.equal(first.sourceFingerprint, second.sourceFingerprint);
+  assert.match(first.moduleInventory.sourceFingerprint, /^[a-f0-9]{64}$/);
+  assert.equal(first.moduleInventory.sourceFingerprint, second.moduleInventory.sourceFingerprint);
   assert.deepEqual(first.sourceExtensions, ['.gs']);
   const graph = buildGraph(first);
   assert.equal(graph.sourceInventory.sourceFingerprint, first.sourceFingerprint);

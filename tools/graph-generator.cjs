@@ -87,6 +87,28 @@ function buildGraph(inventory) {
 
   for (const name of [...definitionsByName.keys()].sort()) globalNode(name);
 
+  // File-level module dependencies are separate from function CALL relations.
+  // Only statically resolved local imports/requires/re-exports become graph edges.
+  const moduleFiles = new Set((inventory.moduleInventory?.modules || []).map(item => item.file));
+  function moduleNode(file) {
+    if (!moduleFiles.has(file)) throw new Error('Module import references an unindexed file: ' + file);
+    return addNode('module:' + file, {
+      type: 'MODULE_FILE', label: file, subsystem: subsystem(file), file
+    });
+  }
+  for (const file of [...moduleFiles].sort()) moduleNode(file);
+  for (const item of inventory.moduleInventory?.imports || []) {
+    if (item.resolution !== 'resolved-local' || !item.to) continue;
+    const from = moduleNode(item.from);
+    const to = moduleNode(item.to);
+    edges.push({
+      type: 'MODULE_IMPORTS', from, to, file: item.from,
+      line: item.line, column: item.column, start: item.start, end: item.end,
+      specifier: item.specifier, importKind: item.kind,
+      confidence: 'static-local-module-resolution', resolution: 'resolved-local'
+    });
+  }
+
   // Add only explicitly reviewed data-flow contracts. The AST inventory does
   // not guess resource semantics from method names or Apps Script API paths.
   const resourceIds = new Set(DATA_RESOURCES.map(resource => resource.id));
