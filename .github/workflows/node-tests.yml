@@ -1,0 +1,67 @@
+name: Node unit tests
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install development dependencies
+        run: npm ci
+      - name: Run unit tests
+        run: npm test
+      - name: Validate Apps Script AST inventory
+        run: npm run inventory:ast
+      - name: Regenerate dependency graph artifacts
+        run: npm run graph:build
+      - name: Upload generated graph artifacts for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-graph-generated
+          path: |
+            analysis/graph.json
+            docs/graphs/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Verify generated graph artifacts are deterministic
+        run: npm run graph:check
+      - name: Install Chrome for Mermaid CLI
+        run: npm exec --yes --package=puppeteer@23.11.1 -- puppeteer browsers install chrome-headless-shell
+      - name: Validate Mermaid syntax
+        run: |
+          npm exec --yes --package=@mermaid-js/mermaid-cli@11.4.2 -- mmdc --version
+          npm exec --yes --package=@mermaid-js/mermaid-cli@11.4.2 -- node tools/validate-mermaid.cjs
+      - name: Enforce graph regression baseline
+        run: npm run graph:regression
+      - name: Report graph diagnostics
+        run: npm run graph:report
+      - name: Commit regenerated graph artifacts on the feature branch
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/feat/interactive-project-graph' || github.ref == 'refs/heads/feat/ai-architecture-intelligence')
+        run: |
+          if ! git diff --quiet -- analysis/graph.json docs/graphs/; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A -- analysis/graph.json docs/graphs/
+            git commit -m "chore(graph): sync generated dependency artifacts"
+            git push
+          fi
+      - name: Verify generated graph artifacts match the committed tree
+        if: github.event_name == 'push'
+        run: git diff --exit-code -- analysis/graph.json docs/graphs/
