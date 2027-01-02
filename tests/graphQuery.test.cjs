@@ -230,7 +230,7 @@ test('cycles excludes CALL edges without proven confidence', () => {
   assert.ok(result.cycles[0].internalEdges.every(edge => edge.confidence === 'static-identifier'));
 });
 
-test('project inventory files are searchable and file queries identify inventory-only sources', () => {
+test('module-backed project files resolve to dependency nodes while inventory-only files remain searchable', () => {
   const {loadGraph} = require('../tools/graph-query.cjs');
   const graph = loadGraph();
   const search = querySearch(graph, 'graphQuery.test.cjs', {limit: 10});
@@ -238,10 +238,12 @@ test('project inventory files are searchable and file queries identify inventory
   assert.equal(fileNode.sourceKind, 'javascriptFiles');
   assert.ok(fileNode.sourceKinds.includes('testFiles'));
   assert.equal(fileNode.analysisStatus, 'inventory-only');
-  assert.throws(() => resolveNode(graph, 'tests/graphQuery.test.cjs'), /inventory-only/);
+  const resolved = resolveNode(graph, 'tests/graphQuery.test.cjs');
+  assert.equal(resolved.id, 'module:tests/graphQuery.test.cjs');
   const result = queryFile(graph, 'tests/graphQuery.test.cjs', {limit: 20});
-  assert.equal(result.inventoryOnly, true);
+  assert.equal(result.inventoryOnly, false);
   assert.ok(result.nodes.some(node => node.id === 'project-file:tests/graphQuery.test.cjs'));
+  assert.ok(result.nodes.some(node => node.id === 'module:tests/graphQuery.test.cjs'));
 });
 
 // Fixture for relation-aware classification. Expectations are written by hand.

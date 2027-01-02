@@ -10,9 +10,19 @@ const {buildTwoLevelRoutingPlan} = require('./two-level-routing-plan.cjs');
 
 async function runPortalProxyPlacementSmoke(graph, elk, options = {}) {
   const started = Date.now();
-  const plan = buildTwoLevelRoutingPlan(graph);
-  const placement = await layoutTwoLevelSubsystems(graph, elk);
-  const allocation = allocateBoundaryPorts(graph, placement, options);
+  // Module dependencies are represented in the graph for AI impact analysis,
+  // but the experimental port router is scoped to the pre-existing symbol/data
+  // graph. Keep this diagnostic's geometry baseline stable and explicit.
+  const moduleNodeIds = new Set(graph.nodes.filter(node => node.type === 'MODULE_FILE').map(node => node.id));
+  const routingGraph = {
+    ...graph,
+    nodes: graph.nodes.filter(node => !moduleNodeIds.has(node.id)),
+    edges: graph.edges.filter(edge => edge.type !== 'MODULE_IMPORTS' &&
+      !moduleNodeIds.has(edge.from) && !moduleNodeIds.has(edge.to))
+  };
+  const plan = buildTwoLevelRoutingPlan(routingGraph);
+  const placement = await layoutTwoLevelSubsystems(routingGraph, elk);
+  const allocation = allocateBoundaryPorts(routingGraph, placement, options);
   const proxyResult = buildInnerPortalProxies(placement, allocation.ports, options);
   const connectorValidation = validateInnerPortalConnectors(
     placement, allocation.ports, proxyResult.proxies, options

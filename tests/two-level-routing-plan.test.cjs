@@ -37,13 +37,13 @@ test('two-level bundles are deterministic and retain direction and edge type', (
 
 test('current graph decomposition has a stable inventory baseline', () => {
   const plan = buildTwoLevelRoutingPlan(graph);
-  assert.equal(plan.inventory.nodes, 1318);
-  assert.equal(plan.inventory.edges, 2997);
+  assert.equal(plan.inventory.nodes, 1388);
+  assert.equal(plan.inventory.edges, 3081);
   assert.equal(plan.groups.length, 11);
-  assert.equal(plan.inventory.internalEdges, 593); // +79 local CALL, +2 DYNAMIC
-  assert.equal(plan.inventory.crossSubsystemEdges, 2404);
-  assert.equal(plan.inventory.bundles, 40);
-  assert.equal(plan.inventory.directedSubsystemPairs, 35);
+  assert.equal(plan.inventory.internalEdges, 641);
+  assert.equal(plan.inventory.crossSubsystemEdges, 2440);
+  assert.equal(plan.inventory.bundles, 44);
+  assert.equal(plan.inventory.directedSubsystemPairs, 39);
 });
 
 test('invalid endpoints and duplicate node IDs fail closed', () => {

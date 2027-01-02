@@ -89,13 +89,15 @@ function resolveNode(graph, selector) {
   if (nodes.has(selector)) return nodes.get(selector);
   const matches = [...graph.nodes, ...projectFileNodes(graph)].filter(node =>
     node.label === selector || node.file === selector || node.id.endsWith(':' + selector));
-  if (matches.length === 1 && matches[0].type === 'PROJECT_FILE') {
+  const preferred = matches.filter(node => node.type !== 'PROJECT_FILE' ||
+    !matches.some(candidate => candidate.type === 'MODULE_FILE' && candidate.file === node.file));
+  if (preferred.length === 1 && preferred[0].type === 'PROJECT_FILE') {
     throw new Error('"' + selector + '" is inventory-only and has no dependency edges. Use the file command for its file record.');
   }
-  if (matches.length === 1) return matches[0];
-  if (!matches.length) throw new Error('No graph node matches "' + selector + '". Use search to find a node ID.');
+  if (preferred.length === 1) return preferred[0];
+  if (!preferred.length) throw new Error('No graph node matches "' + selector + '". Use search to find a node ID.');
   throw new Error('Ambiguous selector "' + selector + '". Use one of these IDs: ' +
-    matches.slice(0, 20).map(node => node.id).join(', '));
+    preferred.slice(0, 20).map(node => node.id).join(', '));
 }
 
 function sortedNode(node) {
