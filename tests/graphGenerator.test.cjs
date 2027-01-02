@@ -26,7 +26,9 @@ test('MODULE_IMPORTS edges cover resolved local imports without becoming CALL ed
   assert.ok(actual.every(edge => edge.from.startsWith('module:') && edge.to.startsWith('module:')));
   assert.ok(actual.every(edge => edge.confidence === 'static-local-module-resolution' && edge.resolution === 'resolved-local'));
   assert.ok(!actual.some(edge => edge.type === 'CALL'));
-  assert.ok(graph.nodes.filter(node => node.type === 'MODULE_FILE').length === inventory.moduleInventory.modules.length);
+  assert.ok(inventory.moduleInventory.modules.every(module =>
+    graph.nodes.some(node => node.type === 'MODULE_FILE' && node.file === module.file)
+  ));
 });
 
 test('member-expression inventory preserves static paths without claiming API resolution', () => {
